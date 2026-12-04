@@ -1,0 +1,576 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DungeonDice
+{
+    /// <summary>보드(바닥, 벽, 장식, 오브젝트) 생성과 카메라.</summary>
+    public partial class GameManager
+    {
+        // ── 카메라 (직교 투영 쿼터뷰, 던전 중심 기준 90도 단위 회전) ──
+        const float CamPitch = 30f;
+        const float CamDistance = 30f;
+        const float CamStartYaw = 45f;               // 쿼터뷰: 대각선에서 내려다봄
+        const float CamRotateStep = 90f;
+        const int CamRotateFrames = 6;               // 90도를 15도씩 6단계로 끊어서 회전 (픽셀 느낌)
+        const float CamRotateStepTime = 1f / 30f;
+        const float MinOrtho = 3.5f, MaxOrtho = 16f;
+        /// <summary>ProPixelizer 저해상도 타깃의 세로 픽셀 수. 작을수록 픽셀이 굵어진다.</summary>
+        public const int PixelResolution = 360;
+
+        const float WallHeight = 1.35f;
+        const float LowWallHeight = 0.35f;
+        const float WallThickness = 0.22f;
+
+        static readonly Vector2Int[] Dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        static readonly string[] WallKits = { "Wall", "Wall3", "Wall4" };
+
+        /// <summary>벽 한 면. 카메라 쪽을 가리면 낮춘다.</summary>
+        class WallSeg
+        {
+            public Transform Holder;
+            public Vector3 Normal;      // 벽에서 바닥 쪽으로 향하는 방향
+            public GameObject Torch;
+            public Transform Cell;
+        }
+
+        /// <summary>하이라이트 타일이 바닥에서 떠 있는 높이 (바닥과 겹쳐 깜빡이지 않도록).</summary>
+        const float OverlayLift = 0.06f;
+
+        Transform[,] cells;          // 칸별 외형 루트 (보이지 않는 벽 내부 칸은 null)
+        Color[,] cellTint;           // 칸별 기본 색 (보스룸 바닥은 붉게)
+        bool kitFloor;
+        readonly Dictionary<Vector2Int, GameObject> boardObjects = new Dictionary<Vector2Int, GameObject>();
+        readonly Dictionary<Vector2Int, Transform[]> spikeParts = new Dictionary<Vector2Int, Transform[]>();
+        float shake;
+        readonly List<WallSeg> wallSegs = new List<WallSeg>();
+        GameObject selectionRing;
+        List<string> wallKitCache;
+
+        Vector3 camTarget;
+        float orthoSize = 6.5f;
+        float camYaw;
+        bool camRotating;
+
+        public float CameraYaw => camYaw;
+
+        static Vector3 WorldDir(Vector2Int d) => new Vector3(d.x, 0f, -d.y);
+        static Vector3 CellCenter(Vector2Int p) => new Vector3(p.x, 0f, -p.y);
+
+        /// <summary>이전 판의 보드 참조를 모두 비운다 (NewGame에서 호출).</summary>
+        void ClearBoardState()
+        {
+            cells = null;
+            cellTint = null;
+            boardObjects.Clear();
+            spikeParts.Clear();
+            wallSegs.Clear();
+            selectionRing = null;
+            hoverTile = null;
+            hoverUnit = null;
+            shake = 0f;
+            ClearHighlightMesh();
+            ClearFog();
+        }
+
+        void BuildBoard()
+        {
+            int w = Map.Width, h = Map.Height;
+            cells = new Transform[w, h];
+            cellTint = new Color[w, h];
+            boardObjects.Clear();
+            spikeParts.Clear();
+            wallSegs.Clear();
+            InitFog();
+
+            kitFloor = Art.HasKit("Tile1");
+            FloorY = kitFloor ? 0.1f : 0f;
+
+            var center = new Vector3((w - 1) / 2f, 0f, -(h - 1) / 2f);
+            Gfx.Prim(PrimitiveType.Cube, root, center + new Vector3(0, -0.3f, 0), new Vector3(w + 8, 0.1f, h + 8),
+                new Color(0.03f, 0.025f, 0.03f), false, 0f, "Ground");
+
+            var torchSpots = new List<WallSeg>();
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                BuildCell(new Vector2Int(x, y), torchSpots);
+
+            BuildTorches(torchSpots);
+            BuildChest();
+            foreach (var kv in Map.Items) BuildItem(kv.Key, kv.Value);
+            foreach (var kv in Map.Traps) BuildTrap(kv.Key, kv.Value);
+            BuildHighlightMesh();
+
+            selectionRing = Gfx.Prim(PrimitiveType.Cylinder, root, Vector3.zero, new Vector3(0.98f, 0.006f, 0.98f),
+                new Color(1f, 0.9f, 0.3f), false, 2f, "SelectionRing");
+            selectionRing.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            selectionRing.SetActive(false);
+        }
+
+        /// <summary>
+        /// 칸 하나의 외형(벽/바닥/낭떠러지)을 만든다. 클릭 판정은 콜라이더 대신 바닥 평면 계산으로 한다.
+        /// 큰 맵을 위해 바닥과 맞닿지 않은 벽 내부 칸은 아무것도 만들지 않는다.
+        /// 처음에는 꺼져 있고, 시야 시스템이 탐험한 칸만 켠다.
+        /// </summary>
+        void BuildCell(Vector2Int p, List<WallSeg> torchSpots)
+        {
+            int x = p.x, y = p.y;
+            cells[x, y] = null;
+            var type = Map.Get(p);
+            cellTint[x, y] = type != TileType.Wall && Map.BossRoom.Contains(p) ? BossFloorTint : Color.white;
+
+            if (type == TileType.Wall)
+            {
+                bool exposed = false;
+                foreach (var d in Dirs) if (Map.IsWalkable(p + d)) { exposed = true; break; }
+                if (!exposed) return;
+            }
+
+            var cell = new GameObject("Cell").transform;
+            cell.SetParent(root, false);
+            cell.position = CellCenter(p);
+            cells[x, y] = cell;
+            cell.gameObject.SetActive(false);
+            MarkFogCellDirty(p);
+
+            if (type == TileType.Wall)
+            {
+                BuildWallCell(p, cell, torchSpots);
+                return;
+            }
+
+            if (type == TileType.Pit)
+            {
+                // 바닥 없는 칸: 칠흑 같은 구멍 + 가장자리 아래로 내려가는 어두운 벽면
+                Gfx.Prim(PrimitiveType.Cube, cell, new Vector3(0, -0.6f, 0), new Vector3(1f, 0.1f, 1f), new Color(0.005f, 0.004f, 0.01f), false, 0f, "Abyss");
+                foreach (var d in Dirs)
+                {
+                    if (!Map.IsGround(p + d)) continue;
+                    var wd = WorldDir(d);
+                    bool alongX = d.y != 0;
+                    var size = alongX ? new Vector3(1f, 0.55f, 0.06f) : new Vector3(0.06f, 0.55f, 1f);
+                    Gfx.Prim(PrimitiveType.Cube, cell, wd * 0.47f + Vector3.up * (FloorY - 0.3f), size, new Color(0.09f, 0.08f, 0.08f), false, 0f, "Ledge");
+                }
+            }
+            else BuildFloor(p, cell, kitFloor);
+        }
+
+        static readonly Color BossFloorTint = new Color(1f, 0.62f, 0.55f);
+
+        /// <summary>벽을 부숴 바닥으로 만든다. 주변 벽 칸은 새로 드러난 면을 위해 다시 짓는다.</summary>
+        void BreakWall(Vector2Int p)
+        {
+            if (!Map.IsBreakable(p)) return;
+            Map.Set(p, TileType.Floor);
+            var rebuild = new List<Vector2Int> { p };
+            foreach (var d in Dirs) if (Map.Get(p + d) == TileType.Wall && Map.InBounds(p + d)) rebuild.Add(p + d);
+            foreach (var q in rebuild)
+            {
+                var old = cells[q.x, q.y];
+                if (old != null)
+                {
+                    wallSegs.RemoveAll(sg => sg.Cell == old);
+                    old.gameObject.SetActive(false);
+                    Destroy(old.gameObject);
+                }
+                BuildCell(q, null);
+            }
+            ApplyWallVisibility();
+
+            var pos = GridToWorld(p);
+            Art.Vfx("vfx_dust", pos, 0.6f, 2f, root);
+            AudioManager.Sfx(Sounds.WallBreak, 0.7f);
+            Shake(0.25f);
+            StartCoroutine(Debris(pos));
+        }
+
+        /// <summary>벽 파편: 작은 돌덩이들이 튀었다가 바닥에 잔해로 남는다.</summary>
+        IEnumerator Debris(Vector3 at)
+        {
+            var parts = new List<(Transform t, Vector3 v)>();
+            for (int i = 0; i < 7; i++)
+            {
+                float g = Random.Range(0.18f, 0.3f);
+                var go = Gfx.Prim(PrimitiveType.Cube, root, at + Vector3.up * 0.6f, Vector3.one * Random.Range(0.08f, 0.17f),
+                    new Color(g, g * 0.88f, g * 0.8f), false, 0f, "Rubble");
+                go.transform.rotation = Random.rotation;
+                var v = new Vector3(Random.Range(-1.6f, 1.6f), Random.Range(2f, 3.6f), Random.Range(-1.6f, 1.6f));
+                parts.Add((go.transform, v));
+            }
+            for (float t = 0; t < 0.7f; t += Time.deltaTime)
+            {
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    var (tr, v) = parts[i];
+                    if (tr == null) yield break;
+                    v.y -= 12f * Time.deltaTime;
+                    var np = tr.position + v * Time.deltaTime;
+                    if (np.y < FloorY + 0.04f) { np.y = FloorY + 0.04f; v = Vector3.zero; }
+                    tr.position = np;
+                    parts[i] = (tr, v);
+                }
+                yield return null;
+            }
+        }
+
+        public void Shake(float amount) => shake = Mathf.Max(shake, amount);
+
+        void BuildFloor(Vector2Int p, Transform cell, bool kitFloor)
+        {
+            int seed = p.x * 73856093 ^ p.y * 19349663;
+            if (kitFloor)
+            {
+                var piece = Art.KitRandom(Map.Get(p) == TileType.Spawn ? "Tile2" : "Tile1", seed);
+                if (piece == null) piece = Art.KitRandom("Tile1", seed);
+                var go = Art.BuildKitPiece(piece, cell);
+                Art.FitBox(go, new Vector3(1.0f, 0.12f, 1.0f), CellCenter(p), FloorY - 0.12f, (Mathf.Abs(seed) % 4) * 90f);
+                go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else
+            {
+                float v = ((seed & 0xff) / 255f - 0.5f) * 0.05f + ((p.x + p.y) % 2 == 0 ? 0.015f : -0.015f);
+                var c = Map.Get(p) == TileType.Spawn ? new Color(0.22f, 0.28f, 0.45f) : new Color(0.36f + v, 0.34f + v, 0.33f + v);
+                Gfx.Prim(PrimitiveType.Cube, cell, new Vector3(0, -0.05f, 0), new Vector3(0.96f, 0.1f, 0.96f), c, false, 0f, "Floor");
+            }
+        }
+
+        List<string> AvailableWallKits()
+        {
+            if (wallKitCache == null)
+            {
+                wallKitCache = new List<string>();
+                foreach (var k in WallKits) if (Art.HasKit(k)) wallKitCache.Add(k);
+            }
+            return wallKitCache;
+        }
+
+        void BuildWallCell(Vector2Int p, Transform cell, List<WallSeg> torchSpots)
+        {
+            int seed = Mathf.Abs(p.x * 92837111 ^ p.y * 689287499);
+            foreach (var d in Dirs)
+            {
+                if (!Map.IsWalkable(p + d)) continue;
+                var wd = WorldDir(d);
+                var center = CellCenter(p) + wd * (0.5f - WallThickness / 2f);
+                bool edgeAlongX = d.y != 0;
+                var size = edgeAlongX ? new Vector3(1f, WallHeight, WallThickness) : new Vector3(WallThickness, WallHeight, 1f);
+
+                // 높이 조절용 홀더 (바닥 y=0 기준으로 y 스케일)
+                var holder = new GameObject("Wall").transform;
+                holder.SetParent(cell, false);
+                holder.position = new Vector3(center.x, 0f, center.z);
+
+                KitPiece piece = null;
+                var kits = AvailableWallKits();
+                if (kits.Count > 0)
+                {
+                    int pick = Mathf.Abs(seed + d.x * 3 + d.y * 7);
+                    piece = Art.KitRandom(kits[pick % kits.Count], pick / kits.Count);
+                }
+
+                if (piece != null)
+                {
+                    var go = Art.BuildKitPiece(piece, holder);
+                    var mb = piece.Mesh.bounds;
+                    bool meshLongX = mb.size.x > mb.size.z;
+                    float yaw = meshLongX == edgeAlongX ? 0f : 90f;
+                    Art.FitBox(go, size, center, 0f, yaw);
+                }
+                else
+                {
+                    float v = ((seed % 100) / 100f - 0.5f) * 0.06f;
+                    var go = Gfx.Prim(PrimitiveType.Cube, holder, Vector3.zero, size, new Color(0.27f + v, 0.23f + v, 0.21f + v), false);
+                    go.transform.position = center + Vector3.up * (WallHeight / 2f);
+                }
+
+                var seg = new WallSeg { Holder = holder, Normal = wd, Cell = cell };
+                wallSegs.Add(seg);
+                torchSpots?.Add(seg);
+            }
+        }
+
+        /// <summary>카메라 방향에 따라 앞쪽(바닥을 가리는) 벽은 낮추고, 그 벽의 횃불은 숨긴다.</summary>
+        void ApplyWallVisibility()
+        {
+            var f = Quaternion.Euler(0f, camYaw, 0f) * Vector3.forward;
+            float low = LowWallHeight / WallHeight;
+            foreach (var s in wallSegs)
+            {
+                if (s.Holder == null) continue;
+                bool front = Vector3.Dot(s.Normal, f) > 0.1f;
+                s.Holder.localScale = new Vector3(1f, front ? low : 1f, 1f);
+                if (s.Torch != null) s.Torch.SetActive(!front);
+            }
+        }
+
+        void BuildTorches(List<WallSeg> spots)
+        {
+            int count = Mathf.Clamp(Map.Width * Map.Height / 90, 26, 120);
+            for (int i = 0; i < count && spots.Count > 0; i++)
+            {
+                int idx = Random.Range(0, spots.Count);
+                var seg = spots[idx];
+                spots.RemoveAt(idx);
+                // 너무 가까운 횃불은 건너뜀
+                spots.RemoveAll(s => (s.Holder.position - seg.Holder.position).sqrMagnitude <= 9f);
+
+                var wd = seg.Normal;
+                var torch = new GameObject("Torch").transform;
+                torch.SetParent(seg.Cell, false);   // 벽이 부서지면 같이 사라짐
+                torch.position = seg.Holder.position + wd * (WallThickness / 2f + 0.04f) + Vector3.up * 0.7f;
+                torch.rotation = Quaternion.LookRotation(wd);
+
+                // 횃불 모델 (Prop/Torch). 없으면 막대기.
+                Vector3 flamePos;
+                var model = Art.SpawnModel("m_torch", torch, 0.5f, 0.3f, Color.white);
+                if (model != null) flamePos = TorchTip(model);
+                else
+                {
+                    Gfx.Prim(PrimitiveType.Cube, torch, new Vector3(0, 0.15f, 0.05f), new Vector3(0.06f, 0.3f, 0.06f),
+                        new Color(0.3f, 0.2f, 0.1f), false);
+                    flamePos = torch.position + Vector3.up * 0.32f + wd * 0.05f;
+                }
+
+                if (Art.Vfx("vfx_fire_small", flamePos, 0.18f, 0f, torch) == null)
+                    Gfx.Prim(PrimitiveType.Sphere, torch, torch.InverseTransformPoint(flamePos), Vector3.one * 0.08f,
+                        new Color(1f, 0.55f, 0.15f), false, 4f, "Flame");
+
+                var l = Gfx.PointLight(torch, torch.InverseTransformPoint(flamePos) + Vector3.forward * 0.25f,
+                    new Color(1f, 0.58f, 0.28f), 5.5f, 3f);
+                torch.gameObject.AddComponent<TorchFlicker>().Target = l;
+                seg.Torch = torch.gameObject;
+            }
+        }
+
+        /// <summary>횃불 모델에서 불이 붙을 위치 (막대 부분의 꼭대기).</summary>
+        static Vector3 TorchTip(GameObject model)
+        {
+            Bounds b = default;
+            bool any = false;
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.name.ToLowerInvariant().Contains("torch_2")) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!any && !Art.TryBounds(model, out b)) return model.transform.position + Vector3.up * 0.4f;
+            return new Vector3(b.center.x, b.max.y, b.center.z);
+        }
+
+        /// <summary>목표 보물상자: 크고, 금빛 불꽃이 피어오른다.</summary>
+        void BuildChest()
+        {
+            var holder = new GameObject("Treasure").transform;
+            holder.SetParent(cells[Map.Treasure.x, Map.Treasure.y], false);
+            holder.position = GridToWorld(Map.Treasure);
+            holder.rotation = Quaternion.Euler(0, 180f, 0);
+            if (Art.SpawnModel("m_chest", holder, 0.62f, 0.85f, Color.white) == null)
+            {
+                Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(0, 0.2f, 0), new Vector3(0.6f, 0.4f, 0.45f), new Color(0.45f, 0.26f, 0.1f), false);
+                Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(0, 0.46f, 0), new Vector3(0.64f, 0.14f, 0.49f), new Color(1f, 0.8f, 0.2f), false, 0.6f);
+            }
+            Art.Vfx("vfx_buff", holder.position + Vector3.up * 0.7f, 0.15f, 0f, holder);
+            Gfx.PointLight(holder, new Vector3(0, 0.9f, 0), new Color(1f, 0.85f, 0.4f), 3f, 2.2f);
+            boardObjects[Map.Treasure] = holder.gameObject;
+        }
+
+        /// <summary>일반 상자(따뜻한 빛) / 저주 상자(보랏빛, 붉은 불꽃).</summary>
+        void BuildItem(Vector2Int p, ItemType type)
+        {
+            var holder = new GameObject(type.ToString()).transform;
+            holder.SetParent(cells[p.x, p.y], false);
+            holder.position = GridToWorld(p);
+            holder.rotation = Quaternion.Euler(0, Random.Range(0, 4) * 90f + 20f, 0);
+
+            bool cursed = type == ItemType.CursedChest;
+            var tint = cursed ? new Color(0.5f, 0.3f, 0.65f) : Color.white;
+            if (Art.SpawnModel("m_chest", holder, 0.42f, 0.6f, tint) == null)
+            {
+                Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(0, 0.16f, 0), new Vector3(0.48f, 0.32f, 0.36f),
+                    cursed ? new Color(0.25f, 0.12f, 0.3f) : new Color(0.45f, 0.26f, 0.1f), false);
+                Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(0, 0.36f, 0), new Vector3(0.52f, 0.1f, 0.4f),
+                    cursed ? new Color(0.6f, 0.2f, 0.8f) : new Color(1f, 0.8f, 0.2f), false, 0.6f);
+            }
+            if (cursed)
+            {
+                Art.Vfx("vfx_curse", holder.position + Vector3.up * 0.45f, 0.1f, 0f, holder);
+                Gfx.PointLight(holder, new Vector3(0, 0.8f, 0), new Color(0.65f, 0.25f, 1f), 2.2f, 1.8f);
+            }
+            else Gfx.PointLight(holder, new Vector3(0, 0.8f, 0), new Color(1f, 0.8f, 0.4f), 2f, 1.5f);
+            boardObjects[p] = holder.gameObject;
+        }
+
+        // ── 함정 ──────────────────────────────────────────
+        void BuildTrap(Vector2Int p, TrapType type)
+        {
+            var holder = new GameObject("Trap_" + type).transform;
+            holder.SetParent(cells[p.x, p.y], false);
+            holder.position = GridToWorld(p);
+
+            if (type == TrapType.Spike)
+            {
+                var model = Art.SpawnModel("m_spike", holder, 0.32f, 0.85f, Color.white);
+                if (model != null)
+                {
+                    foreach (var a in model.GetComponentsInChildren<Animator>(true)) a.enabled = false;
+                    // 가시만 바닥 아래로 숨겨 두고, 밟으면 솟아오르게 한다
+                    var spikes = new List<Transform>();
+                    foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var n = r.name.ToLowerInvariant();
+                        if (n.Contains("spike") && !n.Contains("floor") && !n.Contains("base")) spikes.Add(r.transform);
+                    }
+                    foreach (var t in spikes) t.position += Vector3.down * 0.22f;
+                    spikeParts[p] = spikes.ToArray();
+                }
+                else
+                {
+                    Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(0, 0.02f, 0), new Vector3(0.8f, 0.04f, 0.8f), new Color(0.2f, 0.17f, 0.14f), false);
+                    var spikes = new List<Transform>();
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var sp = Gfx.Prim(PrimitiveType.Cube, holder, new Vector3((i % 2 - 0.5f) * 0.4f, -0.1f, (i / 2 - 0.5f) * 0.4f),
+                            new Vector3(0.07f, 0.3f, 0.07f), new Color(0.6f, 0.6f, 0.62f), false);
+                        spikes.Add(sp.transform);
+                    }
+                    spikeParts[p] = spikes.ToArray();
+                }
+                Gfx.PointLight(holder, new Vector3(0, 0.5f, 0), new Color(1f, 0.35f, 0.25f), 1.3f, 0.7f);
+            }
+            else
+            {
+                var prefab = Art.Get<GameObject>("m_poison_trap");
+                if (prefab != null)
+                {
+                    var go = Instantiate(prefab, holder, false);
+                    Art.Prepare(go);
+                    go.transform.localPosition = Vector3.up * 0.015f;
+                    go.transform.localRotation = Quaternion.identity;
+                    // 기본 Plane(10x10) 기준 0.85칸 크기로
+                    go.transform.localScale = Vector3.one * 0.085f;
+                }
+                else
+                {
+                    var q = Gfx.Prim(PrimitiveType.Quad, holder, new Vector3(0, 0.015f, 0), new Vector3(0.8f, 0.8f, 1f), new Color(0.25f, 0.75f, 0.2f), false, 0.8f, "Poison");
+                    q.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                }
+                Gfx.PointLight(holder, new Vector3(0, 0.5f, 0), new Color(0.4f, 1f, 0.3f), 1.4f, 0.9f);
+            }
+        }
+
+        void AnimateSpike(Vector2Int p)
+        {
+            if (spikeParts.TryGetValue(p, out var parts)) StartCoroutine(SpikeRoutine(parts));
+        }
+
+        IEnumerator SpikeRoutine(Transform[] parts)
+        {
+            const float rise = 0.22f;
+            var basePos = new Vector3[parts.Length];
+            for (int i = 0; i < parts.Length; i++) if (parts[i] != null) basePos[i] = parts[i].position;
+            // 0.06초 만에 솟고, 0.5초 유지, 천천히 내려감 (8fps 단계)
+            float[] curve = { 0.5f, 1f, 1f, 1f, 1f, 1f, 0.75f, 0.5f, 0.25f, 0f };
+            foreach (var k in curve)
+            {
+                for (int i = 0; i < parts.Length; i++)
+                    if (parts[i] != null) parts[i].position = basePos[i] + Vector3.up * (rise * k);
+                yield return new WaitForSeconds(1f / 8f);
+            }
+        }
+
+        void RemoveBoardObject(Vector2Int p)
+        {
+            if (boardObjects.TryGetValue(p, out var go) && go != null) Destroy(go);
+            boardObjects.Remove(p);
+        }
+
+        // ── 카메라 ────────────────────────────────────────
+        Vector3 MapCenter => new Vector3((Map.Width - 1) / 2f, 0f, -(Map.Height - 1) / 2f);
+
+        void FrameCamera()
+        {
+            // 맵이 크므로 본진 제단을 화면 중앙에
+            camTarget = Map != null ? CellCenter(Map.Portal) : MapCenter;
+            orthoSize = 6.5f;
+            camYaw = CamStartYaw;
+            camRotating = false;
+            ApplyCamera();
+            ApplyWallVisibility();
+        }
+
+        /// <summary>카메라를 던전 중심 기준으로 90도 회전. dir = -1(왼쪽) / +1(오른쪽).</summary>
+        public void RotateCamera(int dir)
+        {
+            if (camRotating || Map == null) return;
+            StartCoroutine(RotateCameraRoutine(dir));
+        }
+
+        IEnumerator RotateCameraRoutine(int dir)
+        {
+            camRotating = true;
+            float startYaw = camYaw;
+            // 지금 보고 있는 화면 중앙을 축으로 회전 (큰 맵에서 보던 곳을 잃지 않도록)
+            var pivot = camTarget;
+            var offset = Vector3.zero;
+            float stepAngle = CamRotateStep / CamRotateFrames;
+            for (int i = 1; i <= CamRotateFrames; i++)
+            {
+                float a = dir * stepAngle * i;
+                camYaw = startYaw + a;
+                camTarget = pivot + Quaternion.Euler(0f, a, 0f) * offset;
+                ApplyCamera();
+                if (i == CamRotateFrames / 2) ApplyWallVisibility();   // 중간쯤에서 벽 높이 전환
+                yield return new WaitForSeconds(CamRotateStepTime);
+            }
+            // 쿼터뷰 각도(45 + 90n)에 정확히 맞춤
+            camYaw = Mathf.Repeat(Mathf.Round((camYaw - CamStartYaw) / CamRotateStep) * CamRotateStep + CamStartYaw, 360f);
+            camTarget = pivot + Quaternion.Euler(0f, dir * CamRotateStep, 0f) * offset;
+            ApplyCamera();
+            ApplyWallVisibility();
+            camRotating = false;
+        }
+
+        void UpdateCamera()
+        {
+            if (Cam == null || Map == null) return;
+            var kb = Keyboard.current;
+            var move = Vector3.zero;
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.z += 1;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.z -= 1;
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1;
+                if (kb.zKey.wasPressedThisFrame) RotateCamera(-1);
+                if (kb.cKey.wasPressedThisFrame) RotateCamera(1);
+            }
+            // 화면 기준 이동 (카메라 회전 반영)
+            camTarget += Quaternion.Euler(0f, camYaw, 0f) * move * (7f * Time.deltaTime * orthoSize / 6.5f);
+            camTarget.x = Mathf.Clamp(camTarget.x, -1f, Map.Width);
+            camTarget.z = Mathf.Clamp(camTarget.z, -Map.Height, 1f);
+
+            var mouse = Mouse.current;
+            if (mouse != null && !ui.IsPointerOverUI())
+            {
+                float scroll = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > 0.01f) orthoSize = Mathf.Clamp(orthoSize - Mathf.Sign(scroll) * 0.75f, MinOrtho, MaxOrtho);
+            }
+            ApplyCamera();
+        }
+
+        void ApplyCamera()
+        {
+            var rot = Quaternion.Euler(CamPitch, camYaw, 0f);
+            Cam.orthographic = true;
+            Cam.orthographicSize = orthoSize;
+            Cam.transform.rotation = rot;
+            var jitter = Vector3.zero;
+            if (shake > 0f)
+            {
+                jitter = rot * new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * (shake * 0.25f);
+                shake = Mathf.Max(0f, shake - Time.deltaTime);
+            }
+            Cam.transform.position = camTarget + jitter - rot * Vector3.forward * CamDistance;
+        }
+    }
+}

@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b30e30e59272384393d426feb36b396, type: 3}
+  m_Name: RewardTable
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.RewardTable
+  fallback:
+    monster: 
+    goldMin: 0
+    goldMax: 1
+    cardChance: 0.5
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 0
+  entries:
+  - monster: ghoul
+    goldMin: 0
+    goldMax: 1
+    cardChance: 0.4
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 0
+  - monster: zombie
+    goldMin: 1
+    goldMax: 2
+    cardChance: 0.5
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 0
+  - monster: bat
+    goldMin: 0
+    goldMax: 1
+    cardChance: 0.3
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 1
+  - monster: skeleton
+    goldMin: 1
+    goldMax: 2
+    cardChance: 0.5
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 0
+  - monster: skel_archer
+    goldMin: 1
+    goldMax: 2
+    cardChance: 0.5
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 0
+  - monster: wraith
+    goldMin: 1
+    goldMax: 3
+    cardChance: 0.6
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 2
+  - monster: vampire
+    goldMin: 5
+    goldMax: 8
+    cardChance: 1
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 1
+    chestChance: 1
+    mpToKiller: 0
+  - monster: orc
+    goldMin: 15
+    goldMax: 15
+    cardChance: 1
+    cardCount: 2
+    cards:
+    - c_paladin
+    - c_meteor
+    - c_timewarp
+    - c_knight
+    ignoreCardLimit: 1
+    chestChance: 0
+    mpToKiller: 0
