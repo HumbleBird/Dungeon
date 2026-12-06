@@ -9,10 +9,19 @@ namespace DungeonDice
         public static readonly Dictionary<string, AbilityDef> Abilities = new Dictionary<string, AbilityDef>();
         public static readonly Dictionary<string, UnitDef> Units = new Dictionary<string, UnitDef>();
         public static readonly Dictionary<string, CardDef> Cards = new Dictionary<string, CardDef>();
+        public static readonly List<SynergyDef> Synergies = new List<SynergyDef>();
 
-        public const int StartGold = 4;
-        public const int BaseIncome = 2;
-        public const int CardsPerTurn = 2;
+        /// <summary>
+        /// 시작 골드. 턴마다 자동으로 들어오는 기본 수입은 없다 — 골드는 적 처치 · 퀘스트 · 거래 · 상자 등
+        /// 맵 오브젝트로만 얻는다. (예전 시작 4 + 첫 턴 수입 8을 시작 골드로 합침)
+        /// </summary>
+        public const int StartGold = 12;
+        public const int KillGoldMin = 1;           // 몬스터 처치 시 최소 골드
+        public const float KillGoldFar = 2f;        // 본진에서 먼 곳의 몬스터일수록 추가 골드 (최대)
+        /// <summary>시작 손패 장수. 이후 카드는 자동으로 들어오지 않고 처치 · 퀘스트 · 거래 · 상자로만 얻는다.</summary>
+        public const int StartHandSize = 5;
+        /// <summary>뽑는 카드 중 유닛 카드의 비율 (최소). 시작 손패도 이 비율 이상을 유닛으로 채운다.</summary>
+        public const float UnitCardShare = 0.6f;
         public const int MaxBonusCardsPerTurn = 2;
         public const int MaxHand = 8;
         public const int TreasureGold = 5;
@@ -30,13 +39,148 @@ namespace DungeonDice
         public const int MpRegen = 1;             // 매 턴 MP 자연 회복
         // 방어/휴식/매복 수치와 주사위는 유닛마다 다르다 → 아래 TuneUnits()
 
-        public const int WallBreakAp = 2;         // 벽 1칸을 부수는 AP 비용
-        public const int BossWakeKills = 10;      // 이만큼 적을 처치하면 보스가 깨어나 본진으로 진군
-        public const int BossWakeTurn = 15;       // 이 턴이 되면 보스가 깨어남
+        public const int WallBreakAp = 1;         // 벽 1칸을 부수는 AP 비용 (보스는 일직선으로 벽을 부수며 온다)
+        // 보스 각성 게이지 = 처치 수 / BossWakeKills + 지난 턴 / BossWakeTurn. 가득 차면(1) 보스가 깨어난다
+        public const int BossWakeKills = 14;
+        public const int BossWakeTurn = 18;
+        /// <summary>[타임 어택 전용] 보스 각성 게이지의 시간 몫: 이 분(실제 시간)이 지나면 시간만으로도 가득 찬다.</summary>
+        public const float BossWakeMinutes = 16f;
+
+        // 판 설계 목표: 한 판을 약 30분 안에 깰 수 있는 분량 (맵 크기·웨이브·보스 각성 턴을 여기에 맞춤).
+        // 실제 시간 제한은 기본으로 없다. 타임 어택(RunConfig.TimeAttack)에서만 경고 → 상한에 닿으면 던전이 무너져 자동 귀환 (자원 50%)
+        public const float TargetRunMinutes = 30f;
+        public const float RunWarnMinutes = 25f, RunLimitMinutes = 30f;
+
+        // 판 구성: 단층 / 다층 (Docs/MultiFloor.md)
+        public const float MultiFloorChance = 0.5f;
+        public const int VoidFallPct = 10;         // 뚫린 층으로 떨어지면 최대 체력의 10% 피해
+        public const int StairsAp = 1;             // 계단 오르내리기 / 순간이동 문양 / 뛰어내리기 AP
+
+        // 던전 기믹
+        public const int VentDamage = 3;           // 화염 분사구 분출 피해 (+ 화상 1 x 2턴)
+        public const int FountainHeal = 6;         // 회복의 샘
+        public const int FountainCooldown = 6;     // 샘이 다시 차오르는 턴
+
+        // 시너지: 이 거리(체비셰프) 이내로 모여 있는 유닛끼리만 시너지가 이어진다
+        public const int SynergyRadius = 3;
+
+        // 대치: 이 턴 수 동안 적과 싸우지 않으면 강력한 추적자가 나타나 제단으로 향한다
+        public const int StalemateTurns = 20;
+        public const int StalemateWarn = 15;
+
+        // 몬스터 둥지
+        public const int SpawnerRadius = 7;       // 아군이 이 거리 안에 들어와야 작동
+        public const int SpawnerInterval = 2;     // 몇 턴마다 한 마리
+        public const int SpawnerMaxChildren = 3;  // 동시에 살아 있을 수 있는 새끼 수
+        // 벽/빈 방에서 튀어나오는 적
+        public const float WallBurstChance = 0.12f;   // 적 턴마다 아군 근처 벽에서 적이 튀어나올 확률 (3턴부터, 안 나올수록 조금씩 오름)
+        public const float WallBurstRamp = 0.04f;     // 기습이 없던 적 턴마다 확률 증가
+        public const int WallBurstLocalCap = 6;       // 아군 주변(12칸) 적이 이 수 이상이면 기습하지 않음 (맵 전체 수와 무관)
+        public const float RoomAmbushChance = 0.22f;  // 처음 들어간 빈 방에서 적이 튀어나올 확률
+        public const int MaxEnemiesOnMap = 32;
+
+        // 몬스터 웨이브: FirstWaveTurn 턴에 첫 웨이브, 이후 WaveInterval 턴마다. WaveWarnTurns 턴 전에 경로와 실루엣을 보여 줌
+        public const int FirstWaveTurn = 8;
+        public const int WaveInterval = 8;
+        public const int WaveWarnTurns = 3;
+        public const int WaveBaseSize = 3, WaveGrowth = 1, WaveMaxSize = 10;
+        // 웨이브 출발 거리 (본진까지 걸음 수 / 가장 먼 칸): 첫 웨이브는 가까이, 회차가 오를수록 멀리서 (WaveFarAt 회차에 최대)
+        public const float WaveNearFrac = 0.22f, WaveFarFrac = 0.85f;
+        public const int WaveFarAt = 5;
+        public const int WaveMinSteps = 7;           // 가장 가까워도 본진에서 이만큼은 떨어진 곳
+        public const int WaveEngageRange = 3;         // 웨이브 무리는 이 거리 안에 적대 유닛이 오거나 공격받기 전까지 한 덩어리로 행군
+        /// <summary>다층: 다른 층에 나타나는 상인은 그 층 입구(아군 층과 이어진 계단)에서 이 걸음 안의 방에.</summary>
+        public const int MerchantEntranceDist = 14;
+
+        // 포위 한계: 수치/방 구성은 유닛 4명 ↔ 몬스터 1마리 기준. 한 대상을 한 턴에 GangUpLimit명을 넘게 공격하면 그다음부터 피해 GangUpDamagePct%
+        public const int GangUpLimit = 4;
+        public const int GangUpDamagePct = 50;
+        // 순찰: 처음 놓인 일반 몬스터 중 PatrolChance 비율이 지금 자리 ↔ PatrolMinDist~PatrolMaxDist 걸음 떨어진 곳을 오간다 (턴당 PatrolSteps칸)
+        public const float PatrolChance = 0.25f;
+        public const int PatrolMinDist = 6, PatrolMaxDist = 12, PatrolSteps = 2;
+
+        // 다운잼 (유지비 재화): 유닛/건물은 매 턴 시작에 유지비를 먹는다. 못 먹으면 굶주림 1단계(능력치 -10%)씩, 10단계면 소멸.
+        // 다시 먹기 시작해도 회복은 느리다 (StarveRecoverTurns 턴 연속으로 먹어야 1단계 회복)
+        /// <summary>몬스터 웨이브 출발지와 떠돌이 상인은 본진에서 본 방향이 이 각도 이상 벌어지게 (같은 선상 금지).</summary>
+        public const float SpawnApartAngle = 70f;
+
+        /// <summary>
+        /// 도적단 출현 거리 = (상인 ↔ 가장 가까운 아군 거리) × 이 배율. 곧장 상인에게 달려가면 도적보다 먼저 닿는다.
+        /// 난이도가 오르면 배율이 낮아져 도적이 더 가까이에서 나타난다.
+        /// </summary>
+        public static float BanditDistMult(bool hard) => hard ? 0.8f : 1f;
+
+        /// <summary>암흑 상인의 거래 (대가 → 얻는 것). 상인마다 3가지가 무작위로 놓이고, 각각 한 번만.</summary>
+        public static readonly string[] DarkPacts = { "blood", "iron", "frenzy", "soul", "shadow", "gold", "vigor" };
+        public const int StartGems = 18;
+        // 개발자 창(F1 → 생성)에서 조절하는 값은 Data/GenTuning.cs
+        public static int MinePayouts => GenTuning.MinePayouts;             // 금광: 골드를 이만큼 내면 고갈되어 무너짐 (기본 5)
+        public static int AmbushStunBonus => GenTuning.AmbushStunBonus;     // 매복 기습: 공격의 기절 확률 +%p (기본 35)
+        public static int AmbushDebuffTurns => GenTuning.AmbushDebuffTurns; // 매복 기습: 기절 · 중독 등 상태 이상 +턴 (기본 1)
+        public const int GemIncome = 2;            // 본진 다운잼 샘: 매 턴 +2 (초반 버티기)
+        public const int StarveGrace = 5;          // 못 먹어도 5턴까지는 배고픔만 (굶주림은 6턴째부터)
+        public const int StarveMax = 10;
+        public const int StarveRecoverTurns = 3;
+        public const int GemPickup = 3;            // 다운잼 결정 채취
+        public const int GemShardPickup = 1;       // 다운잼 조각 (무더기로 흩어져 있음)
+        public static int GemPiles(int area) => Mathf.Clamp(area / 900, 4, 10);
+        public const int QuestGems = 6;            // 퀘스트 보상
+        public const int MerchantGemCount = 4, MerchantGemPrice = 3;   // 상인: 다운잼 4개 = 3골드
+        public static int GemVeins(int area) => Mathf.Clamp(area / 650, 5, 14);
+
+        // 몬스터 구성 비율 (%): 일반 54 · 일반+등급 20 · 룸 보스 15 · 에어리어 보스 10 · 황금 고블린 1
+        public const float MonsterNormal = 54f, MonsterGraded = 20f, MonsterRoomBoss = 15f, MonsterAreaBoss = 10f, MonsterGoblin = 1f;
+        public static readonly string[] RoomBosses = { "ghoul_matron", "bone_knight", "plague_lord" };
+        public static readonly string[] AreaBosses = { "wraith_lord", "orc_warlord", "shadow_assassin" };
+        public const int AreaBossSense = 9;        // 에어리어 보스 감지 거리 (일반 몬스터 5)
+        public const int GoblinLifeTurns = 8;      // 황금 고블린은 이 턴이 지나면 사라진다
+
+        // 떠돌이 상인 습격 이벤트가 일어나는 턴 범위
+        public const int MerchantEventMin = 5, MerchantEventMax = 15;
+
+        // 함정 해제
+        public const int DisarmAp = 2;
+        public const int DisarmGoldMin = 1, DisarmGoldMax = 3;
+        public const float DisarmCardChance = 0.25f;
+
+        // NPC / 퀘스트
+        public const int MerchantMarkup = 1;      // 상인 카드 가격 = 카드 비용 + 이 값
+        public const int MerchantPotion = 3;      // 체력 회복 물약
+        public const int MerchantReroll = 1;
+        public const int BanditToll = 5;          // 도적 통행료
+        public const int BountyReward = 8;        // 현상수배 처치 보상
+        public const int EscortReward = 10;       // 마차 호위 성공 보상
+        public const int WagonSteps = 3;          // 마차가 한 턴에 움직이는 칸 수
+        public const int WagonEscortRange = 4;    // 이 거리 안에 아군이 있어야 마차가 움직임
         public const int BossEngageRange = 3;     // 깨어난 보스는 이 거리 안의 유닛과 먼저 싸운다
+
+        // 망가진 건물 (체력 0이 되면 바로 사라지지 않고 '망가짐' 상태의 방해물이 된다)
+        public const int DemolishCost = 1;        // 완전 파괴 (철거)
+        public static int RebuildCost(UnitDef d) => Mathf.Max(3, BuildingCardCost(d) + 2);   // 재건 (비쌈)
+        public static int BrokenHp(UnitDef d) => Mathf.Max(3, d.MaxHp / 2);                  // 망가진 뒤 남는 내구도
+
+        // 전투 판정
+        public const int MinHitChance = 10;       // 명중 - 회피가 아무리 낮아도 이 확률로는 맞는다
+        public const int StunOnHitTurns = 1;
+
+        // 방해물 (맵 생성)
+        public static int ObstacleCount(int area) => Mathf.Clamp(area / 160, 10, 60);
 
         // 시야 (칸)
         public const int SightUnit = 6, SightFlying = 7, SightBuilding = 3, SightPortal = 7;
+
+        // 유닛 행동
+        public const int MovesPerTurn = 1;
+        // 낮과 밤
+        public const int DayLength = 5, NightLength = 3;
+        public const int DayNightCycle = DayLength + NightLength;
+        public const int NightSightPenalty = 2;   // 밤: 아군 시야 감소
+        public const int NightEnemyAtk = 1;       // 밤: 적 공격력 증가
+        public const float NightBountyMult = 1.5f;
+        // 본진에서 먼 몬스터: 강해지는 비율 > 보상이 늘어나는 비율
+        public const float DistHpScale = 1.0f;    // 가장 먼 곳: 체력 +100%
+        public const float DistAtkScale = 0.6f;   // 가장 먼 곳: 공격력 +60%
+        public const float DistRewardScale = 0.5f; // 가장 먼 곳: 처치 골드 +50%        // 한 턴에 이동은 한 번만 (이동 후 남은 AP는 공격/스킬에)
 
         /// <summary>저주 상자 시련 종류 (이름, 설명).</summary>
         public static readonly string[,] Trials =
@@ -125,6 +269,20 @@ namespace DungeonDice
                 ApCost = 3, MpCost = 2, Range = 2, Anim = AnimKind.Special,
                 Effects = new[] { EffectDef.Dmg(), EffectDef.Push(2) }, Projectile = true, ProjectileColor = new Color(0.7f, 1f, 0.9f), ImpactVfx = "vfx_dust" });
 
+            A(new AbilityDef { Id = "hook", Name = "갈고리 사슬", Desc = "3칸 이내 적에게 공격력-1 피해 + 2칸 끌어당김",
+                ApCost = 3, Range = 3, Anim = AnimKind.Special,
+                Effects = new[] { EffectDef.Dmg(-1), EffectDef.Pull(2) }, Projectile = true, ProjectileColor = new Color(0.75f, 0.75f, 0.8f) });
+            A(new AbilityDef { Id = "set_trap", Name = "덫 설치", Desc = "2칸 이내 빈 칸에 가시 덫 설치 (적만 발동, 적은 덫을 모름)",
+                ApCost = 2, Range = 2, Target = TargetKind.EmptyTile, Anim = AnimKind.Cast,
+                Effects = new[] { new EffectDef { Kind = EffectKind.PlaceTrap, Amount = 0 } }, ImpactVfx = "vfx_dust" });
+            A(new AbilityDef { Id = "vanish", Name = "은신", Desc = "3턴 동안 은신: 적에게 보이지 않고 아군 사이를 빠져나감. 스킬·이동 AP +1. 공격하거나 맞으면 풀림",
+                ApCost = 1, Target = TargetKind.Self, Anim = AnimKind.Cast, Effects = new[] { EffectDef.Stealth(3) }, ImpactVfx = "vfx_curse", ImpactScale = 0.5f });
+            A(new AbilityDef { Id = "soul_pull", Name = "영혼 끌기", Desc = "3칸 이내 적에게 1 피해 + 2칸 끌어당김",
+                ApCost = 3, Range = 3, Anim = AnimKind.Special,
+                Effects = new[] { EffectDef.Dmg(1, false), EffectDef.Pull(2) }, Projectile = true, ProjectileColor = Curse, ImpactVfx = "vfx_curse" });
+            A(new AbilityDef { Id = "abyss_smash", Name = "심연의 일격", Desc = "인접한 대상에게 공격력만큼 피해", ApCost = 2, Range = 1,
+                Effects = new[] { EffectDef.Dmg() }, ImpactVfx = "vfx_curse" });
+
             // 건물 자동 행동
             A(new AbilityDef { Id = "tower_shot", Name = "감시탑 사격", Desc = "3칸 이내 적에게 2 피해", ApCost = 0, Range = 3,
                 Effects = new[] { EffectDef.Dmg(2, false) }, Projectile = true, ProjectileColor = Arrow });
@@ -152,6 +310,10 @@ namespace DungeonDice
             A(new AbilityDef { Id = "card_meteor", Name = "메테오", Desc = "3x3 범위의 적에게 6 피해 + 1턴 기절",
                 Target = TargetKind.Tile, Area = AreaKind.Square, AreaSize = 1,
                 Effects = new[] { EffectDef.Dmg(6, false), EffectDef.Stun(1) }, ImpactVfx = "vfx_big_explosion", ImpactScale = 0.8f });
+            A(new AbilityDef { Id = "card_stealth", Name = "그림자 망토", Desc = "아군 유닛 1명 3턴 은신 (적에게 보이지 않음, 스킬·이동 AP +1, 공격하면 풀림)",
+                Target = TargetKind.AllyUnit, Effects = new[] { EffectDef.Stealth(3) }, ImpactVfx = "vfx_curse", ImpactScale = 0.6f });
+            A(new AbilityDef { Id = "card_gems", Name = "다운잼 주머니", Desc = "다운잼 +5. 대상이 굶주리고 있으면 배고픔을 없애고 굶주림 1단계 회복",
+                Target = TargetKind.Ally, Effects = new[] { new EffectDef { Kind = EffectKind.Gems, Amount = 5, Affects = Affects.Allies } }, ImpactVfx = "vfx_buff", ImpactScale = 0.6f });
             A(new AbilityDef { Id = "card_timewarp", Name = "시간 왜곡", Desc = "모든 아군 유닛의 AP +2",
                 Target = TargetKind.None, Area = AreaKind.AllAllies,
                 Effects = new[] { EffectDef.Ap(2) }, ImpactVfx = "vfx_arcane" });
@@ -172,8 +334,11 @@ namespace DungeonDice
             U(new UnitDef { Id = "mage", Name = "마법사", Desc = "강력한 범위 마법, 허약함", MaxHp = 6, MaxMp = 6, Atk = 3,
                 Abilities = new[] { "magic_bolt", "fireball" }, Model = "m_mage", AnimSet = "a_mage",
                 FallbackColor = new Color(0.45f, 0.3f, 0.85f) });
+            U(new UnitDef { Id = "porter", Name = "던전 짐꾼", Desc = "약하지만 소모품을 4개까지 든다. 옆 아군에게 아이템을 건넨다", MaxHp = 6, Atk = 1,
+                Abilities = new[] { "stab" }, Model = "m_warrior", AnimSet = "a_greatsword",
+                Tint = new Color(0.75f, 0.6f, 0.4f), Height = 0.9f, FallbackColor = new Color(0.55f, 0.42f, 0.28f) });
             U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능", MaxHp = 8, Atk = 2,
-                Abilities = new[] { "stab", "poison_blade" }, Model = "m_warrior", AnimSet = "a_greatsword",
+                Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_warrior", AnimSet = "a_greatsword",
                 Tint = new Color(0.55f, 0.45f, 0.7f), Height = 1.0f, FallbackColor = new Color(0.22f, 0.22f, 0.28f) });
             U(new UnitDef { Id = "cleric", Name = "성직자", Desc = "치유와 축복", MaxHp = 8, MaxMp = 6, Atk = 1,
                 Abilities = new[] { "staff", "heal", "bless" }, Model = "m_priest", AnimSet = "a_priest",
@@ -207,7 +372,7 @@ namespace DungeonDice
             U(new UnitDef { Id = "bat", Name = "흡혈 박쥐", Desc = "공중 유닛", MaxHp = 4, Atk = 1, Abilities = new[] { "bite", "drain" },
                 Procedural = "bat", Flying = true, Height = 0.5f, FallbackShape = PrimitiveType.Sphere,
                 FallbackColor = new Color(0.3f, 0.15f, 0.3f) });
-            U(new UnitDef { Id = "wraith", Name = "망령", Desc = "공중 유닛", MaxHp = 7, Atk = 2, Abilities = new[] { "curse_bolt" },
+            U(new UnitDef { Id = "wraith", Name = "망령", Desc = "공중 유닛. 영혼을 끌어당긴다", MaxHp = 7, Atk = 2, Abilities = new[] { "curse_bolt", "soul_pull" },
                 Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(0.55f, 0.75f, 1f), Flying = true, Height = 0.95f,
                 FallbackColor = new Color(0.6f, 0.7f, 0.95f) });
             U(new UnitDef { Id = "orc", Name = "오크 족장", Desc = "보스. 소환 제단으로 돌진하며 가로막는 벽을 부순다",
@@ -215,40 +380,122 @@ namespace DungeonDice
                 Model = "m_orc", AnimSet = "a_zombie", Tint = new Color(0.55f, 0.85f, 0.45f), Height = 1.75f, Footprint = 1.0f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.35f, 0.55f, 0.25f) });
 
+            // 룸 보스: 자기 방을 지키다가 방에 들어오거나 공격받으면 깨어난다
+            U(new UnitDef { Id = "ghoul_matron", Name = "구울 여왕", Desc = "룸 보스. 방을 지키며 구울을 낳는다", MaxHp = 18, MaxMp = 6, Atk = 3,
+                Abilities = new[] { "bite", "drain", "summon_ghoul" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
+                Model = "m_ghoul", AnimSet = "a_zombie", Tint = new Color(0.75f, 0.5f, 0.95f), Height = 1.45f, Footprint = 0.95f,
+                FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.5f, 0.3f, 0.6f) });
+            U(new UnitDef { Id = "bone_knight", Name = "해골 기사", Desc = "룸 보스. 방패로 기절시키는 단단한 기사", MaxHp = 20, Atk = 3,
+                Abilities = new[] { "slash", "shield_bash" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
+                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(1f, 0.85f, 0.5f), Height = 1.55f, Footprint = 0.95f,
+                FallbackColor = new Color(0.9f, 0.85f, 0.6f) });
+            U(new UnitDef { Id = "plague_lord", Name = "역병 군주", Desc = "룸 보스. 독을 퍼뜨린다", MaxHp = 22, Atk = 3,
+                Abilities = new[] { "bite", "infect" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
+                Model = "m_zombie", AnimSet = "a_zombie", Tint = new Color(0.55f, 1f, 0.45f), Height = 1.6f, Footprint = 0.95f,
+                FallbackColor = new Color(0.4f, 0.6f, 0.25f) });
+            // 에어리어 보스: 넓게 감지하고 주변 몬스터의 공격력을 올린다
+            U(new UnitDef { Id = "wraith_lord", Name = "망령 군주", Desc = "에어리어 보스. 공중 유닛. 3칸 안의 몬스터 공격력 +1", MaxHp = 22, Atk = 3,
+                Abilities = new[] { "curse_bolt", "soul_pull" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, Flying = true, GemDrop = 8, BountyGold = 6,
+                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(0.45f, 0.6f, 1f), Height = 1.4f, Footprint = 0.95f,
+                FallbackColor = new Color(0.4f, 0.5f, 0.95f) });
+            U(new UnitDef { Id = "orc_warlord", Name = "오크 전쟁군주", Desc = "에어리어 보스. 3칸 안의 몬스터 공격력 +1", MaxHp = 28, Atk = 4,
+                Abilities = new[] { "orc_smash", "whirlwind" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, GemDrop = 8, BountyGold = 6,
+                Model = "m_orc", AnimSet = "a_zombie", Tint = new Color(1f, 0.55f, 0.45f), Height = 1.6f, Footprint = 1.0f,
+                FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.6f, 0.3f, 0.2f) });
+            U(new UnitDef { Id = "shadow_assassin", Name = "그림자 암살자", Desc = "에어리어 보스. 은신해서 다가온다 (바로 옆에서만 보임). 3칸 안의 몬스터 공격력 +1", MaxHp = 16, Atk = 4,
+                Abilities = new[] { "stab", "poison_blade", "vanish" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, GemDrop = 8, BountyGold = 6,
+                Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.35f, 0.3f, 0.45f), Height = 1.2f,
+                FallbackColor = new Color(0.2f, 0.2f, 0.3f) });
+            // 이로운 특수 몬스터
+            U(new UnitDef { Id = "gold_goblin", Name = "황금 고블린", Desc = "싸우지 않고 도망친다. 잡으면 골드와 다운잼을 잔뜩 준다. 몇 턴 뒤 사라짐", MaxHp = 10, Atk = 0,
+                Abilities = new string[0], Fleer = true, GemDrop = 12, BountyGold = 15,
+                Model = "m_ghoul", AnimSet = "a_zombie", Tint = new Color(1f, 0.85f, 0.25f), Height = 0.85f,
+                FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(1f, 0.8f, 0.2f) });
+
             // 건물
             U(new UnitDef { Id = "portal", Name = "소환 제단 (본진)", Desc = "파괴되면 패배. 주변에 유닛을 소환할 수 있다",
                 MaxHp = 20, IsBuilding = true, IsPortal = true, Model = "m_altar", Height = 1.1f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.3f, 0.45f, 0.9f) });
-            U(new UnitDef { Id = "mine", Name = "금광", Desc = "매 턴 골드 +2", MaxHp = 8, IsBuilding = true, Income = 2,
+            U(new UnitDef { Id = "mine", Name = "금광", Desc = "매 턴 골드 +2, 5번 내면 고갈되어 무너짐. 맵에 하나만 (사라지기 전까지 카드가 다시 나오지 않음)", MaxHp = 8, IsBuilding = true, Income = 2, UniqueBuilding = true,
                 Model = "m_wagon", Height = 0.8f, Footprint = 0.95f, FallbackShape = PrimitiveType.Cube,
                 FallbackColor = new Color(0.85f, 0.7f, 0.2f) });
-            U(new UnitDef { Id = "forge", Name = "대장간", Desc = "모든 아군 유닛 공격력 +1", MaxHp = 10, IsBuilding = true, AtkAura = 1,
+            U(new UnitDef { Id = "forge", Name = "대장간", Desc = "6칸 이내 아군 유닛 공격력 +1", MaxHp = 10, IsBuilding = true, AtkAura = 1, AuraRange = 6,
                 Model = "kit:Braiser", Vfx = "vfx_fire_small", Height = 0.9f, Footprint = 0.8f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.6f, 0.3f, 0.15f) });
-            U(new UnitDef { Id = "sanctuary", Name = "성소", Desc = "매 턴 2칸 내 아군 체력 2 회복", MaxHp = 8, IsBuilding = true,
-                HealAura = 2, HealAuraRange = 2, Model = "m_angel", Height = 1.3f, Footprint = 0.85f,
+            U(new UnitDef { Id = "sanctuary", Name = "성소", Desc = "매 턴 4칸 내 아군 체력 2 회복", MaxHp = 8, IsBuilding = true,
+                HealAura = 2, HealAuraRange = 4, Model = "m_angel", Height = 1.3f, Footprint = 0.85f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.9f, 0.95f, 1f) });
             U(new UnitDef { Id = "tower", Name = "감시탑", Desc = "매 턴 3칸 내 적에게 2 피해", MaxHp = 10, IsBuilding = true,
                 AutoAbility = "tower_shot", Model = "kit:Pillar", Height = 1.5f, Footprint = 0.7f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.5f, 0.45f, 0.4f) });
-            U(new UnitDef { Id = "arcane", Name = "마법탑", Desc = "유니크 스킬 카드(메테오, 시간 왜곡) 등장", MaxHp = 8,
-                IsBuilding = true, UnlockTag = "arcane", Model = "m_heart", Vfx = "vfx_arcane_idle", Height = 1.2f, Footprint = 0.8f,
+            U(new UnitDef { Id = "arcane", Name = "마법탑", Desc = "유니크 스킬 카드(메테오, 시간 왜곡) 등장. 맵에 하나만", MaxHp = 8,
+                IsBuilding = true, UniqueBuilding = true, UnlockTag = "arcane", Model = "m_heart", Vfx = "vfx_arcane_idle", Height = 1.2f, Footprint = 0.8f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.5f, 0.4f, 1f) });
-            U(new UnitDef { Id = "outpost", Name = "전초 기지", Desc = "주변 1칸에 유닛 소환 가능. 아군 유닛 옆이면 어디든 건설", MaxHp = 10,
-                IsBuilding = true, SummonRadius = 1, BuildNearUnits = true, Model = "m_altar", Tint = new Color(0.55f, 0.85f, 0.75f),
+            U(new UnitDef { Id = "outpost", Name = "전초 기지", Desc = "주변 1칸에 유닛 소환 가능. 몬스터가 없는 빈 방(아군이 있는 방) 안에만 건설", MaxHp = 10,
+                IsBuilding = true, SummonRadius = 1, NeedsEmptyRoom = true, Model = "m_altar", Tint = new Color(0.55f, 0.85f, 0.75f),
                 Height = 0.8f, Footprint = 0.75f, FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.3f, 0.7f, 0.6f) });
-            U(new UnitDef { Id = "hall", Name = "영웅의 전당", Desc = "유니크 유닛 카드(성기사, 강령술사) 등장", MaxHp = 12,
-                IsBuilding = true, UnlockTag = "hall", Model = "m_statue", Height = 1.4f, Footprint = 0.85f,
+            U(new UnitDef { Id = "hall", Name = "영웅의 전당", Desc = "유니크 유닛 카드(성기사, 강령술사) 등장. 맵에 하나만", MaxHp = 12,
+                IsBuilding = true, UniqueBuilding = true, UnlockTag = "hall", Model = "m_statue", Height = 1.4f, Footprint = 0.85f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.9f, 0.8f, 0.5f) });
+
+            // 방해물 (중립): 길을 막고, 공격해서 부술 수 있다
+            U(new UnitDef { Id = "barricade", Name = "임시 벽", Desc = "높은 나무 바리케이드. 길과 원거리 공격을 막는다. 공격해서 부술 수 있음 (아군 유닛 옆에도 설치 가능)", MaxHp = 7,
+                IsBuilding = true, IsObstacle = true, BuildNearUnits = true, Procedural = "barricade", Height = 0.9f, Footprint = 0.9f,
+                FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.45f, 0.3f, 0.17f) });
+            U(new UnitDef { Id = "crate", Name = "임시 상자", Desc = "낮은 나무 상자. 길을 막지만 궁수/마법사는 넘어서 쏠 수 있음. 부수면 골드가 나올 수 있음", MaxHp = 4,
+                IsBuilding = true, IsObstacle = true, LowObstacle = true, DropGoldMax = 2, Model = "m_box", Height = 0.6f, Footprint = 0.7f,
+                FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.55f, 0.38f, 0.2f) });
+
+            // 특수 적
+            U(new UnitDef { Id = "nest", Name = "몬스터 둥지", Desc = "아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 본진에서 멀수록 강한 몬스터와 큰 보상",
+                MaxHp = 14, IsBuilding = true, IsSpawner = true, Procedural = "nest", Height = 0.9f, Footprint = 0.9f,
+                FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.45f, 0.15f, 0.4f) });
+            U(new UnitDef { Id = "stalker", Name = "심연의 추적자", Desc = "오래 싸우지 않으면 나타나 제단으로 돌진한다. 처치해도 보상 없음",
+                MaxHp = 40, Atk = 5, Abilities = new[] { "abyss_smash" }, ChargesPortal = true, NoReward = true, Unstoppable = true,
+                Model = "m_orc", AnimSet = "a_zombie", Tint = new Color(0.45f, 0.3f, 0.75f), Height = 1.9f, Footprint = 1.0f,
+                FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.3f, 0.15f, 0.45f) });
+            U(new UnitDef { Id = "bandit_boss", Name = "도적 두목", Desc = "적대 NPC. 공격이 맞으면 골드를 빼앗는다. 옆에서 말을 걸면 통행료로 보낼 수 있다",
+                MaxHp = 12, Atk = 3, Abilities = new[] { "slash", "poison_blade" }, Npc = NpcKind.Bandit, StealGold = 2, BountyGold = 4,
+                Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.75f, 0.4f, 0.35f), Height = 1.15f,
+                FallbackColor = new Color(0.5f, 0.2f, 0.15f) });
+            U(new UnitDef { Id = "bandit", Name = "도적", Desc = "적대 NPC. 공격이 맞으면 골드를 빼앗는다", MaxHp = 7, Atk = 2,
+                Abilities = new[] { "stab", "shoot" }, Npc = NpcKind.Bandit, StealGold = 1, BountyGold = 1,
+                Model = "m_archer", AnimSet = "a_archer", Tint = new Color(0.65f, 0.45f, 0.4f), Height = 1.0f,
+                FallbackColor = new Color(0.45f, 0.25f, 0.2f) });
+
+            // 우호 NPC (중립): 아군 유닛을 옆에 두고 클릭하면 대화
+            U(new UnitDef { Id = "merchant", Name = "떠돌이 상인", Desc = "카드와 물약을 판다", MaxHp = 10, Npc = NpcKind.Merchant,
+                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(1f, 0.82f, 0.45f), FallbackColor = new Color(0.9f, 0.7f, 0.3f) });
+            U(new UnitDef { Id = "dark_merchant", Name = "암흑 상인", Desc = "대가를 받고 유닛의 능력을 키워 준다 (체력·공격 등을 깎는 거래)", MaxHp = 10, Npc = NpcKind.DarkMerchant,
+                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(0.45f, 0.28f, 0.62f), FallbackColor = new Color(0.35f, 0.2f, 0.5f) });
+            U(new UnitDef { Id = "questgiver", Name = "의뢰인", Desc = "퀘스트(마차 호위, 현상수배)를 준다", MaxHp = 10, Npc = NpcKind.QuestGiver,
+                Model = "m_paladin", AnimSet = "a_swordshield", Tint = new Color(0.75f, 0.8f, 1f), FallbackColor = new Color(0.6f, 0.65f, 0.9f) });
+            U(new UnitDef { Id = "ronin", Name = "떠돌이 검객", Desc = "말을 걸면 동료가 된다", MaxHp = 10, Atk = 3, Npc = NpcKind.Recruit,
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.7f, 0.9f, 0.75f),
+                FallbackColor = new Color(0.4f, 0.7f, 0.5f) });
+            U(new UnitDef { Id = "pilgrim", Name = "순례자", Desc = "말을 걸면 주변 아군을 치유한다 (3턴마다)", MaxHp = 8, Npc = NpcKind.Pilgrim,
+                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(0.85f, 1f, 0.85f), FallbackColor = new Color(0.8f, 0.95f, 0.8f) });
+            U(new UnitDef { Id = "blessing_stone", Name = "축복의 비석", Desc = "캠프 기도소의 선물. 옆에서 말을 걸면 주변 아군에게 축복 (4턴마다)",
+                MaxHp = 12, IsBuilding = true, Npc = NpcKind.Shrine, Model = "m_angel", Tint = new Color(0.65f, 0.85f, 1f), Height = 1.1f, Footprint = 0.7f,
+                FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.6f, 0.8f, 1f) });
+            U(new UnitDef { Id = "wagon", Name = "상인 마차", Desc = "호위 퀘스트: 아군이 4칸 안에 있으면 목적지로 3칸씩 움직인다. 부서지면 실패",
+                MaxHp = 14, IsWagon = true, Unstoppable = true, Model = "m_wagon", Height = 0.8f, Footprint = 0.95f,
+                FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.6f, 0.45f, 0.25f) });
 
             // ── 카드 ───────────────────────────────────────────
             TuneUnits();
+            TuneCombat();
+            // 다층 던전: 큰 범위 스킬은 위아래 층에도 절반 효과
+            foreach (var id in new[] { "card_meteor", "card_fireball", "card_poison", "holy_burst", "abyss_smash", "fireball" })
+                if (Abilities.TryGetValue(id, out var vab)) vab.VerticalRange = 1;
+            BuildSynergies();
             C("c_warrior", CardType.Unit, 3, "warrior");
             C("c_berserker", CardType.Unit, 3, "berserker", null, 0.8f);
             C("c_knight", CardType.Unit, 4, "knight");
             C("c_archer", CardType.Unit, 3, "archer");
             C("c_mage", CardType.Unit, 4, "mage");
             C("c_rogue", CardType.Unit, 2, "rogue");
+            C("c_porter", CardType.Unit, 2, "porter");
             C("c_cleric", CardType.Unit, 3, "cleric");
             C("c_wisp", CardType.Unit, 3, "wisp", null, 0.8f);
             C("c_paladin", CardType.Unit, 6, "paladin", "hall", 0.6f);
@@ -261,6 +508,7 @@ namespace DungeonDice
             C("c_tower", CardType.Building, 3, "tower", null, 0.7f);
             C("c_arcane", CardType.Building, 4, "arcane", null, 0.5f);
             C("c_hall", CardType.Building, 5, "hall", null, 0.5f);
+            C("c_barricade", CardType.Building, 1, "barricade", null, 0.7f);
 
             C("c_fireball", CardType.Skill, 3, "card_fireball");
             C("c_lightning", CardType.Skill, 2, "card_lightning");
@@ -272,6 +520,19 @@ namespace DungeonDice
             C("c_raise", CardType.Skill, 3, "card_raise", null, 0.7f);
             C("c_meteor", CardType.Skill, 5, "card_meteor", "arcane", 0.6f);
             C("c_timewarp", CardType.Skill, 4, "card_timewarp", "arcane", 0.6f);
+            C("c_stealth", CardType.Skill, 2, "card_stealth", null, 0.6f);
+            C("c_gems", CardType.Skill, 2, "card_gems", null, 0.7f);   // 어려움 난이도에서만 나온다
+
+            // 유지비 (다운잼/턴): 유닛 = (비용-1)/2 (최소 1), 건물 = 비용/3. 등급은 희귀부터 추가. 카드가 없는 아군(해골 병사, 검객)은 1
+            foreach (var u in Units.Values)
+            {
+                if (u.Upkeep >= 0) continue;
+                int cost = -1;
+                foreach (var c in Cards.Values) if (c.Type != CardType.Skill && c.Ref == u.Id) { cost = c.Cost; break; }
+                u.Upkeep = u.IsPortal || u.IsObstacle || u.IsWagon || u.Npc != NpcKind.None ? 0
+                    : cost < 0 ? (u.IsBuilding ? 0 : 1)
+                    : u.IsBuilding ? cost / 3 : Mathf.Max(1, (cost - 1) / 2);
+            }
         }
 
         static void A(AbilityDef a) => Abilities[a.Id] = a;
@@ -303,6 +564,154 @@ namespace DungeonDice
             T("bat",          3, 2, 0,      10, 0,   2, 0,   1);
             T("wraith",       2, 4, 0,      30, 0,   1, 2,   2);
             T("orc",          2, 4, 0,      0,  0,   0, 0,   0);
+            T("stalker",      2, 4, 0,      0,  0,   0, 0,   0);
+            T("bandit_boss",  2, 4, 0,      30, 1,   2, 0,   2);
+            T("bandit",       2, 4, 0,      20, 0,   2, 0,   2);
+            T("ronin",        2, 4, 0,      40, 1,   2, 0,   0);
+            T("blessing_stone", 2, 4, 0,    0,  0,   0, 0,   0);
+            T("ghoul_matron", 2, 4, 0,      30, 0,   2, 3,   0);
+            T("bone_knight",  2, 4, 0,      60, 2,   2, 0,   0);
+            T("plague_lord",  1, 8, 0,      30, 0,   2, 0,   0);
+            T("wraith_lord",  2, 4, 0,      30, 0,   1, 2,   2);
+            T("orc_warlord",  2, 4, 0,      40, 1,   2, 0,   0);
+            T("shadow_assassin", 3, 3, 0,   20, 0,   1, 0,   3);
+            T("gold_goblin",  3, 3, 0,      0,  0,   0, 0,   0);
+
+            // 함정 해제 성공률 (%): 도적 계열이 높고, 성직자/마법사 계열이 가장 낮다
+            D("rogue", 85); D("archer", 60); D("wisp", 55); D("warrior", 50); D("ronin", 50); D("knight", 45);
+            D("berserker", 40); D("paladin", 40); D("skeleton", 30); D("necromancer", 25); D("cleric", 20); D("mage", 20);
+
+            // 상자 밀기 AP: 힘센 유닛 1, 보통 2 (기본값), 성직자·궁수·마법사 계열은 밀 수 없음 (0)
+            foreach (var id in new[] { "warrior", "knight", "berserker", "paladin" }) P(id, 1);
+            foreach (var id in new[] { "cleric", "archer", "mage", "wisp", "necromancer", "pilgrim", "merchant", "questgiver", "wagon" }) P(id, 0);
+            if (Units.TryGetValue("crate", out var crate)) crate.Pushable = true;
+        }
+
+        static void P(string id, int cost)
+        {
+            if (Units.TryGetValue(id, out var u)) u.PushCost = cost;
+        }
+
+        static void D(string id, int disarm)
+        {
+            if (Units.TryGetValue(id, out var u)) u.DisarmChance = disarm;
+        }
+
+        /// <summary>
+        /// 유닛별 전투 능력치 (%). 명중 - 대상 회피 = 맞힐 확률 (최소 MinHitChance).
+        /// 건물/방해물은 회피 0, 기절 면역.
+        /// </summary>
+        static void TuneCombat()
+        {
+            //        id            명중  회피  치명  치명배율  기절확률  기절저항
+            K("warrior",      90,   5,   10,   150,      0,       10);
+            K("berserker",    85,   5,   25,   200,      0,       20);   // 치명타 도박
+            K("knight",       90,   0,   5,    150,      15,      40);   // 방패로 기절, 단단함
+            K("archer",       95,   10,  15,   150,      0,       0);
+            K("mage",         95,   5,   5,    150,      0,       0);
+            K("rogue",        95,   25,  20,   175,      0,       0);    // 회피·치명 특화
+            K("cleric",       90,   5,   0,    150,      0,       10);
+            K("necromancer",  90,   5,   5,    150,      0,       10);
+            K("paladin",      90,   5,   10,   150,      10,      50);
+            K("wisp",         90,   30,  5,    150,      0,       0);    // 날렵한 공중 유닛
+            K("skeleton",     85,   5,   5,    150,      0,       30);
+            K("ghoul",        85,   10,  5,    150,      0,       0);
+            K("zombie",       80,   0,   5,    150,      10,      30);
+            K("skel_archer",  90,   5,   10,   150,      0,       20);
+            K("vampire",      90,   15,  15,   175,      0,       40);
+            K("bat",          85,   30,  5,    150,      0,       0);
+            K("wraith",       90,   25,  5,    150,      0,       30);
+            K("orc",          85,   0,   15,   175,      25,      80);   // 보스: 묵직한 한 방
+            K("stalker",      90,   0,   10,   175,      30,      100);
+            K("bandit_boss",  90,   15,  15,   150,      0,       20);
+            K("bandit",       90,   20,  10,   150,      0,       0);
+            K("ronin",        95,   15,  20,   175,      0,       20);
+            K("ghoul_matron", 85,   10,  10,   150,      0,       40);
+            K("bone_knight",  90,   0,   10,   150,      20,      60);
+            K("plague_lord",  85,   0,   10,   150,      10,      50);
+            K("wraith_lord",  90,   25,  10,   175,      0,       50);
+            K("orc_warlord",  85,   0,   15,   175,      20,      70);
+            K("shadow_assassin", 95, 25, 25,   200,      0,       30);
+            K("gold_goblin",  50,   45,  0,    150,      0,       0);
+
+            // 방어력: 공격 피해를 이만큼 줄인다 (최소 1). 도트/함정/반격은 무시
+            foreach (var kv in new (string id, int def)[] {
+                ("warrior", 1), ("knight", 2), ("paladin", 2), ("cleric", 1), ("skeleton", 1), ("ronin", 1),
+                ("zombie", 1), ("vampire", 1), ("orc", 2), ("stalker", 2), ("bandit_boss", 1),
+                ("ghoul_matron", 1), ("bone_knight", 2), ("plague_lord", 1), ("wraith_lord", 1), ("orc_warlord", 2), ("shadow_assassin", 0),
+                ("portal", 1), ("tower", 1), ("forge", 1), ("hall", 1), ("outpost", 1), ("nest", 1), ("wagon", 1) })
+                if (Units.TryGetValue(kv.id, out var du)) du.Defense = kv.def;
+            foreach (var u in Units.Values)
+                if (u.IsBuilding) { u.Evasion = 0; u.StunResist = 100; u.CritChance = 0; }
+            Units["tower"].Accuracy = 85;
+        }
+
+        static void K(string id, int acc, int eva, int crit, int critDmg, int stun, int stunRes)
+        {
+            if (!Units.TryGetValue(id, out var u)) return;
+            u.Accuracy = acc; u.Evasion = eva; u.CritChance = crit; u.CritDamage = critDmg;
+            u.StunChance = stun; u.StunResist = stunRes;
+        }
+
+        /// <summary>
+        /// 카드 시너지. 같은 태그를 가진 서로 다른 유닛 종류가 필요 수 이상 맵에 있으면 발동.
+        /// 태그는 유닛 카드 하단에 표시된다.
+        /// </summary>
+        static void BuildSynergies()
+        {
+            Syn("blade", "검술", new Color(1f, 0.55f, 0.4f), new[] { 2, 4 },
+                new SynergyTier { Desc = "검술 유닛 공격력 +1", Atk = 1 },
+                new SynergyTier { Desc = "검술 유닛 공격력 +2, 치명타 +10%", Atk = 2, Crit = 10 });
+            Syn("guard", "수호", new Color(0.55f, 0.75f, 1f), new[] { 2, 3 },
+                new SynergyTier { Desc = "수호 유닛 회피 +10, 기절 저항 +30", Evasion = 10, StunResist = 30 },
+                new SynergyTier { Desc = "수호 유닛 회피 +15, 기절 저항 +60", Evasion = 15, StunResist = 60 });
+            Syn("ranged", "사격", new Color(0.6f, 0.95f, 0.55f), new[] { 2, 3 },
+                new SynergyTier { Desc = "사격 유닛 명중 +15, 치명타 +10%", Accuracy = 15, Crit = 10 },
+                new SynergyTier { Desc = "사격 유닛 명중 +25, 치명타 +20%", Accuracy = 25, Crit = 20 });
+            Syn("arcane", "비전", new Color(0.65f, 0.6f, 1f), new[] { 2, 3 },
+                new SynergyTier { Desc = "비전 유닛 매 턴 MP +1 추가", MpRegen = 1 },
+                new SynergyTier { Desc = "비전 유닛 매 턴 MP +1 추가, 공격력 +1", MpRegen = 1, Atk = 1 });
+            Syn("holy", "신성", new Color(1f, 0.9f, 0.5f), new[] { 2, 3 },
+                new SynergyTier { Desc = "턴 시작 시 신성 무리의 유닛 체력 +1", HealAll = 1 },
+                new SynergyTier { Desc = "턴 시작 시 신성 무리의 유닛 체력 +2", HealAll = 2 });
+            Syn("shadow", "그림자", new Color(0.75f, 0.6f, 0.9f), new[] { 2, 3 },
+                new SynergyTier { Desc = "그림자 유닛 회피 +15, 기절 확률 +10%", Evasion = 15, StunChance = 10 },
+                new SynergyTier { Desc = "그림자 유닛 회피 +25, 기절 확률 +15%, 치명타 +10%", Evasion = 25, StunChance = 15, Crit = 10 });
+            Syn("undead", "언데드", new Color(0.7f, 0.85f, 0.7f), new[] { 2 },
+                new SynergyTier { Desc = "언데드 유닛 공격력 +1, 기절 저항 +50", Atk = 1, StunResist = 50 });
+
+            Tag("warrior", "blade", "guard");
+            Tag("berserker", "blade", "shadow");
+            Tag("knight", "guard", "holy");
+            Tag("archer", "ranged");
+            Tag("mage", "arcane", "ranged");
+            Tag("rogue", "blade", "shadow");
+            Tag("cleric", "holy", "arcane");
+            Tag("necromancer", "arcane", "shadow", "undead");
+            Tag("paladin", "blade", "guard", "holy");
+            Tag("wisp", "ranged", "arcane");
+            Tag("skeleton", "blade", "undead");
+            Tag("ronin", "blade", "shadow");
+        }
+
+        static void Syn(string id, string name, Color c, int[] need, params SynergyTier[] tiers) =>
+            Synergies.Add(new SynergyDef { Id = id, Name = name, Color = c, Need = need, Tiers = tiers });
+
+        static void Tag(string unit, params string[] tags)
+        {
+            if (Units.TryGetValue(unit, out var u)) u.Tags = tags;
+        }
+
+        public static SynergyDef Synergy(string id)
+        {
+            foreach (var s in Synergies) if (s.Id == id) return s;
+            return null;
+        }
+
+        static int BuildingCardCost(UnitDef d)
+        {
+            foreach (var c in Cards.Values) if (c.Type == CardType.Building && c.Ref == d.Id) return c.Cost;
+            return 3;
         }
 
         static void T(string id, int dice, int sides, int maxAp, int guard, int counter, int restHp, int restMp, int ambush)
@@ -316,8 +725,46 @@ namespace DungeonDice
         static void C(string id, CardType type, int cost, string refId, string requires = null, float weight = 1f)
         {
             string name = type == CardType.Skill ? Abilities[refId].Name : Units[refId].Name;
-            Cards[id] = new CardDef { Id = id, Name = name, Type = type, Cost = cost, Ref = refId, RequiresTag = requires, Weight = weight };
+            Cards[id] = new CardDef { Id = id, Name = name, Type = type, Cost = cost, Ref = refId, RequiresTag = requires, Weight = weight,
+                Value = cost + (requires != null ? 1 : 0) };
         }
+
+        // ── 등급 카드 ─────────────────────────────────────
+        static readonly Dictionary<string, CardDef> graded = new Dictionary<string, CardDef>();
+
+        /// <summary>유닛 카드의 등급 복사본 (Id = "c_warrior@2"). 0등급은 원본 그대로.</summary>
+        public static CardDef Graded(CardDef c, int grade)
+        {
+            if (c == null) return null;
+            if (c.BaseId != null && Cards.TryGetValue(c.BaseId, out var b)) c = b;
+            grade = Mathf.Clamp(grade, 0, Grades.Count - 1);
+            if (grade == 0 || c.Type != CardType.Unit) return c;
+            string id = c.Id + "@" + grade;
+            if (!graded.TryGetValue(id, out var g))
+            {
+                g = new CardDef { Id = id, Name = c.Name, Type = c.Type, Cost = c.Cost + Grades.CostAdd[grade], Ref = c.Ref, RequiresTag = c.RequiresTag,
+                    Weight = c.Weight, Value = c.Value, Grade = grade, BaseId = c.Id };
+                graded[id] = g;
+            }
+            return g;
+        }
+
+        /// <summary>카드 Id(등급 포함 "c_warrior@2")로 카드를 찾는다.</summary>
+        public static bool TryCard(string id, out CardDef c)
+        {
+            c = null;
+            if (string.IsNullOrEmpty(id)) return false;
+            if (Cards.TryGetValue(id, out c)) return true;
+            int at = id.IndexOf('@');
+            if (at > 0 && Cards.TryGetValue(id.Substring(0, at), out var b) && int.TryParse(id.Substring(at + 1), out int g))
+            {
+                c = Graded(b, g);
+                return true;
+            }
+            return false;
+        }
+
+        public static CardDef Card(string id) => TryCard(id, out var c) ? c : null;
 
         public static AbilityDef Ability(string id) => id != null && Abilities.TryGetValue(id, out var a) ? a : null;
         public static UnitDef Unit(string id) => id != null && Units.TryGetValue(id, out var u) ? u : null;
@@ -330,9 +777,13 @@ namespace DungeonDice
                 {
                     var u = Units[c.Ref];
                     var sp = u.Abilities.Length > 1 ? Abilities[u.Abilities[u.Abilities.Length - 1]].Name : "-";
-                    return $"HP {u.MaxHp} · 공격 {u.Atk}{(u.Flying ? " · 공중" : "")}\n특수: {sp}";
+                    int up = u.Upkeep + Grades.UpkeepAdd[Mathf.Clamp(c.Grade, 0, Grades.Count - 1)];
+                    string gradeCost = c.Grade > 0 ? $" <color=#{Grades.Hex(c.Grade)}>(등급 +{Grades.CostAdd[c.Grade]}골드)</color>" : "";
+                    return $"HP {u.MaxHp} · 공격 {u.Atk}{(u.Defense > 0 ? $" · 방어 {u.Defense}" : "")}{(u.Flying ? " · 공중" : "")}" +
+                           (RunConfig.Current.Hard ? $" · <color=#c58cff>유지 {up}</color>" : "") + gradeCost + "\n" +
+                           $"<color=#9a9a9a>회피 {u.Evasion} · 치명 {u.CritChance}%</color>\n특수: {sp}";
                 }
-                case CardType.Building: return Units[c.Ref].Desc;
+                case CardType.Building: return Units[c.Ref].Desc + (RunConfig.Current.Hard && Units[c.Ref].Upkeep > 0 ? $"\n<color=#c58cff>유지비 다운잼 {Units[c.Ref].Upkeep}/턴</color>" : "");
                 default: return Abilities[c.Ref].Desc;
             }
         }

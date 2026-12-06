@@ -90,3 +90,7 @@ crashlytics-build.properties
 /[Aa]ssets/Resources/Data/Save/
 /[Aa]ssets/Resources/Data/Save.meta
 /MigrationReport/
+
+# 개발자 PC 기기 ID · 빌드 토큰 (에디터/빌드 메뉴가 자동 생성)
+/Assets/Resources/DungeonDice/BuildInfo.asset
+/Assets/Resources/DungeonDice/BuildInfo.asset.meta

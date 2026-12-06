@@ -72,7 +72,7 @@ namespace DungeonDice
         public bool IsVisibleWorld(Vector3 w) => IsVisible(new Vector2Int(Mathf.RoundToInt(w.x), Mathf.RoundToInt(-w.z)));
 
         /// <summary>화면에 보여야 하는 유닛인가 (아군은 항상, 적은 시야 안일 때만).</summary>
-        public bool Seen(Unit u) => u != null && (u.IsPlayer || (IsVisible(u.Pos) && !(u.Stance == Stance.Ambush && !PlayerAdjacent(u.Pos))));
+        public bool Seen(Unit u) => u != null && (u.IsPlayer || (IsVisible(u.Pos) && !((u.Stance == Stance.Ambush || u.Stealthed) && !PlayerAdjacent(u.Pos))));
 
         bool PlayerAdjacent(Vector2Int p)
         {
@@ -80,11 +80,14 @@ namespace DungeonDice
             return false;
         }
 
-        static int SightOf(Unit u)
+        /// <summary>횃불 시야 반경 (광원이 0보다 큰 거리: 100 → 75 → 50 → 25).</summary>
+        const int TorchSight = 3;
+
+        int SightOf(Unit u)
         {
-            if (u.Def.IsPortal) return Database.SightPortal;
-            if (u.IsBuilding) return Database.SightBuilding;
-            return u.Flying ? Database.SightFlying : Database.SightUnit;
+            int s = u.Def.IsPortal ? Database.SightPortal : u.IsBuilding ? Database.SightBuilding : u.Flying ? Database.SightFlying : Database.SightUnit;
+            if (IsNight && u.IsPlayer) s = Mathf.Max(2, s - (u.Def.IsPortal ? 1 : Database.NightSightPenalty));   // 밤: 아군 시야 감소
+            return s;
         }
 
         void UpdateFog()
@@ -92,9 +95,12 @@ namespace DungeonDice
             if (fog == null) return;
 
             // 시야 원천(아군 위치)이 바뀌었을 때만 다시 계산
-            int hash = 17;
+            int hash = DevReveal ? 99991 : 17;
+            hash = hash * 31 + revealSpots.Count * 7 + (IsNight ? 3 : 0);
+            hash = hash * 31 + EventFogHash();   // 상인/도적단 주변, 습격 중인 상인의 방
             foreach (var u in Units)
-                if (u.IsPlayer && !u.Dead) hash = hash * 31 + u.Pos.x * 1009 + u.Pos.y * 7 + SightOf(u);
+                if (!u.Dead && (u.IsPlayer || u.HasTorch)) hash = hash * 31 + u.Pos.x * 1009 + u.Pos.y * 7 + (u.HasTorch ? 5 : 0);
+            hash = hash * 31 + Map.WallTorches.Count;
             if (hash != fogSourceHash || fogDirty)
             {
                 fogSourceHash = hash;
@@ -113,22 +119,65 @@ namespace DungeonDice
                 if (fog[p.x, p.y] == FogVisible) fog[p.x, p.y] = FogExplored;
             visibleTiles.Clear();
 
+            if (DevReveal)
+            {
+                // 개발자 모드: 맵 전체가 보임
+                for (int x = 0; x < w; x++)
+                for (int y = 0; y < h; y++) { fog[x, y] = FogVisible; visibleTiles.Add(new Vector2Int(x, y)); }
+                minimapDirty = true;
+                return;
+            }
+
+            // 연출: 잠시 밝히는 곳 (보스 각성, 추적자 출현)
+            foreach (var s in revealSpots)
+                for (int dx = -s.r; dx <= s.r; dx++)
+                for (int dy = -s.r; dy <= s.r; dy++)
+                {
+                    var t = s.p + new Vector2Int(dx, dy);
+                    if (!Map.InBounds(t) || fog[t.x, t.y] == FogVisible || dx * dx + dy * dy > s.r * s.r + s.r) continue;
+                    fog[t.x, t.y] = FogVisible;
+                    visibleTiles.Add(t);
+                }
+
+            RevealEventTiles();
+
+            // 시야 = 횃불이 밝히는 곳 (든 횃불 · 벽 횃불 · 본진 제단). 횃불이 없는 유닛은 주변 1칸만 어둡게 보인다
+            var sources = new List<(Vector2Int p, int r)>();
             foreach (var u in Units)
             {
-                if (!u.IsPlayer || u.Dead) continue;
-                int r = SightOf(u);
+                if (u.Dead) continue;
+                if (u.HasTorch) sources.Add((u.Pos, TorchSight));
+                else if (u.IsPlayer) sources.Add((u.Pos, 1));   // 횃불이 없으면 어둠 속 1칸만
+            }
+            if (PortalUnit != null && !PortalUnit.Dead) sources.Add((PortalUnit.Pos, TorchSight));
+            foreach (var kv in Map.WallTorches) sources.Add((kv.Key, TorchSight));
+            foreach (var (src, r) in sources)
+            {
                 for (int dx = -r; dx <= r; dx++)
                 for (int dy = -r; dy <= r; dy++)
                 {
-                    if (dx * dx + dy * dy > r * r + r) continue;
-                    var t = u.Pos + new Vector2Int(dx, dy);
+                    var t = src + new Vector2Int(dx, dy);
+                    if (Map.InBounds(t) && Map.FloorOf(t) != Map.FloorOf(src)) continue;
                     if (t.x < 0 || t.y < 0 || t.x >= w || t.y >= h) continue;
                     if (fog[t.x, t.y] == FogVisible) continue;
-                    if (!LineOfSight(u.Pos, t)) continue;
+                    if (!LineOfSight(src, t)) continue;
                     fog[t.x, t.y] = FogVisible;
                     visibleTiles.Add(t);
                 }
             }
+            // 시야 가장자리 +1칸: 아직 모르는 곳이면 어둡게(탐험함) 보여 경계가 뚝 끊기지 않게 한다 (그 칸의 적은 안 보임)
+            var edge = new List<Vector2Int>();
+            foreach (var v in visibleTiles)
+                for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    var t = v + new Vector2Int(dx, dy);
+                    if (!Map.InBounds(t) || fog[t.x, t.y] != FogUnknown || Map.FloorOf(t) != Map.FloorOf(v)) continue;
+                    if (Map.Get(v) == TileType.Wall) continue;   // 벽 너머로는 번지지 않음
+                    edge.Add(t);
+                }
+            foreach (var t in edge) { fog[t.x, t.y] = FogExplored; MarkFogCellDirty(t); }
+            RevealLinkEnds();   // 계단/문양 반대편은 '탐험함'
             minimapDirty = true;
         }
 
@@ -186,7 +235,8 @@ namespace DungeonDice
             foreach (var u in Units)
             {
                 if (u.IsPlayer) continue;
-                u.SetHidden(!Seen(u));
+                // 방해물/망가진 건물은 지형처럼 한 번 탐험한 곳이면 계속 보인다
+                u.SetHidden(u.IsNeutral ? !IsExplored(u.Pos) : !Seen(u));
             }
         }
 
@@ -200,6 +250,13 @@ namespace DungeonDice
         static readonly Color32 MmChest = new Color32(240, 200, 80, 255);
         static readonly Color32 MmCursed = new Color32(190, 100, 255, 255);
         static readonly Color32 MmTrap = new Color32(200, 80, 60, 255);
+        static readonly Color32 MmHerb = new Color32(90, 230, 90, 255);
+        static readonly Color32 MmGem = new Color32(200, 140, 255, 255);
+        static readonly Color32 MmStairs = new Color32(120, 220, 255, 255);
+        static readonly Color32 MmTeleport = new Color32(190, 120, 255, 255);
+        static readonly Color32 MmTorch = new Color32(255, 150, 60, 255);
+        static readonly Color32 MmVent = new Color32(255, 120, 40, 255);
+        static readonly Color32 MmFountain = new Color32(90, 190, 255, 255);
 
         void RebuildMinimap()
         {
@@ -222,9 +279,11 @@ namespace DungeonDice
                         case TileType.Spawn: c = MmSpawn; break;
                         default: c = Map.BossRoom.Contains(p) ? MmBoss : MmFloor; break;
                     }
-                    if (Map.Items.TryGetValue(p, out var it)) c = it == ItemType.Chest ? MmChest : MmCursed;
+                    if (Map.Items.TryGetValue(p, out var it)) c = it == ItemType.Chest ? MmChest : it == ItemType.Torch ? MmTorch : it == ItemType.Herb ? MmHerb : it == ItemType.Gem || it == ItemType.GemShard ? MmGem : MmCursed;
                     else if (p == Map.Treasure && !TreasureTaken) c = MmChest;
                     else if (Map.Traps.ContainsKey(p)) c = MmTrap;
+                    else if (Map.LinkKinds.TryGetValue(p, out var lk)) c = lk == LinkKind.Teleport ? MmTeleport : MmStairs;
+                    else if (Map.Gimmicks.TryGetValue(p, out var gk) && gk != GimmickType.Crumble) c = gk == GimmickType.FireVent ? MmVent : MmFountain;
                     if (st == FogExplored) c = new Color32((byte)(c.r * 0.5f), (byte)(c.g * 0.5f), (byte)(c.b * 0.5f), 255);
                 }
                 minimapPixels[(h - 1 - y) * w + x] = c;   // 텍스처는 아래가 0행
@@ -240,7 +299,17 @@ namespace DungeonDice
             p.x = Mathf.Clamp(p.x, 0, Map.Width - 1);
             p.y = Mathf.Clamp(p.y, 0, Map.Height - 1);
             camTarget = CellCenter(p);
+            camPan = null;
             ApplyCamera();
+        }
+
+        /// <summary>카메라를 부드럽게 그 칸으로 옮긴다 (주사위 굴릴 때).</summary>
+        public void PanCameraTo(Vector2Int p)
+        {
+            if (Map == null) return;
+            // 다층: 적의 턴에 다른 층의 적을 비추려고 층을 왔다 갔다 하지 않는다 (대신 "▲ 2F 교전 중" 알림)
+            if (Map.MultiFloor && Phase == GamePhase.Enemy && Map.NearestFloor(p) != viewFloor) { NoteBattleAt(p); return; }
+            camPan = CellCenter(p);
         }
 
         public Vector2Int CameraTile => new Vector2Int(Mathf.RoundToInt(camTarget.x), Mathf.RoundToInt(-camTarget.z));

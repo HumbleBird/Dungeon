@@ -12,6 +12,7 @@ namespace DungeonDice
         public string Text;
         public Color Color;
         public float Age;
+        public bool Big;       // 치명타 등 강조 (크게)
     }
 
     /// <summary>
@@ -58,9 +59,11 @@ namespace DungeonDice
         public string DiceOwner { get; private set; }
         public bool DiceIsEnemy { get; private set; }
         public int DiceBonus { get; private set; }
+        /// <summary>지금 주사위를 굴리는 유닛 (주사위는 이 유닛 옆에 작게 그려진다).</summary>
+        public Unit DiceUnit { get; private set; }
 
         public int EnemyCount => CountUnits(Team.Enemy, false);
-        public bool CanControl => Phase == GamePhase.Player && !Busy;
+        public bool CanControl => Phase == GamePhase.Player && !Busy && !cinematic;
 
         GameUI ui;
         Transform root;
@@ -80,11 +83,19 @@ namespace DungeonDice
         void Start()
         {
             AudioManager.PlayBgm(Sounds.DungeonBgm);
+            LoadSettings();
+            // 타이틀의 CONTINUE: 가장 최근 저장을 불러온다
+            if (SaveSystem.PendingLoadSlot >= 0 && !TestMode)
+            {
+                int slot = SaveSystem.PendingLoadSlot;
+                SaveSystem.PendingLoadSlot = -1;
+                if (LoadGame(slot)) return;
+            }
             NewGame();
         }
 
         // ── 조명 (어두운 던전: 횃불이 주 광원) ───────────
-        static readonly Color AmbientColor = new Color(0.13f, 0.12f, 0.17f);
+        static readonly Color AmbientColor = new Color(0.075f, 0.07f, 0.1f);   // 더 어두운 던전 (횃불로 밝힌다)
         static readonly Color MoonColor = new Color(0.55f, 0.62f, 0.9f);
         const float MoonIntensity = 0.28f;
 
@@ -102,6 +113,8 @@ namespace DungeonDice
             Cam.nearClipPlane = 0.1f;
             Cam.farClipPlane = 80f;
             SetupPixelizer();
+            SetupDiceTray();
+            SetupFeel();
 
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = AmbientColor;
@@ -133,6 +146,7 @@ namespace DungeonDice
         public void NewGame()
         {
             StopAllCoroutines();
+            ResetFeel();
             Busy = false;
             // 이전 판의 보드는 즉시 숨기고 제거한다 (Destroy는 프레임 끝에 처리되므로 그 사이에 보이지 않도록).
             if (root != null)
@@ -144,30 +158,68 @@ namespace DungeonDice
             root = new GameObject("Board").transform;
 
             Units.Clear(); Hand.Clear(); Log.Clear(); Popups.Clear(); Reservations.Clear(); EndTurnConfirmOpen = false;
+            ResetWorldState();
+            ResetEventState();
             ui.ResetHand();
             Selected = null; ClearModes();
-            TreasureTaken = false; Turn = 0; Gold = Database.StartGold; BonusCardsThisTurn = 0;
+            TreasureTaken = false; Turn = 0; Gold = StartingGold; BonusCardsThisTurn = 0;
+            Gems = Database.StartGems + RunConfig.Current.StartGemBonus;
             DiceShowUntil = 0f; DiceRolling = false;
+            if (diceTray != null) diceTray.Clear();
 
-            Map = DungeonMap.CreateRandom();
+            MonsterTable.Current.ApplyAll();   // 몬스터 능력치 표 (인스펙터 / 개발자 창에서 편집)
+            Map = DungeonMap.CreateRandom(TestMode ? GenTuning.TestFloors : RunConfig.Current.Floors);   // 테스트 씬: 개발자 창에서 정한 층 수 (기본 3층)
             BuildBoard();
+            SaveSystem.CurrentSlot = SaveSystem.AutoSlot;   // 새 판은 자동 저장 슬롯에서 시작
 
             PortalUnit = SpawnUnit(Database.Unit("portal"), Team.Player, Map.Portal);
             foreach (var es in Map.EnemySpawns)
             {
-                var def = Database.Unit(es.Key);
-                if (def != null) SpawnUnit(def, Team.Enemy, es.Value);
+                var (id, grade) = ParseMonster(es.Key);   // "ghoul@2" = 등급 몬스터
+                var def = Database.Unit(id);
+                if (def != null) SetupMonster(SpawnUnit(def, Team.Enemy, es.Value), grade);
             }
 
-            InitBoss();
+            foreach (var ob in Map.Obstacles)
+            {
+                var def = Database.Unit(ob.Key);
+                if (def != null) SpawnUnit(def, Team.Neutral, ob.Value);
+            }
+            foreach (var n in Map.Npcs)
+            {
+                var def = Database.Unit(n.Key);
+                if (def != null) InitNpc(SpawnUnit(def, Team.Neutral, n.Value));
+            }
+            InitDistances();
+            AssignPatrols();
+            ApplyCampBonuses();
+            PlaceGemVeins();
 
-            // 시작 손패: 유닛 카드 2장
-            for (int i = 0; i < 2; i++) AddToHand(RandomCard(c => c.Type == CardType.Unit && !c.Unique));
+            InitBoss();
+            synSignature = "";
+            RefreshSynergies(false);
+            lastNight = false;
+            ApplyLighting(true);
+
+            // 시작 손패: 덱의 유닛 카드 2장 (+ 지도자/캠프 보너스)
+            DealStartingHand();
 
             AddLog("던전에 입장했습니다.");
-            AddLog($"던전 크기 {Map.Width}x{Map.Height}. 어둠 속은 직접 가 봐야 보입니다.");
+            if (Map.MultiFloor)
+            {
+                var fr = Map.FloorRects;
+                AddLog($"<color=#9fd8ff>다층 던전 ({Map.FloorCount}층): 본진은 {Map.FloorName(Map.FloorOf(Map.Portal))}, 오크 족장은 {Map.FloorName(Map.FloorOf(Map.BossSpawn))}{(Map.FloorOf(Map.BossSpawn) == Map.FloorOf(Map.Portal) ? " (같은 층!)" : "")}에. 본진 층에서 멀수록 강함. 층 크기 {fr[0].width}x{fr[0].height} 안팎. 계단(빛 기둥)으로 오르내리고, 미니맵 위 층 탭으로 다른 층을 봅니다.</color>");
+            }
+            else AddLog($"던전 크기 {Map.Width}x{Map.Height}. 어둠 속은 직접 가 봐야 보입니다.");
+            AddLog("<color=#aaaaaa>던전 기믹: 화염 분사구(3턴마다 분출) · 낡은 바닥(밟으면 금, 떠나면 무너짐) · 회복의 샘 · 순간이동 문양. 칸에 마우스를 올리면 설명.</color>");
             AddLog("목표: 오크 족장 처치 + 보물상자 획득. 본진 제단이 파괴되면 패배.");
-            AddLog($"<color=#ff8a5a>오크 족장은 보스룸에서 잠들어 있습니다. 보스룸에 들어가거나, 적 {Database.BossWakeKills}마리를 처치하거나, {Database.BossWakeTurn}턴이 되면 깨어나 본진으로 돌진합니다.</color>");
+            AddLog("<color=#ff8a5a>오크 족장은 보스룸에서 잠들어 있습니다. 화면 위 해골 게이지(처치 수 + 턴)가 가득 차거나 보스룸에 들어가면 깨어나 본진으로 돌진합니다.</color>");
+            AddLog("<color=#aaaaaa>NPC(의뢰인/검객/순례자)는 아군 유닛을 옆에 두고 클릭하면 대화합니다. 떠돌이 상인은 도중에 나타납니다.</color>");
+            if (GemsOn)
+                AddLog($"<color=#c58cff>[어려움] 다운잼: 유닛과 건물은 매 턴 다운잼(유지비)을 먹습니다. 본진의 샘에서 매 턴 +{Database.GemIncome}. 못 먹어도 {Database.StarveGrace}턴은 버티고, 그 뒤로 10%씩 약해지다 소멸. 처치·퀘스트·상인·카드·결정/조각 채취로 얻습니다. (U: 유지비 설정)</color>");
+            AddLog("<color=#aaaaaa>F2 배속 · F3 자동 턴 넘기기</color>");
+            AddLog($"<color=#ff9a7a>몬스터 웨이브: {EventTuning.FirstWaveTurn}턴부터 {EventTuning.WaveInterval}턴마다 몬스터 떼가 본진으로 몰려옵니다. {WaveWarnTurns}턴 전에 길과 실루엣이 보입니다.</color>");
+            SetupTestRun();   // 테스트 씬이면 시험용 아군/연습 상대/골드
             FrameCamera();
             StartCoroutine(PlayerTurnStart());
         }
@@ -176,8 +228,12 @@ namespace DungeonDice
         {
             var u = new GameObject().AddComponent<Unit>();
             u.Init(def, team, pos, root);
+            u.Uid = ++nextUid;
+            if (team == Team.Player && !def.IsBuilding) { u.Hp = u.MaxHp; u.Mp = u.MaxMp; }   // 지도자 체력 보너스 포함
             Units.Add(u);
             if (team == Team.Enemy && !IsVisible(pos)) u.SetHidden(true);
+            else if (team == Team.Neutral && !IsExplored(pos)) u.SetHidden(true);
+            if (team == Team.Player && !def.IsBuilding) RefreshSynergies();
             return u;
         }
 
@@ -187,16 +243,26 @@ namespace DungeonDice
             Busy = true;
             Turn++;
             Phase = GamePhase.Player;
+            ResetGangUp();
+            turnStarting = true;   // 턴 시작 효과(도트/회복/건물)는 '이번 턴 변화'로 치지 않음
             BonusCardsThisTurn = 0;
-            AddLog($"── 턴 {Turn} ──");
+            AddLog($"── 턴 {Turn} ── {(IsNight ? "☾ 밤" : "☀ 낮")}");
+            UpdateDayNight(true);
+            ResolveRest(Team.Player);   // 휴식 회복: 적의 턴까지 다 버틴 뒤, 다음 내 턴이 시작될 때
 
-            int income = Income;
-            Gold += income;
-            if (PortalUnit != null) AddPopup(PortalUnit, $"+{income} 골드", new Color(1f, 0.85f, 0.3f));
+            // 기본 턴 수입은 없다. 금광 같은 수입 건물만 골드를 낸다.
+            PayBuildingIncome();
+            if (Turn == 1) AddLog("<color=#ffd34d>골드와 카드는 턴마다 들어오지 않습니다 — 적 처치 · 퀘스트 · 거래 · 상자에서 얻으세요.</color>");
+            yield return ProcessUpkeep();
+            if (IsOver) { Busy = false; yield break; }
 
             yield return TickStatuses(Team.Player);
             if (IsOver) { Busy = false; yield break; }
+            yield return TickGimmicks();   // 화염 분사구 분출 · 샘 회복
+            if (IsOver) { Busy = false; yield break; }
             RegenMp(Team.Player);
+            RefreshSynergies();
+            ApplyTurnSynergies();
             ClearStances(Team.Player);
 
             foreach (var u in Units)
@@ -204,21 +270,36 @@ namespace DungeonDice
                 if (u.Team != Team.Player || u.IsBuilding) continue;
                 u.ResetTurnLog();
                 u.Ap = 0;
-                u.Rolled = u.StunnedThisTurn;   // 기절한 유닛은 이번 턴 행동 불가
+                u.MoveSpent = false;
+                u.SummonSick = false;
+                u.LockedFresh = false;
+                u.Rolled = u.StunnedThisTurn || u.Def.IsWagon;   // 기절한 유닛은 이번 턴 행동 불가
                 if (u.StunnedThisTurn) AddPopup(u, "기절", new Color(0.6f, 0.75f, 1f));
+                else if (u.Locked) ApplyLockedTurn(u);           // 잠긴 유닛: 행동 완료 + 잠글 때의 태세
+                else if (u.Vigil) { u.Rolled = true; u.Ap = 0; }  // 경계: 행동 완료 (반격 목표가 있으면 아래에서 자동 반격)
             }
+            TickNpcs();
 
             yield return BuildingTurnEffects();
             if (IsOver) { Busy = false; yield break; }
 
-            for (int i = 0; i < Database.CardsPerTurn; i++) DrawCard("턴 보급");
+            yield return AdvanceWagons();
+            if (IsOver) { Busy = false; yield break; }
+            yield return CheckStalemate();
+            yield return WorldEventsTurnStart();
+            if (IsOver) { Busy = false; yield break; }
             CheckBossWake();
             if (Reservations.Count > 0) yield return RunReservations();
             if (IsOver) { Busy = false; yield break; }
+            yield return RunVigils();
+            if (IsOver) { Busy = false; yield break; }
 
+            turnStarting = false;
             Busy = false;
             if (Selected == null || Selected.Dead) Selected = FirstPlayerUnit(u => !u.Rolled);
             CheckVictory();
+            // 내 턴이 돌아올 때마다 지금 하는 판의 슬롯에 자동 저장
+            if (!IsOver && !TestMode) SaveGame(SaveSystem.CurrentSlot, true);
         }
 
         public void EndTurn()
@@ -226,26 +307,51 @@ namespace DungeonDice
             if (!CanControl) return;
             ClearModes();
             EndTurnConfirmOpen = false;
-            ResolveRest(Team.Player);
+            StartCoroutine(EndTurnRoutine());
+        }
+
+        /// <summary>턴 종료: 예약된 행동(이동/공격)이 있는 미행동 유닛을 자동으로 굴려 실행한 뒤 적의 턴.</summary>
+        IEnumerator EndTurnRoutine()
+        {
+            Busy = true;
+            yield return RunUnitOrders();
+            if (IsOver) { Busy = false; yield break; }
+            if (ordersAwaitingInput.Count > 0)
+            {
+                // 예약 공격 대상이 먼저 쓰러진 유닛이 있다: 턴을 넘기지 않고 명령을 기다린다
+                var first = ordersAwaitingInput.Find(x => x != null && !x.Dead);
+                ordersAwaitingInput.Clear();
+                Busy = false;
+                if (first != null) FocusUnit(first);
+                ShowAlert("명령 대기", "예약한 공격 대상이 먼저 쓰러졌습니다. 새 명령을 내리거나 턴 종료를 다시 누르세요.");
+                yield break;
+            }
             LogTurnSummary();
             Selected = null;
-            StartCoroutine(EnemyTurn());
+            Group.Clear();
+            yield return EnemyTurn();
         }
 
         IEnumerator EnemyTurn()
         {
             Phase = GamePhase.Enemy;
             Busy = true;
+            ResetGangUp();
             AddLog("적의 턴");
             foreach (var u in Units) if (u.Team == Team.Player) u.Ap = 0;
+            ResolveRest(Team.Enemy);   // 적도 같은 규칙: 휴식 회복은 다음 자기 턴 시작에
+            yield return WormEnemyPhase();   // 예고한 거대 웜이 지나감
+            if (IsOver) { Busy = false; yield break; }
 
             yield return TickStatuses(Team.Enemy);
             if (IsOver) { Busy = false; yield break; }
             RegenMp(Team.Enemy);
             ClearStances(Team.Enemy);
+            RefreshEventFields();
             foreach (var u in Units) if (u.Team == Team.Enemy) u.ResetTurnLog();
 
             var enemies = Units.FindAll(u => u.Team == Team.Enemy && !u.IsBuilding);
+            var marched = new HashSet<int>();
             foreach (var e in enemies)
             {
                 if (e == null || e.Dead) continue;
@@ -253,17 +359,32 @@ namespace DungeonDice
 
                 bool seen = Seen(e);
                 if (e.Def.Boss && BossState == BossPhase.Dormant) continue;   // 잠든 보스는 움직이지 않음
+                // 웨이브: 싸움이 붙기 전까지는 무리 전체가 한 번에 함께 움직인다
+                if (e.WaveId > 0 && (marched.Contains(e.WaveId) || WaveMarching(e.WaveId)))
+                {
+                    if (marched.Add(e.WaveId)) yield return WaveMarch(e.WaveId);
+                    if (IsOver) { Busy = false; yield break; }
+                    continue;
+                }
                 if (e.StunnedThisTurn)
                 {
                     AddPopup(e, "기절", new Color(0.6f, 0.75f, 1f));
                     if (seen) yield return new WaitForSeconds(0.3f);
                     continue;
                 }
-                // 먼저 발견했으면 매복
-                if (EnemyTryAmbush(e)) continue;
+                if (e.Def.Fleer) { yield return GoblinAct(e); continue; }   // 황금 고블린: 도망
+                // 도적: 처음엔 통행료를 요구하며 기다린다
+                if (BanditDemand(e)) continue;
+                // 먼저 발견했으면 매복 (행군 중인 웨이브 / 상인을 노리는 도적단은 매복하지 않음)
+                if (e.WaveId == 0 && e.HuntTarget == null && EnemyTryAmbush(e)) continue;
                 if (!e.Aggro)
                 {
-                    if (NearestHostileDistance(e) > AggroRange) { EnemyPostStance(e); continue; }
+                    if (!ShouldAggro(e))
+                    {
+                        if (e.PatrolPoints != null) { yield return PatrolStep(e); if (IsOver) { Busy = false; yield break; } }   // 순찰
+                        if (!e.Dead) EnemyPostStance(e);
+                        continue;
+                    }
                     e.Aggro = true;
                     AddPopup(e, "!", Color.yellow);
                     if (seen) yield return new WaitForSeconds(0.25f);
@@ -277,7 +398,8 @@ namespace DungeonDice
                 if (Seen(e)) yield return new WaitForSeconds(0.1f);
             }
 
-            ResolveRest(Team.Enemy);
+            yield return SpawnPhase();
+            if (IsOver) { Busy = false; yield break; }
             Busy = false;
             if (IsOver) yield break;
             StartCoroutine(PlayerTurnStart());
@@ -294,6 +416,10 @@ namespace DungeonDice
                 ClearModes();
                 Selected = null;
                 AddLog("던전 클리어!");
+                BankRun(true);
+                if (!TestMode) UnlockNextDifficulty();
+                Achievements.Unlock("clear");
+                if (Turn <= 25) Achievements.Unlock("speedrun");
             }
         }
 
@@ -308,47 +434,65 @@ namespace DungeonDice
 
         IEnumerator RollDice(Unit u)
         {
-            SetupDice(u);
-            if (!Seen(u))
+            yield return RollDiceMany(new List<Unit> { u });
+        }
+
+        /// <summary>
+        /// 여러 유닛의 주사위를 한 번에 굴린다 (3D 주사위가 각자 던진 자리에 떨어짐). 카메라는 움직이지 않는다
+        /// (적의 턴에는 보이는 적에게 카메라를 옮김).
+        /// </summary>
+        IEnumerator RollDiceMany(List<Unit> list)
+        {
+            var rolls = new List<(Unit u, int[] faces, int raw, int value, int cap)>();
+            float longest = 0f;
+            bool anyPlayer = false, anySeen = false;
+            for (int i = 0; i < list.Count; i++)
             {
-                // 시야 밖의 적: 연출 없이 바로 굴림
+                var u = list[i];
+                if (u == null || u.Dead) continue;
+                SetupDice(u);
                 RollFaces();
-                u.Ap = DiceValue + u.BonusAp + u.BonusApPerTurn;
+                var faces = (int[])DiceFaces.Clone();
+                rolls.Add((u, faces, DiceRaw, DiceValue, DiceCap));
+                DiceUnit = u;
+                if (!Seen(u)) continue;   // 시야 밖의 적: 연출 없이 바로
+                anySeen = true;
+                anyPlayer |= u.IsPlayer;
+                if (!u.IsPlayer && list.Count == 1) PanCameraTo(u.Pos);
+                float dur = (u.IsPlayer ? 0.95f : 0.6f) + i * 0.08f;
+                longest = Mathf.Max(longest, dur);
+                if (diceTray != null && Cam != null)
+                {
+                    diceTray.ViewRotation = Cam.transform.rotation;
+                    var anchor = u.transform.position + Vector3.up * (u.VisualHeight + 0.2f);
+                    diceTray.Begin(u, DiceSides, faces, !u.IsPlayer, dur, u.IsPlayer ? 1.4f : 0.8f, anchor).Bonus = u.BonusAp + u.BonusApPerTurn;
+                }
+                u.FaceTowards(Cam.transform.position);
+            }
+            if (anySeen)
+            {
+                DiceRolling = true;
+                DiceStartTime = Time.time;
+                DiceRollDuration = longest;
+                yield return new WaitForSeconds(longest);
+                DiceRolling = false;
+                DiceLandTime = Time.time;
+                AudioManager.Sfx(Sounds.DiceLand, anyPlayer ? 0.8f : 0.5f);
+            }
+
+            foreach (var (u, faces, raw, value, cap) in rolls)
+            {
+                if (u == null || u.Dead) continue;
+                int extra = u.BonusAp + u.BonusApPerTurn;
+                u.Ap = value + extra;
                 u.BonusAp = 0;
                 u.Rolled = true;
-                yield break;
+                if (!Seen(u)) continue;
+                AddPopup(u, $"AP {u.Ap}", new Color(1f, 0.9f, 0.4f));
+                string capped = raw > value ? $" (최대 {cap})" : "";
+                AddLog($"{u.Def.Name} 주사위 {u.Def.DiceText}: {string.Join(" + ", faces)} = {value}{capped}{(extra > 0 ? $" (+{extra})" : "")}");
             }
-            DiceOwner = u.Def.Name;
-            DiceIsEnemy = !u.IsPlayer;
-            DiceRolling = true;
-            DiceStartTime = Time.time;
-            DiceRollDuration = u.IsPlayer ? 0.9f : 0.5f;
-            DiceBonus = u.BonusAp;
-            DiceShowUntil = float.MaxValue;
-            u.FaceTowards(Cam.transform.position);
-
-            while (Time.time - DiceStartTime < DiceRollDuration)
-            {
-                RollFaces();
-                yield return new WaitForSeconds(0.07f);
-            }
-
-            RollFaces();
-            int v = DiceValue;
-            DiceRolling = false;
-            DiceLandTime = Time.time;
-            DiceShowUntil = Time.time + (u.IsPlayer ? 1.2f : 0.7f);
-            AudioManager.Sfx(Sounds.DiceLand, u.IsPlayer ? 0.8f : 0.5f);
-
-            int extra = u.BonusAp + u.BonusApPerTurn;
-            u.Ap = v + extra;
-            string bonus = extra > 0 ? $" (+{extra})" : "";
-            u.BonusAp = 0;
-            u.Rolled = true;
-            AddPopup(u, $"AP {u.Ap}", new Color(1f, 0.9f, 0.4f));
-            string capped = DiceRaw > v ? $" (최대 {DiceCap})" : "";
-            AddLog($"{u.Def.Name} 주사위 {u.Def.DiceText}: {string.Join(" + ", DiceFaces)} = {v}{capped}{bonus}");
-            yield return new WaitForSeconds(u.IsPlayer ? 0.35f : 0.3f);
+            if (anySeen) yield return new WaitForSeconds(anyPlayer ? 0.35f : 0.25f);
         }
 
         void RollFaces()
@@ -368,9 +512,31 @@ namespace DungeonDice
         {
             u.SetMoving(true);
             float stepTime = u.HasAnimation ? 0.24f : 0.13f;
-            foreach (var step in path)
+            for (int si = 0; si < path.Count; si++)
             {
+                var step = path[si];
                 if (u == null || u.Dead) yield break;
+                var prev = u.Pos;
+                // 숨어 있던 적과 부딪힘: 거기서 멈춘다 (못 간 걸음의 AP는 돌려받음)
+                var block = Manhattan(prev, step) == 1 ? UnitAtLayer(step, u.Flying) : null;
+                if (block != null && block != u && (block.Team != u.Team || block.IsBuilding) && !block.Dead)
+                {
+                    int left = path.Count - si;
+                    if (u.IsPlayer && Phase == GamePhase.Player) { u.Ap += left; u.MovedThisTurn = Mathf.Max(0, u.MovedThisTurn - left); }
+                    u.FaceTowards(GridToWorld(step));
+                    ApplyFogToUnits();
+                    if (u.IsPlayer || Seen(u)) AddPopup(u, "길이 막혔다!", new Color(1f, 0.7f, 0.35f));
+                    if (u.IsPlayer) AddLog($"{u.Def.Name}: 숨어 있던 {block.Def.Name}에 길이 막혔습니다.");
+                    break;
+                }
+                if (Manhattan(prev, step) != 1)
+                {
+                    // 계단 / 순간이동 문양: 옆 칸이 아닌 링크 칸으로 건너간다
+                    yield return LinkStep(u, step);
+                    if (u == null || u.Dead) yield break;
+                    GimmickLeave(u, prev);
+                    continue;
+                }
                 Vector3 from = u.transform.position, to = GridToWorld(step);
                 u.FaceTowards(to);
                 // 시야 밖에서 시야 밖으로 움직이는 적은 즉시 이동 (보이지 않는 적 때문에 턴이 늘어지지 않게)
@@ -385,19 +551,68 @@ namespace DungeonDice
                 }
                 u.transform.position = to;
                 u.Pos = step;
+                GimmickLeave(u, prev);
                 OnEnterTile(u, step);
                 if (u.IsPlayer) { UpdateFog(); CheckBossWake(u); }
                 if (!u.Dead) yield return CheckAmbush(u);
             }
-            u.SetMoving(false);
+            if (u != null) u.SetMoving(false);
+            if (u != null && u.IsPlayer && !u.Dead) RefreshSynergies();
+        }
+
+        /// <summary>링크(계단/문양)를 건너는 한 걸음: 작아지며 사라졌다가 건너편에서 나타난다. 아군이면 카메라가 따라간다.</summary>
+        IEnumerator LinkStep(Unit u, Vector2Int step)
+        {
+            bool stairs = Map.IsStairs(u.Pos);
+            bool seenFrom = Seen(u);
+            var s0 = u.transform.localScale;
+            if (seenFrom)
+            {
+                if (stairs) AudioManager.Sfx(Sounds.Click, 0.5f);
+                else { Art.Vfx("vfx_arcane", u.transform.position, 0.35f, 1.2f, root); AudioManager.Sfx(Sounds.Curse, 0.35f); }
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.18f)
+                {
+                    u.transform.localScale = s0 * (1f - t * 0.8f);
+                    if (stairs) u.transform.position += Vector3.up * (Time.deltaTime * (Map.LinkKinds[u.Pos] == LinkKind.StairsUp ? 2f : -2f));
+                    yield return null;
+                }
+            }
+            int fromFloor = Map.FloorOf(u.Pos);
+            bool follow = u.IsPlayer && (Selected == u || Map.FloorOf(CameraTile) == fromFloor) && Phase == GamePhase.Player;
+            u.Pos = step;
+            u.transform.position = GridToWorld(step);
+            if (follow) { if (Map.FloorOf(step) != fromFloor) JumpCamera(step); else PanCameraTo(step); }
+            else if (!u.IsPlayer && Seen(u) && Phase == GamePhase.Enemy && Map.FloorOf(step) != fromFloor) NoteBattleAt(step);
+            if (u.IsPlayer) { fogDirty = true; UpdateFog(); }
+            if (Seen(u))
+            {
+                if (!stairs) Art.Vfx("vfx_arcane", u.transform.position, 0.35f, 1.2f, root);
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.18f)
+                {
+                    u.transform.localScale = s0 * (0.2f + t * 0.8f);
+                    yield return null;
+                }
+            }
+            u.transform.localScale = s0;
+            if (Map.FloorOf(step) != fromFloor && (u.IsPlayer || Seen(u)))
+                AddLog($"{u.Def.Name}: {Map.FloorName(fromFloor)} → {Map.FloorName(Map.FloorOf(step))}");
+            OnEnterTile(u, step);
+            if (u.IsPlayer) CheckBossWake(u);
         }
 
         void OnEnterTile(Unit u, Vector2Int p)
         {
-            if (!u.Flying && Map.Traps.TryGetValue(p, out var trap)) TriggerTrap(u, p, trap);
+            if (!u.Flying && Map.Traps.TryGetValue(p, out var trap) && !(u.IsPlayer && playerTraps.Contains(p)))
+            {
+                bool mine = playerTraps.Contains(p);
+                TriggerTrap(u, p, trap);
+                if (mine) { RemoveTrap(p); AddLog($"<color=#9fd0ff>아군 덫이 {u.Def.Name}을(를) 잡았습니다!</color>"); }   // 아군 덫은 한 번 쓰면 사라짐
+            }
+            if (!u.Dead) GimmickEnter(u, p);
             if (u.Dead || !u.IsPlayer) return;
-            if (!TreasureTaken && p == Map.Treasure) TakeTreasure(u);
-            if (Map.Items.TryGetValue(p, out var item)) PickupItem(u, p, item);
+            if (!TreasureTaken && p == Map.Treasure && u.Controllable) TakeTreasure(u);
+            if (Map.Items.TryGetValue(p, out var item) && u.Controllable) PickupItem(u, p, item);
+            if (u.Controllable) CheckRoomEnter(u, p);
         }
 
         void TakeTreasure(Unit u)
@@ -409,6 +624,8 @@ namespace DungeonDice
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
             AddPopup(u, $"보물 획득! +{Database.TreasureGold} 골드", new Color(1f, 0.85f, 0.25f));
             AddLog($"{u.Def.Name}이(가) 보물상자를 획득했습니다!");
+            GainRes(u, 4, 4, 4);
+            Achievements.Unlock("treasure");
             if (!BossDead) AddLog("이제 오크 족장을 쓰러뜨리세요.");
         }
 
@@ -416,6 +633,37 @@ namespace DungeonDice
         {
             Map.Items.Remove(p);
             RemoveBoardObject(p);
+            minimapDirty = true;
+            if (item == ItemType.Gem)
+            {
+                AudioManager.Sfx(Sounds.ChestOpen, 0.6f);
+                Art.Vfx("vfx_arcane", GridToWorld(p), 0.3f, 1.5f, root);
+                GainGems(u, Database.GemPickup, "다운잼 결정 채취");
+                return;
+            }
+            if (item == ItemType.GemShard)
+            {
+                AudioManager.Sfx(Sounds.Click, 0.55f);
+                GainGems(u, Database.GemShardPickup);
+                return;
+            }
+            if (item == ItemType.Torch)
+            {
+                AudioManager.Sfx(Sounds.Click, 0.7f);
+                AddPopup(u, "버려진 횃불!", new Color(1f, 0.7f, 0.3f));
+                GiveItemCard(ItemDb.Get("i_torch"), "버려진 횃불");
+                return;
+            }
+            if (item == ItemType.Herb)
+            {
+                AudioManager.Sfx(Sounds.Click, 0.7f);
+                int cured = u.Statuses.RemoveAll(s => s.Kind == StatusKind.Dot && s.Label == "독");
+                HealUnit(u, 4);
+                Art.Vfx("vfx_heal", GridToWorld(p), 0.3f, 1.5f, root);
+                AddPopup(u, cured > 0 ? "약초! 해독" : "약초!", new Color(0.55f, 1f, 0.5f));
+                AddLog($"{u.Def.Name}: 약초 — 체력 4 회복{(cured > 0 ? " + 독 해제" : "")}");
+                return;
+            }
             AudioManager.Sfx(Sounds.ChestOpen, 0.8f);
 
             if (item == ItemType.Chest)
@@ -424,7 +672,9 @@ namespace DungeonDice
                 Art.Vfx("vfx_buff", GridToWorld(p), 0.35f, 1.5f, root);
                 AddPopup(u, $"상자! +{Database.ChestGold} 골드 + 카드", new Color(1f, 0.85f, 0.3f));
                 DrawCard("보물 상자");
+                if (Random.value < 0.35f) GiveItemCard(ItemDb.Get("i_torch"), "보물 상자");   // 상자에는 횃불이 자주 들어 있다
                 AddLog($"보물 상자: +{Database.ChestGold} 골드");
+                GainRes(u, 1, 1, 0);
             }
             else StartTrial(u, p);
         }
@@ -487,18 +737,20 @@ namespace DungeonDice
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
             u.Flash(new Color(1f, 0.85f, 0.3f));
             AddPopup(u, $"시련 극복! {Database.TrialRewards[reward, 0]}", new Color(1f, 0.85f, 0.3f));
+            GainRes(u, 0, 0, 2);
             AddLog($"<color=#ffd34d>{u.Def.Name}: {trial.Label} 극복 → {Database.TrialRewards[reward, 0]} ({Database.TrialRewards[reward, 1]})</color>");
         }
 
         // ── 함정 ──────────────────────────────────────────
-        void TriggerTrap(Unit u, Vector2Int p, TrapType trap)
+        /// <summary>함정 발동. power = 피해 배율 (해제 실패 시 2배).</summary>
+        void TriggerTrap(Unit u, Vector2Int p, TrapType trap, int power = 1)
         {
             if (trap == TrapType.Spike)
             {
                 AudioManager.Sfx(Sounds.SpikeTrap, 0.8f);
                 AnimateSpike(p);
-                AddLog($"{u.Def.Name}이(가) 가시 함정을 밟았습니다!");
-                DealDamage(u, Database.SpikeDamage, "가시 함정", GridToWorld(p) + Vector3.down);
+                AddLog(power > 1 ? $"<color=#ff8a6a>{u.Def.Name}: 가시 함정 해제 실패!</color>" : $"{u.Def.Name}이(가) 가시 함정을 밟았습니다!");
+                DealDamage(u, Database.SpikeDamage * power, "가시 함정", GridToWorld(p) + Vector3.down);
             }
             else
             {
@@ -506,9 +758,11 @@ namespace DungeonDice
                 Art.Vfx("vfx_poison_small", GridToWorld(p) + Vector3.up * 0.1f, 0.3f, 2f, root);
                 if (!u.IsBuilding)
                 {
-                    u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = Database.PoisonTrapDamage, Turns = Database.PoisonTrapTurns, Label = "독" });
+                    int dmg = Database.PoisonTrapDamage * power, turns = Database.PoisonTrapTurns + (power - 1);
+                    u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = dmg, Turns = turns, Label = "독" });
                     AddPopup(u, "독 함정!", new Color(0.6f, 1f, 0.3f));
-                    AddLog($"{u.Def.Name}이(가) 독 함정을 밟았습니다! (독 {Database.PoisonTrapDamage}, {Database.PoisonTrapTurns}턴)");
+                    AddLog($"{u.Def.Name}이(가) 독 함정을 {(power > 1 ? "해제하다 터뜨렸습니다" : "밟았습니다")}! (독 {dmg}, {turns}턴)");
+                    if (power > 1) DealDamage(u, power, "독 함정", GridToWorld(p) + Vector3.down);
                 }
             }
         }
@@ -517,10 +771,21 @@ namespace DungeonDice
         void Kill(Unit u)
         {
             if (u.Dead) return;
+            // 아군 건물(본진 제외)은 바로 사라지지 않고 망가짐 상태가 된다
+            if (u.IsBuilding && u.IsPlayer && !u.Def.IsPortal && !u.Broken && !u.Depleted) { BreakBuilding(u); return; }
+            DropItemsOnDeath(u);   // 들고 있던 아이템은 떨어져 사라진다 (물약은 깨짐)
             u.Dead = true;
             Units.Remove(u);
+            Group.Remove(u);
             if (Selected == u) Selected = null;
-            AddLog($"{u.Def.Name} 쓰러짐!");
+            if (ActiveNpc == u) CloseNpc();
+            if (u.IsNeutral) { if (u.IsNpc) OnNpcKilled(u); else OnObstacleDestroyed(u); }
+            else AddLog($"{u.Def.Name} 쓰러짐!");
+            if (u.IsPlayer && !u.IsBuilding) RefreshSynergies();
+            if (u.Def.IsWagon) OnWagonDestroyed(u);
+            if (u.QuestId != null && u.Team == Team.Enemy) OnBountyKilled(u);
+            if (u.WaveId > 0) OnWaveUnitKilled(u);
+            if (u.HuntTarget != null) OnHunterKilled(u);
 
             if (u.Def.Boss) AddLog($"<color=#ffd34d>보스 {u.Def.Name} 처치!</color>");
             if (u.Def.IsPortal)
@@ -528,11 +793,17 @@ namespace DungeonDice
                 Phase = GamePhase.Defeat;
                 ClearModes();
                 AddLog("본진 제단이 파괴되었습니다...");
+                BankRun(false);
             }
+            else if (u.Team == Team.Enemy && u.Def.IsSpawner) OnNestDestroyed(u);
             else if (u.Team == Team.Enemy && !u.IsBuilding)
             {
-                GiveKillReward(u);
+                if (u.Def.NoReward) AddLog($"<color=#aaaaaa>{u.Def.Name}은(는) 보상을 남기지 않습니다.</color>");
+                else GiveKillReward(u);
+                if (u == stalker) { stalker = null; Achievements.Unlock("stalker"); }
                 OnEnemyKilled(u);
+                Achievements.AddKill();
+                if (u.Def.Boss) { Achievements.Unlock("boss"); GainRes(u, 0, 5, 8); }
                 if (u.Def.Boss && !TreasureTaken) AddLog("오크 족장을 쓰러뜨렸습니다! 보물상자를 획득하세요.");
             }
             StartCoroutine(DeathAnim(u));
@@ -542,6 +813,7 @@ namespace DungeonDice
         {
             float wait = u.PlayDeath();
             if (u.IsBuilding) Art.Vfx("vfx_dust", u.transform.position, 0.6f, 2f, root);
+            if (u.IsBuilding) u.SetBroken(false);   // 잔불 이펙트 정리
             yield return new WaitForSeconds(wait > 0 ? wait * 0.8f : 0.05f);
             Vector3 s0 = u != null ? u.transform.localScale : Vector3.one;
             Vector3 p0 = u != null ? u.transform.position : Vector3.zero;
@@ -605,35 +877,41 @@ namespace DungeonDice
 
         Unit FirstPlayerUnit(System.Predicate<Unit> pred)
         {
-            foreach (var u in Units) if (u.IsPlayer && !u.IsBuilding && pred(u)) return u;
+            foreach (var u in Units) if (u.Controllable && !u.Locked && pred(u)) return u;
             return null;
         }
 
         int NearestHostileDistance(Unit u)
         {
             int best = int.MaxValue;
-            foreach (var o in Units) if (o.Team != u.Team) best = Mathf.Min(best, Manhattan(u.Pos, o.Pos));
+            foreach (var o in Units) if (Hostile(o.Team, u.Team)) best = Mathf.Min(best, Map.FloorDist(u.Pos, o.Pos));
             return best;
         }
 
         public int EffectiveAtk(Unit u)
         {
             if (u == null) return 0;
-            int atk = u.Def.Atk + u.BonusAtk + u.StatusSum(StatusKind.AtkBuff);
+            int atk = u.Def.Atk + u.BonusAtk + u.StatusSum(StatusKind.AtkBuff) + SynergyOf(u).Atk + TimeAtkBonus(u) + Grades.Atk[GradeOf(u)];
+            if (u.IsPlayer && u.Def.Id == "skeleton") atk += RunConfig.Current.SkeletonAtk;   // 사령군주
+            atk += EnemyAuraAtk(u);                                                              // 에어리어 보스 오라
             if (u.IsPlayer && !u.IsBuilding)
                 foreach (var b in Units)
-                    if (b.IsPlayer && b.IsBuilding) atk += b.Def.AtkAura;
+                    if (b.IsPlayer && b.IsBuilding && b.Def.AtkAura != 0 && Chebyshev(b.Pos, u.Pos) <= b.Def.AuraRange) atk += b.Def.AtkAura;
+            atk += ItemAtk(u);                                                                   // 장비
+            if (u.Starve > 0) atk = Mathf.FloorToInt(atk * u.StarveMult);                        // 굶주림 -10%/단계
+            atk += LightAtkMod(u, atk);                                                          // 광원: 어두우면 몬스터가 강해짐
             return Mathf.Max(0, atk);
         }
 
         // ── 로그 / 팝업 ───────────────────────────────────
-        public void AddPopup(Unit u, string text, Color color)
+        public void AddPopup(Unit u, string text, Color color, bool big = false)
         {
             Popups.Add(new Popup
             {
                 World = u.transform.position + Vector3.up * (u.VisualHeight + 0.45f),
                 Text = text,
-                Color = color
+                Color = color,
+                Big = big
             });
         }
 
@@ -642,8 +920,8 @@ namespace DungeonDice
             for (int i = Popups.Count - 1; i >= 0; i--)
             {
                 var p = Popups[i];
-                p.Age += Time.deltaTime;
-                p.World += Vector3.up * (Time.deltaTime * 0.6f);
+                p.Age += Time.unscaledDeltaTime;
+                p.World += Vector3.up * (Time.unscaledDeltaTime * 0.6f);
                 if (p.Age > 1.4f) Popups.RemoveAt(i);
             }
         }

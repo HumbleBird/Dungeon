@@ -127,6 +127,29 @@ namespace DungeonDice
             C("Vampire/Battle/Attack/One Arm Scratch.fbx"),
             C("Vampire/Battle/Attack/Two Arm Scratch.fbx"),
             C("Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx"),
+
+            // 회피 / 치명타 피격 (휴머노이드라 모든 뼈대 모델에 공용)
+            C(DodgeClip),
+            C("Archer/React/standing react small from front Critical Damaged.fbx"),
+            C("Great Warior/React/great sword impact Critical Damaged.fbx"),
+            C("Warior(Paladin)/React/sword and shield impact Critical Damaged.fbx"),
+            C("Magician/React/Standing React Critical Damaged From Front.fbx"),
+            C("Zombi/React/zombie reaction Critical Damaged.fbx"),
+        };
+
+        const string DodgeClip = "Archer/Archive/standing dodge backward.fbx";
+
+        /// <summary>추가 동작: 회피, 치명타 피격 (기절할 때도 치명타 피격 동작을 쓴다). 없으면 코드 동작/일반 피격으로 대체.</summary>
+        public static readonly Dictionary<string, string[]> AnimExtras = new Dictionary<string, string[]>
+        {
+            ["a_greatsword"] = new[] { DodgeClip, "Great Warior/React/great sword impact Critical Damaged.fbx" },
+            ["a_swordshield"] = new[] { DodgeClip, "Warior(Paladin)/React/sword and shield impact Critical Damaged.fbx" },
+            ["a_archer"] = new[] { DodgeClip, "Archer/React/standing react small from front Critical Damaged.fbx" },
+            ["a_mage"] = new[] { DodgeClip, "Magician/React/Standing React Critical Damaged From Front.fbx" },
+            ["a_priest"] = new[] { DodgeClip, "Magician/React/Standing React Critical Damaged From Front.fbx" },
+            ["a_skeleton"] = new[] { DodgeClip, "Archer/React/standing react small from front Critical Damaged.fbx" },
+            ["a_zombie"] = new[] { DodgeClip, "Zombi/React/zombie reaction Critical Damaged.fbx" },
+            ["a_vampire"] = new[] { DodgeClip, "Zombi/React/zombie reaction Critical Damaged.fbx" },
         };
 
         /// <summary>애니메이션 세트: Idle, Move, Attack, Special, Cast, Hit, Death 순서 (Anim 폴더 기준 상대 경로).</summary>

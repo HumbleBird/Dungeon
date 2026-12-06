@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Dungeon.unity
     guid: 269c3251e198d0a4fa46c24a1fa4cf54
+  - enabled: 1
+    path: Assets/Scenes/Camp.unity
+    guid: 3d13b328f9fb4010823d07c03757a27f
+  - enabled: 1
+    path: Assets/Scenes/Test.unity
+    guid: 608cfee6cc3e43d7982a79faf4a56dad
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

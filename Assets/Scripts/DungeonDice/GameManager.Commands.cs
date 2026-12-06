@@ -1,0 +1,363 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace DungeonDice
+{
+    /// <summary>
+    /// 명령 편의 기능.
+    /// - 마지막 공격 반복: 적을 클릭하면 그 유닛이 마지막으로 적에게 쓴 스킬을 그대로 다시 쓴다.
+    ///   AP/MP가 모자라거나 대상이 아니면 알림 (설정에서 "일반 공격으로 대체"를 켜면 일반 공격).
+    /// - 연속 지정: 스킬을 더블클릭(키 두 번)하면 이번 턴 동안 쓰고 나서도 그 스킬이 선택된 채로 남는다.
+    /// - 경계 [K]: 풀기 전까지 매 턴 행동 완료. 공격을 받으면 그 적을 공격 예약하고, 다음 내 턴 시작에 자동으로
+    ///   굴려서 반격한다 (사거리 밖이면 다가가고, 사이에 다른 적이 있으면 앞의 적을 때린다).
+    /// - 숫자 단축키: Ctrl+숫자로 유닛 지정, 숫자를 누르면 그 유닛 선택 + 카메라 이동 (지정되지 않은 숫자는 카드).
+    /// - 잠금/경계 중인 유닛에게 이동·공격 명령을 내리면 풀고 그대로 실행(또는 예약).
+    /// - 그룹 명령: 지금 할 수 있는 유닛은 바로 하고, 행동을 마친 유닛은 예약.
+    /// </summary>
+    public partial class GameManager
+    {
+        static readonly Color VigilColor = new Color(1f, 0.75f, 0.45f);
+
+        // ── 설정 ──────────────────────────────────────────
+        /// <summary>적 클릭 = 마지막으로 쓴 공격 스킬 (끄면 항상 일반 공격).</summary>
+        public static bool RepeatLastAttack = true;
+        /// <summary>반복할 스킬을 쓸 수 없을 때(AP 부족 등) 알림 대신 일반 공격으로 대체.</summary>
+        public static bool RepeatFallbackBasic = false;
+
+        // ── 마지막 공격 반복 ──────────────────────────────
+        /// <summary>시전 기록: 적에게 쓴 대상 지정 스킬이면 다음 클릭 공격에 그대로 쓴다.</summary>
+        void RememberAttack(Unit caster, AbilityDef ab)
+        {
+            if (caster == null || !caster.Controllable || ab == null || ab.IsInstant || !IsHarmful(ab)) return;
+            int i = System.Array.IndexOf(caster.Def.Abilities, ab.Id);
+            if (i >= 0) caster.LastAbility = i;
+        }
+
+        /// <summary>
+        /// 적을 클릭했을 때 쓸 공격. 반복할 스킬을 못 쓰면 why에 이유를 넣고,
+        /// 대체 설정이 꺼져 있으면 null (알림만), 켜져 있으면 일반 공격.
+        /// </summary>
+        AbilityDef ClickAttackFor(Unit sel, Unit target, out string why)
+        {
+            why = null;
+            var basic = BasicOf(sel);
+            if (!RepeatLastAttack || sel == null || sel.LastAbility <= 0 || sel.LastAbility >= sel.Def.Abilities.Length) return basic;
+            var ab = Database.Ability(sel.Def.Abilities[sel.LastAbility]);
+            if (sel.Ap < ApCostOf(ab, sel)) why = $"AP 부족 ({ab.Name}: AP {ApCostOf(ab, sel)}, 남은 AP {sel.Ap})";
+            else if (sel.Mp < ab.MpCost) why = $"MP 부족 ({ab.Name}: MP {ab.MpCost}, 보유 {sel.Mp})";
+            else if (!IsValidTarget(ab, sel, Team.Player, target.Pos)) why = $"{ab.Name}: 사거리 밖이거나 대상이 아님";
+            if (why == null) return ab;
+            return RepeatFallbackBasic ? basic : null;
+        }
+
+        /// <summary>적 클릭 공격 (마지막 공격 반복 포함). 처리했으면 true.</summary>
+        bool ClickAttack(Unit sel, Unit u)
+        {
+            var ab = ClickAttackFor(sel, u, out var why);
+            var basic = BasicOf(sel);
+            if (ab == null)
+            {
+                AddLog($"<color=#ff9a7a>{sel.Def.Name}: {why}</color> — 일반 공격은 [Q] (설정에서 '일반 공격으로 대체'를 켤 수 있음)");
+                AudioManager.Sfx(Sounds.Click, 0.3f);
+                return true;
+            }
+            if (ab != basic)
+            {
+                CancelOrder(sel, OrderKind.Attack);
+                StartCoroutine(PlayerAction(Cast(ab, sel, Team.Player, u.Pos, u)));
+                return true;
+            }
+            if (why != null) AddLog($"<color=#aaaaaa>{why} → 일반 공격</color>");
+            return false;   // 일반 공격은 기존 검사(사거리/장애물/AP)를 거친다
+        }
+
+        // ── 연속 지정 (더블클릭) ──────────────────────────
+        int lastAbilityTap = -1;
+        float lastAbilityTapTime = -10f;
+        Unit lastAbilityTapUnit;
+
+        /// <summary>같은 스킬을 빠르게 두 번 고르면 이번 턴 동안 고정. 처리했으면 true.</summary>
+        bool TryStickyAbility(int i, AbilityDef ab)
+        {
+            bool dbl = lastAbilityTap == i && lastAbilityTapUnit == Selected && Time.unscaledTime - lastAbilityTapTime < 0.4f;
+            lastAbilityTap = i;
+            lastAbilityTapTime = Time.unscaledTime;
+            lastAbilityTapUnit = Selected;
+            if (!dbl || ab.IsInstant) return false;
+            Selected.StickyAbility = i;
+            Selected.StickyTurn = Turn;
+            SelectedCard = -1;
+            SelectedAbility = i;
+            lastAbilityTap = -1;
+            AddPopup(Selected, $"연속: {ab.Name}", new Color(1f, 0.85f, 0.4f));
+            AddLog($"<color=#ffd34d>{Selected.Def.Name}: {ab.Name} 연속 지정</color> — 이번 턴 동안 쓰고 나서도 선택 유지 (우클릭으로 해제)");
+            return true;
+        }
+
+        bool IsSticky(Unit u, int i) => u != null && u.StickyAbility == i && u.StickyTurn == Turn;
+
+        /// <summary>스킬 시전 후, 연속 지정이면 다시 그 스킬을 고른 상태로.</summary>
+        IEnumerator CastKeep(AbilityDef ab, Unit caster, Vector2Int p, Unit focus, int index)
+        {
+            yield return Cast(ab, caster, Team.Player, p, focus);
+            if (!IsSticky(caster, index) || caster.Dead || IsOver || Phase != GamePhase.Player) yield break;
+            if (caster.Ap < ApCostOf(ab, caster) || caster.Mp < ab.MpCost || !CanAct(caster)) { caster.StickyAbility = -1; yield break; }
+            if (ValidTargets(ab, caster, Team.Player).Count == 0) yield break;
+            Selected = caster;
+            Group.Clear();
+            SelectedAbility = index;
+        }
+
+        void ClearSticky()
+        {
+            if (Selected != null && SelectedAbility >= 0) Selected.StickyAbility = -1;
+        }
+
+        // ── 경계 (공격받으면 반격) ─────────────────────────
+        public void ToggleVigil()
+        {
+            if (!CanControl) return;
+            var list = CommandTargets();
+            bool anyOff = false;
+            foreach (var u in list) if (u != null && u.Controllable && !u.Vigil) anyOff = true;
+            foreach (var u in list)
+            {
+                if (u == null || !u.Controllable || u.Dead) continue;
+                if (anyOff) SetVigil(u);
+                else ClearVigil(u);
+            }
+            ClearModes();
+        }
+
+        void SetVigil(Unit u)
+        {
+            if (u.Vigil) return;
+            if (u.Locked) { u.Locked = false; }
+            else u.LockedFresh = !u.Rolled && !u.StunnedThisTurn;   // 굴리기 전에 걸었으면 풀 때 다시 행동 가능
+            u.Vigil = true;
+            u.Rolled = true;
+            u.Ap = 0;
+            u.Order = null;
+            AddPopup(u, "경계", VigilColor);
+            AddLog($"{u.Def.Name}: 경계 — 풀기 전까지 매 턴 대기, 공격받으면 그 적에게 자동 반격 (K로 해제)");
+        }
+
+        void ClearVigil(Unit u)
+        {
+            if (!u.Vigil) return;
+            u.Vigil = false;
+            bool fresh = u.LockedFresh && Phase == GamePhase.Player;
+            if (fresh) { u.Rolled = false; u.Ap = 0; }
+            u.LockedFresh = false;
+            if (u.Order != null && u.Order.Kind == OrderKind.Attack) u.Order = null;
+            AddPopup(u, "경계 해제", VigilColor);
+            AddLog($"{u.Def.Name}: 경계 해제" + (fresh ? "" : " (다음 턴부터 행동)"));
+        }
+
+        /// <summary>경계 중인 유닛이 공격받음: 공격한 적을 공격 예약 (이미 노리는 적이 살아 있으면 그대로).</summary>
+        void OnVigilHit(Unit t, Unit atk)
+        {
+            if (t == null || !t.Vigil || t.Dead || atk == null || atk.Dead || atk.IsBuilding) return;
+            if (t.Order != null && t.Order.Kind == OrderKind.Attack && t.Order.Target != null && !t.Order.Target.Dead) return;
+            t.Order = new UnitOrder { Kind = OrderKind.Attack, Target = atk, Dest = atk.Pos };
+            AddPopup(t, $"반격 목표: {atk.Def.Name}", VigilColor);
+        }
+
+        /// <summary>내 턴 시작: 반격 목표가 있는 경계 유닛을 한 번에 굴려 반격한다 (남은 AP는 버림).</summary>
+        IEnumerator RunVigils()
+        {
+            var list = Units.FindAll(u => u.Controllable && !u.Dead && u.Vigil && !u.StunnedThisTurn &&
+                                          u.Order != null && u.Order.Kind == OrderKind.Attack);
+            list.RemoveAll(u => { if (u.Order.Target == null || u.Order.Target.Dead) { u.Order = null; return true; } return false; });
+            if (list.Count == 0) yield break;
+            AddLog($"<color=#ffc080>경계 반격</color> ({list.Count}명)");
+            foreach (var u in list) { u.Rolled = false; u.Stance = Stance.None; }
+            yield return RollDiceMany(list);
+            foreach (var u in list)
+            {
+                if (u == null || u.Dead || IsOver) continue;
+                yield return ExecuteVigil(u);
+                if (!u.Dead) { u.Ap = 0; u.Rolled = true; }
+                yield return new WaitForSeconds(0.12f);
+            }
+        }
+
+        IEnumerator ExecuteVigil(Unit u)
+        {
+            var basic = BasicOf(u);
+            var tg = u.Order?.Target;
+            if (basic == null || tg == null || tg.Dead) { u.Order = null; yield break; }
+            bool attacked = false;
+            if (!InAttackRange(u, basic, tg))
+            {
+                var path = PathIntoRange(u, basic, tg, out _);
+                if (path != null && path.Count > 0) yield return WalkPartOf(u, path);
+            }
+            int guard = 6;
+            while (guard-- > 0 && !u.Dead && !IsOver && !tg.Dead && u.Ap >= ApCostOf(basic, u) && InAttackRange(u, basic, tg))
+            {
+                attacked = true;
+                yield return Cast(basic, u, Team.Player, tg.Pos, tg);
+            }
+            // 목표에 닿지 못함: 사이를 막고 있는 앞의 적을 때린다
+            if (!tg.Dead && !attacked)
+            {
+                guard = 6;
+                while (guard-- > 0 && !u.Dead && !IsOver && u.Ap >= ApCostOf(basic, u))
+                {
+                    var front = FrontEnemy(u, basic, tg);
+                    if (front == null) break;
+                    attacked = true;
+                    yield return Cast(basic, u, Team.Player, front.Pos, front);
+                }
+            }
+            if (tg.Dead || attacked) u.Order = null;   // 닿지도 못했으면 목표를 기억해 다음 턴에 다시
+        }
+
+        /// <summary>u와 목표 사이에서 지금 때릴 수 있는 적 (목표에 가장 가까운 것).</summary>
+        Unit FrontEnemy(Unit u, AbilityDef basic, Unit tg)
+        {
+            Unit best = null;
+            int bd = int.MaxValue, mine = Map.FloorDist(u.Pos, tg.Pos);
+            foreach (var e in Units)
+            {
+                if (e == tg || e.Dead || e.Team != Team.Enemy || !Seen(e) || !InAttackRange(u, basic, e)) continue;
+                int d = Map.FloorDist(e.Pos, tg.Pos);
+                if (d >= mine || d >= bd) continue;
+                bd = d;
+                best = e;
+            }
+            return best;
+        }
+
+        // ── 숫자 단축키 ───────────────────────────────────
+        /// <summary>숫자키: Ctrl+숫자 = 선택한 유닛 지정, 숫자 = 지정된 유닛 선택 + 카메라 이동 (지정 없으면 카드 선택).</summary>
+        void HandleNumberKeys(Keyboard kb)
+        {
+            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            for (int n = 1; n <= 10; n++)
+            {
+                var key = n == 10 ? Key.Digit0 : Key.Digit1 + (n - 1);
+                if (!kb[key].wasPressedThisFrame) continue;
+                if (ctrl) { AssignHotkey(n); continue; }
+                var u = Units.Find(x => x.Hotkey == n && !x.Dead);
+                if (u != null)
+                {
+                    FocusUnit(u);
+                    continue;
+                }
+                if (n <= 9 && n <= Database.MaxHand) SelectCard(n - 1);
+            }
+        }
+
+        void AssignHotkey(int n)
+        {
+            var u = Selected;
+            if (u == null || u.Dead || !u.IsPlayer) { AddLog("단축키를 지정할 아군 유닛을 먼저 선택하세요."); return; }
+            string k = n == 10 ? "0" : n.ToString();
+            if (u.Hotkey == n)
+            {
+                u.Hotkey = 0;
+                AddLog($"{u.Def.Name}: 단축키 {k} 해제");
+                return;
+            }
+            foreach (var x in Units) if (x.Hotkey == n) x.Hotkey = 0;
+            u.Hotkey = n;
+            AddPopup(u, $"[{k}]", new Color(0.8f, 0.9f, 1f));
+            AddLog($"{u.Def.Name}: 단축키 {k} — {k}키를 누르면 선택하고 카메라를 옮김");
+            AudioManager.Sfx(Sounds.Click, 0.5f);
+        }
+
+        public static string HotkeyLabel(Unit u) => u == null || u.Hotkey <= 0 ? null : u.Hotkey == 10 ? "0" : u.Hotkey.ToString();
+
+        // ── 잠금/경계 해제 후 명령 ────────────────────────
+        /// <summary>잠금/경계 중인 유닛에게 이동·공격 명령: 풀고 진행.</summary>
+        void ReleaseForCommand(Unit u)
+        {
+            if (u == null) return;
+            if (u.Locked) UnlockUnit(u);
+            if (u.Vigil) ClearVigil(u);
+        }
+
+        // ── 그룹 명령 ─────────────────────────────────────
+        bool CanMoveNow(Unit g) => g.Rolled && !g.SummonSick && !g.StunnedThisTurn && !g.Locked && !g.Vigil && !g.MoveSpent &&
+                                   g.Stance == Stance.None && g.Ap - MoveApExtra(g) > 0;
+
+        bool CanAttackNow(Unit g)
+        {
+            var b = BasicOf(g);
+            return b != null && g.Rolled && !g.SummonSick && !g.StunnedThisTurn && !g.Locked && !g.Vigil && CanAct(g) && g.Ap >= ApCostOf(b, g);
+        }
+
+        /// <summary>그룹 선택 중 클릭: 지금 할 수 있는 유닛은 바로, 못 하는 유닛(행동 완료/굴리기 전)은 예약.</summary>
+        void GroupClick(Vector2Int p, Unit u)
+        {
+            if (u != null && u.IsPlayer) { if (u.Controllable) Select(u); return; }
+            bool enemy = u != null && u.Team == Team.Enemy && Seen(u);
+            if (u != null && !enemy) return;
+            if (!enemy && !Map.IsPassable(p, false) && !Map.IsPassable(p, true)) return;
+
+            var members = Group.FindAll(g => g != null && !g.Dead && g.Controllable && !g.StunnedThisTurn);
+            foreach (var g in members) ReleaseForCommand(g);
+
+            if (enemy)
+            {
+                var now = new List<Unit>();
+                int reserved = 0;
+                foreach (var g in members)
+                {
+                    if (CanAttackNow(g)) now.Add(g);
+                    else { SetAttackOrder(g, u, true); if (g.Order != null) reserved++; }
+                }
+                if (reserved > 0) AddLog($"<color=#ff9a8a>공격 예약</color>: {reserved}명 → {u.Def.Name}");
+                if (now.Count > 0) StartCoroutine(PlayerAction(GroupAttack(u, now)));
+                return;
+            }
+
+            // 바닥: 지금 움직일 수 있는 유닛은 이동, 나머지는 목적지 주변의 서로 다른 칸으로 이동 예약
+            var taken = new HashSet<Vector2Int>();
+            int n = 0;
+            var pending = members.FindAll(g => !CanMoveNow(g));
+            pending.Sort((a, b) => Map.FloorDist(a.Pos, p).CompareTo(Map.FloorDist(b.Pos, p)));
+            foreach (var g in pending)
+            {
+                var dest = NearestOpenTile(p, g.Flying, taken);
+                if (!dest.HasValue) continue;
+                taken.Add(dest.Value);
+                SetMoveOrder(g, dest.Value, true);
+                if (g.Order != null) n++;
+            }
+            if (n > 0) AddLog($"<color=#c9a0ff>이동 예약</color>: {n}명 — 굴리기 전이면 턴을 넘길 때, 행동을 마쳤으면 다음 턴을 끝낼 때 자동 실행");
+            if (members.Exists(CanMoveNow)) StartCoroutine(PlayerAction(GroupMove(p)));
+        }
+
+        /// <summary>그룹 공격: 사거리 안이면 공격, 밖이면 다가가서 공격. 닿지 못한 유닛은 공격 예약.</summary>
+        IEnumerator GroupAttack(Unit target, List<Unit> list)
+        {
+            int n = 0, reserved = 0;
+            foreach (var g in list)
+            {
+                if (target == null || target.Dead || IsOver) break;
+                if (g == null || g.Dead || !CanAttackNow(g)) continue;
+                var basic = BasicOf(g);
+                if (!InAttackRange(g, basic, target) && !g.MoveSpent)
+                {
+                    var path = PathIntoRange(g, basic, target, out _);
+                    if (path != null && path.Count > 0 && g.Ap - MoveApExtra(g) - path.Count >= ApCostOf(basic, g))
+                        yield return WalkPartOf(g, path);
+                }
+                if (!g.Dead && InAttackRange(g, basic, target) && g.Ap >= ApCostOf(basic, g))
+                {
+                    CancelOrder(g, OrderKind.Attack);
+                    n++;
+                    yield return Cast(basic, g, Team.Player, target.Pos, target);
+                }
+                else if (!g.Dead) { SetAttackOrder(g, target, true); if (g.Order != null) reserved++; }
+            }
+            if (reserved > 0) AddLog($"<color=#ff9a8a>공격 예약</color>: 닿지 못한 {reserved}명");
+            if (n == 0 && reserved == 0) AddLog("그룹 공격: 공격할 수 있는 유닛이 없습니다.");
+        }
+    }
+}

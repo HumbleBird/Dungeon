@@ -16,6 +16,7 @@ namespace DungeonDice
         {
             if (e.Def.ChargesPortal) { yield return ChargeAct(e); yield break; }
             int guard = 12;
+            bool moved = false;   // 이동은 턴당 한 번
             while (guard-- > 0 && !e.Dead && !IsOver && CountUnits(Team.Player, true) > 0)
             {
                 AbilityDef bestAb = null;
@@ -45,11 +46,23 @@ namespace DungeonDice
                     continue;
                 }
 
-                if (e.Ap <= 0) break;
+                if (e.Ap <= 0 || moved) break;
                 var basic = Database.Ability(e.Def.Abilities.Length > 0 ? e.Def.Abilities[0] : null);
-                var path = EnemyPath(e, basic != null ? basic.Range : 1);
-                if (path.Count == 0) break;
+                // 웨이브는 본진으로, 도적단은 상인에게로 행군 (가까이 적대 유닛이 있으면 평소처럼 싸움)
+                var path = EventMovePath(e, out var march) ?? EnemyPath(e, basic != null ? basic.Range : 1);
+                if (path.Count == 0)
+                {
+                    // 길이 막혔으면 앞을 가로막은 방해물을 부순다
+                    var ob = march != null ? MarchObstacle(e, march) : e.Aggro ? BlockingObstacle(e, basic) : null;
+                    if (ob != null && e.Ap >= basic.ApCost)
+                    {
+                        yield return Cast(basic, e, e.Team, ob.Pos, ob);
+                        continue;
+                    }
+                    break;
+                }
                 e.Ap -= path.Count;
+                moved = true;
                 yield return MoveAlong(e, path);
             }
         }
@@ -63,7 +76,8 @@ namespace DungeonDice
                     yield return e.Pos;
                     break;
                 case TargetKind.Enemy:
-                    foreach (var u in Units) if (u.Team != e.Team) yield return u.Pos;
+                    foreach (var u in Units) if (Hostile(u.Team, e.Team) && !(u.Stealthed && Manhattan(u.Pos, e.Pos) > 1)) yield return u.Pos;
+                    if (e.HuntTarget != null && !e.HuntTarget.Dead) yield return e.HuntTarget.Pos;   // 도적단: 상인
                     break;
                 case TargetKind.Ally:
                 case TargetKind.AllyUnit:
@@ -72,7 +86,7 @@ namespace DungeonDice
                 case TargetKind.Tile:
                     foreach (var u in Units)
                     {
-                        if (u.Team == e.Team) continue;
+                        if (!Hostile(u.Team, e.Team)) continue;
                         yield return u.Pos;
                         foreach (var d in Dirs) yield return u.Pos + d;
                     }
@@ -113,6 +127,10 @@ namespace DungeonDice
 
         float EffectValue(EffectDef eff, Unit u, Unit caster)
         {
+            bool hunted = caster != null && caster.HuntTarget == u;   // 도적단이 노리는 상인
+            if (u.IsNeutral && !hunted) return 0f;   // 방해물은 노리지 않음 (길이 막혔을 때만 따로 부숨)
+            if (hunted && eff.Kind == EffectKind.Damage) return (eff.Amount + (eff.AddAtk ? EffectiveAtk(caster) : 0)) * 1.6f + 2f;
+            float hit = HitChance(caster, u) / 100f;
             switch (eff.Kind)
             {
                 case EffectKind.Damage:
@@ -122,16 +140,19 @@ namespace DungeonDice
                     float v = Mathf.Min(d, eh) + (d >= eh ? 4f : 0f);
                     if (u.Def.IsPortal) v += 1.5f;
                     else if (u.IsBuilding) v -= 0.5f;
-                    return v;
+                    return v * hit;
                 }
-                case EffectKind.Dot: return u.IsBuilding ? 0f : eff.Amount * eff.Duration * 0.5f;
-                case EffectKind.Stun: return u.IsBuilding ? 0f : 2f;
+                case EffectKind.Dot: return u.IsBuilding ? 0f : eff.Amount * eff.Duration * 0.5f * hit;
+                case EffectKind.Stun: return u.IsBuilding ? 0f : 2f * hit * (1f - StunResist(u) / 100f);
                 case EffectKind.Heal: return Mathf.Min(eff.Amount, u.MaxHp - u.Hp) * 0.8f;
                 case EffectKind.AtkBuff: return 1f;
                 case EffectKind.Shield: return eff.Amount * 0.4f;
                 case EffectKind.GainAp: return 0.5f;
                 case EffectKind.Regen: return eff.Amount * 0.5f;
+                // 은신: 아직 숨지 않았고 주변(3칸)에 적이 없을 때만 (그림자 암살자가 다시 숨는다)
+                case EffectKind.Stealth: return u == caster && !u.Stealthed && NearestHostileDistance(u.Pos, u.Team) > 3 ? 2.5f : 0f;
                 case EffectKind.Knockback: return 0.3f;
+                case EffectKind.Pull: return 0.6f * hit;
                 default: return 0f;
             }
         }
@@ -141,7 +162,9 @@ namespace DungeonDice
         /// BFS. 같은 층(지상/공중)의 상대 유닛과 건물은 통과 불가, 같은 팀은 통과 가능.
         /// 지상 유닛은 바닥 없는 칸을 못 지나가고, 공중 유닛은 지상 유닛 위로 날아 지나갈 수 있다.
         /// </summary>
-        void ComputeReach(Unit u, int maxSteps, Dictionary<Vector2Int, int> dist, Dictionary<Vector2Int, Vector2Int> parent)
+        bool ghostAllies;
+
+        void ComputeReach(Unit u, int maxSteps, Dictionary<Vector2Int, int> dist, Dictionary<Vector2Int, Vector2Int> parent, bool avoidTraps = false)
         {
             dist[u.Pos] = 0;
             var q = new Queue<Vector2Int>();
@@ -151,12 +174,20 @@ namespace DungeonDice
                 var cur = q.Dequeue();
                 int d = dist[cur];
                 if (d >= maxSteps) continue;
-                foreach (var dir in Dirs)
+                for (int k = 0; k < 5; k++)
                 {
-                    var n = cur + dir;
+                    Vector2Int n;
+                    if (k < 4) n = cur + Dirs[k];
+                    else if (!Map.TryLink(cur, out n)) break;   // 계단 / 순간이동 문양: 1걸음
                     if (!Map.IsPassable(n, u.Flying) || dist.ContainsKey(n)) continue;
+                    if (avoidTraps && !u.Flying && Map.Traps.ContainsKey(n) && !(u.Team == Team.Enemy && playerTraps.Contains(n))) continue;   // 적은 아군 덫을 모름
+                    if (avoidTraps && !u.Flying && AvoidTile(n)) continue;   // 화염 분사구
                     var o = UnitAtLayer(n, u.Flying);
-                    if (o != null && (o.Team != u.Team || o.IsBuilding)) continue;
+                    // 지상 유닛은 다른 지상 유닛을 넘어 지나갈 수 없다 (공중은 공중끼리). 은신 중이면 아군 사이는 빠져나감.
+                    // ghostAllies: 예약 경로를 짤 때만 움직일 아군은 비켜 준다고 본다 (실제로 걸을 때는 앞에서 멈춤)
+                    // 아군이 못 보는 적(매복 · 안개 속)은 경로에서 빼지 않는다 — 막힌 칸으로 위치가 드러나지 않게. 걷다가 부딪히면 멈춘다.
+                    if (o != null && u.IsPlayer && o.Team != u.Team && !o.IsBuilding && !Seen(o)) o = null;
+                    if (o != null && (o.Team != u.Team || o.IsBuilding || !(CanSlipPast(u) || ghostAllies))) continue;
                     dist[n] = d + 1;
                     parent[n] = cur;
                     q.Enqueue(n);
@@ -181,15 +212,64 @@ namespace DungeonDice
         {
             int best = int.MaxValue;
             foreach (var u in Units)
-                if (u.Team != team && !IsAmbushing(u)) best = Mathf.Min(best, Manhattan(p, u.Pos));
+                if (Hostile(u.Team, team) && !HiddenFromFoes(u)) best = Mathf.Min(best, Map.FloorDist(p, u.Pos));   // 다른 층은 계단을 거친 거리
             return best;
         }
 
+        /// <summary>
+        /// 적의 이동 경로. 함정은 최대한 피해 간다.
+        /// 함정을 밟아야만 이번 턴에 공격할 수 있을 때는, 공격의 이득(한 방에 처치/큰 피해)이 함정 피해보다 클 때만 밟고 지나간다.
+        /// </summary>
         List<Vector2Int> EnemyPath(Unit e, int range)
         {
+            var safe = EnemyPathCore(e, range, true, out bool safeAttack);
+            if (safeAttack || e.Flying || Map.Traps.Count == 0) return safe;
+            var risky = EnemyPathCore(e, range, false, out bool riskyAttack);
+            if (!riskyAttack || risky.Count == 0) return safe;
+
+            int trapDmg = 0;
+            foreach (var p in risky)
+                if (Map.Traps.TryGetValue(p, out var tt))
+                    trapDmg += tt == TrapType.Spike ? Database.SpikeDamage : Database.PoisonTrapDamage * Database.PoisonTrapTurns;
+            if (trapDmg == 0) return risky;
+            if (e.Hp + e.Shield <= trapDmg) return safe;                 // 함정에 죽을 길은 가지 않는다
+            float merit = AttackMeritFrom(e, risky[risky.Count - 1], e.Ap - risky.Count);
+            if (merit <= trapDmg * 1.5f) return safe;                   // 이득이 없으면 돌아가거나 기다린다
+            if (Seen(e)) AddPopup(e, "함정 무시!", new Color(1f, 0.6f, 0.3f));
+            return risky;
+        }
+
+        /// <summary>pos에서 apLeft로 할 수 있는 가장 좋은 공격의 가치 (처치 가능하면 크게).</summary>
+        float AttackMeritFrom(Unit e, Vector2Int pos, int apLeft)
+        {
+            float best = 0f;
+            int atk = EffectiveAtk(e);
+            foreach (var id in e.Def.Abilities)
+            {
+                var ab = Database.Ability(id);
+                if (ab == null || apLeft < ab.ApCost || e.Mp < ab.MpCost || ab.Target == TargetKind.Ally || ab.Target == TargetKind.AllyUnit) continue;
+                int dmg = 0;
+                foreach (var ef in ab.Effects) if (ef.Kind == EffectKind.Damage) dmg += ef.Amount + (ef.AddAtk ? atk : 0);
+                if (dmg <= 0) continue;
+                int range = ab.Target == TargetKind.Self ? ab.AreaSize : ab.Range;
+                foreach (var u in Units)
+                {
+                    if (!Hostile(u.Team, e.Team) || u.Dead || HiddenFromFoes(u) || Manhattan(pos, u.Pos) > range) continue;
+                    if (ab.Range >= 2 && !LineOfFire(pos, u.Pos)) continue;
+                    int eh = u.Hp + u.Shield;
+                    float v = Mathf.Min(dmg, eh) * HitChance(e, u) / 100f + (dmg >= eh ? 6f : 0f) + (u.Def.IsPortal ? 3f : 0f);
+                    if (v > best) best = v;
+                }
+            }
+            return best;
+        }
+
+        List<Vector2Int> EnemyPathCore(Unit e, int range, bool avoidTraps, out bool attackThisTurn)
+        {
+            attackThisTurn = false;
             var dist = new Dictionary<Vector2Int, int>();
             var parent = new Dictionary<Vector2Int, Vector2Int>();
-            ComputeReach(e, 24, dist, parent);   // 큰 맵: 가까운 범위만 탐색
+            ComputeReach(e, 24, dist, parent, avoidTraps);   // 큰 맵: 가까운 범위만 탐색
 
             // 1) 공격 가능한 위치 중 가장 가까운 곳
             Vector2Int best = e.Pos;
@@ -203,7 +283,8 @@ namespace DungeonDice
                     bestCost = kv.Value;
                 }
             }
-            if (best == e.Pos && bestCost == 0) return new List<Vector2Int>();
+            if (best == e.Pos && bestCost == 0) { attackThisTurn = true; return new List<Vector2Int>(); }
+            bool canAttackSpot = bestCost != int.MaxValue;
 
             // 2) 막혀 있으면 최대한 가까이
             if (bestCost == int.MaxValue)
@@ -227,6 +308,7 @@ namespace DungeonDice
             var full = BuildPath(best, parent, e.Pos);
             int k = Mathf.Min(e.Ap, full.Count);
             while (k > 0 && UnitAtLayer(full[k - 1], e.Flying) != null) k--;
+            attackThisTurn = canAttackSpot && k == full.Count;
             return full.GetRange(0, k);
         }
 
@@ -254,7 +336,7 @@ namespace DungeonDice
                 Unit adj = null, near = null;
                 foreach (var u in Units)
                 {
-                    if (u.Team == e.Team || u.Dead || u.IsBuilding || IsAmbushing(u)) continue;
+                    if (u.Team == e.Team || u.Dead || u.IsBuilding || HiddenFromFoes(u)) continue;
                     int d = Manhattan(e.Pos, u.Pos);
                     if (d <= smash.Range && (adj == null || u.Hp < adj.Hp)) adj = u;
                     if (d <= Database.BossEngageRange && (near == null || d < Manhattan(e.Pos, near.Pos))) near = u;
@@ -316,19 +398,42 @@ namespace DungeonDice
             e.FaceTowards(GridToWorld(wall));
             float windup = e.PlayAction(AnimKind.Special);
             yield return new WaitForSeconds(windup);
+            bool unseenWall = !IsVisible(wall);
             BreakWall(wall);
+            if (unseenWall || !Seen(e))
+            {
+                // 시야 밖: 부순 자리와 적의 실루엣만 보인다 (실루엣은 이동을 따라감)
+                MarkBrokenWall(wall, e);
+                MarkSilhouette(e);
+            }
             AddPopup(e, "벽 파괴!", new Color(1f, 0.6f, 0.3f));
             AddLog($"{e.Def.Name}이(가) 벽을 부수었습니다!");
             yield return new WaitForSeconds(0.35f);
         }
 
         /// <summary>
-        /// 오크의 돌진 경로 (다익스트라). 바닥 1, 부술 수 있는 벽 1+벽 파괴 AP, 플레이어 유닛 칸 1+공격 AP*2, 같은 편 칸 +4.
-        /// 바닥 없는 칸과 외곽 벽은 지나갈 수 없다. 목표는 제단에서 range 이내의 칸.
+        /// 보스/추적자의 돌진 경로 (다익스트라). 방을 따라 돌아가지 않고 제단을 향해 <b>일직선</b>으로 벽을 부수며 온다:
+        /// 벽은 바닥과 거의 같은 비용이고, 시작점→제단 직선에서 벗어날수록 비용이 커진다.
+        /// 바닥 없는 칸(낭떠러지)과 외곽 벽만 돌아간다. 목표는 제단에서 range 이내의 칸.
         /// </summary>
         List<Vector2Int> ChargePath(Unit e, int range)
         {
             var goal = PortalUnit.Pos;
+            // 다층: 본진 층이 아니면 먼저 아래로 가는 계단으로 (계단 위에 서 있으면 바로 내려감)
+            var stair = Map.StairToward(e.Pos, goal);
+            if (stair.HasValue)
+            {
+                if (e.Pos == stair.Value && Map.TryLink(e.Pos, out var below)) return new List<Vector2Int> { below };
+                goal = stair.Value;
+                range = 0;
+            }
+            Vector2 a0 = e.Pos, line = goal - e.Pos;
+            float len = Mathf.Max(1f, line.magnitude);
+            int Dev(Vector2Int p)
+            {
+                Vector2 d = (Vector2)p - a0;
+                return Mathf.RoundToInt(Mathf.Abs(d.x * line.y - d.y * line.x) / len * 6f);
+            }
             var dist = new Dictionary<Vector2Int, int> { [e.Pos] = 0 };
             var parent = new Dictionary<Vector2Int, Vector2Int>();
             var open = new MinHeap();
@@ -345,15 +450,16 @@ namespace DungeonDice
                 foreach (var d in Dirs)
                 {
                     var n = cur + d;
-                    if (closed.Contains(n) || n == goal) continue;
+                    if (closed.Contains(n) || (n == goal && range > 0)) continue;
                     int cost;
-                    if (Map.IsBreakable(n)) cost = 1 + Database.WallBreakAp;
+                    if (Map.IsBreakable(n)) cost = 13;
                     else if (Map.IsGround(n))
                     {
                         var o = UnitAtLayer(n, false);
-                        cost = o == null ? 1 : o.Team != e.Team ? 1 + 4 : 5;
+                        cost = o == null ? 10 : o.Team != e.Team ? 40 : 50;
                     }
                     else continue;   // 낭떠러지, 외곽 벽
+                    cost += Dev(n);
                     int nd = dist[cur] + cost;
                     if (dist.TryGetValue(n, out var old) && old <= nd) continue;
                     dist[n] = nd;

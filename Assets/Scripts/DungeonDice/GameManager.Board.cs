@@ -49,7 +49,9 @@ namespace DungeonDice
         List<string> wallKitCache;
 
         Vector3 camTarget;
+        Vector3? camPan;             // 부드러운 카메라 이동 목표 (주사위 굴릴 때)
         float orthoSize = 6.5f;
+        readonly Dictionary<Vector2Int, GameObject> trapObjects = new Dictionary<Vector2Int, GameObject>();
         float camYaw;
         bool camRotating;
 
@@ -65,11 +67,18 @@ namespace DungeonDice
             cellTint = null;
             boardObjects.Clear();
             spikeParts.Clear();
+            trapObjects.Clear();
             wallSegs.Clear();
             selectionRing = null;
+            groupRings.Clear();
+            camPan = null;
             hoverTile = null;
             hoverUnit = null;
             shake = 0f;
+            gimmickObjects.Clear();
+            gimmickLights.Clear();
+            OffscreenBattleFloor = -1;
+            viewFloor = 0;
             ClearHighlightMesh();
             ClearFog();
         }
@@ -96,10 +105,12 @@ namespace DungeonDice
             for (int x = 0; x < w; x++)
                 BuildCell(new Vector2Int(x, y), torchSpots);
 
-            BuildTorches(torchSpots);
+            // 던전이 어두워져 벽 횃불은 기본으로 없다 (유닛이 횃불을 들거나 벽에 걸어 밝힌다)
+            BuildSurroundings();   // 맵 바깥 풍경 (동굴 바닥, 바위, 기둥, 수정, 용암 틈, 화로)
             BuildChest();
             foreach (var kv in Map.Items) BuildItem(kv.Key, kv.Value);
             foreach (var kv in Map.Traps) BuildTrap(kv.Key, kv.Value);
+            BuildBoardExtras();    // 계단 · 순간이동 문양 · 뚫린 층 · 기믹
             BuildHighlightMesh();
 
             selectionRing = Gfx.Prim(PrimitiveType.Cylinder, root, Vector3.zero, new Vector3(0.98f, 0.006f, 0.98f),
@@ -214,7 +225,7 @@ namespace DungeonDice
             }
         }
 
-        public void Shake(float amount) => shake = Mathf.Max(shake, amount);
+        public void Shake(float amount) { if (ScreenShake) shake = Mathf.Max(shake, amount); }
 
         void BuildFloor(Vector2Int p, Transform cell, bool kitFloor)
         {
@@ -306,7 +317,7 @@ namespace DungeonDice
 
         void BuildTorches(List<WallSeg> spots)
         {
-            int count = Mathf.Clamp(Map.Width * Map.Height / 90, 26, 120);
+            int count = Mathf.Clamp(Map.PlayArea / 90, 26, 120);
             for (int i = 0; i < count && spots.Count > 0; i++)
             {
                 int idx = Random.Range(0, spots.Count);
@@ -382,6 +393,71 @@ namespace DungeonDice
             holder.position = GridToWorld(p);
             holder.rotation = Quaternion.Euler(0, Random.Range(0, 4) * 90f + 20f, 0);
 
+            if (type == ItemType.GemShard)
+            {
+                // 다운잼 조각: 바닥에 박힌 작은 보라색 조각 2~3개 (빛은 무더기마다 하나만 켜지게 드물게)
+                var shardCol = new Color(0.68f, 0.42f, 0.98f);
+                int seed = Mathf.Abs(p.x * 7919 + p.y * 104729);
+                int cnt = 2 + seed % 2;
+                for (int i = 0; i < cnt; i++)
+                {
+                    float a = (seed % 360 + i * 137f) * Mathf.Deg2Rad;
+                    float r = 0.08f + 0.1f * ((seed >> (i + 2)) & 1);
+                    float h = 0.12f + 0.05f * i;
+                    var s = Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(Mathf.Cos(a) * r, h * 0.4f, Mathf.Sin(a) * r),
+                        new Vector3(0.07f, h, 0.07f), shardCol, false, 1.2f, "Shard");
+                    s.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * 25f, a * Mathf.Rad2Deg, Mathf.Cos(a) * 25f);
+                }
+                if (seed % 3 == 0) Gfx.PointLight(holder, new Vector3(0, 0.4f, 0), shardCol, 1.2f, 0.8f);
+                boardObjects[p] = holder.gameObject;
+                return;
+            }
+            if (type == ItemType.Gem)
+            {
+                // 다운잼 결정: 바닥에서 솟은 보라색 수정 몇 개
+                var gemCol = new Color(0.72f, 0.45f, 1f);
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = i * 120f * Mathf.Deg2Rad;
+                    float h = i == 0 ? 0.42f : 0.28f;
+                    var shard = Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(Mathf.Cos(a) * (i == 0 ? 0f : 0.12f), h * 0.45f, Mathf.Sin(a) * (i == 0 ? 0f : 0.12f)),
+                        new Vector3(0.11f, h, 0.11f), gemCol, false, 1.4f, "Shard");
+                    shard.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * 18f, 45f + i * 30f, Mathf.Cos(a) * 18f);
+                }
+                Gfx.PointLight(holder, new Vector3(0, 0.6f, 0), gemCol, 2f, 1.4f);
+                boardObjects[p] = holder.gameObject;
+                return;
+            }
+            if (type == ItemType.Torch)
+            {
+                // 버려진 횃불: 바닥에 누운 막대 + 꺼져 가는 불씨
+                var stick = Gfx.Prim(PrimitiveType.Cylinder, holder, new Vector3(0, 0.05f, 0), new Vector3(0.06f, 0.2f, 0.06f), new Color(0.35f, 0.22f, 0.1f), false, 0f, "Stick");
+                stick.transform.localRotation = Quaternion.Euler(90f, (p.x * 37 + p.y * 53) % 180, 0f);
+                var tipPos = stick.transform.localPosition + stick.transform.localRotation * Vector3.up * 0.2f;
+                Gfx.Prim(PrimitiveType.Sphere, holder, tipPos, new Vector3(0.09f, 0.07f, 0.09f), new Color(0.15f, 0.1f, 0.08f), false, 0f, "Char");
+                Gfx.Prim(PrimitiveType.Sphere, holder, tipPos + Vector3.up * 0.03f, Vector3.one * 0.045f, new Color(1f, 0.45f, 0.12f), false, 3f, "Ember");
+                var el = Gfx.PointLight(holder, tipPos + Vector3.up * 0.25f, new Color(1f, 0.5f, 0.2f), 1.6f, 1.1f);
+                holder.gameObject.AddComponent<TorchFlicker>().Target = el;
+                boardObjects[p] = holder.gameObject;
+                return;
+            }
+            if (type == ItemType.Herb)
+            {
+                // 약초: 작은 풀덤불 + 빛나는 꽃 (캠프 약초원)
+                var leaf = new Color(0.25f, 0.62f, 0.25f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = i * 72f * Mathf.Deg2Rad;
+                    var blade = Gfx.Prim(PrimitiveType.Cube, holder, new Vector3(Mathf.Cos(a) * 0.1f, 0.12f, Mathf.Sin(a) * 0.1f),
+                        new Vector3(0.06f, 0.24f, 0.06f), leaf, false, 0f, "Leaf");
+                    blade.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * 25f, i * 72f, Mathf.Cos(a) * 25f);
+                }
+                Gfx.Prim(PrimitiveType.Sphere, holder, new Vector3(0, 0.27f, 0), Vector3.one * 0.11f, new Color(0.6f, 1f, 0.55f), false, 1.6f, "Bloom");
+                Gfx.PointLight(holder, new Vector3(0, 0.6f, 0), new Color(0.5f, 1f, 0.5f), 1.8f, 1.2f);
+                boardObjects[p] = holder.gameObject;
+                return;
+            }
+
             bool cursed = type == ItemType.CursedChest;
             var tint = cursed ? new Color(0.5f, 0.3f, 0.65f) : Color.white;
             if (Art.SpawnModel("m_chest", holder, 0.42f, 0.6f, tint) == null)
@@ -406,6 +482,7 @@ namespace DungeonDice
             var holder = new GameObject("Trap_" + type).transform;
             holder.SetParent(cells[p.x, p.y], false);
             holder.position = GridToWorld(p);
+            trapObjects[p] = holder.gameObject;
 
             if (type == TrapType.Spike)
             {
@@ -478,6 +555,17 @@ namespace DungeonDice
             }
         }
 
+        /// <summary>함정 제거 (해제 성공).</summary>
+        void RemoveTrap(Vector2Int p)
+        {
+            Map.Traps.Remove(p);
+            playerTraps.Remove(p);
+            spikeParts.Remove(p);
+            if (trapObjects.TryGetValue(p, out var go) && go != null) Destroy(go);
+            trapObjects.Remove(p);
+            minimapDirty = true;
+        }
+
         void RemoveBoardObject(Vector2Int p)
         {
             if (boardObjects.TryGetValue(p, out var go) && go != null) Destroy(go);
@@ -491,6 +579,7 @@ namespace DungeonDice
         {
             // 맵이 크므로 본진 제단을 화면 중앙에
             camTarget = Map != null ? CellCenter(Map.Portal) : MapCenter;
+            viewFloor = Map != null ? Mathf.Max(0, Map.FloorOf(Map.Portal)) : 0;
             orthoSize = 6.5f;
             camYaw = CamStartYaw;
             camRotating = false;
@@ -535,22 +624,43 @@ namespace DungeonDice
             if (Cam == null || Map == null) return;
             var kb = Keyboard.current;
             var move = Vector3.zero;
-            if (kb != null)
+            if (kb != null && !UiBlocksKeys && !cinematic)   // 메뉴가 열려 있거나 연출 중이면 카메라 키 무시
             {
                 if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.z += 1;
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.z -= 1;
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1;
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1;
-                if (kb.zKey.wasPressedThisFrame) RotateCamera(-1);
-                if (kb.cKey.wasPressedThisFrame) RotateCamera(1);
+                if (kb.zKey.wasPressedThisFrame) RotateCamera(1);    // Z/C 방향 교체
+                if (kb.cKey.wasPressedThisFrame) RotateCamera(-1);
             }
-            // 화면 기준 이동 (카메라 회전 반영)
-            camTarget += Quaternion.Euler(0f, camYaw, 0f) * move * (7f * Time.deltaTime * orthoSize / 6.5f);
+            // 화면 기준 이동 (카메라 회전 반영). 직접 움직이면 자동 이동은 취소
+            if (move != Vector3.zero) camPan = null;
+            if (camPan.HasValue)
+            {
+                camTarget = Vector3.Lerp(camTarget, camPan.Value, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 9f));
+                if ((camTarget - camPan.Value).sqrMagnitude < 0.0004f) { camTarget = camPan.Value; camPan = null; }
+            }
+            camTarget += Quaternion.Euler(0f, camYaw, 0f) * move * (7f * Time.unscaledDeltaTime * orthoSize / 6.5f);
+            // 터치: 끌기 = 이동, 두 손가락 벌리기/오므리기 = 확대/축소
+            TouchInput.Tick();
+            if (TouchInput.Active && !cinematic && !UiBlocksKeys && !TouchOnUi)
+            {
+                if (TouchInput.PanDelta != Vector2.zero)
+                {
+                    float k = 2f * Cam.orthographicSize / Mathf.Max(1, Screen.height);
+                    var d = TouchInput.PanDelta * k;
+                    camTarget -= Quaternion.Euler(0f, camYaw, 0f) * new Vector3(d.x, 0f, d.y / Mathf.Max(0.3f, Mathf.Sin(CamPitch * Mathf.Deg2Rad)));
+                    camPan = null;
+                }
+                if (Mathf.Abs(TouchInput.PinchDelta) > 0.01f)
+                    orthoSize = Mathf.Clamp(orthoSize - TouchInput.PinchDelta * 0.02f, MinOrtho, MaxOrtho);
+            }
             camTarget.x = Mathf.Clamp(camTarget.x, -1f, Map.Width);
             camTarget.z = Mathf.Clamp(camTarget.z, -Map.Height, 1f);
+            ClampCameraToFloor();   // 다층: 한 번에 한 층만 (다른 층으로는 바로 넘어감)
 
             var mouse = Mouse.current;
-            if (mouse != null && !ui.IsPointerOverUI())
+            if (mouse != null && !ui.IsPointerOverUI() && !cinematic)
             {
                 float scroll = mouse.scroll.ReadValue().y;
                 if (Mathf.Abs(scroll) > 0.01f) orthoSize = Mathf.Clamp(orthoSize - Mathf.Sign(scroll) * 0.75f, MinOrtho, MaxOrtho);
@@ -562,13 +672,13 @@ namespace DungeonDice
         {
             var rot = Quaternion.Euler(CamPitch, camYaw, 0f);
             Cam.orthographic = true;
-            Cam.orthographicSize = orthoSize;
+            Cam.orthographicSize = orthoSize * (1f - pZoom);   // 타격 줌 펀치
             Cam.transform.rotation = rot;
             var jitter = Vector3.zero;
             if (shake > 0f)
             {
                 jitter = rot * new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f) * (shake * 0.25f);
-                shake = Mathf.Max(0f, shake - Time.deltaTime);
+                shake = Mathf.Max(0f, shake - Time.unscaledDeltaTime);   // 히트스톱 중에도 흔들림 유지
             }
             Cam.transform.position = camTarget + jitter - rot * Vector3.forward * CamDistance;
         }

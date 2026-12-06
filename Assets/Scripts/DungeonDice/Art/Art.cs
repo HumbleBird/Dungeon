@@ -6,6 +6,7 @@ namespace DungeonDice
     public class AnimClips
     {
         public AnimationClip Idle, Move, Attack, Special, Cast, Hit, Death;
+        public AnimationClip Dodge, CritHit;     // 회피, 치명타 피격/기절 (없으면 null)
 
         public AnimationClip For(AnimKind k) =>
             k == AnimKind.Special ? (Special ? Special : Attack) :
@@ -308,6 +309,11 @@ namespace DungeonDice
                     Hit = Get<AnimationClip>(paths[5]),
                     Death = Get<AnimationClip>(paths[6]),
                 };
+                if (ArtCatalog.AnimExtras.TryGetValue(setKey, out var extra))
+                {
+                    result.Dodge = Get<AnimationClip>(extra[0]);
+                    result.CritHit = Get<AnimationClip>(extra[1]);
+                }
                 if (result.Idle == null) result = null;
             }
             clipSets[setKey] = result;

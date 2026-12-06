@@ -1,0 +1,1198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03c067081a6619489867937d1c235fc, type: 3}
+  m_Name: MonsterTable
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.MonsterTable
+  entries:
+  - monster: skeleton
+    use: 1
+    maxHp: 5
+    maxMp: 0
+    atk: 2
+    defense: 1
+    accuracy: 85
+    evasion: 5
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 30
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 40
+    guardCounter: 0
+    restHp: 1
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: slash
+      custom: 0
+      name: "\uBCA0\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: slash
+    filledFor: skeleton
+  - monster: ghoul
+    use: 1
+    maxHp: 5
+    maxMp: 0
+    atk: 1
+    defense: 0
+    accuracy: 85
+    evasion: 10
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 0
+    diceCount: 2
+    diceSides: 3
+    maxAp: 0
+    guardReduce: 20
+    guardCounter: 0
+    restHp: 2
+    restMp: 0
+    ambushDmg: 2
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    filledFor: ghoul
+  - monster: zombie
+    use: 1
+    maxHp: 8
+    maxMp: 0
+    atk: 2
+    defense: 1
+    accuracy: 80
+    evasion: 0
+    critChance: 5
+    critDamage: 150
+    stunChance: 10
+    stunResist: 30
+    diceCount: 1
+    diceSides: 6
+    maxAp: 0
+    guardReduce: 40
+    guardCounter: 0
+    restHp: 2
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: infect
+      custom: 0
+      name: "\uAC10\uC5FC"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 1
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: infect
+    filledFor: zombie
+  - monster: skel_archer
+    use: 1
+    maxHp: 5
+    maxMp: 0
+    atk: 2
+    defense: 0
+    accuracy: 90
+    evasion: 5
+    critChance: 10
+    critDamage: 150
+    stunChance: 0
+    stunResist: 20
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 0
+    restHp: 1
+    restMp: 0
+    ambushDmg: 2
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: shoot
+      custom: 0
+      name: "\uC0AC\uACA9"
+      apCost: 2
+      mpCost: 0
+      range: 3
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: shoot
+    - ability: spread_shot
+      custom: 0
+      name: "\uD655\uC0B0 \uC0AC\uACA9"
+      apCost: 4
+      mpCost: 0
+      range: 3
+      target: 0
+      area: 3
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: spread_shot
+    filledFor: skel_archer
+  - monster: vampire
+    use: 1
+    maxHp: 20
+    maxMp: 6
+    atk: 3
+    defense: 1
+    accuracy: 90
+    evasion: 15
+    critChance: 15
+    critDamage: 175
+    stunChance: 0
+    stunResist: 40
+    diceCount: 2
+    diceSides: 6
+    maxAp: 9
+    guardReduce: 40
+    guardCounter: 1
+    restHp: 3
+    restMp: 6
+    ambushDmg: 3
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: drain
+      custom: 0
+      name: "\uD761\uD608"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 1
+        amount: 2
+        duration: 0
+        addAtk: 0
+        affects: 2
+        label: 
+        summonId: 
+        count: 1
+      filledFor: drain
+    - ability: summon_ghoul
+      custom: 0
+      name: "\uAD6C\uC6B8 \uC18C\uD658"
+      apCost: 4
+      mpCost: 3
+      range: 1
+      target: 3
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 7
+        amount: 0
+        duration: 0
+        addAtk: 0
+        affects: 1
+        label: 
+        summonId: ghoul
+        count: 1
+      filledFor: summon_ghoul
+    filledFor: vampire
+  - monster: bat
+    use: 1
+    maxHp: 4
+    maxMp: 0
+    atk: 1
+    defense: 0
+    accuracy: 85
+    evasion: 20
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 0
+    diceCount: 3
+    diceSides: 2
+    maxAp: 0
+    guardReduce: 10
+    guardCounter: 0
+    restHp: 2
+    restMp: 0
+    ambushDmg: 1
+    flying: 1
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: drain
+      custom: 0
+      name: "\uD761\uD608"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 1
+        amount: 2
+        duration: 0
+        addAtk: 0
+        affects: 2
+        label: 
+        summonId: 
+        count: 1
+      filledFor: drain
+    filledFor: bat
+  - monster: wraith
+    use: 1
+    maxHp: 7
+    maxMp: 0
+    atk: 2
+    defense: 0
+    accuracy: 90
+    evasion: 25
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 30
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 0
+    restHp: 1
+    restMp: 2
+    ambushDmg: 2
+    flying: 1
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: curse_bolt
+      custom: 0
+      name: "\uC800\uC8FC\uD0C4"
+      apCost: 2
+      mpCost: 0
+      range: 2
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: curse_bolt
+    - ability: soul_pull
+      custom: 0
+      name: "\uC601\uD63C \uB04C\uAE30"
+      apCost: 3
+      mpCost: 0
+      range: 3
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 10
+        amount: 2
+        duration: 0
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: soul_pull
+    filledFor: wraith
+  - monster: orc
+    use: 1
+    maxHp: 30
+    maxMp: 0
+    atk: 4
+    defense: 2
+    accuracy: 85
+    evasion: 0
+    critChance: 15
+    critDamage: 175
+    stunChance: 25
+    stunResist: 80
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 0
+    guardCounter: 0
+    restHp: 0
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: orc_smash
+      custom: 0
+      name: "\uAC15\uD0C0"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: orc_smash
+    filledFor: orc
+  - monster: ghoul_matron
+    use: 1
+    maxHp: 18
+    maxMp: 6
+    atk: 3
+    defense: 1
+    accuracy: 85
+    evasion: 10
+    critChance: 10
+    critDamage: 150
+    stunChance: 0
+    stunResist: 40
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 0
+    restHp: 2
+    restMp: 3
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 4
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: drain
+      custom: 0
+      name: "\uD761\uD608"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 1
+        amount: 2
+        duration: 0
+        addAtk: 0
+        affects: 2
+        label: 
+        summonId: 
+        count: 1
+      filledFor: drain
+    - ability: summon_ghoul
+      custom: 0
+      name: "\uAD6C\uC6B8 \uC18C\uD658"
+      apCost: 4
+      mpCost: 3
+      range: 1
+      target: 3
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 7
+        amount: 0
+        duration: 0
+        addAtk: 0
+        affects: 1
+        label: 
+        summonId: ghoul
+        count: 1
+      filledFor: summon_ghoul
+    filledFor: ghoul_matron
+  - monster: bone_knight
+    use: 1
+    maxHp: 20
+    maxMp: 0
+    atk: 3
+    defense: 2
+    accuracy: 90
+    evasion: 0
+    critChance: 10
+    critDamage: 150
+    stunChance: 20
+    stunResist: 60
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 60
+    guardCounter: 2
+    restHp: 2
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 4
+    abilities:
+    - ability: slash
+      custom: 0
+      name: "\uBCA0\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: slash
+    - ability: shield_bash
+      custom: 0
+      name: "\uBC29\uD328 \uAC15\uD0C0"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 3
+        amount: 0
+        duration: 1
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 8
+        amount: 1
+        duration: 0
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: shield_bash
+    filledFor: bone_knight
+  - monster: plague_lord
+    use: 1
+    maxHp: 22
+    maxMp: 0
+    atk: 3
+    defense: 1
+    accuracy: 85
+    evasion: 0
+    critChance: 10
+    critDamage: 150
+    stunChance: 10
+    stunResist: 50
+    diceCount: 1
+    diceSides: 8
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 0
+    restHp: 2
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 4
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: infect
+      custom: 0
+      name: "\uAC10\uC5FC"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 1
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: infect
+    filledFor: plague_lord
+  - monster: wraith_lord
+    use: 1
+    maxHp: 22
+    maxMp: 0
+    atk: 3
+    defense: 1
+    accuracy: 90
+    evasion: 25
+    critChance: 10
+    critDamage: 175
+    stunChance: 0
+    stunResist: 50
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 0
+    restHp: 1
+    restMp: 2
+    ambushDmg: 2
+    flying: 1
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 6
+    abilities:
+    - ability: curse_bolt
+      custom: 0
+      name: "\uC800\uC8FC\uD0C4"
+      apCost: 2
+      mpCost: 0
+      range: 2
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: curse_bolt
+    - ability: soul_pull
+      custom: 0
+      name: "\uC601\uD63C \uB04C\uAE30"
+      apCost: 3
+      mpCost: 0
+      range: 3
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 1
+        duration: 0
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 10
+        amount: 2
+        duration: 0
+        addAtk: 0
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: soul_pull
+    filledFor: wraith_lord
+  - monster: orc_warlord
+    use: 1
+    maxHp: 28
+    maxMp: 0
+    atk: 4
+    defense: 2
+    accuracy: 85
+    evasion: 0
+    critChance: 15
+    critDamage: 175
+    stunChance: 20
+    stunResist: 70
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 40
+    guardCounter: 1
+    restHp: 2
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 6
+    abilities:
+    - ability: orc_smash
+      custom: 0
+      name: "\uAC15\uD0C0"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: orc_smash
+    - ability: whirlwind
+      custom: 0
+      name: "\uD68C\uC804\uBCA0\uAE30"
+      apCost: 4
+      mpCost: 0
+      range: 1
+      target: 5
+      area: 5
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: whirlwind
+    filledFor: orc_warlord
+  - monster: shadow_assassin
+    use: 1
+    maxHp: 16
+    maxMp: 0
+    atk: 4
+    defense: 0
+    accuracy: 95
+    evasion: 25
+    critChance: 25
+    critDamage: 200
+    stunChance: 0
+    stunResist: 30
+    diceCount: 3
+    diceSides: 3
+    maxAp: 0
+    guardReduce: 20
+    guardCounter: 0
+    restHp: 1
+    restMp: 0
+    ambushDmg: 3
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 6
+    abilities:
+    - ability: stab
+      custom: 0
+      name: "\uCC0C\uB974\uAE30"
+      apCost: 1
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: stab
+    - ability: poison_blade
+      custom: 0
+      name: "\uB3C5 \uB2E8\uAC80"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 2
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: poison_blade
+    - ability: vanish
+      custom: 0
+      name: "\uC740\uC2E0"
+      apCost: 1
+      mpCost: 0
+      range: 1
+      target: 5
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 12
+        amount: 0
+        duration: 3
+        addAtk: 0
+        affects: 1
+        label: 
+        summonId: 
+        count: 1
+      filledFor: vanish
+    filledFor: shadow_assassin
+  - monster: gold_goblin
+    use: 1
+    maxHp: 10
+    maxMp: 0
+    atk: 0
+    defense: 0
+    accuracy: 50
+    evasion: 45
+    critChance: 0
+    critDamage: 150
+    stunChance: 0
+    stunResist: 0
+    diceCount: 3
+    diceSides: 3
+    maxAp: 0
+    guardReduce: 0
+    guardCounter: 0
+    restHp: 0
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 15
+    abilities: []
+    filledFor: gold_goblin
+  - monster: stalker
+    use: 1
+    maxHp: 40
+    maxMp: 0
+    atk: 5
+    defense: 2
+    accuracy: 90
+    evasion: 0
+    critChance: 10
+    critDamage: 175
+    stunChance: 30
+    stunResist: 100
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 0
+    guardCounter: 0
+    restHp: 0
+    restMp: 0
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 1
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: abyss_smash
+      custom: 0
+      name: "\uC2EC\uC5F0\uC758 \uC77C\uACA9"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: abyss_smash
+    filledFor: stalker
+  - monster: bandit_boss
+    use: 1
+    maxHp: 12
+    maxMp: 0
+    atk: 3
+    defense: 1
+    accuracy: 90
+    evasion: 15
+    critChance: 15
+    critDamage: 150
+    stunChance: 0
+    stunResist: 20
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 30
+    guardCounter: 1
+    restHp: 2
+    restMp: 0
+    ambushDmg: 2
+    flying: 0
+    unstoppable: 0
+    stealGold: 2
+    bountyGold: 4
+    abilities:
+    - ability: slash
+      custom: 0
+      name: "\uBCA0\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: slash
+    - ability: poison_blade
+      custom: 0
+      name: "\uB3C5 \uB2E8\uAC80"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 2
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: poison_blade
+    filledFor: bandit_boss
+  - monster: bandit
+    use: 1
+    maxHp: 7
+    maxMp: 0
+    atk: 2
+    defense: 0
+    accuracy: 90
+    evasion: 20
+    critChance: 10
+    critDamage: 150
+    stunChance: 0
+    stunResist: 0
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 20
+    guardCounter: 0
+    restHp: 2
+    restMp: 0
+    ambushDmg: 2
+    flying: 0
+    unstoppable: 0
+    stealGold: 1
+    bountyGold: 1
+    abilities:
+    - ability: stab
+      custom: 0
+      name: "\uCC0C\uB974\uAE30"
+      apCost: 1
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: stab
+    - ability: shoot
+      custom: 0
+      name: "\uC0AC\uACA9"
+      apCost: 2
+      mpCost: 0
+      range: 3
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: shoot
+    filledFor: bandit

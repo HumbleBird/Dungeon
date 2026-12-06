@@ -1,0 +1,220 @@
+using UnityEngine;
+
+namespace DungeonDice
+{
+    /// <summary>
+    /// 타이틀: 계정 만들기(처음 시작 시 Google 로그인 / 게스트) · 내 계정 · 업데이트 화면.
+    /// </summary>
+    public partial class TitleScreen
+    {
+        /// <summary>오른쪽 위 버전 막대 아래: 계정 이름(누르면 내 계정)과 새 버전 알림(누르면 업데이트).</summary>
+        void DrawAccountAndUpdate(Rect verBar, float k)
+        {
+            if (page == Page.Login) return;
+            float y = verBar.yMax + 12f * k;
+            if (Account.HasAccount)
+            {
+                var r = new Rect(verBar.x, y, verBar.width, 30f * k);
+                bool hover = r.Contains(Event.current.mousePosition);
+                UiTex.Fill(r, new Color(0f, 0f, 0f, hover ? 0.65f : 0.45f));
+                var st = new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 15 };
+                GUI.Label(r, $"<color=#ffffff>{Account.DisplayName}</color>  <color=#bbbbbb>({Account.Current.ProviderName})</color>", st);
+                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { nickInput = Account.DisplayName; accountError = null; page = Page.Account; AudioManager.Sfx(Sounds.Click); }
+                y += 38f * k;
+            }
+            var us = Updater.Current;
+            if (us == Updater.State.Available || us == Updater.State.Downloading || us == Updater.State.Ready)
+            {
+                var r = new Rect(verBar.x, y, verBar.width, 44f * k);
+                string label = us == Updater.State.Downloading ? $"DOWNLOAD {Mathf.RoundToInt(Updater.Progress * 100)}%" : us == Updater.State.Ready ? "INSTALL UPDATE" : $"UPDATE {Updater.Latest?.version}";
+                if (MenuButton(r, label, true)) { page = Page.Update; AudioManager.Sfx(Sounds.Click); }
+            }
+        }
+
+        // ── 계정 만들기 ───────────────────────────────────
+        void DrawLoginPage(float x, float y, float w, float k)
+        {
+            var cfg = AccountConfig.Current;
+            GUI.Label(new Rect(x, y, w, 50), "처음 오셨군요! 플레이할 개인 계정을 만들어 주세요.\n진행(캠프·업적·저장)은 이 계정으로 이어집니다.", krSmall);
+            y += 64;
+            GUI.Label(new Rect(x, y, w, 24), "<b>닉네임</b>  <color=#777777>(게임 안에서 쓰는 이름, 16자까지)</color>", krStyle);
+            y += 28;
+            GUI.enabled = !Account.Busy;
+            nickInput = GUI.TextField(new Rect(x, y, w, 38), nickInput ?? "", 16, krField);
+            GUI.enabled = true;
+            y += 56;
+
+            float bw = w, bh = 52f * k;
+            if (Account.Busy)
+            {
+                GUI.Label(new Rect(x, y, w, 50), $"<color=#225599>{Account.Status}</color>", krSmall);
+                y += 56;
+                if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
+                return;
+            }
+
+            if (MenuButton(new Rect(x, y, bw, bh), "GOOGLE LOGIN", cfg.GoogleReady))
+            {
+                accountError = null;
+                StartCoroutine(Account.GoogleSignIn((ok, err) =>
+                {
+                    if (!ok) { accountError = err; return; }
+                    if (!string.IsNullOrWhiteSpace(nickInput)) Account.SetNickname(nickInput);
+                    page = Page.Main;
+                    Toast($"{Account.DisplayName}님, 환영합니다!");
+                }));
+            }
+            y += bh + 8;
+            if (!cfg.GoogleReady)
+            {
+                GUI.Label(new Rect(x, y, w, 40), "<color=#996633>Google 로그인 준비 안 됨: Resources/DungeonDice/AccountConfig에 OAuth 클라이언트 ID·보안 비밀(데스크톱 앱)을 넣으세요.</color>", krSmall);
+                y += 44;
+            }
+            else
+            {
+                GUI.Label(new Rect(x, y, w, 24), "<color=#777777>브라우저가 열리면 Google 계정을 고르세요.</color>", krSmall);
+                y += 28;
+            }
+
+            if (cfg.allowGuest)
+            {
+                y += 6;
+                if (MenuButton(new Rect(x, y, bw, bh), "PLAY AS GUEST", true))
+                {
+                    if (string.IsNullOrWhiteSpace(nickInput)) accountError = "게스트로 시작하려면 닉네임을 입력하세요.";
+                    else
+                    {
+                        Account.CreateGuest(nickInput);
+                        page = Page.Main;
+                        Toast($"{Account.DisplayName}님, 환영합니다!");
+                    }
+                }
+                y += bh + 6;
+                GUI.Label(new Rect(x, y, w, 40), "<color=#777777>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>", krSmall);
+                y += 44;
+            }
+            if (!string.IsNullOrEmpty(accountError)) GUI.Label(new Rect(x, y, w, 44), $"<color=#bb3322>{accountError}</color>", krSmall);
+        }
+
+        // ── 내 계정 ───────────────────────────────────────
+        void DrawAccountPage(float x, float y, float w, float k)
+        {
+            var a = Account.Current;
+            if (a == null) { page = Page.Login; return; }
+            GUI.Label(new Rect(x, y, w, 26), $"<b>{Account.DisplayName}</b>  <color=#777777>{a.ProviderName} 계정</color>", krStyle); y += 30;
+            if (!a.IsGuest && !string.IsNullOrEmpty(a.email)) { GUI.Label(new Rect(x, y, w, 22), $"<color=#555555>{a.email}</color>", krSmall); y += 24; }
+            GUI.Label(new Rect(x, y, w, 22), $"<color=#777777>만든 날 {a.createdAt} · 마지막 로그인 {a.lastLoginAt}</color>", krSmall); y += 34;
+
+            GUI.Label(new Rect(x, y, w, 24), "<b>닉네임 바꾸기</b>", krStyle); y += 28;
+            nickInput = GUI.TextField(new Rect(x, y, w - 90, 36), nickInput ?? "", 16, krField);
+            var save = new Rect(x + w - 82, y, 82, 36);
+            UiTex.Fill(save, new Color(0.3f, 0.45f, 0.75f));
+            GUI.Label(save, "<color=#ffffff>저장</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter });
+            if (GUI.Button(save, GUIContent.none, GUIStyle.none)) { Account.SetNickname(nickInput); Toast("닉네임을 바꿨습니다"); }
+            y += 52;
+
+            float bw = w, bh = 48f * k;
+            var cfg = AccountConfig.Current;
+            if (a.IsGuest && cfg.GoogleReady)
+            {
+                if (Account.Busy)
+                {
+                    GUI.Label(new Rect(x, y, w, 40), $"<color=#225599>{Account.Status}</color>", krSmall); y += 44;
+                    if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
+                    y += bh + 8;
+                }
+                else
+                {
+                    if (MenuButton(new Rect(x, y, bw, bh), "LINK GOOGLE", true))
+                    {
+                        string keep = Account.DisplayName;
+                        StartCoroutine(Account.GoogleSignIn((ok, err) =>
+                        {
+                            accountError = ok ? null : err;
+                            if (ok) { Account.SetNickname(keep); nickInput = keep; Toast("Google 계정으로 바꿨습니다"); }
+                        }));
+                    }
+                    y += bh + 8;
+                }
+            }
+            if (MenuButton(new Rect(x, y, bw, bh), "LOGOUT", !Account.Busy))
+            {
+                Account.Logout();
+                nickInput = "";
+                page = Page.Login;
+                Toast("로그아웃했습니다");
+            }
+            y += bh + 8;
+            if (!string.IsNullOrEmpty(accountError)) GUI.Label(new Rect(x, y, w, 44), $"<color=#bb3322>{accountError}</color>", krSmall);
+        }
+
+        // ── 업데이트 ──────────────────────────────────────
+        void DrawUpdatePage(Rect r, float x, float y, float w, float k)
+        {
+            var m = Updater.Latest;
+            var s = Updater.Current;
+            GUI.Label(new Rect(x, y, w, 26), $"지금 버전 <b>{Updater.CurrentVersion}</b>" + (m != null ? $"  →  최신 <b>{m.version}</b>" : ""), krStyle); y += 30;
+            if (Updater.Mandatory) { GUI.Label(new Rect(x, y, w, 40), "<color=#bb3322>이 버전으로는 더 플레이할 수 없습니다. 업데이트가 필요합니다.</color>", krSmall); y += 40; }
+            if (m != null)
+            {
+                GUI.Label(new Rect(x, y, w, 22), $"<color=#777777>{m.date} · {(m.size > 0 ? $"{m.size / 1048576f:0.0} MB" : "")}</color>", krSmall); y += 26;
+                if (m.notes != null && m.notes.Length > 0)
+                {
+                    GUI.Label(new Rect(x, y, w, 24), "<b>바뀐 점</b>", krStyle); y += 26;
+                    foreach (var n in m.notes)
+                    {
+                        if (y > r.yMax - 220) { GUI.Label(new Rect(x, y, w, 22), "…", krSmall); y += 22; break; }
+                        GUI.Label(new Rect(x + 8, y, w - 8, 40), "• " + n, krSmall);
+                        y += 22;
+                    }
+                }
+            }
+            y = Mathf.Max(y + 10, r.yMax - 210);
+            float bw = w, bh = 48f * k;
+            switch (s)
+            {
+                case Updater.State.Checking:
+                    GUI.Label(new Rect(x, y, w, 30), "확인 중…", krStyle);
+                    break;
+                case Updater.State.UpToDate:
+                case Updater.State.Idle:
+                    GUI.Label(new Rect(x, y, w, 30), "최신 버전입니다.", krStyle); y += 36;
+                    if (MenuButton(new Rect(x, y, bw, bh), "CHECK AGAIN", true)) StartCoroutine(Updater.Check());
+                    break;
+                case Updater.State.Disabled:
+                    GUI.Label(new Rect(x, y, w, 44), "<color=#777777>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
+                    break;
+                case Updater.State.Available:
+                    if (MenuButton(new Rect(x, y, bw, bh), "DOWNLOAD", true)) StartCoroutine(Updater.Download());
+                    break;
+                case Updater.State.Downloading:
+                {
+                    var bar = new Rect(x, y, w, 22);
+                    UiTex.Fill(bar, new Color(0.3f, 0.3f, 0.3f));
+                    UiTex.Fill(new Rect(bar.x + 2, bar.y + 2, (bar.width - 4) * Updater.Progress, bar.height - 4), new Color(0.35f, 0.65f, 0.35f));
+                    GUI.Label(bar, $"<color=#ffffff>{Mathf.RoundToInt(Updater.Progress * 100)}%</color>", new GUIStyle(krSmall) { alignment = TextAnchor.MiddleCenter });
+                    y += 32;
+                    if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Updater.CancelDownload();
+                    break;
+                }
+                case Updater.State.Ready:
+                    GUI.Label(new Rect(x, y, w, 26), "받기 완료 — 설치하면 게임이 다시 시작됩니다.", krSmall); y += 28;
+                    if (MenuButton(new Rect(x, y, bw, bh), "INSTALL", true))
+                    {
+                        var err = Updater.ApplyAndRestart();
+                        if (err != null) Toast(err);
+                    }
+                    break;
+                case Updater.State.Failed:
+                    GUI.Label(new Rect(x, y, w, 44), $"<color=#bb3322>{Updater.Error}</color>", krSmall); y += 46;
+                    if (MenuButton(new Rect(x, y, bw, bh), "RETRY", true)) StartCoroutine(Updater.Latest != null ? Updater.Download() : Updater.Check());
+                    break;
+            }
+            if (Updater.Mandatory)
+            {
+                float qb = 220f * k;
+                if (MenuButton(new Rect(r.center.x - qb / 2f, r.yMax - bh - 18, qb, bh), "QUIT", true)) Quit();
+            }
+        }
+    }
+}

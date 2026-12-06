@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c1db9b88f343d429dda8488ce7e7e3, type: 3}
   m_Name: ArtRegistry
   m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.ArtRegistry
-  catalogHash: EB770D31_85
+  catalogHash: FF379FB1_91
   entries:
   - key: m_warrior
     path: Assets/Resources/Art/Pack/Character/Player/Great Sword/Maria WProp J J
@@ -303,3 +303,26 @@ MonoBehaviour:
   - key: Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx
     path: Assets/Resources/Animation/Humonoid/Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx
     asset: {fileID: -203655887218126122, guid: 59d23756b5cd61f40bb39d293fa46ba4, type: 3}
+  - key: Archer/Archive/standing dodge backward.fbx
+    path: Assets/Resources/Animation/Humonoid/Archer/Archive/standing dodge backward.fbx
+    asset: {fileID: 3060610079319413300, guid: 01a836a20eb49854da4300891c3d42e5, type: 3}
+  - key: Archer/React/standing react small from front Critical Damaged.fbx
+    path: Assets/Resources/Animation/Humonoid/Archer/React/standing react small from
+      front Critical Damaged.fbx
+    asset: {fileID: 3060610079319413300, guid: 2b05ef3b03109a44fa043de7a5bd6e1f, type: 3}
+  - key: Great Warior/React/great sword impact Critical Damaged.fbx
+    path: Assets/Resources/Animation/Humonoid/Great Warior/React/great sword impact
+      Critical Damaged.fbx
+    asset: {fileID: 3060610079319413300, guid: adfd95b7615e701499b94e33e39fbfbb, type: 3}
+  - key: Warior(Paladin)/React/sword and shield impact Critical Damaged.fbx
+    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/React/sword and shield
+      impact Critical Damaged.fbx
+    asset: {fileID: 3060610079319413300, guid: bff533b89cfa63d4492cc28015d15a11, type: 3}
+  - key: Magician/React/Standing React Critical Damaged From Front.fbx
+    path: Assets/Resources/Animation/Humonoid/Magician/React/Standing React Critical
+      Damaged From Front.fbx
+    asset: {fileID: 3060610079319413300, guid: 64c5b2723fa017545b85caec471e94ac, type: 3}
+  - key: Zombi/React/zombie reaction Critical Damaged.fbx
+    path: Assets/Resources/Animation/Humonoid/Zombi/React/zombie reaction Critical
+      Damaged.fbx
+    asset: {fileID: 3060610079319413300, guid: 6524bd3581443374687966f0de3305bd, type: 3}

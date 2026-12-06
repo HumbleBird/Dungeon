@@ -12,6 +12,7 @@ namespace DungeonDice
     {
         public const string TitleScene = "Title";
         public const string DungeonScene = "Dungeon";
+        public const string CampScene = "Camp";
 
         const float FadeIn = 0.35f, FadeOut = 0.5f, MinShow = 1.6f;
         const float RefHeight = 900f;
@@ -24,6 +25,10 @@ namespace DungeonDice
             "본진 제단이 파괴되면 패배합니다. 건물로 본진을 지키세요.",
             "적을 처치하거나 카드 상자를 열면 보너스 카드를 얻습니다. (턴당 최대 2장)",
             "어두운 던전에서는 횃불 근처가 가장 잘 보입니다.",
+            "몬스터 웨이브는 도착 몇 턴 전에 붉은 길과 실루엣으로 예고됩니다. 길목을 지키세요.",
+            "던전에서 모은 목재·석재·마정석으로 캠프 건물을 짓고 강화할 수 있습니다.",
+            "유닛 카드에는 등급이 있습니다. 영웅 등급은 특수 스킬, 전설 등급은 모든 스킬의 AP가 1 줄어듭니다.",
+            "떠돌이 상인이 도적단에게 쫓기면, 도적단을 모두 쓰러뜨려 상인을 구하세요. 할인을 받을 수 있습니다.",
         };
 
         public static bool IsLoading { get; private set; }

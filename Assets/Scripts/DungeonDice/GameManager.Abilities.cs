@@ -13,6 +13,7 @@ namespace DungeonDice
         static readonly Color DamageColor = new Color(1f, 0.35f, 0.3f);
         static readonly Color HealColor = new Color(0.45f, 1f, 0.5f);
         static readonly Color BuffColor = new Color(1f, 0.85f, 0.4f);
+        static readonly Color CritColor = new Color(1f, 0.85f, 0.2f);
 
         // ── 대상 / 범위 ───────────────────────────────────
         public bool IsValidTarget(AbilityDef ab, Unit caster, Team team, Vector2Int t)
@@ -25,22 +26,29 @@ namespace DungeonDice
             {
                 // 매복 중인 유닛은 적이 직접 노리지 않는다
                 var hid = UnitAt(t);
-                if (hid != null && hid.IsPlayer && IsAmbushing(hid)) return false;
+                if (hid != null && hid.IsPlayer && (IsAmbushing(hid) || (hid.Stealthed && (caster == null || Manhattan(caster.Pos, t) > 1)))) return false;
             }
-            if (team == Team.Player && ab.Target == TargetKind.Enemy && PickAt(t, u => u.Team != team && Seen(u)) == null)
-                return false;   // 보이지 않는(매복한) 적은 노릴 수 없다
+            if (team == Team.Player && ab.Target == TargetKind.Enemy && PickAt(t, u => u.Team != team && Seen(u)) == null &&
+                PickAt(t, u => u.Team == team && u != caster && !u.Def.IsPortal) == null)
+                return false;   // 보이지 않는(매복한) 적은 노릴 수 없다 (아군은 직접 지정해서 공격 가능)
 
             if (caster != null)
             {
                 if (ab.Target == TargetKind.Self) return t == caster.Pos;
                 if (Manhattan(caster.Pos, t) > ab.Range) return false;
+                // 원거리(사거리 2+)는 벽과 높은 방해물에 막힌다. 낮은 방해물(상자 등)은 넘어서 쏠 수 있다
+                if (ab.Range >= 2 && t != caster.Pos && !LineOfFire(caster.Pos, t)) return false;
             }
             else if (ab.Target == TargetKind.EmptyTile && !NearAlly(t, team))
                 return false;
 
             switch (ab.Target)
             {
-                case TargetKind.Enemy: return PickAt(t, u => u.Team != team) != null;
+                case TargetKind.Enemy:
+                    if (team == Team.Player && PickAt(t, u => u.Team != team && !IsFriendlyNpc(u)) == null &&
+                        PickAt(t, u => u.Team == team && u != caster && !u.Def.IsPortal) == null) return false;   // 우호 NPC는 공격 대상이 아님
+                    return PickAt(t, u => u.Team != team) != null ||
+                           (team == Team.Player && PickAt(t, u => u.Team == team && u != caster && !u.Def.IsPortal) != null);   // 플레이어는 아군도 공격 가능
                 case TargetKind.Ally: return PickAt(t, u => u.Team == team) != null;
                 case TargetKind.AllyUnit: return PickAt(t, u => u.Team == team && !u.IsBuilding) != null;
                 case TargetKind.EmptyTile: return IsFreeTile(t);
@@ -93,7 +101,9 @@ namespace DungeonDice
                 Unit one = focus != null && !focus.Dead && focus.Pos == target ? focus : null;
                 if (one == null)
                 {
-                    if (ab.Target == TargetKind.Enemy) one = PickAt(target, u => u.Team != team);
+                    // 적을 먼저 노리고, 없으면 방해물/망가진 건물
+                    if (ab.Target == TargetKind.Enemy) one = PickAt(target, u => Hostile(u.Team, team)) ?? PickAt(target, u => u.Team != team)
+                                                             ?? PickAt(target, u => u.Team == team && !u.Def.IsPortal);
                     else if (ab.Target == TargetKind.Ally) one = PickAt(target, u => u.Team == team);
                     else one = PickAt(target, u => u.Team == team && !u.IsBuilding);
                 }
@@ -156,7 +166,7 @@ namespace DungeonDice
                     foreach (var u in Units) if (u.Team == team) tiles.Add(u.Pos);
                     break;
                 case AreaKind.AllEnemies:
-                    foreach (var u in Units) if (u.Team != team) tiles.Add(u.Pos);
+                    foreach (var u in Units) if (Hostile(u.Team, team)) tiles.Add(u.Pos);
                     break;
             }
             tiles.RemoveAll(t => !Map.IsWalkable(t));
@@ -174,16 +184,61 @@ namespace DungeonDice
         {
             switch (e.Affects)
             {
-                case Affects.Enemies: return u.Team != team;
+                case Affects.Enemies: return u.Team != team && !(team == Team.Player && IsFriendlyNpc(u));   // 아군의 범위 공격은 우호 NPC를 피한다
                 case Affects.Allies: return u.Team == team;
                 case Affects.Self: return u == caster;
                 default: return true;
             }
         }
 
+        static bool IsHarmfulEffect(EffectDef e) =>
+            e.Kind == EffectKind.Damage || e.Kind == EffectKind.Dot || e.Kind == EffectKind.Stun || e.Kind == EffectKind.Knockback || e.Kind == EffectKind.Pull;
+
+        /// <summary>
+        /// 원거리 공격 사선: 벽과 높은 방해물(임시 벽 등)이 가로막는다. 낮은 방해물/망가진 건물/유닛은 넘어서 쏜다.
+        /// </summary>
+        public bool LineOfFire(Vector2Int a, Vector2Int b)
+        {
+            if (!LineOfSight(a, b)) return false;
+            int n = Mathf.Max(Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y));
+            for (int i = 1; i < n; i++)
+            {
+                float k = (float)i / n;
+                var p = new Vector2Int(Mathf.RoundToInt(Mathf.Lerp(a.x, b.x, k)), Mathf.RoundToInt(Mathf.Lerp(a.y, b.y, k)));
+                foreach (var u in Units)
+                    if (u.Pos == p && !u.Dead && u.Def.IsObstacle && !u.Def.LowObstacle && !u.Broken) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 아군 오사: 플레이어의 범위 공격(유닛 스킬/스킬 카드)은 범위 안의 아군도 맞는다.
+        /// 단, 회복/버프가 섞인 스킬(신성 폭발 등)은 아군을 치지 않고, 본진 제단과 시전자 자신은 맞지 않는다.
+        /// </summary>
+        public static bool FriendlyFire(AbilityDef ab, Team team)
+        {
+            // 공격은 팀 구분 없이 범위/대상 안의 모두에게 (적의 범위 공격도 적끼리 맞음). 회복·버프는 아군에게만
+            if (ab == null) return false;
+            if (ab.Area == AreaKind.AllEnemies || ab.Area == AreaKind.AllAllies) return false;
+            bool harm = false;
+            foreach (var e in ab.Effects)
+            {
+                if (e.Affects == Affects.Allies) return false;
+                if (IsHarmfulEffect(e)) harm = true;
+            }
+            return harm;
+        }
+
+        static bool HitsByFriendlyFire(EffectDef e, Unit u, Unit caster, Team team, bool ff) =>
+            ff && u.Team == team && u != caster && !u.Def.IsPortal && e.Affects == Affects.Enemies && IsHarmfulEffect(e);
+
         /// <summary>스킬이 피해를 주는지 (미리보기 색상용).</summary>
+        /// <summary>대화할 수 있는 우호 NPC (상인/의뢰인/검객/순례자/비석/암흑 상인). 방해물·도적은 아님.</summary>
+        public static bool IsFriendlyNpc(Unit u) => u != null && u.IsNpc && u.IsNeutral && !u.IsObstacle;
+
         public static bool IsHarmful(AbilityDef ab)
         {
+            if (ab == null) return false;
             foreach (var e in ab.Effects)
                 if (e.Kind == EffectKind.Damage || e.Kind == EffectKind.Dot || e.Kind == EffectKind.Stun) return true;
             return false;
@@ -196,12 +251,20 @@ namespace DungeonDice
             AddLog($"{who}: {ab.Name}");
 
             lastAttacker = caster;
+            // 스킬 카드는 낮/밤에 따라 효과가 강해지거나 약해진다
+            castTimeMult = caster == null ? CardTimeMult(ab.Id) : 1f;
+            if (!Mathf.Approximately(castTimeMult, 1f))
+                AddLog(castTimeMult > 1f ? $"<color=#9fe89f>{(IsNight ? "밤" : "낮")}의 힘: {ab.Name} 효과 +{Mathf.RoundToInt((castTimeMult - 1f) * 100)}%</color>"
+                                         : $"<color=#ff9a7a>{(IsNight ? "밤" : "낮")}이라 {ab.Name} 효과 -{Mathf.RoundToInt((1f - castTimeMult) * 100)}%</color>");
             if (caster != null)
             {
-                caster.Ap -= ab.ApCost;
+                caster.Ap -= ApCostOf(ab, caster);
                 caster.Mp = Mathf.Max(0, caster.Mp - ab.MpCost);
                 caster.ActionsThisTurn.Add(ab.Name);
+                RememberAttack(caster, ab);
+                if (caster.Stealthed && (IsHarmful(ab) || HasPull(ab))) BreakStealth(caster, "공격");
                 caster.AttackedThisTurn = true;
+                if (caster.Controllable && (IsHarmful(ab) || HasPull(ab))) caster.MoveSpent = true;   // 공격하면 이번 턴엔 더 못 움직임
                 if (target != caster.Pos) caster.FaceTowards(GridToWorld(target));
                 float windup = caster.IsBuilding ? 0.1f : caster.PlayAction(ab.Anim);
                 yield return new WaitForSeconds(windup);
@@ -216,11 +279,33 @@ namespace DungeonDice
             PlayImpact(ab, caster, target, tiles);
             var victims = TargetsOf(ab, team, target, tiles, focus);
 
+            // 명중/치명타 판정: 해로운 효과를 받는 대상마다 한 번씩 (카드는 항상 명중)
+            var rolls = new Dictionary<Unit, HitRoll>();
+            bool harmful = IsHarmful(ab) || HasPull(ab), dealsDamage = false, anyCrit = false;
+            bool ff = FriendlyFire(ab, team);
+            foreach (var e in ab.Effects) if (e.Kind == EffectKind.Damage) dealsDamage = true;
+            if (harmful)
+                foreach (var u in victims)
+                {
+                    if (u == null || u.Dead || u == caster) continue;
+                    if (u.Team == team && !(ff && !u.Def.IsPortal)) continue;
+                    var r = RollHit(caster, u);
+                    rolls[u] = r;
+                    if (!r.Hit) ShowMiss(u, caster);
+                    anyCrit |= r.Crit;
+                }
+            if (anyCrit && caster != null) caster.PlayCritLunge();
+
             foreach (var e in ab.Effects)
             {
                 if (e.Kind == EffectKind.Summon)
                 {
                     DoSummon(e, team, target);
+                    continue;
+                }
+                if (e.Kind == EffectKind.PlaceTrap)
+                {
+                    PlacePlayerTrap(target, caster);
                     continue;
                 }
                 if (e.Affects == Affects.Self)
@@ -230,12 +315,46 @@ namespace DungeonDice
                 }
                 foreach (var u in victims)
                 {
-                    if (u == null || u.Dead || !Affected(e, u, caster, team)) continue;
-                    ApplyEffect(e, u, caster, team);
+                    if (u == null || u.Dead) continue;
+                    bool friendly = HitsByFriendlyFire(e, u, caster, team, ff);
+                    if (!friendly && !Affected(e, u, caster, team)) continue;
+                    if (friendly && rolls.ContainsKey(u) && rolls[u].Hit && e == FirstHarmful(ab))
+                        AddPopup(u, "아군 피해!", new Color(1f, 0.55f, 0.35f));
+                    rolls.TryGetValue(u, out var roll);
+                    if (rolls.ContainsKey(u) && !roll.Hit && IsHarmfulEffect(e)) continue;   // 빗나감
+                    ApplyEffect(e, u, caster, team, roll.Crit);
                 }
             }
+
+            // 공격의 기절 확률 (맞힌 대상에게만)
+            int stunOnHit = dealsDamage ? StunChance(caster) : 0;
+            if (dealsDamage && ambushStrike) stunOnHit = Mathf.Min(100, stunOnHit + Database.AmbushStunBonus);   // 기습: 기절이 더 잘 걸림
+            if (stunOnHit > 0)
+                foreach (var kv in rolls)
+                    if (kv.Value.Hit && kv.Key != null && !kv.Key.Dead && !kv.Key.IsBuilding && Random.Range(0, 100) < stunOnHit)
+                        TryStun(kv.Key, Database.StunOnHitTurns, "강타!");
+            // 행군 중인 웨이브가 공격받으면 무리가 흩어져 싸운다
+            if (harmful)
+                foreach (var u in victims)
+                    if (u != null && u.WaveId > 0 && u.Team != team) EngageWave(u.WaveId, u);
+            if (harmful && caster != null && caster.WaveId > 0) EngageWave(caster.WaveId, caster);
+            if (harmful && victims.Count > 0) { var v0 = victims.Find(v => v != null && v.IsPlayer); if (v0 != null) NoteBattleAt(v0.Pos); }
+            // 다층: 큰 범위 스킬은 위아래 층 같은 자리에도 절반 피해
+            if (harmful) VerticalSplash(ab, caster, team, tiles);
             lastAttacker = null;   // 함정/도트 피해가 이전 공격자로 반격하지 않도록
             yield return new WaitForSeconds(0.35f);
+        }
+
+        static bool HasPull(AbilityDef ab)
+        {
+            foreach (var e in ab.Effects) if (e.Kind == EffectKind.Pull) return true;
+            return false;
+        }
+
+        static EffectDef FirstHarmful(AbilityDef ab)
+        {
+            foreach (var e in ab.Effects) if (IsHarmfulEffect(e)) return e;
+            return null;
         }
 
         void PlayImpact(AbilityDef ab, Unit caster, Vector2Int target, List<Vector2Int> tiles)
@@ -271,8 +390,16 @@ namespace DungeonDice
 
         bool inCounter;
 
-        void ApplyEffect(EffectDef e, Unit u, Unit caster, Team team)
+        float castTimeMult = 1f;
+
+        void ApplyEffect(EffectDef e, Unit u, Unit caster, Team team, bool crit = false)
         {
+            if (caster == null && !Mathf.Approximately(castTimeMult, 1f) && e.Amount > 0 &&
+                (e.Kind == EffectKind.Damage || e.Kind == EffectKind.Heal || e.Kind == EffectKind.Dot || e.Kind == EffectKind.Regen))
+            {
+                e = e.Clone();
+                e.Amount = Mathf.Max(1, Mathf.RoundToInt(e.Amount * castTimeMult));
+            }
             if (e.Kind != EffectKind.Damage) StatChanged(u);   // 버프/디버프/회복도 능력치 변화
             string src = caster != null ? caster.Def.Name : "스킬";
             switch (e.Kind)
@@ -280,7 +407,10 @@ namespace DungeonDice
                 case EffectKind.Damage:
                 {
                     int dmg = e.Amount + (e.AddAtk ? EffectiveAtk(caster) : 0);
-                    if (dmg > 0) DealDamage(u, dmg, src, caster != null ? caster.transform.position : (Vector3?)null);
+                    if (crit && caster != null) dmg = Mathf.Max(dmg + 1, Mathf.RoundToInt(dmg * caster.Def.CritDamage / 100f));
+                    dmg = ApplyDefense(u, dmg);   // 방어력 (최소 1)
+                    dmg = GangUpDamage(u, caster, dmg);   // 포위 한계: 이번 턴 5번째 이후 공격자는 피해 감소
+                    if (dmg > 0) DealDamage(u, dmg, src, caster != null ? caster.transform.position : (Vector3?)null, true, crit);
                     break;
                 }
                 case EffectKind.Heal:
@@ -288,14 +418,11 @@ namespace DungeonDice
                     break;
                 case EffectKind.Dot:
                     if (u.IsBuilding) break;
-                    u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = e.Amount, Turns = e.Duration, Label = e.Label });
+                    u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = e.Amount, Turns = e.Duration + (ambushStrike ? Database.AmbushDebuffTurns : 0), Label = e.Label });
                     AddPopup(u, $"{e.Label}!", new Color(0.6f, 1f, 0.3f));
                     break;
                 case EffectKind.Stun:
-                    if (u.IsBuilding || u.Dead) break;
-                    u.Statuses.RemoveAll(s => s.Kind == StatusKind.Stun);
-                    u.Statuses.Add(new Status { Kind = StatusKind.Stun, Turns = e.Duration });
-                    AddPopup(u, "기절!", new Color(0.6f, 0.75f, 1f));
+                    TryStun(u, e.Duration + (ambushStrike ? Database.AmbushDebuffTurns : 0));
                     break;
                 case EffectKind.AtkBuff:
                     if (u.IsBuilding) break;
@@ -312,6 +439,23 @@ namespace DungeonDice
                     else u.BonusAp += e.Amount;
                     AddPopup(u, $"AP +{e.Amount}", BuffColor);
                     break;
+                case EffectKind.Gems:
+                    GainGems(u, e.Amount, "다운잼 주머니");
+                    if (u.Hunger > 0 || u.Starve > 0)
+                    {
+                        u.Hunger = 0;
+                        if (u.Starve > 0) { u.Starve--; u.StarveRecover = 0; }
+                        AddPopup(u, u.Starve > 0 ? $"굶주림 -1 ({u.Starve})" : "배고픔 해소", GemColor);
+                        if (u.Hp > u.MaxHp) u.Hp = u.MaxHp;
+                    }
+                    break;
+                case EffectKind.Stealth:
+                    if (u.IsBuilding) break;
+                    u.Statuses.RemoveAll(s => s.Kind == StatusKind.Stealth);
+                    u.Statuses.Add(new Status { Kind = StatusKind.Stealth, Turns = e.Duration, Label = "은신" });
+                    AddPopup(u, "은신", new Color(0.7f, 0.6f, 1f));
+                    ApplyFogToUnits();
+                    break;
                 case EffectKind.Regen:
                     u.Statuses.Add(new Status { Kind = StatusKind.Regen, Amount = e.Amount, Turns = e.Duration, Label = "재생" });
                     AddPopup(u, "재생", HealColor);
@@ -319,31 +463,58 @@ namespace DungeonDice
                 case EffectKind.Knockback:
                     if (caster != null && !u.Dead) Knockback(u, caster.Pos, e.Amount);
                     break;
+                case EffectKind.Pull:
+                    if (caster != null && !u.Dead) Pull(u, caster, e.Amount);
+                    break;
             }
         }
 
         /// <summary>피해. from = 공격이 날아온 위치 (피 튀는 방향), fx = 피/파편 연출 여부 (도트 피해는 false).</summary>
-        public void DealDamage(Unit t, int dmg, string source, Vector3? from = null, bool fx = true)
+        public void DealDamage(Unit t, int dmg, string source, Vector3? from = null, bool fx = true, bool crit = false)
         {
             if (t == null || t.Dead || dmg <= 0) return;
-            if (t == Boss) WakeBoss("공격을 받은 오크 족장이 분노했습니다");
+            if (DevInvincible && t.IsPlayer) { AddPopup(t, "무적", new Color(0.7f, 1f, 0.7f)); return; }   // 개발자: 아군 무적
+            if (t == Boss && GenTuning.BossWakeHit) WakeBoss("공격을 받은 오크 족장이 분노했습니다");
+            // 대치 판정: 플레이어와 적 사이에 피해가 오가면 교전으로 친다
+            var src0 = lastAttacker;
+            if ((t.Team == Team.Enemy && (src0 == null || src0.IsPlayer)) || (t.IsPlayer && src0 != null && src0.Team == Team.Enemy))
+                lastEngageTurn = Turn;
             bool guarded = t.Stance == Stance.Guard;
             if (guarded && t.Def.GuardReduce > 0)   // 방어 태세: 유닛별 감소율 (최소 1)
                 dmg = Mathf.Max(1, dmg - Mathf.RoundToInt(dmg * t.Def.GuardReduce / 100f));
             if (IsAmbushing(t)) { t.Stance = Stance.None; ApplyFogToUnits(); }   // 맞으면 매복이 풀림
+            if (t.Stealthed) BreakStealth(t, "피격");
             StatChanged(t);
             int absorbed = Mathf.Min(t.Shield, dmg);
             t.Shield -= absorbed;
             dmg -= absorbed;
             t.Hp -= dmg;
-            t.Flash(new Color(1f, 0.3f, 0.25f));
+            t.Flash(crit ? new Color(1f, 0.95f, 0.6f) : new Color(1f, 0.3f, 0.25f));
             var hitFrom = from ?? (t.transform.position + Cam.transform.forward * -1f);
-            if (!t.IsBuilding) t.PlayHit(hitFrom);
-            if (fx) HitFx(t, hitFrom, dmg);
-            AddPopup(t, (absorbed > 0 ? $"-{dmg} (막음 {absorbed})" : $"-{dmg}") + (guarded ? " 방어" : ""), DamageColor);
-            AddLog($"{source} → {t.Def.Name} {dmg} 피해" + (absorbed > 0 ? $" (보호막 {absorbed})" : ""));
+            if (!t.IsBuilding) t.PlayHit(hitFrom, crit);
+            if (fx) HitFx(t, hitFrom, dmg, crit);
+            string text = (absorbed > 0 ? $"-{dmg} (막음 {absorbed})" : $"-{dmg}") + (guarded ? " 방어" : "");
+            AddPopup(t, crit ? $"치명타! {text}" : text, crit ? CritColor : DamageColor, crit);
+            AddLog($"{source} → {t.Def.Name} {dmg} 피해" + (crit ? " <color=#ffd34d>(치명타)</color>" : "") + (absorbed > 0 ? $" (보호막 {absorbed})" : ""));
+            if (crit && !t.Hidden) AudioManager.Sfx(Sounds.CritHit, 0.85f);
             if (t.Team == Team.Enemy) t.Aggro = true;
+            if (fx) FeelHit(t, dmg, crit, t.Hp <= 0);
+            if (crit && t.Team == Team.Enemy) Achievements.AddCrit();
+            // 도적: 맞히면 골드를 빼앗는다
+            if (src0 != null && src0.Def.StealGold > 0 && t.IsPlayer && !t.IsBuilding && dmg > 0 && Gold > 0)
+            {
+                int stolen = Mathf.Min(Gold, src0.Def.StealGold);
+                Gold -= stolen;
+                AddPopup(src0, $"-{stolen} 골드 강탈!", new Color(1f, 0.75f, 0.2f));
+                AddLog($"<color=#ffb040>{src0.Def.Name}이(가) 골드 {stolen}을(를) 빼앗았습니다!</color>");
+            }
             if (t.Hp <= 0) { Kill(t); return; }
+            // 공격을 받음 (도트·함정은 lastAttacker가 없음): 내 턴이면 더 이동할 수 없고, 반격 대기 중이면 공격자를 노린다
+            if (src0 != null && src0.Team != t.Team && t.Controllable)
+            {
+                if (Phase == GamePhase.Player) t.MoveSpent = true;
+                OnVigilHit(t, src0);
+            }
             // 방어 반격: 인접한 공격자에게
             var atk = lastAttacker;
             if (guarded && t.Def.GuardCounter > 0 && !inCounter && atk != null && !atk.Dead && atk != t && atk.Team != t.Team && Manhattan(atk.Pos, t.Pos) <= 1)
@@ -368,21 +539,25 @@ namespace DungeonDice
         void Knockback(Unit u, Vector2Int from, int tiles)
         {
             if (u.IsBuilding) return;
-            if (u.Def.Boss) { AddPopup(u, "버팀!", new Color(0.85f, 0.85f, 0.85f)); return; }
+            if (u.Def.Boss || u.Def.Unstoppable) { AddPopup(u, "버팀!", new Color(0.85f, 0.85f, 0.85f)); return; }
             if (u.Stance == Stance.Guard) { AddPopup(u, "버팀! (방어)", new Color(0.6f, 0.8f, 1f)); return; }
             StatChanged(u);
             var dir = DominantDir(from, u.Pos);
+            if (u.IsPlayer) synDirty = true;
             for (int i = 0; i < tiles; i++)
             {
                 var dest = u.Pos + dir;
                 bool pit = Map.Get(dest) == TileType.Pit;
-                if (!Map.IsWalkable(dest) || UnitAtLayer(dest, u.Flying) != null)
+                var hitUnit = UnitAtLayer(dest, u.Flying);
+                if (!Map.IsWalkable(dest) || hitUnit != null)
                 {
                     DealDamage(u, 1, "충돌");
+                    if (hitUnit != null && hitUnit.IsObstacle) DealDamage(hitUnit, 1, "충돌");   // 방해물에 부딪히면 방해물도 부서짐
                     return;
                 }
                 u.Pos = dest;
                 StartCoroutine(SlideTo(u, GridToWorld(dest)));
+                if (pit && !u.Flying && TryVoidFall(u)) return;   // 뚫린 층: 아래층으로 떨어짐
                 if (pit && !u.Flying)
                 {
                     // 바닥 없는 칸으로 밀려나면 추락
@@ -397,6 +572,49 @@ namespace DungeonDice
                     TriggerTrap(u, dest, trap);
                     if (u.Dead) return;
                 }
+            }
+        }
+
+        /// <summary>
+        /// 끌어당기기: 대상을 시전자 쪽으로 tiles칸 당긴다. 시전자 바로 앞이나 막힌 칸에서 멈춘다 (충돌 피해 없음).
+        /// 낭떠러지 위로 끌려간 지상 유닛은 추락, 함정 위를 지나면 발동.
+        /// </summary>
+        void Pull(Unit u, Unit caster, int tiles)
+        {
+            if (u.IsBuilding) return;
+            if (u.Def.Boss || u.Def.Unstoppable) { AddPopup(u, "버팀!", new Color(0.85f, 0.85f, 0.85f)); return; }
+            if (u.Stance == Stance.Guard) { AddPopup(u, "버팀! (방어)", new Color(0.6f, 0.8f, 1f)); return; }
+            StatChanged(u);
+            var dir = DominantDir(u.Pos, caster.Pos);
+            bool moved = false;
+            for (int i = 0; i < tiles; i++)
+            {
+                var dest = u.Pos + dir;
+                if (dest == caster.Pos || Manhattan(dest, caster.Pos) == 0) break;
+                if (!Map.IsWalkable(dest) || UnitAtLayer(dest, u.Flying) != null) break;
+                u.Pos = dest;
+                moved = true;
+                StartCoroutine(SlideTo(u, GridToWorld(dest)));
+                if (Map.Get(dest) == TileType.Pit && !u.Flying && TryVoidFall(u)) return;
+                if (Map.Get(dest) == TileType.Pit && !u.Flying)
+                {
+                    AddPopup(u, "추락!", new Color(0.8f, 0.8f, 0.8f));
+                    AddLog($"{u.Def.Name}이(가) 끌려가다 낭떠러지로 떨어졌습니다!");
+                    u.Hp = 0;
+                    Kill(u);
+                    return;
+                }
+                if (!u.Flying && Map.Traps.TryGetValue(dest, out var trap))
+                {
+                    TriggerTrap(u, dest, trap);
+                    if (u.Dead) return;
+                }
+            }
+            if (moved)
+            {
+                AddPopup(u, "끌려감!", new Color(0.8f, 0.8f, 0.9f));
+                if (u.IsPlayer) synDirty = true;
+                if (u.IsPlayer) UpdateFog();
             }
         }
 
@@ -425,6 +643,7 @@ namespace DungeonDice
                 var s = SpawnUnit(def, team, spots[i]);
                 s.Aggro = true;
                 s.Rolled = true;   // 소환된 유닛은 다음 턴부터 행동
+                if (team == Team.Player) s.SummonSick = true;
                 AddPopup(s, "소환!", new Color(0.7f, 0.6f, 1f));
                 AddLog($"{def.Name} 소환");
                 StartCoroutine(PopIn(s));

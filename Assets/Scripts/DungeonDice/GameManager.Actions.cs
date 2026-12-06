@@ -10,12 +10,25 @@ namespace DungeonDice
     public partial class GameManager
     {
         // ── 행동 넘기기 / 태세 ─────────────────────────────
-        bool CanCommand(Unit u) => CanControl && u != null && !u.Dead && u.IsPlayer && !u.IsBuilding && !u.StunnedThisTurn;
+        bool CanCommand(Unit u) => CanControl && Orderable(u);
 
-        /// <summary>남은 AP를 모두 버리고 이 유닛의 행동을 끝낸다. (주사위를 안 굴렸어도 가능)</summary>
+        /// <summary>명령할 수 있는 유닛인가 (조작 가능 여부 제외). PlayerAction 코루틴 안에서는 Busy라 CanCommand가 항상 거짓이므로 이것을 쓴다.</summary>
+        static bool Orderable(Unit u) => u != null && !u.Dead && u.Controllable && !u.StunnedThisTurn && !u.Locked;
+
+        /// <summary>남은 AP를 모두 버리고 이 유닛의 행동을 끝낸다. (주사위를 안 굴렸어도 가능). 그룹 선택이면 모두.</summary>
         public void SkipSelected()
         {
-            var u = Selected;
+            if (Group.Count > 1)
+            {
+                foreach (var g in Group.ToArray()) SkipUnit(g, false);
+                SelectNextIdle(null);
+                return;
+            }
+            SkipUnit(Selected, true);
+        }
+
+        void SkipUnit(Unit u, bool selectNext)
+        {
             if (!CanCommand(u)) return;
             if (u.Rolled && u.Ap <= 0) { AddLog($"{u.Def.Name}은(는) 이미 행동을 마쳤습니다."); return; }
             if (!CanAct(u)) { AddLog($"{u.Def.Name}은(는) {StanceName(u.Stance)} 중입니다."); return; }
@@ -24,13 +37,13 @@ namespace DungeonDice
             u.Ap = 0;
             AddPopup(u, "대기", new Color(0.75f, 0.75f, 0.75f));
             AddLog($"{u.Def.Name}: 행동 종료 — {u.TurnSummary()}");
-            SelectNextIdle(u);
+            if (selectNext) SelectNextIdle(u);
         }
 
         // ── 태세 ──────────────────────────────────────────
         // 일반/방어/휴식/매복은 자기 턴에 언제든 바꿀 수 있다. (AP는 그대로 보존 → 일반으로 돌아오면 다시 행동 가능)
         // 단, 태세 중 피격/버프/회복 등 능력치 변화가 생기면 "고정"되어 그 턴에는 바꿀 수 없다.
-        // 태세는 다음 자기 턴 시작 때 풀린다. 휴식 회복은 자기 턴이 끝날 때 들어온다.
+        // 태세는 다음 자기 턴 시작 때 풀린다. 휴식 회복은 상대 턴까지 다 지난 뒤, 다음 자기 턴이 시작될 때 들어온다.
 
         public static string StanceName(Stance s) => s switch
         {
@@ -40,7 +53,7 @@ namespace DungeonDice
         public static string StanceDesc(UnitDef d, Stance s) => s switch
         {
             Stance.Guard => d.GuardCounter > 0 ? $"받는 피해 -{d.GuardReduce}%, 근접 반격 {d.GuardCounter}, 밀쳐내기 무시" : $"받는 피해 -{d.GuardReduce}%, 밀쳐내기 무시",
-            Stance.Rest => $"턴 종료 시 체력 +{d.RestHp}" + (d.MaxMp > 0 && d.RestMp > 0 ? $", MP +{d.RestMp}" : "") + " (이번 턴 공격 안 했을 때)",
+            Stance.Rest => $"다음 내 턴 시작에 체력 +{d.RestHp}" + (d.MaxMp > 0 && d.RestMp > 0 ? $", MP +{d.RestMp}" : "") + " (공격하지 않은 턴에만, 이동 후 가능)",
             Stance.Ambush => d.CanAmbush ? $"적이 사거리에 들어오면 기습 (피해 +{d.AmbushDmg}). 적이 노리지 않음" : "매복 불가",
             _ => "이동/공격 가능"
         };
@@ -48,19 +61,36 @@ namespace DungeonDice
         public bool CanSetStance(Unit u, Stance s, out string why)
         {
             why = null;
+            if (u != null && u.Locked) { why = "잠긴 유닛 (먼저 잠금 해제)"; return false; }
+            if (u != null && u.SummonSick) { why = "소환된 턴에는 행동할 수 없음"; return false; }
             if (!CanCommand(u)) { why = "지금은 명령할 수 없음"; return false; }
             if (u.Stance == s) { why = "이미 그 태세"; return false; }
             if (u.StanceLocked && u.Stance != Stance.None) { why = "태세 중 능력치가 바뀌어 이번 턴엔 바꿀 수 없음"; return false; }
             if (s == Stance.Ambush && !u.Def.CanAmbush) { why = $"{u.Def.Name}은(는) 매복할 수 없음"; return false; }
-            if (s == Stance.Rest && u.AttackedThisTurn) { why = "이번 턴에 이미 공격/스킬을 사용함"; return false; }
+            // 이동한 뒤에도 방어/휴식/매복 가능. 공격·스킬 등 다른 행동을 했으면 불가
+            if ((s == Stance.Rest || s == Stance.Guard) && (u.AttackedThisTurn || HasNonMoveAction(u)))
+            { why = "이번 턴에 이미 공격/스킬 등 행동을 함 (이동만 했으면 가능)"; return false; }
+            if (s == Stance.Ambush && SpottedByEnemy(u, out var spotter))
+            { why = $"적의 시야 안에 있음 ({spotter.Def.Name}) — 들킨 상태로는 매복할 수 없음"; return false; }
+            if ((s == Stance.Rest || s == Stance.Guard) && u.ChangedThisTurn)
+            { why = "이번 턴에 능력치가 바뀜 (피격/버프/회복 등)"; return false; }
             return true;
         }
 
         /// <summary>선택 유닛의 태세 변경. 같은 태세를 다시 누르면 일반으로 돌아간다.</summary>
         public void SetStance(Stance s)
         {
+            if (Group.Count > 1)
+            {
+                // 그룹: 각자 가능한 경우에만 같은 태세로
+                foreach (var g in Group.ToArray())
+                    if (g.Stance != s && CanSetStance(g, s, out _)) { ApplyStance(g, s); }
+                AddLog($"그룹 {Group.Count}명: {StanceName(s)}");
+                ClearModes();
+                return;
+            }
             var u = Selected;
-            if (u == null || !u.IsPlayer || u.IsBuilding) return;
+            if (u == null || !u.Controllable) return;
             if (u.Stance == s && s != Stance.None) s = Stance.None;
             if (!CanSetStance(u, s, out var why)) { AddLog($"{StanceName(s)} 불가: {why}"); return; }
             ClearModes();
@@ -93,6 +123,7 @@ namespace DungeonDice
         /// <summary>태세 중 능력치가 바뀌면 태세 고정.</summary>
         void StatChanged(Unit u)
         {
+            MarkActed(u);   // 방어/휴식 조건: 이번 턴 능력치 변화
             if (u == null || u.Stance == Stance.None || u.StanceLocked) return;
             u.StanceLocked = true;
             if (u.IsPlayer && Phase == GamePhase.Player) AddPopup(u, "태세 고정", new Color(0.7f, 0.7f, 0.7f));
@@ -106,7 +137,7 @@ namespace DungeonDice
             ApplyFogToUnits();
         }
 
-        /// <summary>자기 턴 종료: 휴식 중인 유닛 회복.</summary>
+        /// <summary>다음 자기 턴 시작 (태세가 풀리기 직전): 휴식 중이던 유닛 회복.</summary>
         void ResolveRest(Team side)
         {
             foreach (var u in Units.ToArray())
@@ -125,21 +156,49 @@ namespace DungeonDice
 
         public bool CanAct(Unit u) => u != null && u.Stance == Stance.None;
 
+        /// <summary>이동(걷기 · 계단 · 순간이동)을 뺀 행동을 이번 턴에 했는가.</summary>
+        static bool HasNonMoveAction(Unit u)
+        {
+            foreach (var a in u.ActionsThisTurn)
+                if (a != "올라가기" && a != "내려가기" && a != "순간이동") return true;
+            return false;
+        }
+
+        /// <summary>이 유닛이 적(상대 팀)의 시야 안에 있는가: 시야 거리 안 + 시선이 트여 있음. 매복 조건.</summary>
+        public bool SpottedByEnemy(Unit u, out Unit by)
+        {
+            by = null;
+            if (u == null) return false;
+            int best = int.MaxValue;
+            foreach (var e in Units)
+            {
+                if (e.Dead || e.IsBuilding || e.Def.IsObstacle || e.IsNpc || !Hostile(e.Team, u.Team)) continue;
+                if (e.Def.Boss && BossState == BossPhase.Dormant) continue;   // 잠든 보스는 보지 못함
+                int d = Manhattan(e.Pos, u.Pos);
+                if (d > SightOf(e) || d >= best || !LineOfSight(e.Pos, u.Pos)) continue;
+                best = d; by = e;
+            }
+            return by != null;
+        }
+
         void SelectNextIdle(Unit from)
         {
-            var next = FirstPlayerUnit(x => x != from && (!x.Rolled || x.Ap > 0) && !x.StunnedThisTurn && x.Stance == Stance.None);
+            var next = FirstPlayerUnit(x => x != from && (!x.Rolled || x.Ap > 0) && !x.StunnedThisTurn && x.Stance == Stance.None && x.Order == null);
             if (next != null) Select(next);
         }
 
         static bool IsAmbushing(Unit u) => u != null && u.Stance == Stance.Ambush;
 
         /// <summary>유닛이 한 칸 움직일 때마다: 상대편 매복 유닛이 사거리 안이면 기습한다 (AP 소모 없음, 매복은 풀림).</summary>
+        /// <summary>지금 실행 중인 공격이 매복 기습인가 (기절 확률 · 상태 이상 지속 가산).</summary>
+        bool ambushStrike;
+
         IEnumerator CheckAmbush(Unit mover)
         {
             foreach (var a in Units.ToArray())
             {
                 if (mover.Dead || IsOver) yield break;
-                if (a.Dead || a.Team == mover.Team || !IsAmbushing(a) || mover.IsBuilding) continue;
+                if (a.Dead || !Hostile(a.Team, mover.Team) || !IsAmbushing(a) || mover.IsBuilding) continue;
                 var basic = BasicOf(a);
                 if (basic == null || Manhattan(a.Pos, mover.Pos) > basic.Range) continue;
                 a.Stance = Stance.None;
@@ -151,8 +210,10 @@ namespace DungeonDice
                 AudioManager.Sfx(Sounds.Curse, 0.6f);
                 var bonus = new Status { Kind = StatusKind.AtkBuff, Amount = a.Def.AmbushDmg, Turns = 1, Label = "기습" };
                 a.Statuses.Add(bonus);
-                a.Ap += basic.ApCost;   // 기습은 AP를 쓰지 않음
-                yield return Cast(basic, a, a.Team, mover.Pos, mover);
+                a.Ap += ApCostOf(basic, a);   // 기습은 AP를 쓰지 않음
+                ambushStrike = true;          // 기습: 기절 확률 · 상태 이상 지속 가산
+                try { yield return Cast(basic, a, a.Team, mover.Pos, mover); }
+                finally { ambushStrike = false; }
                 a.Statuses.Remove(bonus);
             }
         }
@@ -172,7 +233,7 @@ namespace DungeonDice
             int best = int.MaxValue;
             foreach (var u in Units)
             {
-                if (u.Team == e.Team || u.Dead || u.IsBuilding) continue;
+                if (!Hostile(u.Team, e.Team) || u.Dead || u.IsBuilding) continue;
                 int d = Manhattan(e.Pos, u.Pos);
                 if (d > sight || !LineOfSight(e.Pos, u.Pos)) continue;
                 if (d < best) { best = d; spotted = u; }
@@ -195,7 +256,7 @@ namespace DungeonDice
             if (e.Dead || e.Def.Boss || e.Stance != Stance.None) return;
             int threat = 0;
             foreach (var u in Units)
-                if (u.Team != e.Team && !u.Dead && !u.IsBuilding && !IsAmbushing(u) && Manhattan(e.Pos, u.Pos) <= 5) threat++;
+                if (Hostile(u.Team, e.Team) && !u.Dead && !u.IsBuilding && !HiddenFromFoes(u) && Manhattan(e.Pos, u.Pos) <= 5) threat++;
             float hpf = e.Hp / (float)Mathf.Max(1, e.MaxHp);
 
             if (threat > 0)
@@ -213,12 +274,29 @@ namespace DungeonDice
         }
 
         // ── 턴 종료 확인 ──────────────────────────────────
-        /// <summary>아직 행동할 수 있는 아군 유닛 (주사위를 안 굴렸거나 AP가 남음).</summary>
+        /// <summary>설정: 턴 종료 확인 창에 "행동했지만 AP가 남은" 유닛도 띄울지. (한 번도 행동하지 않은 유닛은 항상 띄움)</summary>
+        public static bool ConfirmLeftoverAp = true;
+
+        /// <summary>이번 턴에 무엇이든 했는가 (이동 · 공격/스킬 · 계단 등 · 태세).</summary>
+        public static bool ActedThisTurn(Unit u) =>
+            u.MovedThisTurn > 0 || u.AttackedThisTurn || u.ActionsThisTurn.Count > 0 || u.Stance != Stance.None;
+
+        /// <summary>
+        /// 턴 종료 전에 확인할 아군 유닛: 한 번도 행동하지 않은 유닛 (잠금 · 경계 · 예약 · 기절 · 소환된 턴 제외)
+        /// + 설정이 켜져 있으면 행동했지만 AP가 남은 유닛.
+        /// </summary>
         public List<Unit> IdleUnits()
         {
             var list = new List<Unit>();
             foreach (var u in Units)
-                if (u.IsPlayer && !u.IsBuilding && !u.Dead && !u.StunnedThisTurn && u.Stance == Stance.None && (!u.Rolled || u.Ap > 0)) list.Add(u);
+            {
+                if (!u.Controllable || u.Dead || u.Locked || u.Vigil || u.Order != null || u.StunnedThisTurn || u.SummonSick || u.Stance != Stance.None) continue;
+                bool acted = ActedThisTurn(u);
+                if (!acted && (!u.Rolled || u.Ap > 0)) list.Add(u);                       // 한 번도 행동 안 함
+                else if (acted && ConfirmLeftoverAp && u.Rolled && u.Ap > 0) list.Add(u);  // 행동했지만 AP 남음
+            }
+            // 한 번도 행동하지 않은 유닛을 먼저
+            list.Sort((a, b) => ActedThisTurn(a).CompareTo(ActedThisTurn(b)));
             return list;
         }
 
@@ -358,11 +436,17 @@ namespace DungeonDice
 
         void GiveKillReward(Unit dead)
         {
+            GainKillRes(dead);
+            GainGems(dead, KillGems(dead));
+            if (dead.Grade > 0) { Gold += dead.Grade; AddPopup(dead, $"+{dead.Grade} 골드 ({Grades.Name(dead.Grade)})", Grades.Color(dead.Grade)); }
             var e = RewardTable.Current.For(dead.Def.Id);
             if (e == null) return;
             var killer = lastAttacker != null && !lastAttacker.Dead && lastAttacker.IsPlayer ? lastAttacker : null;
 
             int gold = Random.Range(Mathf.Min(e.goldMin, e.goldMax), Mathf.Max(e.goldMin, e.goldMax) + 1);
+            // 몬스터는 최소 골드를 보장하고, 본진에서 먼 곳의 몬스터일수록(둥지 새끼 포함) 더 준다
+            // (강해지는 비율보다는 덜: 체력 +100%일 때 골드 +50%)
+            gold = Mathf.RoundToInt(Mathf.Max(gold, Database.KillGoldMin) * (1f + TierAt(dead) * Database.DistRewardScale)) + dead.Def.BountyGold;
             if (gold > 0)
             {
                 Gold += gold;
@@ -377,7 +461,9 @@ namespace DungeonDice
                         Database.Cards.TryGetValue(e.cards[Random.Range(0, e.cards.Count)], out card);
                     if (e.ignoreCardLimit)
                     {
-                        if (card == null) card = RandomCard();
+                        if (card != null && UniqueBlocked(card)) card = null;
+                        if (card == null && TryItemInstead("처치 보상")) continue;
+                        card = card == null ? RandomCard() : WithGrade(card);
                         AddToHand(card);
                         AddLog($"처치 보상 카드: {card.Name}");
                     }
@@ -408,7 +494,7 @@ namespace DungeonDice
         void RegenMp(Team side)
         {
             foreach (var u in Units)
-                if (u.Team == side && u.MaxMp > 0 && !u.Dead) u.Mp = Mathf.Min(u.MaxMp, u.Mp + Database.MpRegen);
+                if (u.Team == side && u.MaxMp > 0 && !u.Dead) u.Mp = Mathf.Min(u.MaxMp, u.Mp + Database.MpRegen + SynergyOf(u).MpRegen + (side == Team.Player ? RunConfig.Current.MpRegenBonus : 0));
         }
     }
 }

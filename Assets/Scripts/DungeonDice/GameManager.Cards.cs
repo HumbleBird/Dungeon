@@ -7,15 +7,43 @@ namespace DungeonDice
     /// <summary>카드 획득/사용, 골드, 건물 효과.</summary>
     public partial class GameManager
     {
-        public int Income
+        /// <summary>건물(금광) 수입 합.</summary>
+        public int BuildingIncome
         {
             get
             {
-                int n = Database.BaseIncome;
-                foreach (var u in Units) if (u.IsPlayer && u.IsBuilding) n += u.Def.Income;
+                int n = 0;
+                foreach (var u in Units) if (u.IsPlayer && u.IsBuilding && !u.Broken && !u.Dead) n += u.Def.Income;
                 return n;
             }
         }
+
+        /// <summary>이번 턴 시작에 들어오는 골드 (기본 수입은 턴이 지날수록 줄어든다).</summary>
+        /// <summary>턴 시작: 수입 건물이 골드를 낸다. 금광은 MinePayouts번 내면 고갈되어 무너진다.</summary>
+        void PayBuildingIncome()
+        {
+            var spent = new List<Unit>();
+            foreach (var u in Units)
+            {
+                if (!u.IsPlayer || !u.IsBuilding || u.Broken || u.Dead || u.Def.Income <= 0) continue;
+                Gold += u.Def.Income;
+                u.IncomePaid++;
+                int left = Database.MinePayouts - u.IncomePaid;
+                AddPopup(u, left > 0 ? $"+{u.Def.Income} 골드 (남은 {left}번)" : $"+{u.Def.Income} 골드 · 고갈", new Color(1f, 0.85f, 0.3f));
+                if (left <= 0) spent.Add(u);
+                else if (left == 1) AddLog($"<color=#ffd34d>{u.Def.Name}: 다음 턴이 마지막 수입입니다.</color>");
+            }
+            foreach (var u in spent)
+            {
+                AddLog($"<color=#ffd34d>{u.Def.Name}이(가) 고갈되어 무너졌습니다. (골드 {Database.MinePayouts}번 지급)</color>");
+                u.Depleted = true;
+                Kill(u);
+            }
+        }
+
+        public int Income => BuildingIncome;   // 기본 턴 수입 없음 (금광 등 건물 수입만)
+        /// <summary>다음 턴 시작에 들어올 골드 (UI 표시용).</summary>
+        public int NextIncome => BuildingIncome;
 
         public bool HasTag(string tag)
         {
@@ -24,28 +52,102 @@ namespace DungeonDice
             return false;
         }
 
+        /// <summary>
+        /// 카드 한 장을 뽑는다. 캠프에서 고른 덱이 있으면 덱 안에서(같은 카드 여러 장 = 더 자주) 뽑고,
+        /// 유닛 카드는 등급이 정해진다. 맵에 하나만 있을 수 있는 건물(금광 등)은 이미 있으면 나오지 않는다.
+        /// </summary>
         CardDef RandomCard(System.Predicate<CardDef> filter = null)
         {
             var pool = new List<CardDef>();
             float total = 0f;
-            foreach (var c in Database.Cards.Values)
+            void Collect(IEnumerable<CardDef> source)
             {
-                if (c.Unique && !HasTag(c.RequiresTag)) continue;
-                if (filter != null && !filter(c)) continue;
-                pool.Add(c);
-                total += c.Weight;
+                foreach (var c in source)
+                {
+                    if (c == null) continue;
+                    if (c.Unique && !HasTag(c.RequiresTag)) continue;
+                    if (c.Id == "c_gems" && !GemsOn) continue;   // 다운잼 카드는 어려움 난이도에서만
+                    if (UniqueBlocked(c)) continue;
+                    if (filter != null && !filter(c)) continue;
+                    pool.Add(c);
+                    total += c.Weight;
+                }
+            }
+            var deck = RunConfig.Current.Deck;
+            if (deck != null && deck.Count > 0)
+            {
+                var cards = new List<CardDef>();
+                foreach (var id in deck) if (Database.Cards.TryGetValue(id, out var c)) cards.Add(c);
+                if (GemsOn && Database.Cards.TryGetValue("c_gems", out var gc) && !cards.Contains(gc)) cards.Add(gc);   // 어려움: 덱과 상관없이 다운잼 주머니가 섞인다
+                Collect(cards);
+            }
+            if (pool.Count == 0) Collect(Database.Cards.Values);   // 덱에 맞는 카드가 없으면 전체에서
+            // 유닛 카드 비율 보장: 먼저 유닛/그 외를 정하고 그 안에서 가중치로 뽑는다 (한쪽이 비면 다른 쪽에서)
+            if (filter == null && pool.Count > 0)
+            {
+                bool wantUnit = Random.value < Database.UnitCardShare;
+                var part = pool.FindAll(c => (c.Type == CardType.Unit) == wantUnit);
+                if (part.Count > 0)
+                {
+                    pool = part;
+                    total = 0f;
+                    foreach (var c in pool) total += c.Weight;
+                }
             }
             float r = Random.value * total;
+            CardDef pick = null;
             foreach (var c in pool)
             {
                 r -= c.Weight;
-                if (r <= 0f) return c;
+                if (r <= 0f) { pick = c; break; }
             }
-            return pool.Count > 0 ? pool[pool.Count - 1] : Database.Cards["c_warrior"];
+            if (pick == null) pick = pool.Count > 0 ? pool[pool.Count - 1] : Database.Cards["c_warrior"];
+            return WithGrade(pick);
+        }
+
+        /// <summary>유닛 카드에 등급을 붙인다 (훈련장 레벨만큼 높은 등급이 잘 나옴).</summary>
+        CardDef WithGrade(CardDef c)
+        {
+            if (c == null || c.Type != CardType.Unit || c.Grade > 0) return c;
+            return Database.Graded(c, Grades.Roll(RunConfig.Current.GradeLuck));
+        }
+
+        /// <summary>맵에 하나만 있을 수 있는 건물이 이미 있거나(망가진 상태 포함) 손패에 있으면 막는다.</summary>
+        public bool UniqueBlocked(CardDef c)
+        {
+            if (c == null || c.Type != CardType.Building) return false;
+            var d = Database.Unit(c.Ref);
+            if (d == null || !d.UniqueBuilding) return false;
+            if (UniqueBuildingExists(c.Ref)) return true;
+            foreach (var h in Hand) if (h.Type == CardType.Building && h.Ref == c.Ref) return true;
+            return false;
+        }
+
+        bool UniqueBuildingExists(string unitId)
+        {
+            foreach (var u in Units) if (!u.Dead && u.Def.Id == unitId && (u.IsPlayer || u.Broken)) return true;
+            return false;
+        }
+
+        /// <summary>하나뿐인 건물을 지었으면 손패의 같은 카드는 사라진다.</summary>
+        void PurgeUniqueFromHand(string unitId)
+        {
+            for (int i = Hand.Count - 1; i >= 0; i--)
+            {
+                var c = Hand[i];
+                if (c.Type != CardType.Building || c.Ref != unitId) continue;
+                Hand.RemoveAt(i);
+                OnHandRemoved(i, true);
+                if (SelectedCard == i) SelectedCard = -1;
+                else if (SelectedCard > i) SelectedCard--;
+                ui.OnCardRemoved(i, c, true);
+                AddLog($"<color=#aaaaaa>{c.Name}은(는) 맵에 하나만 지을 수 있어 손패에서 사라졌습니다.</color>");
+            }
         }
 
         void DrawCard(string reason)
         {
+            if (TryItemInstead(reason)) return;   // 캠프에서 정한 확률로 아이템 카드
             var c = RandomCard();
             AddToHand(c);
             AddLog($"카드 획득 ({reason}): {(c.Unique ? "★" : "")}{c.Name}");
@@ -78,6 +180,8 @@ namespace DungeonDice
         {
             if (BonusCardsThisTurn >= Database.MaxBonusCardsPerTurn) return false;
             BonusCardsThisTurn++;
+            if (card != null && UniqueBlocked(card)) card = null;   // 하나뿐인 건물이 이미 있으면 다른 카드
+            card = WithGrade(card);
             if (card == null) DrawCard($"{reason} {BonusCardsThisTurn}/{Database.MaxBonusCardsPerTurn}");
             else
             {
@@ -110,6 +214,7 @@ namespace DungeonDice
         public bool IsBuildTile(Vector2Int p, UnitDef def = null)
         {
             if (!IsFreeTile(p)) return false;
+            if (def != null && def.NeedsEmptyRoom) return EmptyRoomBuildTile(p, out _);
             if (def != null && def.BuildNearUnits && IsVisible(p))
                 foreach (var u in Units) if (u.IsPlayer && !u.IsBuilding && !u.Dead && Chebyshev(u.Pos, p) <= 1) return true;
             if (PortalUnit != null && !PortalUnit.Dead && Manhattan(p, PortalUnit.Pos) <= 2) return true;
@@ -172,24 +277,48 @@ namespace DungeonDice
                     if (!IsSummonTile(p, CardFlying(c))) { AddLog("소환 구역(파란 칸 또는 본진 주변)의 빈 칸에만 소환할 수 있습니다."); return; }
                     PayCard(index);
                     var u = SpawnUnit(Database.Unit(c.Ref), Team.Player, p);
+                    u.SetGrade(c.Grade);
+                    ApplyPlaceYaw(u);
                     Art.Vfx("vfx_summon", GridToWorld(p), 0.5f, 2f, root);
-                    AddPopup(u, "소환!", new Color(0.5f, 0.75f, 1f));
-                    AddLog($"{c.Name} 소환! (-{c.Cost} 골드)");
+                    AddPopup(u, c.Grade > 0 ? $"소환! [{Grades.Name(c.Grade)}]" : "소환!", c.Grade > 0 ? Grades.Color(c.Grade) : new Color(0.5f, 0.75f, 1f));
+                    AddLog($"{(c.Grade > 0 ? $"[{Grades.Tag(c.Grade)}] " : "")}{c.Name} 소환! (-{c.Cost} 골드)");
+                    if (Turn > 1)
+                    {
+                        // 첫 턴이 아니면 소환된 턴에는 아무 행동도 할 수 없다
+                        u.Rolled = true;
+                        u.Ap = 0;
+                        u.SummonSick = true;
+                        AddLog($"<color=#aaaaaa>{u.Def.Name}: 소환된 턴에는 행동할 수 없습니다 (다음 턴부터).</color>");
+                    }
                     StartCoroutine(PopIn(u));
-                    Select(u);
+                    ClearModes();   // 소환한 유닛을 자동 선택하지 않음 (원형 메뉴가 바로 뜨지 않게)
                     break;
                 }
                 case CardType.Building:
                 {
-                    if (!IsBuildTile(p, Database.Unit(c.Ref))) { AddLog("건물은 본진 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (전초 기지는 아군 유닛 옆도 가능)"); return; }
+                    var bdef0 = Database.Unit(c.Ref);
+                    if (bdef0.UniqueBuilding && UniqueBuildingExists(bdef0.Id))
+                    {
+                        AddLog($"{bdef0.Name}은(는) 맵에 하나만 지을 수 있습니다. (완전히 파괴된 뒤에 다시 지을 수 있음)");
+                        return;
+                    }
+                    if (!IsBuildTile(p, bdef0))
+                    {
+                        if (bdef0.NeedsEmptyRoom) { EmptyRoomBuildTile(p, out var why); AddLog($"{bdef0.Name} 건설 불가: {why}"); }
+                        else AddLog("건물은 본진 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (임시 벽은 아군 유닛 옆도 가능)");
+                        return;
+                    }
                     PayCard(index);
                     var def = Database.Unit(c.Ref);
-                    var b = SpawnUnit(def, Team.Player, p);
+                    if (!def.IsObstacle && ++buildingsBuilt >= 5) Achievements.Unlock("builder");
+                    var b = SpawnUnit(def, def.IsObstacle ? Team.Neutral : Team.Player, p);   // 임시 벽은 중립 방해물
+                    ApplyPlaceYaw(b);
                     Art.Vfx("vfx_dust", GridToWorld(p), 0.5f, 2f, root);
                     AddPopup(b, "건설!", new Color(1f, 0.8f, 0.4f));
                     AddLog($"{def.Name} 건설! (-{c.Cost} 골드) — {def.Desc}");
                     StartCoroutine(PopIn(b));
                     ClearModes();
+                    if (def.UniqueBuilding) PurgeUniqueFromHand(def.Id);
                     break;
                 }
                 case CardType.Skill:
@@ -244,7 +373,7 @@ namespace DungeonDice
                     Unit target = null;
                     foreach (var u in Units)
                     {
-                        if (u.Team == Team.Player || !IsValidTarget(ab, b, Team.Player, u.Pos)) continue;
+                        if (u.Team != Team.Enemy || !IsValidTarget(ab, b, Team.Player, u.Pos)) continue;
                         if (target == null || u.Hp < target.Hp) target = u;
                     }
                     if (target != null) yield return Cast(ab, b, Team.Player, target.Pos, target);

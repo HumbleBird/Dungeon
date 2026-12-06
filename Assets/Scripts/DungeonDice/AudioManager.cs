@@ -187,6 +187,10 @@ namespace DungeonDice
         public const string SpikeTrap = "Audio/Effect/GameEntity/Trap/Wooden/WoodenTrap_AttackStart_01";
         public const string PoisonTrap = "Audio/Effect/GameEntity/Trap/Poison/Posion_Trap_AttackStart_01";
         public const string WallBreak = "Audio/Effect/GameEntity/Common/Attack/Spell/Fire Ball Explosion";
+        public const string Evade = "Audio/Effect/GameEntity/Common/Attack Evade/35_Miss_Evade_02";
+        public const string CritHit = "Audio/Effect/GameEntity/Unit/Archer/Bow and Hammer Sound Effects/Hammer/HammerImpact1";
+        public const string WoodBreak = "Audio/Effect/GameEntity/Trap/Wooden/Wooden_Trap_Destroyed_01";
+        public const string BuildingBreak = "Audio/Effect/GameEntity/Building/Dungeon Core/Damage/Dungeon Core Hit";
         public const string OrcSmash = "Audio/Effect/GameEntity/Unit/Archer/Bow and Hammer Sound Effects/Hammer/Battleaxe1";
     }
 }

@@ -20,13 +20,24 @@ namespace DungeonDice
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == SceneLoader.DungeonScene)
+            // 테스트 씬: 던전과 같은 GameManager를 시험 모드로 (저장/캠프 자원/업적에 남지 않음)
+            bool test = scene.name == GameManager.TestSceneName;
+            if (scene.name == SceneLoader.DungeonScene || test)
             {
+                GameManager.TestMode = test;
+                Achievements.Suppressed = test;
                 if (Object.FindAnyObjectByType<GameManager>() == null)
-                    new GameObject("DungeonDice").AddComponent<GameManager>();
+                    new GameObject(test ? "DungeonDice (Test)" : "DungeonDice").AddComponent<GameManager>();
+            }
+            else if (scene.name == SceneLoader.CampScene)
+            {
+                GameManager.TestMode = false; Achievements.Suppressed = false;
+                if (Object.FindAnyObjectByType<CampScreen>() == null)
+                    new GameObject("Camp").AddComponent<CampScreen>();
             }
             else if (scene.name == SceneLoader.TitleScene)
             {
+                GameManager.TestMode = false; Achievements.Suppressed = false;
                 if (Object.FindAnyObjectByType<TitleScreen>() == null)
                     new GameObject("TitleScreen").AddComponent<TitleScreen>();
             }

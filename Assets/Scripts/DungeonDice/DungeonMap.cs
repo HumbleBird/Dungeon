@@ -7,17 +7,34 @@ namespace DungeonDice
     public enum TileType { Wall, Floor, Spawn, Pit }
 
     /// <summary>Chest: 일반 상자 (카드 + 골드) / CursedChest: 저주 상자 (시련을 버티면 영구 강화)</summary>
-    public enum ItemType { Chest, CursedChest }
+    public enum ItemType { Chest, CursedChest, Herb, Gem, GemShard, Torch }
 
     public enum TrapType { Spike, Poison }
 
+    /// <summary>칸과 칸을 잇는 연결: 계단(층 사이) / 순간이동 문양(같은 층의 먼 두 방).</summary>
+    public enum LinkKind { StairsUp, StairsDown, Teleport }
+
     /// <summary>
-    /// 절차적으로 생성되는 던전 맵 (매 판 50~100 x 50~100). 방 여러 개를 복도로 잇고, 일부 방에 낭떠러지를 판다.
+    /// 던전 기믹.
+    /// FireVent: 화염 분사구 (3턴 주기: 잠잠 → 달아오름(경고) → 분출, 그 위의 유닛에게 화염 피해)
+    /// Crumble: 무너지는 바닥 (밟으면 금이 가고, 금 간 바닥을 떠나면 무너져 낭떠러지가 됨)
+    /// Fountain: 회복의 샘 (아군이 밟으면 체력 회복 + 독 해제, 한 번 쓰면 몇 턴 동안 마름)
+    /// </summary>
+    public enum GimmickType { FireVent, Crumble, Fountain }
+
+    /// <summary>
+    /// 절차적으로 생성되는 던전 맵. 방 여러 개를 복도로 잇고, 일부 방에 낭떠러지를 판다.
     /// 본진(소환 구역)은 한쪽 구석 방, 보스룸은 반대편 구석, 보물은 본진에서 가장 먼 일반 방에 놓인다.
+    ///
+    /// 다층 던전: 층들을 한 격자 안에 넓은 벽(FloorGap)을 사이에 두고 나란히 놓는다 (층 사이 벽은 부술 수 없음).
+    /// 층과 층은 계단 링크(Links)로만 이어지므로, 기존의 2D 좌표/길찾기/시야 로직이 그대로 동작한다.
+    /// 본진과 보스룸은 각각 무작위 층 (같은 층일 수도 있음). 단층은 FloorCount == 1 (예전과 같음).
     /// </summary>
     public class DungeonMap
     {
-        public const int MinSize = 50, MaxSize = 100;
+        public const int MinSize = 42, MaxSize = 66;            // 단층 크기
+        public const int MultiMinSize = 30, MultiMaxSize = 40;  // (예전 값) 다층의 층 크기는 이제 GenTuning.FloorSide(층 수)
+        public const int FloorGap = 48;                         // 층 사이 간격 (카메라에 옆 층이 보이지 않을 만큼)
 
         public int Width { get; private set; }
         public int Height { get; private set; }
@@ -30,6 +47,132 @@ namespace DungeonDice
         public readonly List<KeyValuePair<string, Vector2Int>> EnemySpawns = new List<KeyValuePair<string, Vector2Int>>();
         public readonly Dictionary<Vector2Int, ItemType> Items = new Dictionary<Vector2Int, ItemType>();
         public readonly Dictionary<Vector2Int, TrapType> Traps = new Dictionary<Vector2Int, TrapType>();
+        /// <summary>방해물 (유닛 Id, 위치): 복도의 임시 벽, 방 벽가의 임시 상자. 중립 유닛으로 생성된다.</summary>
+        public readonly List<KeyValuePair<string, Vector2Int>> Obstacles = new List<KeyValuePair<string, Vector2Int>>();
+        /// <summary>NPC (유닛 Id, 위치): 상인, 의뢰인, 검객, 순례자. 중립 유닛으로 생성된다.</summary>
+        public readonly List<KeyValuePair<string, Vector2Int>> Npcs = new List<KeyValuePair<string, Vector2Int>>();
+        /// <summary>방 목록 (0 = 보스룸). 전초 기지 건설, 빈 방 기습 판정에 쓴다.</summary>
+        public readonly List<RectInt> Rooms = new List<RectInt>();
+        public int SpawnRoom { get; private set; } = -1;
+
+        // ── 다층 / 링크 / 기믹 ────────────────────────────
+        public int FloorCount { get; private set; } = 1;
+        /// <summary>층마다 격자 안의 영역 (0 = 맨 아래층 B1).</summary>
+        public RectInt[] FloorRects { get; private set; }
+        /// <summary>계단/순간이동 문양: 양쪽 칸이 서로를 가리킨다. 길찾기에서 옆 칸처럼 1걸음으로 친다.</summary>
+        public readonly Dictionary<Vector2Int, Vector2Int> Links = new Dictionary<Vector2Int, Vector2Int>();
+        public readonly Dictionary<Vector2Int, LinkKind> LinkKinds = new Dictionary<Vector2Int, LinkKind>();
+        /// <summary>뚫린 층: 위층의 구멍(낭떠러지). 떨어지면 아래층 같은 자리로 내려간다.</summary>
+        public readonly HashSet<Vector2Int> Voids = new HashSet<Vector2Int>();
+        /// <summary>거대 웜이 파고 지나간 칸 (구멍 · 다져진 바닥 모두). 굴착 자국 외형.</summary>
+        public readonly HashSet<Vector2Int> WormDug = new HashSet<Vector2Int>();
+        /// <summary>밧줄이 걸린 구멍 칸 (위층 쪽). 밧줄 외형이 위층 구멍 가장자리와 아래층 착지 칸에 남는다.</summary>
+        public readonly HashSet<Vector2Int> Ropes = new HashSet<Vector2Int>();
+        /// <summary>플레이어가 벽에 건 횃불: 칸 → 벽 방향.</summary>
+        public readonly Dictionary<Vector2Int, Vector2Int> WallTorches = new Dictionary<Vector2Int, Vector2Int>();
+        public readonly Dictionary<Vector2Int, GimmickType> Gimmicks = new Dictionary<Vector2Int, GimmickType>();
+        /// <summary>기믹 상태: 화염 분사구 = 주기 오프셋(0~2), 무너지는 바닥 = 1이면 금 감, 샘 = 남은 마름 턴.</summary>
+        public readonly Dictionary<Vector2Int, int> GimmickState = new Dictionary<Vector2Int, int>();
+
+        public bool MultiFloor => FloorCount > 1;
+        /// <summary>실제로 놀 수 있는 넓이 (층 사이 간격 제외). 콘텐츠 수량 계산용.</summary>
+        public int PlayArea
+        {
+            get
+            {
+                int a = 0;
+                foreach (var r in FloorRects) a += r.width * r.height;
+                return a;
+            }
+        }
+
+        /// <summary>칸이 속한 층 (층 사이 간격이면 -1).</summary>
+        public int FloorOf(Vector2Int p)
+        {
+            if (FloorRects == null || FloorRects.Length == 1) return 0;
+            for (int i = 0; i < FloorRects.Length; i++) if (FloorRects[i].Contains(p)) return i;
+            return -1;
+        }
+
+        /// <summary>월드 x 좌표 기준 가장 가까운 층 (카메라가 어느 층을 보는지).</summary>
+        public int NearestFloor(Vector2 grid)
+        {
+            if (FloorCount == 1) return 0;
+            int best = 0;
+            float bd = float.MaxValue;
+            for (int i = 0; i < FloorRects.Length; i++)
+            {
+                var r = FloorRects[i];
+                float dx = grid.x < r.xMin ? r.xMin - grid.x : grid.x > r.xMax - 1 ? grid.x - (r.xMax - 1) : 0f;
+                float dy = grid.y < r.yMin ? r.yMin - grid.y : grid.y > r.yMax - 1 ? grid.y - (r.yMax - 1) : 0f;
+                float d = dx + dy;
+                if (d < bd) { bd = d; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>층 이름: B1, 1F, 2F … (단층이면 빈 문자열).</summary>
+        public string FloorName(int f) => FloorCount <= 1 || f < 0 ? "" : f == 0 ? "B1" : $"{f}F";
+
+        /// <summary>층 안의 지역 좌표 (층 왼쪽 위 = 0,0). 방향 비교용.</summary>
+        public Vector2Int Local(Vector2Int p)
+        {
+            int f = FloorOf(p);
+            return f < 0 ? p : p - FloorRects[f].position;
+        }
+
+        /// <summary>다른 층의 같은 자리.</summary>
+        public Vector2Int OnFloor(Vector2Int p, int floor) => Local(p) + FloorRects[Mathf.Clamp(floor, 0, FloorCount - 1)].position;
+
+        public bool IsStairs(Vector2Int p) => LinkKinds.TryGetValue(p, out var k) && k != LinkKind.Teleport;
+        public bool IsTeleport(Vector2Int p) => LinkKinds.TryGetValue(p, out var k) && k == LinkKind.Teleport;
+
+        /// <summary>층 사이 계단 쌍 (아래층 칸, 위층 칸).</summary>
+        public readonly List<(Vector2Int lo, Vector2Int hi)> StairPairs = new List<(Vector2Int, Vector2Int)>();
+
+        /// <summary>
+        /// 층을 고려한 거리: 같은 층이면 맨해튼, 다른 층이면 계단을 거쳐 가는 거리 (계단 1걸음).
+        /// AI가 다른 층의 목표를 쫓을 때 계단 쪽으로 가게 한다.
+        /// </summary>
+        public int FloorDist(Vector2Int a, Vector2Int b)
+        {
+            if (FloorCount == 1) return Manhattan(a, b);
+            int fa = FloorOf(a), fb = FloorOf(b);
+            if (fa == fb || fa < 0 || fb < 0) return Manhattan(a, b);
+            int best = 100000;
+            foreach (var (lo, hi) in StairPairs)
+            {
+                if (fb > fa && FloorOf(lo) == fa) best = Mathf.Min(best, Manhattan(a, lo) + 1 + FloorDist(hi, b));
+                else if (fb < fa && FloorOf(hi) == fa) best = Mathf.Min(best, Manhattan(a, hi) + 1 + FloorDist(lo, b));
+            }
+            return best;
+        }
+
+        /// <summary>a에서 b(다른 층)로 가려면 먼저 들러야 할 이 층의 계단. 같은 층이면 null.</summary>
+        public Vector2Int? StairToward(Vector2Int a, Vector2Int b)
+        {
+            int fa = FloorOf(a), fb = FloorOf(b);
+            if (FloorCount == 1 || fa == fb || fa < 0 || fb < 0) return null;
+            Vector2Int? best = null;
+            int bd = int.MaxValue;
+            foreach (var (lo, hi) in StairPairs)
+            {
+                Vector2Int mine, other;
+                if (fb > fa && FloorOf(lo) == fa) { mine = lo; other = hi; }
+                else if (fb < fa && FloorOf(hi) == fa) { mine = hi; other = lo; }
+                else continue;
+                int d = Manhattan(a, mine) + 1 + FloorDist(other, b);
+                if (d < bd) { bd = d; best = mine; }
+            }
+            return best;
+        }
+
+        /// <summary>칸이 속한 방 번호 (복도면 -1).</summary>
+        public int RoomAt(Vector2Int p)
+        {
+            for (int i = 0; i < Rooms.Count; i++) if (Rooms[i].Contains(p)) return i;
+            return -1;
+        }
 
         TileType[,] tiles;
 
@@ -46,16 +189,44 @@ namespace DungeonDice
         public bool IsGround(Vector2Int p) { var t = Get(p); return t == TileType.Floor || t == TileType.Spawn; }
         /// <summary>해당 유닛 종류가 지나갈 수 있는 칸. 공중 유닛은 낭떠러지 위로 날 수 있다.</summary>
         public bool IsPassable(Vector2Int p, bool flying) => flying ? IsWalkable(p) : IsGround(p);
-        /// <summary>부술 수 있는 벽 (맵 외곽 벽은 제외).</summary>
-        public bool IsBreakable(Vector2Int p) =>
-            Get(p) == TileType.Wall && p.x > 0 && p.y > 0 && p.x < Width - 1 && p.y < Height - 1;
+        /// <summary>부술 수 있는 벽 (층의 외곽 벽과 층 사이 벽은 제외).</summary>
+        public bool IsBreakable(Vector2Int p)
+        {
+            if (Get(p) != TileType.Wall) return false;
+            int f = FloorOf(p);
+            if (f < 0) return false;
+            var r = FloorRects[f];
+            return p.x > r.xMin && p.y > r.yMin && p.x < r.xMax - 1 && p.y < r.yMax - 1;
+        }
+
+        /// <summary>계단/순간이동 링크의 반대편 (없으면 false).</summary>
+        public bool TryLink(Vector2Int p, out Vector2Int q) => Links.TryGetValue(p, out q);
 
         // ── 생성 ──────────────────────────────────────────
-        public static DungeonMap CreateRandom()
+        /// <summary>
+        /// 판 구성: 1~5층 중 무작위 (가중치는 GenTuning.FloorW, 개발자 창 → 생성).
+        /// 층이 많을수록 층 하나를 작게 만들어 한 판이 목표 시간(기본 30분)을 넘지 않게 한다.
+        /// </summary>
+        public static DungeonMap CreateRandom(int floors = 0)
         {
+            GenTuning.Load();   // 몬스터 수 · 함정 수 · 몬스터 구성 · 층 (개발자 창 → 생성)
+            if (floors <= 0) floors = GenTuning.RollFloors();
+            floors = Mathf.Clamp(floors, 1, 5);
+            // 만들기 어려우면 층을 하나씩 줄여 다시
+            for (int fl = floors; fl > 1; fl--)
+            {
+                var side = GenTuning.FloorSide(fl);
+                for (int attempt = 0; attempt < 20; attempt++)
+                {
+                    var mm = GenerateMulti(fl, side);
+                    if (mm != null) return mm;
+                }
+            }
+            var s1 = GenTuning.FloorSide(1);
+            int lo = Mathf.Clamp(s1.x, MinSize, MaxSize), hi = Mathf.Clamp(s1.y, lo, MaxSize);
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                var m = Generate(Random.Range(MinSize, MaxSize + 1), Random.Range(MinSize, MaxSize + 1));
+                var m = Generate(Random.Range(lo, hi + 1), Random.Range(lo, hi + 1));
                 if (m != null) return m;
             }
             return Generate(MinSize, MinSize, true);
@@ -64,37 +235,113 @@ namespace DungeonDice
         static DungeonMap Generate(int w, int h, bool force = false)
         {
             var m = new DungeonMap { Width = w, Height = h, tiles = new TileType[w, h] };   // 전부 벽(0)
-            int area = w * h;
+            m.FloorRects = new[] { new RectInt(0, 0, w, h) };
+            m.FloorCount = 1;
 
             // 본진 구석과 그 반대편 (보스룸)
             var corner = new Vector2Int(Random.value < 0.5f ? 0 : w - 1, Random.value < 0.5f ? 0 : h - 1);
-            var far = new Vector2Int(w - 1 - corner.x, h - 1 - corner.y);
+            var rooms = m.LayoutFloor(m.FloorRects[0], corner, true, true, force, out int spawnRoom);
+            if (rooms == null) return null;
+            return m.Populate(rooms, 0, spawnRoom, force) ? m : null;
+        }
 
-            // 1) 보스룸: 반대편 구석 근처의 큰 방
-            var rooms = new List<RectInt>();
+        /// <summary>
+        /// 다층 던전: 층마다 따로 방/복도를 만들고 계단으로 잇는다.
+        /// 본진 층 · 보스 층은 무작위. 본진 층에서 멀어질수록 적이 강해진다.
+        /// </summary>
+        static DungeonMap GenerateMulti(int floors, Vector2Int side)
+        {
+            var sizes = new Vector2Int[floors];
+            int totalW = 0, maxH = 0;
+            for (int i = 0; i < floors; i++)
             {
-                int bw = Random.Range(12, 16), bh = Random.Range(10, 13);
-                int bx = far.x == 0 ? Random.Range(2, 7) : w - bw - Random.Range(2, 7);
-                int by = far.y == 0 ? Random.Range(2, 7) : h - bh - Random.Range(2, 7);
-                rooms.Add(new RectInt(bx, by, bw, bh));
+                sizes[i] = new Vector2Int(Random.Range(side.x, side.y + 1), Random.Range(side.x, side.y + 1));
+                totalW += sizes[i].x;
+                maxH = Mathf.Max(maxH, sizes[i].y);
             }
-            const int bossRoom = 0;
+            totalW += FloorGap * (floors - 1);
+            var m = new DungeonMap { Width = totalW, Height = maxH, tiles = new TileType[totalW, maxH], FloorCount = floors };
+            m.FloorRects = new RectInt[floors];
+            int x0 = 0;
+            for (int i = 0; i < floors; i++)
+            {
+                m.FloorRects[i] = new RectInt(x0, 0, sizes[i].x, sizes[i].y);
+                x0 += sizes[i].x + FloorGap;
+            }
 
-            // 2) 일반 방 (맵 넓이에 비례)
-            int target = Mathf.Clamp(area / 140, 14, 72);
+            // 본진 구석 (지역 좌표). 층마다 같은 구석 기준이라 위층 보스룸은 반대편 구석에 놓인다.
+            var cornerLocal = new Vector2Int(Random.value < 0.5f ? 0 : 1, Random.value < 0.5f ? 0 : 1);
+            var all = new List<RectInt>();
+            var floorRooms = new List<List<RectInt>>();
+            int spawnRoom = -1, bossRoomIdx = -1;
+            // 본진 층과 보스 층은 각각 무작위 (같은 층일 수도 있음)
+            int portalFloor = Random.Range(0, floors);
+            int bossFloor = Random.value < GenTuning.BossSameFloorPct / 100f ? portalFloor : (portalFloor + Random.Range(1, floors)) % floors;
+            for (int f = 0; f < floors; f++)
+            {
+                var fr = m.FloorRects[f];
+                var corner = new Vector2Int(fr.x + cornerLocal.x * (fr.width - 1), fr.y + cornerLocal.y * (fr.height - 1));
+                bool portal = f == portalFloor, boss = f == bossFloor;
+                var rooms = m.LayoutFloor(fr, corner, portal, boss, false, out int sr);
+                if (rooms == null) return null;
+                floorRooms.Add(rooms);
+                if (boss) bossRoomIdx = all.Count;        // LayoutFloor: 보스가 있으면 0번이 보스룸
+                if (portal) spawnRoom = all.Count + sr;
+                all.AddRange(rooms);
+            }
+            // 보스룸을 0번으로 (Rooms[0] = 보스룸 규칙)
+            if (bossRoomIdx != 0)
+            {
+                var b = all[bossRoomIdx];
+                all.RemoveAt(bossRoomIdx);
+                all.Insert(0, b);
+                if (spawnRoom < bossRoomIdx) spawnRoom++;
+            }
+
+            // 계단: 층 k ↔ k+1. 위층 방의 한 칸과 아래층 같은 자리를 잇는다 (아래층에 바닥이 없으면 작은 방을 파고 복도로 연결).
+            for (int f = 0; f + 1 < floors; f++)
+            {
+                int pairs = Random.value < 0.55f ? 2 : 1;
+                if (!m.PlaceStairs(f, floorRooms[f], floorRooms[f + 1], all, pairs)) return null;
+            }
+            return m.Populate(all, 0, spawnRoom, false) ? m : null;
+        }
+
+        /// <summary>
+        /// 층 하나의 방/복도. area 안에만 판다. boss면 반환 목록의 0번이 보스룸.
+        /// portal이면 corner에 가장 가까운 방에 본진(소환 구역)을 만들고 spawnRoom에 그 번호를 돌려준다.
+        /// </summary>
+        List<RectInt> LayoutFloor(RectInt area, Vector2Int corner, bool portal, bool boss, bool force, out int spawnRoom)
+        {
+            spawnRoom = -1;
+            int w = area.width, h = area.height, ax = area.x, ay = area.y;
+            int lfarX = corner.x - ax == 0 ? w - 1 : 0, lfarY = corner.y - ay == 0 ? h - 1 : 0;
+            var rooms = new List<RectInt>();
+            if (boss)
+            {
+                int bw = Random.Range(12, 16), bh = Random.Range(10, 13), off = 7;
+                if (MultiFloor) { bw = Random.Range(10, 13); bh = Random.Range(8, 11); off = 5; }
+                int bx = lfarX == 0 ? Random.Range(2, off) : w - bw - Random.Range(2, off);
+                int by = lfarY == 0 ? Random.Range(2, off) : h - bh - Random.Range(2, off);
+                rooms.Add(new RectInt(ax + bx, ay + by, bw, bh));
+            }
+
+            // 일반 방 (넓이에 비례)
+            int target = Mathf.Clamp(w * h / 140, MultiFloor ? 7 : 14, 72);
             for (int i = 0; i < target * 60 && rooms.Count < target; i++)
             {
                 int rw = Random.Range(4, 11), rh = Random.Range(4, 9);
-                var r = new RectInt(Random.Range(1, w - rw - 1), Random.Range(1, h - rh - 1), rw, rh);
+                var r = new RectInt(ax + Random.Range(1, w - rw - 1), ay + Random.Range(1, h - rh - 1), rw, rh);
                 bool overlap = false;
                 foreach (var o in rooms)
                     if (new RectInt(o.x - 2, o.y - 2, o.width + 4, o.height + 4).Overlaps(r)) { overlap = true; break; }
                 if (!overlap) rooms.Add(r);
             }
             if (rooms.Count < target / 2 && !force) return null;
-            foreach (var r in rooms) m.Carve(r, TileType.Floor);
+            if (rooms.Count < 3) return null;
+            foreach (var r in rooms) Carve(r, TileType.Floor);
 
-            // 3) 복도: 최소 신장 트리 + 고리 몇 개
+            // 복도: 최소 신장 트리 + 고리 몇 개
             var connected = new List<int> { 0 };
             var rest = new List<int>();
             for (int i = 1; i < rooms.Count; i++) rest.Add(i);
@@ -107,39 +354,121 @@ namespace DungeonDice
                     int d = Dist(rooms[a], rooms[b]);
                     if (d < bd) { bd = d; bi = a; bj = b; }
                 }
-                m.Corridor(Center(rooms[bi]), Center(rooms[bj]));
+                Corridor(Center(rooms[bi]), Center(rooms[bj]));
                 connected.Add(bj);
                 rest.Remove(bj);
             }
             for (int i = 0; i < rooms.Count / 5 + 2; i++)
             {
                 int a = Random.Range(0, rooms.Count), b = Random.Range(0, rooms.Count);
-                if (a != b && Dist(rooms[a], rooms[b]) < 24) m.Corridor(Center(rooms[a]), Center(rooms[b]));
+                if (a != b && Dist(rooms[a], rooms[b]) < 24) Corridor(Center(rooms[a]), Center(rooms[b]));
             }
 
-            // 4) 본진: 시작 구석에 가장 가까운 방 (보스룸 제외)
-            int spawnRoom = 1;
-            for (int i = 2; i < rooms.Count; i++)
-                if (Manhattan(Center(rooms[i]), corner) < Manhattan(Center(rooms[spawnRoom]), corner)) spawnRoom = i;
-            var sr = rooms[spawnRoom];
-            m.Portal = Center(sr);
-            for (int dx = -1; dx <= 1; dx++)
-            for (int dy = -1; dy <= 1; dy++)
+            if (portal)
             {
-                var p = m.Portal + new Vector2Int(dx, dy);
-                if (sr.Contains(p)) m.Set(p, TileType.Spawn);
+                // 본진: 시작 구석에 가장 가까운 방 (보스룸 제외)
+                int first = boss ? 1 : 0;
+                int sr = first;
+                for (int i = first + 1; i < rooms.Count; i++)
+                    if (Manhattan(Center(rooms[i]), corner) < Manhattan(Center(rooms[sr]), corner)) sr = i;
+                spawnRoom = sr;
+                var spr = rooms[sr];
+                Portal = Center(spr);
+                for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    var p = Portal + new Vector2Int(dx, dy);
+                    if (spr.Contains(p)) Set(p, TileType.Spawn);
+                }
             }
-            m.BossRoom = rooms[bossRoom];
+            return rooms;
+        }
 
-            // 5) 본진에서의 거리로 방 정렬 (보스룸, 본진 방 제외)
-            var dist = m.GroundDistances(m.Portal);
-            if (!dist.ContainsKey(Center(m.BossRoom)) && !force) return null;
+        /// <summary>층 f와 f+1 사이 계단 n쌍. 아래층의 입구(본진/내려오는 계단)에서 먼 자리를 고른다.</summary>
+        bool PlaceStairs(int f, List<RectInt> lower, List<RectInt> upper, List<RectInt> allRooms, int n)
+        {
+            // 아래층 입구: 0층은 본진, 그 위는 내려오는 계단
+            var entries = new List<Vector2Int>();
+            if (FloorOf(Portal) == f) entries.Add(Portal);
+            foreach (var (lo, hi) in StairPairs) if (FloorOf(hi) == f) entries.Add(hi);
+            var lowerRect = FloorRects[f];
+            var cands = new List<(Vector2Int up, int score)>();
+            foreach (var r in upper)
+            {
+                if (allRooms.Count > 0 && r.Equals(allRooms[0])) continue;   // 보스룸 제외
+                for (int k = 0; k < 6; k++)
+                {
+                    var up = new Vector2Int(Random.Range(r.x + 1, r.xMax - 1), Random.Range(r.y + 1, r.yMax - 1));
+                    if (Get(up) != TileType.Floor || Links.ContainsKey(up)) continue;
+                    var down = OnFloor(up, f);
+                    if (!lowerRect.Contains(down) || down.x <= lowerRect.xMin + 1 || down.y <= lowerRect.yMin + 1 ||
+                        down.x >= lowerRect.xMax - 2 || down.y >= lowerRect.yMax - 2) continue;
+                    if (Get(down) == TileType.Spawn || Links.ContainsKey(down)) continue;
+                    int score = int.MaxValue;
+                    foreach (var e in entries) score = Mathf.Min(score, Manhattan(e, down));
+                    foreach (var (lo, hi) in StairPairs) if (FloorOf(lo) == f) score = Mathf.Min(score, Manhattan(lo, down) * 2);   // 계단끼리는 떨어뜨림
+                    cands.Add((up, score));
+                }
+            }
+            if (cands.Count == 0) return false;
+            cands.Sort((a, b) => b.score.CompareTo(a.score));
+            int made = 0;
+            var usedUp = new List<Vector2Int>();
+            for (int i = 0; i < cands.Count && made < n; i++)
+            {
+                // 상위 후보 중 무작위 (항상 같은 자리가 되지 않도록)
+                int pick = Mathf.Min(cands.Count - 1, i + Random.Range(0, Mathf.Min(4, cands.Count - i)));
+                var up = cands[pick].up;
+                if (usedUp.Exists(u => Manhattan(u, up) < 10)) continue;
+                var down = OnFloor(up, f);
+                if (Get(down) != TileType.Floor)
+                {
+                    bool spawnNear = false;
+                    foreach (var q in new RectInt(down.x - 1, down.y - 1, 3, 3).allPositionsWithin) if (Get(q) == TileType.Spawn || Links.ContainsKey(q)) spawnNear = true;
+                    if (spawnNear) continue;
+                    // 아래층에 작은 방을 파고 가장 가까운 방과 복도로 잇는다
+                    var room = new RectInt(down.x - 1, down.y - 1, 3, 3);
+                    Carve(room, TileType.Floor);
+                    RectInt near = lower[0];
+                    int nd = int.MaxValue;
+                    foreach (var r in lower)
+                    {
+                        int d = Manhattan(Center(r), down);
+                        if (d < nd) { nd = d; near = r; }
+                    }
+                    Corridor(down, Center(near));
+                }
+                Links[down] = up; Links[up] = down;
+                LinkKinds[down] = LinkKind.StairsUp;
+                LinkKinds[up] = LinkKind.StairsDown;
+                StairPairs.Add((down, up));
+                usedUp.Add(up);
+                made++;
+            }
+            return made > 0;
+        }
+
+        /// <summary>
+        /// 방/복도가 다 파인 뒤의 공통 단계: 낭떠러지, 뚫린 층, 보물/보스, 적, 둥지, 도적, NPC, 상자, 함정, 기믹, 방해물.
+        /// rooms[bossRoom]이 보스룸, rooms[spawnRoom]이 본진 방.
+        /// </summary>
+        bool Populate(List<RectInt> rooms, int bossRoom, int spawnRoom, bool force)
+        {
+            int area = PlayArea;
+            BossRoom = rooms[bossRoom];
+            Rooms.AddRange(rooms);
+            SpawnRoom = spawnRoom;
+
+            // 본진에서의 거리로 방 정렬 (보스룸, 본진 방 제외)
+            var dist = GroundDistances(Portal);
+            if (!dist.ContainsKey(Center(BossRoom)) && !force) return false;
             var order = new List<int>();
             for (int i = 0; i < rooms.Count; i++) if (i != spawnRoom && i != bossRoom) order.Add(i);
+            if (order.Count == 0) return false;
             order.Sort((a, b) => RoomDist(dist, rooms[b]).CompareTo(RoomDist(dist, rooms[a])));   // 먼 방부터
             int treasureRoom = order[0];
 
-            // 6) 낭떠러지: 큰 방 안쪽에 구덩이 (연결이 끊기면 되돌림)
+            // 낭떠러지: 큰 방 안쪽에 구덩이 (연결이 끊기면 되돌림)
             int pits = 0, maxPits = Mathf.Max(4, area / 700);
             foreach (int i in Shuffled(order))
             {
@@ -148,91 +477,460 @@ namespace DungeonDice
                 if (i == treasureRoom || r.width < 6 || r.height < 5) continue;
                 int pw = Random.Range(2, Mathf.Min(5, r.width - 3)), ph = Random.Range(1, Mathf.Min(4, r.height - 3) + 1);
                 var pr = new RectInt(Random.Range(r.x + 1, r.xMax - pw), Random.Range(r.y + 1, r.yMax - ph), pw, ph);
-                var backup = new List<Vector2Int>();
-                foreach (var p in pr.allPositionsWithin) backup.Add(p);
-                foreach (var p in backup) m.Set(p, TileType.Pit);
-                if (!m.AllGroundConnected()) { foreach (var p in backup) m.Set(p, TileType.Floor); continue; }
-                pits++;
+                if (TryDig(pr)) pits++;
             }
 
-            // 7) 보물 / 보스
+            // 뚫린 층: 위층 방 안쪽에 아래층이 내려다보이는 구멍 (아래층 같은 자리가 바닥일 때만)
+            if (MultiFloor)
+            {
+                for (int f = 1; f < FloorCount; f++)
+                {
+                    int voids = 0;
+                    foreach (int i in Shuffled(order))
+                    {
+                        if (voids >= 2) break;
+                        var r = rooms[i];
+                        if (FloorOf(new Vector2Int(r.x, r.y)) != f || i == treasureRoom || r.width < 6 || r.height < 5) continue;
+                        int pw = Random.Range(2, 4), ph = 2;
+                        var pr = new RectInt(Random.Range(r.x + 1, r.xMax - pw), Random.Range(r.y + 1, r.yMax - ph), pw, ph);
+                        bool below = true;
+                        foreach (var p in pr.allPositionsWithin)
+                        {
+                            var q = OnFloor(p, f - 1);
+                            if (Get(q) != TileType.Floor || Links.ContainsKey(q)) { below = false; break; }
+                        }
+                        if (!below || !TryDig(pr)) continue;
+                        voids++;
+                    }
+                }
+                // 이미 판 낭떠러지 중 아래층에 바닥이 있는 칸도 뚫린 층
+                for (int x = 0; x < Width; x++)
+                for (int y = 0; y < Height; y++)
+                {
+                    var p = new Vector2Int(x, y);
+                    int f = FloorOf(p);
+                    if (f <= 0 || Get(p) != TileType.Pit) continue;
+                    if (IsGround(OnFloor(p, f - 1))) Voids.Add(p);
+                }
+            }
+
+            // 보물 / 보스
             var used = new HashSet<Vector2Int>();
             for (int dx = -3; dx <= 3; dx++)
-            for (int dy = -3; dy <= 3; dy++) used.Add(m.Portal + new Vector2Int(dx, dy));   // 본진 주변은 비움
+            for (int dy = -3; dy <= 3; dy++) used.Add(Portal + new Vector2Int(dx, dy));   // 본진 주변은 비움
+            foreach (var l in Links.Keys) used.Add(l);                                     // 계단 칸은 비움
 
-            m.Treasure = m.FreeTileIn(rooms[treasureRoom], used, true);
-            var boss = Center(m.BossRoom);
-            if (m.Treasure.x < 0 || !m.IsGround(boss)) return null;
-            used.Add(m.Treasure);
+            Treasure = FreeTileIn(rooms[treasureRoom], used, true);
+            var boss = Center(BossRoom);
+            if (Treasure.x < 0 || !IsGround(boss) || Links.ContainsKey(boss)) return false;
+            used.Add(Treasure);
             used.Add(boss);
-            m.BossSpawn = boss;
-            m.EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("orc", boss));
+            BossSpawn = boss;
+            EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("orc", boss));
 
             // 보스룸 호위병
             for (int k = 0; k < 3; k++)
             {
-                var p = m.FreeTileIn(m.BossRoom, used, true);
+                var p = FreeTileIn(BossRoom, used, true);
                 if (p.x < 0) break;
                 used.Add(p);
-                m.EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(k == 0 ? "skel_archer" : "skeleton", p));
+                EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(k == 0 ? "skel_archer" : "skeleton", p));
             }
 
-            // 8) 일반 적: 멀수록 강한 적, 방 일부는 비어 있음
+            // 일반 적: 멀수록 강한 적, 방 일부는 비어 있음
             float maxD = Mathf.Max(1f, RoomDist(dist, rooms[treasureRoom]));
+            var emptyRooms = new List<int>();
             foreach (int i in order)
             {
                 var r = rooms[i];
                 float t = RoomDist(dist, r) / maxD;               // 0(가까움) ~ 1(멂)
-                if (i != treasureRoom && Random.value < 0.3f) continue;
-                int count = Mathf.Clamp(Mathf.RoundToInt(r.width * r.height / 30f + t * 0.8f), 1, 3);
-                if (t < 0.2f) count = 1;                           // 본진 근처는 약하게
-                for (int k = 0; k < count; k++)
+                if (i != treasureRoom && Random.value < GenTuning.EmptyRoomPct / 100f) { emptyRooms.Add(i); continue; }
+                // 수: 방 크기 + 본진에서 멀수록 조금씩 늘어남 (가까운 방 1~2, 먼 방 3~5) × 몬스터 수 배율
+                float baseCount = 1f + r.width * r.height / 45f + t * 2.6f + Random.Range(-0.4f, 0.6f);
+                int count = Mathf.Clamp(Mathf.RoundToInt(baseCount * GenTuning.MonsterPct / 100f), GenTuning.MonsterPct > 0 ? 1 : 0, GenTuning.MaxPerRoom);
+                if (count <= 0) { emptyRooms.Add(i); continue; }
+                if (t < 0.2f) count = Mathf.Min(count, 2);         // 본진 근처는 약하게
+                foreach (var id in RoomSquad(t, count))
                 {
-                    var p = m.FreeTileIn(r, used, false);
+                    var p = FreeTileIn(r, used, false);
                     if (p.x < 0) break;
                     used.Add(p);
-                    m.EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(PickEnemy(t), p));
+                    EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(id, p));
                 }
             }
             // 보물 방의 수호자
-            var guard = m.FreeTileIn(rooms[treasureRoom], used, false);
-            if (guard.x >= 0) { used.Add(guard); m.EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("vampire", guard)); }
+            var guard = FreeTileIn(rooms[treasureRoom], used, false);
+            if (guard.x >= 0) { used.Add(guard); EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("vampire", guard)); }
 
-            // 9) 상자 (본진 방, 보스룸 제외)
+            // 몬스터 둥지: 본진에서 어느 정도 떨어진 방 (멀수록 강한 몬스터를 낳는다)
+            int nests = Mathf.Clamp(area / 1800, 2, 6);
+            foreach (int i in Shuffled(order))
+            {
+                if (nests <= 0) break;
+                if (i == treasureRoom || RoomDist(dist, rooms[i]) / maxD < 0.25f) continue;
+                var p = FreeTileIn(rooms[i], used, true);
+                if (p.x < 0) continue;
+                used.Add(p);
+                EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("nest", p));
+                nests--;
+            }
+
+            // 도적 무리 (적대 NPC): 두목 + 부하
+            int bandits = Mathf.Clamp(area / 3500, 1, 2);
+            foreach (int i in Shuffled(order))
+            {
+                if (bandits <= 0) break;
+                float t = RoomDist(dist, rooms[i]) / maxD;
+                if (i == treasureRoom || t < 0.2f || t > 0.85f) continue;
+                var p = FreeTileIn(rooms[i], used, true);
+                if (p.x < 0) continue;
+                used.Add(p);
+                EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("bandit_boss", p));
+                for (int k = 0; k < 2; k++)
+                {
+                    var q = FreeTileIn(rooms[i], used, false);
+                    if (q.x < 0) break;
+                    used.Add(q);
+                    EnemySpawns.Add(new KeyValuePair<string, Vector2Int>("bandit", q));
+                }
+                bandits--;
+            }
+
+            // 우호 NPC: 적이 없는 방에 (없으면 아무 방)
+            // 떠돌이 상인은 판 도중(5~15턴) 이벤트로 나타난다 (GameManager.Events)
+            // 상인 1명은 항상, 나머지는 판마다 종류와 수가 달라진다
+            var npcIds = new List<string> { "merchant" };
+            var pool = new List<(string id, int max, float w)>
+            {
+                ("questgiver", 2, 1f), ("ronin", 2, 0.7f), ("pilgrim", 2, 0.8f), ("dark_merchant", 1, 0.6f),
+            };
+            int extra = Random.Range(2, 5) + (area > 6000 ? 1 : 0);
+            var taken = new Dictionary<string, int>();
+            for (int k = 0; k < extra; k++)
+            {
+                float tot = 0f;
+                foreach (var e in pool) if (taken.GetValueOrDefault(e.id) < e.max) tot += e.w;
+                if (tot <= 0f) break;
+                float r = Random.value * tot;
+                foreach (var e in pool)
+                {
+                    if (taken.GetValueOrDefault(e.id) >= e.max) continue;
+                    r -= e.w;
+                    if (r > 0f) continue;
+                    taken[e.id] = taken.GetValueOrDefault(e.id) + 1;
+                    npcIds.Add(e.id);
+                    break;
+                }
+            }
+            var npcRooms = Shuffled(emptyRooms);
+            foreach (int i in Shuffled(order)) if (!npcRooms.Contains(i)) npcRooms.Add(i);
+            int ni = 0;
+            foreach (int i in npcRooms)
+            {
+                if (ni >= npcIds.Count) break;
+                if (i == treasureRoom || RoomDist(dist, rooms[i]) / maxD < 0.08f) continue;
+                var p = FreeTileIn(rooms[i], used, true);
+                if (p.x < 0) continue;
+                used.Add(p);
+                Npcs.Add(new KeyValuePair<string, Vector2Int>(npcIds[ni++], p));
+            }
+
+            // 상자 (본진 방, 보스룸 제외)
             int chests = Mathf.Clamp(area / 400, 6, 25), cursed = Mathf.Clamp(area / 1200, 2, 8);
             foreach (int i in Shuffled(order))
             {
                 if (chests <= 0 && cursed <= 0) break;
-                var p = m.FreeTileIn(rooms[i], used, true);
+                var p = FreeTileIn(rooms[i], used, true);
                 if (p.x < 0) continue;
                 used.Add(p);
-                if (cursed > 0 && (chests <= 0 || Random.value < 0.3f)) { m.Items[p] = ItemType.CursedChest; cursed--; }
-                else { m.Items[p] = ItemType.Chest; chests--; }
+                if (cursed > 0 && (chests <= 0 || Random.value < 0.3f)) { Items[p] = ItemType.CursedChest; cursed--; }
+                else { Items[p] = ItemType.Chest; chests--; }
             }
 
-            // 10) 함정: 방과 복도의 바닥에 흩뿌림 (본진 주변/보스룸 제외, 연속 배치 피함)
-            int traps = Mathf.Clamp(area / 110, 12, 90);
+            // 함정: 방과 복도의 바닥에 흩뿌림 (본진 주변/보스룸 제외, 연속 배치 피함)
+            int traps = Mathf.RoundToInt(Mathf.Clamp(area / 110, 12, 90) * GenTuning.TrapPct / 100f);
             for (int i = 0; i < traps * 60 && traps > 0; i++)
             {
-                var p = new Vector2Int(Random.Range(1, w - 1), Random.Range(1, h - 1));
-                if (m.Get(p) != TileType.Floor || used.Contains(p) || m.Traps.ContainsKey(p) || m.BossRoom.Contains(p)) continue;
+                var p = RandomTile();
+                if (Get(p) != TileType.Floor || used.Contains(p) || Traps.ContainsKey(p) || BossRoom.Contains(p)) continue;
                 bool near = false;
-                foreach (var d in Dirs) if (m.Traps.ContainsKey(p + d)) near = true;
+                foreach (var d in Dirs) if (Traps.ContainsKey(p + d)) near = true;
                 if (near) continue;
-                m.Traps[p] = Random.value < 0.6f ? TrapType.Spike : TrapType.Poison;
+                Traps[p] = Random.value < 0.6f ? TrapType.Spike : TrapType.Poison;
                 used.Add(p);
                 traps--;
             }
-            return m;
+
+            PlaceGimmicks(rooms, bossRoom, spawnRoom, treasureRoom, used, dist, maxD);
+
+            // 방해물: 곧은 복도에는 임시 벽, 방 안 벽가에는 임시 상자 (서로 붙여 놓지 않음 — 부숴서 지나갈 수 있음)
+            var inRoom = new HashSet<Vector2Int>();
+            foreach (var r in rooms) foreach (var p in r.allPositionsWithin) inRoom.Add(p);
+            var obstacleSet = new HashSet<Vector2Int>();
+            int obstacles = DungeonDice.Database.ObstacleCount(area);
+            for (int i = 0; i < obstacles * 60 && obstacles > 0; i++)
+            {
+                var p = RandomTile();
+                if (Get(p) != TileType.Floor || used.Contains(p) || BossRoom.Contains(p) || Items.ContainsKey(p)) continue;
+                bool corridor = !inRoom.Contains(p);
+                if (corridor)
+                {
+                    bool ns = IsGround(p + Vector2Int.up) && IsGround(p + Vector2Int.down) &&
+                              !IsWalkable(p + Vector2Int.left) && !IsWalkable(p + Vector2Int.right);
+                    bool ew = IsGround(p + Vector2Int.left) && IsGround(p + Vector2Int.right) &&
+                              !IsWalkable(p + Vector2Int.up) && !IsWalkable(p + Vector2Int.down);
+                    if (!ns && !ew) continue;
+                }
+                else
+                {
+                    bool nearWall = false;
+                    foreach (var d in Dirs) if (Get(p + d) == TileType.Wall) nearWall = true;
+                    if (!nearWall) continue;
+                }
+                bool crowded = false;
+                for (int dx = -1; dx <= 1 && !crowded; dx++)
+                for (int dy = -1; dy <= 1 && !crowded; dy++)
+                    if (obstacleSet.Contains(p + new Vector2Int(dx, dy))) crowded = true;
+                if (crowded) continue;
+                obstacleSet.Add(p);
+                used.Add(p);
+                Obstacles.Add(new KeyValuePair<string, Vector2Int>(corridor ? "barricade" : "crate", p));
+                obstacles--;
+            }
+            return true;
         }
 
-        static string PickEnemy(float t)
+        /// <summary>구덩이를 판다. 바닥 연결이 끊기면 되돌리고 false.</summary>
+        bool TryDig(RectInt pr)
+        {
+            var backup = new List<Vector2Int>();
+            foreach (var p in pr.allPositionsWithin)
+            {
+                if (Get(p) != TileType.Floor || Links.ContainsKey(p)) return false;
+                backup.Add(p);
+            }
+            foreach (var p in backup) Set(p, TileType.Pit);
+            if (!AllGroundConnected()) { foreach (var p in backup) Set(p, TileType.Floor); return false; }
+            return true;
+        }
+
+        /// <summary>층 안의 무작위 칸 (층 사이 간격 제외).</summary>
+        Vector2Int RandomTile()
+        {
+            var r = FloorRects[FloorRects.Length == 1 ? 0 : Random.Range(0, FloorRects.Length)];
+            return new Vector2Int(Random.Range(r.xMin + 1, r.xMax - 1), Random.Range(r.yMin + 1, r.yMax - 1));
+        }
+
+        /// <summary>기믹: 화염 분사구 · 무너지는 바닥 · 회복의 샘 · 순간이동 문양.</summary>
+        void PlaceGimmicks(List<RectInt> rooms, int bossRoom, int spawnRoom, int treasureRoom, HashSet<Vector2Int> used,
+            Dictionary<Vector2Int, int> dist, float maxD)
+        {
+            int area = PlayArea;
+            bool Free(Vector2Int p) => Get(p) == TileType.Floor && !used.Contains(p) && !Traps.ContainsKey(p) && !Items.ContainsKey(p) &&
+                                       !Gimmicks.ContainsKey(p) && !Links.ContainsKey(p) && !BossRoom.Contains(p);
+            float T(Vector2Int p) => dist.TryGetValue(p, out int d) ? d / maxD : 0f;
+
+            // 화염 분사구: 복도와 방에 흩어져 있고, 둘씩 붙어 있기도 하다 (주기가 서로 어긋남)
+            int vents = Mathf.Clamp(area / 600, 3, 8);
+            for (int i = 0; i < vents * 80 && vents > 0; i++)
+            {
+                var p = RandomTile();
+                if (!Free(p) || T(p) < 0.15f) continue;
+                bool near = false;
+                foreach (var g in Gimmicks.Keys) if (Manhattan(g, p) < 5) { near = true; break; }
+                if (near) continue;
+                int phase = Random.Range(0, 3);
+                Gimmicks[p] = GimmickType.FireVent; GimmickState[p] = phase; used.Add(p); vents--;
+                // 옆에 하나 더 (다음 박자)
+                foreach (var d in Shuffled4())
+                {
+                    var q = p + d;
+                    if (!Free(q) || Random.value < 0.5f) continue;
+                    Gimmicks[q] = GimmickType.FireVent; GimmickState[q] = (phase + 1) % 3; used.Add(q);
+                    break;
+                }
+            }
+
+            // 무너지는 바닥: 큰 방 안쪽에만 (한 칸이 무너져도 길이 끊기지 않게)
+            int crumbles = Mathf.Clamp(area / 400, 4, 14);
+            foreach (int i in Shuffled(Range(rooms.Count)))
+            {
+                if (crumbles <= 0) break;
+                if (i == bossRoom || i == spawnRoom) continue;
+                var r = rooms[i];
+                if (r.width < 5 || r.height < 5) continue;
+                int n = Random.Range(1, 4);
+                for (int k = 0; k < 10 && n > 0 && crumbles > 0; k++)
+                {
+                    var p = new Vector2Int(Random.Range(r.x + 1, r.xMax - 1), Random.Range(r.y + 1, r.yMax - 1));
+                    if (!Free(p)) continue;
+                    bool near = false;
+                    foreach (var g in Gimmicks) if (g.Value == GimmickType.Crumble && Chebyshev(g.Key, p) < 2) near = true;
+                    if (near) continue;
+                    Gimmicks[p] = GimmickType.Crumble; GimmickState[p] = 0; used.Add(p);
+                    n--; crumbles--;
+                }
+            }
+
+            // 회복의 샘: 중간쯤 거리의 방
+            int fountains = Mathf.Clamp(area / 2200, 1, 3);
+            foreach (int i in Shuffled(Range(rooms.Count)))
+            {
+                if (fountains <= 0) break;
+                if (i == bossRoom || i == spawnRoom || i == treasureRoom) continue;
+                var c = Center(rooms[i]);
+                float t = T(c);
+                if (t < 0.25f || t > 0.85f) continue;
+                if (!Free(c)) continue;
+                Gimmicks[c] = GimmickType.Fountain; GimmickState[c] = 0; used.Add(c);
+                fountains--;
+            }
+
+            // 순간이동 문양: 같은 층의 서로 먼 두 방을 잇는다 (지름길)
+            int pads = Mathf.Clamp(area / 2400, 1, 2);
+            for (int tries = 0; tries < 40 && pads > 0; tries++)
+            {
+                int a = Random.Range(0, rooms.Count), b = Random.Range(0, rooms.Count);
+                if (a == b || a == bossRoom || b == bossRoom || a == spawnRoom || b == spawnRoom) continue;
+                var pa = FreeTileIn(rooms[a], used, true);
+                var pb = FreeTileIn(rooms[b], used, true);
+                if (pa.x < 0 || pb.x < 0 || FloorOf(pa) != FloorOf(pb)) continue;
+                if (!dist.TryGetValue(pa, out int da) || !dist.TryGetValue(pb, out int db)) continue;
+                var fromA = GroundDistances(pa);
+                if (!fromA.TryGetValue(pb, out int walk) || walk < 22) continue;   // 걸어서 22칸 이상 떨어진 두 방
+                if (Gimmicks.ContainsKey(pa) || Gimmicks.ContainsKey(pb)) continue;
+                Links[pa] = pb; Links[pb] = pa;
+                LinkKinds[pa] = LinkKind.Teleport; LinkKinds[pb] = LinkKind.Teleport;
+                used.Add(pa); used.Add(pb);
+                pads--;
+            }
+        }
+
+        static List<int> Range(int n)
+        {
+            var l = new List<int>(n);
+            for (int i = 0; i < n; i++) l.Add(i);
+            return l;
+        }
+
+        static Vector2Int[] Shuffled4()
+        {
+            var a = (Vector2Int[])Dirs.Clone();
+            for (int i = a.Length - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (a[i], a[j]) = (a[j], a[i]);
+            }
+            return a;
+        }
+
+        public static string PickEnemy(float t)
         {
             float r = Random.value;
             if (t < 0.4f) return r < 0.45f ? "ghoul" : r < 0.75f ? "zombie" : "bat";
             if (t < 0.75f) return r < 0.3f ? "skeleton" : r < 0.55f ? "skel_archer" : r < 0.75f ? "zombie" : r < 0.9f ? "wraith" : "bat";
             return r < 0.3f ? "skeleton" : r < 0.55f ? "skel_archer" : r < 0.8f ? "wraith" : "zombie";
         }
+
+        /// <summary>바닥 칸까지의 걸음 수 (from에서 BFS, 계단/순간이동 포함).</summary>
+        public Dictionary<Vector2Int, int> DistancesFrom(Vector2Int from) => GroundDistances(from);
+
+        // ── 저장 / 불러오기 ───────────────────────────────
+        public MapSave ToSave()
+        {
+            var s = new MapSave { w = Width, h = Height, tiles = new int[Width * Height],
+                portal = Portal, treasure = Treasure, bossSpawn = BossSpawn, bossRoom = R(BossRoom), spawnRoom = SpawnRoom };
+            for (int x = 0; x < Width; x++)
+            for (int y = 0; y < Height; y++) s.tiles[y * Width + x] = (int)tiles[x, y];
+            foreach (var r in Rooms) s.rooms.Add(R(r));
+            foreach (var kv in Items) s.items.Add(new PosVal { p = kv.Key, v = (int)kv.Value });
+            foreach (var kv in Traps) s.traps.Add(new PosVal { p = kv.Key, v = (int)kv.Value });
+            s.floors = FloorCount;
+            foreach (var r in FloorRects) s.floorRects.Add(R(r));
+            foreach (var kv in Links) s.links.Add(new LinkSave { a = kv.Key, b = kv.Value, kind = (int)LinkKinds[kv.Key] });
+            foreach (var (lo, hi) in StairPairs) s.stairPairs.Add(new LinkSave { a = lo, b = hi });
+            foreach (var v in Voids) s.voids.Add(v);
+            foreach (var v in WormDug) s.wormDug.Add(v);
+            foreach (var v in Ropes) s.ropes.Add(v);
+            foreach (var kv in WallTorches) s.wallTorches.Add(new LinkSave { a = kv.Key, b = kv.Value });
+            foreach (var kv in Gimmicks) s.gimmicks.Add(new PosVal { p = kv.Key, v = (int)kv.Value, s = GimmickState.TryGetValue(kv.Key, out int st) ? st : 0 });
+            return s;
+        }
+
+        /// <summary>
+        /// 한 방의 몬스터 구성. 첫 자리는 전체 비율(일반/등급/룸 보스/에어리어 보스/황금 고블린)로 뽑고,
+        /// 나머지는 방 유형에 따라 섞는다:
+        /// - 무리: 일반 여러 마리
+        /// - 혼성: 정예(희귀 이상) 1 · 보통(고급) 1 · 나머지 일반
+        /// - 정예대: 정예 1 + 보통 여럿 (먼 방에서만)
+        /// 룸 보스는 방마다 하나까지.
+        /// </summary>
+        static List<string> RoomSquad(float t, int count)
+        {
+            var list = new List<string>();
+            string first = GameManager.PickMonster(t, true);
+            bool boss = System.Array.IndexOf(Database.RoomBosses, first) >= 0 || System.Array.IndexOf(Database.AreaBosses, first) >= 0;
+            list.Add(first);
+            if (first == "gold_goblin") return list;   // 황금 고블린은 혼자
+
+            float r = Random.value;
+            int kind = boss ? 0                                    // 보스 방: 부하는 일반
+                : t < 0.3f ? (r < 0.65f ? 0 : 1)                   // 가까운 방: 대부분 무리
+                : t < 0.65f ? (r < 0.4f ? 0 : r < 0.85f ? 1 : 2)
+                : (r < 0.25f ? 0 : r < 0.65f ? 1 : 2);             // 먼 방: 혼성/정예대가 흔함
+            bool elite = false, mid = false;
+            for (int i = 1; i < count; i++)
+            {
+                string id = PickEnemy(t);
+                int g = 0;
+                if (kind == 1)
+                {
+                    if (!elite) { g = EliteGrade(t); elite = true; }
+                    else if (!mid) { g = 1; mid = true; }
+                }
+                else if (kind == 2) g = !elite ? EliteGrade(t) : 1;
+                if (kind == 2 && !elite) elite = true;
+                list.Add(g > 0 ? id + "@" + g : id);
+            }
+            return list;
+        }
+
+        /// <summary>정예 등급: 희귀(2) ~ 영웅(3), 멀수록 영웅이 잦다.</summary>
+        static int EliteGrade(float t) => Random.value < 0.25f + t * 0.4f ? 3 : 2;
+
+        public static DungeonMap FromSave(MapSave s)
+        {
+            var m = new DungeonMap { Width = s.w, Height = s.h, tiles = new TileType[s.w, s.h] };
+            for (int x = 0; x < s.w; x++)
+            for (int y = 0; y < s.h; y++) m.tiles[x, y] = (TileType)s.tiles[y * s.w + x];
+            m.Portal = s.portal; m.Treasure = s.treasure; m.BossSpawn = s.bossSpawn;
+            m.BossRoom = new RectInt((int)s.bossRoom.x, (int)s.bossRoom.y, (int)s.bossRoom.z, (int)s.bossRoom.w);
+            m.SpawnRoom = s.spawnRoom;
+            foreach (var r in s.rooms) m.Rooms.Add(new RectInt((int)r.x, (int)r.y, (int)r.z, (int)r.w));
+            foreach (var it in s.items) m.Items[it.p] = (ItemType)it.v;
+            foreach (var t in s.traps) m.Traps[t.p] = (TrapType)t.v;
+            if (s.floors > 1 && s.floorRects != null && s.floorRects.Count == s.floors)
+            {
+                m.FloorCount = s.floors;
+                m.FloorRects = new RectInt[s.floors];
+                for (int i = 0; i < s.floors; i++) { var r = s.floorRects[i]; m.FloorRects[i] = new RectInt((int)r.x, (int)r.y, (int)r.z, (int)r.w); }
+            }
+            else
+            {
+                m.FloorCount = 1;
+                m.FloorRects = new[] { new RectInt(0, 0, s.w, s.h) };
+            }
+            if (s.links != null) foreach (var l in s.links) { m.Links[l.a] = l.b; m.LinkKinds[l.a] = (LinkKind)l.kind; }
+            if (s.stairPairs != null) foreach (var l in s.stairPairs) m.StairPairs.Add((l.a, l.b));
+            if (s.voids != null) foreach (var v in s.voids) m.Voids.Add(v);
+            if (s.wormDug != null) foreach (var v in s.wormDug) m.WormDug.Add(v);
+            if (s.ropes != null) foreach (var v in s.ropes) m.Ropes.Add(v);
+            if (s.wallTorches != null) foreach (var l in s.wallTorches) m.WallTorches[l.a] = l.b;
+            if (s.gimmicks != null) foreach (var g in s.gimmicks) { m.Gimmicks[g.p] = (GimmickType)g.v; m.GimmickState[g.p] = g.s; }
+            return m;
+        }
+
+        static Vector4 R(RectInt r) => new Vector4(r.x, r.y, r.width, r.height);
 
         // ── 생성 도우미 ───────────────────────────────────
         void Carve(RectInt r, TileType t)
@@ -274,7 +972,7 @@ namespace DungeonDice
             var innerList = new List<Vector2Int>();
             foreach (var p in r.allPositionsWithin)
             {
-                if (Get(p) != TileType.Floor || used.Contains(p) || Traps.ContainsKey(p)) continue;
+                if (Get(p) != TileType.Floor || used.Contains(p) || Traps.ContainsKey(p) || Links.ContainsKey(p) || Gimmicks.ContainsKey(p)) continue;
                 list.Add(p);
                 if (p.x > r.x && p.y > r.y && p.x < r.xMax - 1 && p.y < r.yMax - 1) innerList.Add(p);
             }
@@ -297,6 +995,11 @@ namespace DungeonDice
                     if (!IsGround(n) || d.ContainsKey(n)) continue;
                     d[n] = d[c] + 1;
                     q.Enqueue(n);
+                }
+                if (Links.TryGetValue(c, out var l) && IsGround(l) && !d.ContainsKey(l))
+                {
+                    d[l] = d[c] + 1;
+                    q.Enqueue(l);
                 }
             }
             return d;
@@ -321,6 +1024,7 @@ namespace DungeonDice
         static Vector2Int Center(RectInt r) => new Vector2Int(r.x + r.width / 2, r.y + r.height / 2);
         static int Dist(RectInt a, RectInt b) => Manhattan(Center(a), Center(b));
         static int Manhattan(Vector2Int a, Vector2Int b) => Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+        static int Chebyshev(Vector2Int a, Vector2Int b) => Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.y - b.y));
 
         static List<int> Shuffled(List<int> src)
         {

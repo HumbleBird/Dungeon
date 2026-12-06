@@ -14,7 +14,7 @@ namespace DungeonDice
         static readonly Color BloodDark = new Color(0.28f, 0.01f, 0.02f);
         static readonly Color StoneColor = new Color(0.42f, 0.4f, 0.38f);
 
-        void HitFx(Unit t, Vector3 from, int dmg)
+        void HitFx(Unit t, Vector3 from, int dmg, bool crit = false)
         {
             if (t == null || root == null || t.Hidden) return;
             var center = t.transform.position + Vector3.up * Mathf.Min(t.VisualHeight * 0.6f, 1.6f);
@@ -22,17 +22,16 @@ namespace DungeonDice
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Random.insideUnitSphere.normalized;
 
-            StartCoroutine(ImpactStreaks(center, t.IsBuilding ? new Color(1f, 0.9f, 0.7f) : Color.white));
+            StartCoroutine(ImpactStreaks(center, t.IsBuilding ? new Color(1f, 0.9f, 0.7f) : crit ? new Color(1f, 0.85f, 0.3f) : Color.white, crit ? 8 : 4, crit ? 1.8f : 1f));
             if (t.IsBuilding) StartCoroutine(Chips(center, dir, 6 + Mathf.Min(dmg, 6)));
-            else StartCoroutine(Blood(center, dir, 8 + Mathf.Min(dmg * 2, 10)));
+            else StartCoroutine(Blood(center, dir, (8 + Mathf.Min(dmg * 2, 10)) * (crit ? 2 : 1)));
         }
 
         /// <summary>맞은 순간 짧게 번쩍이는 하얀 선 몇 가닥.</summary>
-        IEnumerator ImpactStreaks(Vector3 at, Color c)
+        IEnumerator ImpactStreaks(Vector3 at, Color c, int n = 4, float size = 1f)
         {
             var mat = Gfx.SharedMat(c, 3f);
             var list = new List<Transform>();
-            int n = 4;
             float a0 = Random.Range(0f, 90f);
             for (int i = 0; i < n; i++)
             {
@@ -47,8 +46,8 @@ namespace DungeonDice
                 foreach (var t in list)
                 {
                     if (t == null) yield break;
-                    t.localScale = new Vector3(0.035f, L, 0.035f);
-                    t.position = at + t.up * (L * 0.6f);
+                    t.localScale = new Vector3(0.035f * size, L * size, 0.035f * size);
+                    t.position = at + t.up * (L * size * 0.6f);
                 }
                 yield return new WaitForSeconds(1f / 24f);
             }
