@@ -337,7 +337,7 @@ MonoBehaviour:
     atk: 1
     defense: 0
     accuracy: 85
-    evasion: 20
+    evasion: 15
     critChance: 5
     critDamage: 150
     stunChance: 0
@@ -991,7 +991,7 @@ MonoBehaviour:
     filledFor: shadow_assassin
   - monster: gold_goblin
     use: 1
-    maxHp: 10
+    maxHp: 5
     maxMp: 0
     atk: 0
     defense: 0
@@ -1012,7 +1012,7 @@ MonoBehaviour:
     flying: 0
     unstoppable: 0
     stealGold: 0
-    bountyGold: 15
+    bountyGold: 80
     abilities: []
     filledFor: gold_goblin
   - monster: stalker
@@ -1196,3 +1196,75 @@ MonoBehaviour:
         count: 1
       filledFor: shoot
     filledFor: bandit
+  - monster: king_slime
+    use: 1
+    maxHp: 26
+    maxMp: 0
+    atk: 4
+    defense: 1
+    accuracy: 85
+    evasion: 0
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 60
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 40
+    guardCounter: 0
+    restHp: 2
+    restMp: 2
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 4
+    abilities:
+    - ability: orc_smash
+      custom: 0
+      name: "\uAC15\uD0C0"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: orc_smash
+    - ability: infect
+      custom: 0
+      name: "\uAC10\uC5FC"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 1
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: infect
+    filledFor: king_slime

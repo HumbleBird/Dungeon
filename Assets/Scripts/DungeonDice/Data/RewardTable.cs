@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace DungeonDice
@@ -71,6 +71,9 @@ namespace DungeonDice
         public Entry For(string unitId)
         {
             foreach (var e in entries) if (e != null && e.monster == unitId) return e;
+            // 보상표에 없는 던전 보스는 오크 족장 보상을 쓴다
+            var d = Database.Unit(unitId);
+            if (d != null && d.Boss && unitId != "orc") return For("orc");
             return fallback;
         }
 
@@ -85,7 +88,9 @@ namespace DungeonDice
                 new Entry { monster = "bat", goldMin = 0, goldMax = 1, cardChance = 0.3f, mpToKiller = 1 },
                 new Entry { monster = "skeleton", goldMin = 1, goldMax = 2, cardChance = 0.5f },
                 new Entry { monster = "skel_archer", goldMin = 1, goldMax = 2, cardChance = 0.5f },
+                new Entry { monster = "skel_mage", goldMin = 1, goldMax = 3, cardChance = 0.6f, mpToKiller = 1 },
                 new Entry { monster = "wraith", goldMin = 1, goldMax = 3, cardChance = 0.6f, mpToKiller = 2 },
+                new Entry { monster = "gold_goblin", goldMin = 20, goldMax = 30, cardChance = 1f, cardCount = 2, chestChance = 1f, ignoreCardLimit = true },
                 new Entry { monster = "vampire", goldMin = 5, goldMax = 8, cardChance = 1f, cardCount = 1, chestChance = 1f, ignoreCardLimit = true },
                 new Entry { monster = "orc", goldMin = 15, goldMax = 15, cardChance = 1f, cardCount = 2, ignoreCardLimit = true,
                     cards = new List<string> { "c_paladin", "c_meteor", "c_timewarp", "c_knight" } },

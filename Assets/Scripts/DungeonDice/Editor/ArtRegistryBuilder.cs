@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -48,9 +48,13 @@ namespace DungeonDice.EditorTools
                 Object asset = null;
                 if (item.Kind == ArtCatalog.Kind.Clip)
                 {
-                    asset = AssetDatabase.LoadAllAssetsAtPath(item.Path)
+                    // "파일#클립 이름": glTF처럼 한 파일에 클립이 여러 개면 이름으로 고른다
+                    int sharp = item.Path.IndexOf('#');
+                    string file = sharp >= 0 ? item.Path.Substring(0, sharp) : item.Path;
+                    string clip = sharp >= 0 ? item.Path.Substring(sharp + 1) : null;
+                    asset = AssetDatabase.LoadAllAssetsAtPath(file)
                         .OfType<AnimationClip>()
-                        .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+                        .FirstOrDefault(c => !c.name.StartsWith("__preview__") && (clip == null || c.name == clip));
                 }
                 else
                 {
@@ -72,6 +76,10 @@ namespace DungeonDice.EditorTools
             Debug.Log($"[DungeonDice] ArtRegistry 갱신: {ArtCatalog.Items.Length - missing}/{ArtCatalog.Items.Length}개 연결 ({AssetPath})");
         }
 
-        static bool AssetExists(string path) => System.IO.File.Exists(path);
+        static bool AssetExists(string path)
+        {
+            int hash = path.IndexOf('#');
+            return System.IO.File.Exists(hash >= 0 ? path.Substring(0, hash) : path);
+        }
     }
 }

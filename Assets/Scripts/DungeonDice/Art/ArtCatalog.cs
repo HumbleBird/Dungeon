@@ -24,6 +24,44 @@ namespace DungeonDice
         const string Anim = "Assets/Resources/Animation/Humonoid/";
         const string PP = "Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/";
         const string Fire = "Assets/Plugins/Model/Procedural fire/Prefabs/";
+        const string SF = "Assets/Plugins/Model/Sketchfab/";
+        const string Varco = "Assets/VARCO3DImports/";
+        /// <summary>VARCO 3D 해골 몬스터 (휴머노이드 리그 + 동작 FBX). 에디터가 임포트 설정 · 무기 장착 프리팹을 만든다 (Editor/VarcoSkeletonSetup).</summary>
+        const string Skel = Varco + "Skeletons/";
+        const string SkSoldier = Skel + "Skeleton_Soldier/Skeleton_Soldier@";
+        const string SkArcher = Skel + "Skeleton_Archer/Skeleton_Archer@";
+        const string SkMage = Skel + "Skeleton_Mage/Skeleton_Mage@";
+        const string SkWraith = Skel + "Wraith/Wraith@";
+        const string SkKnight = Skel + "Bone_Knight/Bone_Knight@";
+        const string SkLord = Skel + "Wraith_Lord/Wraith_Lord@";
+        /// <summary>VARCO 3D 다른 케릭터 (같은 파이프라인, Editor/VarcoSkeletonSetup).</summary>
+        const string Chr = Varco + "Characters/";
+        const string VZombie = Chr + "Zombie/Zombie@";
+        const string VGhoul = Chr + "Ghoul/Ghoul@";
+        const string VMatron = Chr + "Ghoul_Matron/Ghoul_Matron@";
+        const string VPlague = Chr + "Plague_Lord/Plague_Lord@";
+        const string VGoblin = Chr + "Golden_Goblin/Golden_Goblin@";
+        const string VKnight = Chr + "Knight/Knight@";
+        const string VArcher = Chr + "Archer/Archer@";
+        const string VPaladin = Chr + "Paladin/Paladin@";
+        const string VQuest = Chr + "QuestGiver/QuestGiver@";
+        const string VBandit = Chr + "Bandit/Bandit@";
+        const string VBerserker = Chr + "Berserker/Berserker@";
+        const string VPorter = Chr + "Porter/Porter@";
+        const string VRogue = Chr + "Rogue/Rogue@";
+        const string VAssassin = Chr + "Shadow_Assassin/Shadow_Assassin@";
+        const string VBanditBoss = Chr + "Bandit_Boss/Bandit_Boss@";
+        const string VRonin = Chr + "Ronin/Ronin@";
+        const string VNecro = Chr + "Necromancer/Necromancer@";
+        const string VMerchant = Chr + "Merchant/Merchant@";
+        const string VDarkMerchant = Chr + "Dark_Merchant/Dark_Merchant@";
+        const string VPilgrim = Chr + "Pilgrim/Pilgrim@";
+        /// <summary>RPG Animations Pack (DoubleL). 에디터가 Humanoid로 바꿔 임포트한다 (Editor/DoubleLAnimSetup).</summary>
+        public const string DL = "Assets/Plugins/Animation_DoubleL/";
+        const string Worm = SF + "Monsters/Worm Monster/scene.gltf";
+        const string ZombieG = SF + "Monsters/Zombie/scene.gltf";
+        const string Slime = SF + "Monsters/Slime/slime.glb";
+        const string Bat = SF + "Monsters/Vampire Bat/source/vampire_bat.glb";
 
         public static readonly Item[] Items =
         {
@@ -34,14 +72,88 @@ namespace DungeonDice
             M("m_mage", Char + "Player/Magiction/Prefab/Magician_RIO.prefab"),
             M("m_priest", Char + "Player/Priest/Priest.fbx"),
             M("m_skeleton", Char + "Enemies/Skeleton Animations/Models/Skeleton.fbx"),
-            M("m_ghoul", Char + "Enemies/Ghoul/guol.fbx"),
+            M("m_ghoul", ZombieG),                                   // 뼈대 있는 glTF 좀비 (자체 애니메이션)
+            M("m_ghoul_old", Char + "Enemies/Ghoul/guol.fbx"),
             M("m_zombie", Char + "Enemies/Parasite Zombi/Parasite L Starkie.fbx"),
             M("m_vampire", Char + "Enemies/Vampire_alucard/source/Vampire.fbx"),
             M("m_orc", Char + "Enemies/Zombi/Zombi.fbx"),
+            M("m_worm", Worm),
+            M("m_slime", Slime),
+            M("m_slime_king", SF + "Monsters/Slime King/SlimeKing.prefab"),
+            M("m_bat", Bat),
+            // VARCO 3D 생성 모델 (뼈대 없음 → 코드 애니메이션). 원래 -Z를 봐서 프리팹에서 180도 돌려 둠
+            M("m_orc_chief", Varco + "Orch Clan Chief/OrcChief.prefab"),          // 도끼를 오른손에 쥐도록 옮긴 메시
+            M("m_abyss_tracer", Varco + "Tracer of the Abyss/AbyssTracer.prefab"),
+            M("m_nest", Varco + "Monster Nest/d2c8c894.prefab"),
+            M("m_blessing_stone", Varco + "BlessingStone/BlessingStone.prefab"),   // 축복의 비석 (Editor/VarcoDungeonKit이 glb → 프리팹)
+            // VARCO 납골당 던전 키트 (Editor/VarcoDungeonKit이 glb → LOD 메시 프리팹으로 만든다)
+            M("ck_floor_a", Varco + "Dungeon Kit/Crypt_FloorA.prefab"),
+            M("ck_floor_b", Varco + "Dungeon Kit/Crypt_FloorB.prefab"),
+            M("ck_wall_a", Varco + "Dungeon Kit/Crypt_WallA.prefab"),
+            M("ck_wall_b", Varco + "Dungeon Kit/Crypt_WallB.prefab"),
+            M("ck_wall_c", Varco + "Dungeon Kit/Crypt_WallC.prefab"),
+            M("ck_pillar", Varco + "Dungeon Kit/Crypt_Pillar.prefab"),
+            M("ck_door", Varco + "Dungeon Kit/Crypt_Door.prefab"),
+            // 위 프리팹이 아직 없을 때 쓰는 원본 glb (LOD 없음)
+            M("ck_floor_a_glb", Varco + "Dungeon Kit/Crypt_FloorA.glb"),
+            M("ck_floor_b_glb", Varco + "Dungeon Kit/Crypt_FloorB.glb"),
+            M("ck_wall_a_glb", Varco + "Dungeon Kit/Crypt_WallA.glb"),
+            M("ck_wall_b_glb", Varco + "Dungeon Kit/Crypt_WallB.glb"),
+            M("ck_wall_c_glb", Varco + "Dungeon Kit/Crypt_WallC.glb"),
+            M("ck_pillar_glb", Varco + "Dungeon Kit/Crypt_Pillar.glb"),
+            M("ck_door_glb", Varco + "Dungeon Kit/Crypt_Door.glb"),
+            // VARCO 3D 해골 군단 (리그 있음, 무기는 프리팹에서 손 뼈에 장착)
+            M("m_skel_soldier", Skel + "Skeleton_Soldier/Skeleton_Soldier.prefab"),
+            M("m_skel_archer", Skel + "Skeleton_Archer/Skeleton_Archer.prefab"),
+            M("m_skel_mage", Skel + "Skeleton_Mage/Skeleton_Mage.prefab"),
+            M("m_wraith", Skel + "Wraith/Wraith.prefab"),
+            M("m_bone_knight", Skel + "Bone_Knight/Bone_Knight.prefab"),
+            M("m_wraith_lord", Skel + "Wraith_Lord/Wraith_Lord.prefab"),
+            // VARCO 3D 케릭터 (좀비 · 구울 · 영웅 · NPC): 리그 있음, 무기는 프리팜에서 손 뼈에 장착
+            M("m_v_zombie", Chr + "Zombie/Zombie.prefab"),
+            M("m_v_ghoul", Chr + "Ghoul/Ghoul.prefab"),
+            M("m_v_ghoul_matron", Chr + "Ghoul_Matron/Ghoul_Matron.prefab"),
+            M("m_v_plague_lord", Chr + "Plague_Lord/Plague_Lord.prefab"),
+            M("m_v_golden_goblin", Chr + "Golden_Goblin/Golden_Goblin.prefab"),
+            M("m_v_knight", Chr + "Knight/Knight.prefab"),
+            M("m_v_archer", Chr + "Archer/Archer.prefab"),
+            M("m_v_paladin", Chr + "Paladin/Paladin.prefab"),
+            M("m_v_questgiver", Chr + "QuestGiver/QuestGiver.prefab"),
+            M("m_v_bandit", Chr + "Bandit/Bandit.prefab"),
+            M("m_v_crate", Chr + "Props/Crate.fbx"),
+            M("m_v_berserker", Chr + "Berserker/Berserker.prefab"),
+            M("m_v_porter", Chr + "Porter/Porter.prefab"),
+            M("m_v_rogue", Chr + "Rogue/Rogue.prefab"),
+            M("m_v_shadow_assassin", Chr + "Shadow_Assassin/Shadow_Assassin.prefab"),
+            M("m_v_bandit_boss", Chr + "Bandit_Boss/Bandit_Boss.prefab"),
+            M("m_v_ronin", Chr + "Ronin/Ronin.prefab"),
+            M("m_v_necromancer", Chr + "Necromancer/Necromancer.prefab"),
+            M("m_v_merchant", Chr + "Merchant/Merchant.prefab"),
+            M("m_v_dark_merchant", Chr + "Dark_Merchant/Dark_Merchant.prefab"),
+            M("m_v_pilgrim", Chr + "Pilgrim/Pilgrim.prefab"),
 
             // 함정
             M("m_spike", "Assets/Resources/Art/Pack/Trap/WoodenSpike/Wooden_Spike.prefab"),
-            M("m_poison_trap", "Assets/Resources/Art/Pack/Trap/Poison_Floor/Poison_Trap.prefab"),
+            M("m_trap_spike_plate", Chr + "Props/Trap_SpikePlate.fbx"),   // VARCO 가시 함정 판 (구멍 9개)
+            M("m_trap_spikes", Chr + "Props/Trap_Spikes.fbx"),             // VARCO 창살 (판 아래 숨었다가 솟음)
+            M("m_fire_trap", Chr + "Props/Trap_FirePlate.fbx"),            // VARCO 불 함정 판
+            // 방 테마 (VARCO): 장식물 · 벽 · 바닥, 낭떠러지 가장자리
+            M("m_theme_crypt", Chr + "Props/Theme_CryptProp.fbx"),
+            M("m_theme_plague", Chr + "Props/Theme_PlagueProp.fbx"),
+            M("m_theme_slime", Chr + "Props/Theme_SlimeProp.fbx"),
+            M("m_theme_vampire", Chr + "Props/Theme_VampireProp.fbx"),
+            M("m_tw_crypt", Chr + "Props/ThemeWall_Crypt.fbx"),
+            M("m_tw_plague", Chr + "Props/ThemeWall_Plague.fbx"),
+            M("m_tw_slime", Chr + "Props/ThemeWall_Slime.fbx"),
+            M("m_tw_vampire", Chr + "Props/ThemeWall_Vampire.fbx"),
+            M("m_tf_crypt", Chr + "Props/ThemeFloor_Crypt.fbx"),
+            M("m_tf_plague", Chr + "Props/ThemeFloor_Plague.fbx"),
+            M("m_tf_slime", Chr + "Props/ThemeFloor_Slime.fbx"),
+            M("m_tf_vampire", Chr + "Props/ThemeFloor_Vampire.fbx"),
+            M("m_cliff_edge", Chr + "Props/Cliff_Edge.fbx"),
+            M("m_trap_poison", Chr + "Props/Trap_PoisonSwamp.fbx"),   // VARCO 독 늪
+            M("m_torch", Chr + "Props/Torch.fbx"),                    // VARCO 손 횃불
+            M("m_gold_mine", Chr + "Props/GoldMine.fbx"),             // VARCO 금광
 
             // 건물 / 오브젝트
             M("m_altar", Env + "Structure/Altar_for_Diana/Altar_for_Diana.prefab"),
@@ -53,6 +165,13 @@ namespace DungeonDice
             M("m_torch", "Assets/Resources/Art/Pack/Environment/Prop/Torch/Torch.prefab"),
             M("m_box", "Assets/Resources/Art/Pack/Interact Object/wooden_box/wooden_box.prefab"),
             M("kit", Env + "Structure/Modular_Dungeon_Kit/Modular_Dungeon_Kit.prefab"),
+            M("m_gem", SF + "Props/DownJam/DownJam.glb"),
+            M("m_torch_item", SF + "Props/Torch/torch.glb"),
+            M("m_sword_1h", "Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons and Shields/Swords/Sword.001.prefab"),   // 전사 무기 전환: 한 손 검
+            M("m_arrow", "Assets/Plugins/Model/Floreswa/Prefabs/Arrow_Broadhead.prefab"),   // 궁수 화살 (발사체)
+            M("m_interior", SF + "Props/Fantasy Interior/fantasy_interior_items.glb"),   // 방 장식 (Art.SpawnPart로 부분만)
+            M("m_portal", SF + "Structures/Portal/Potal.glb"),
+            M("m_stairs", SF + "Structures/Stairs/dungeon_stairs_type_2.glb"),
 
             // 이펙트
             M("vfx_hit", PP + "Weapon Effects/Prefabs/FleshImpacts.prefab"),
@@ -66,13 +185,60 @@ namespace DungeonDice
             M("vfx_lightning", PP + "Misc Effects/Prefabs/ElectricalSparks.prefab"),
             M("vfx_sparks", PP + "Misc Effects/Prefabs/SparksEffect.prefab"),
             M("vfx_summon", PP + "Fire & Explosion Effects/Prefabs/EnergyExplosion.prefab"),
-            M("vfx_heal", Fire + "Magic fire pro green.prefab"),
             M("vfx_buff", Fire + "Magic fire pro yellow.prefab"),
             M("vfx_holy", Fire + "Magic fire pro yellow.prefab"),
             M("vfx_arcane", Fire + "Magic fire pro blue.prefab"),
             M("vfx_arcane_idle", Fire + "Magic fire pro blue.prefab"),
             M("vfx_curse", Fire + "Magic fire pro red.prefab"),
             M("vfx_fire_small", PP + "Fire & Explosion Effects/Prefabs/TinyFlames.prefab"),
+            M("vfx_flames", PP + "Fire & Explosion Effects/Prefabs/MediumFlames.prefab"),
+            M("vfx_flamethrower", PP + "Fire & Explosion Effects/Prefabs/FlameThrower.prefab"),
+            M("vfx_goop", PP + "Goop Effects/Prefabs/GoopSprayEffect.prefab"),
+            M("vfx_earth", PP + "Magic Effects/Prefabs/EarthShatter.prefab"),
+            M("vfx_stone", PP + "Weapon Effects/Prefabs/StoneImpacts.prefab"),
+            M("vfx_sand", PP + "Weapon Effects/Prefabs/SandImpacts.prefab"),
+            M("vfx_respawn", PP + "Misc Effects/Prefabs/Respawn.prefab"),
+            M("vfx_steam", PP + "Smoke & Steam Effects/Prefabs/RisingSteam.prefab"),
+            M("vfx_splash", PP + "Water Effects/Prefabs/BigSplash.prefab"),
+
+            // glTF 몬스터 애니메이션 (제네릭: 그 모델 전용, "파일#클립 이름")
+            G(Worm, "Idle"), G(Worm, "RUN"), G(Worm, "ATTACK"), G(Worm, "WOUND_1"), G(Worm, "DEATH"),
+            G(ZombieG, "Idle"), G(ZombieG, "Walk_InPlace"), G(ZombieG, "Attack"), G(ZombieG, "FallingBack"),
+            G(Slime, "Idle"), G(Slime, "Walk"), G(Slime, "Attack1"), G(Slime, "Attack2"), G(Slime, "Pulse"), G(Slime, "Damage"), G(Slime, "Death"),
+            G(Bat, "Fly"),
+
+            // VARCO 해골 군단 동작 (휴머노이드)
+            V(SkSoldier + "Idle"), V(SkSoldier + "Walk"), V(SkSoldier + "Attack"), V(SkSoldier + "Hit"), V(SkSoldier + "Death"),
+            V(SkArcher + "Idle"), V(SkArcher + "Walk"), V(SkArcher + "Shoot"), V(SkArcher + "Hit"), V(SkArcher + "Death"),
+            V(SkMage + "Idle"), V(SkMage + "Walk"), V(SkMage + "Attack"), V(SkMage + "Cast"), V(SkMage + "Hit"), V(SkMage + "Death"),
+            V(SkWraith + "Idle"), V(SkWraith + "Walk"), V(SkWraith + "Curse"), V(SkWraith + "SoulPull"), V(SkWraith + "Hit"), V(SkWraith + "Death"),
+            V(SkKnight + "Idle"), V(SkKnight + "Walk"), V(SkKnight + "Attack"), V(SkKnight + "ShieldBash"), V(SkKnight + "Hit"), V(SkKnight + "Death"),
+            // VARCO 케릭터 동작
+            V(VZombie + "Idle"), V(VZombie + "Walk"), V(VZombie + "Attack"), V(VZombie + "Infect"), V(VZombie + "Hit"), V(VZombie + "Death"),
+            V(VGhoul + "Idle"), V(VGhoul + "Walk"), V(VGhoul + "Attack"), V(VGhoul + "Hit"), V(VGhoul + "Death"),
+            V(VMatron + "Idle"), V(VMatron + "Walk"), V(VMatron + "Attack"), V(VMatron + "Drain"), V(VMatron + "Summon"), V(VMatron + "Hit"), V(VMatron + "Death"),
+            V(VPlague + "Idle"), V(VPlague + "Walk"), V(VPlague + "Attack"), V(VPlague + "Infect"), V(VPlague + "Hit"), V(VPlague + "Death"),
+            V(VGoblin + "Idle"), V(VGoblin + "Walk"), V(VGoblin + "Hit"), V(VGoblin + "Death"),
+            V(VKnight + "Idle"), V(VKnight + "Walk"), V(VKnight + "Attack"), V(VKnight + "ShieldBash"), V(VKnight + "Hit"), V(VKnight + "Death"),
+            V(VArcher + "Idle"), V(VArcher + "Walk"), V(VArcher + "Shoot"), V(VArcher + "Hit"), V(VArcher + "Death"),
+            V(VPaladin + "Idle"), V(VPaladin + "Walk"), V(VPaladin + "Attack"), V(VPaladin + "ShieldBash"), V(VPaladin + "Holy"), V(VPaladin + "Hit"), V(VPaladin + "Death"),
+            V(VQuest + "Idle"), V(VQuest + "Walk"), V(VQuest + "Hit"), V(VQuest + "Death"),
+            V(VBandit + "Idle"), V(VBandit + "Walk"), V(VBandit + "Stab"), V(VBandit + "Shoot"), V(VBandit + "Hit"), V(VBandit + "Death"),
+            V(VBerserker + "Idle"), V(VBerserker + "Walk"), V(VBerserker + "Attack"), V(VBerserker + "Whirlwind"), V(VBerserker + "Hit"), V(VBerserker + "Death"),
+            V(VPorter + "Idle"), V(VPorter + "Walk"), V(VPorter + "Stab"), V(VPorter + "Hit"), V(VPorter + "Death"),
+            V(VRogue + "Idle"), V(VRogue + "Walk"), V(VRogue + "Stab"), V(VRogue + "Slash"), V(VRogue + "Hit"), V(VRogue + "Death"),
+            V(VAssassin + "Idle"), V(VAssassin + "Walk"), V(VAssassin + "Stab"), V(VAssassin + "Combo"), V(VAssassin + "Hit"), V(VAssassin + "Death"),
+            V(VBanditBoss + "Idle"), V(VBanditBoss + "Walk"), V(VBanditBoss + "Attack"), V(VBanditBoss + "Smash"), V(VBanditBoss + "Hit"), V(VBanditBoss + "Death"),
+            V(VRonin + "Idle"), V(VRonin + "Walk"), V(VRonin + "Attack"), V(VRonin + "Whirlwind"), V(VRonin + "Hit"), V(VRonin + "Death"),
+            V(VNecro + "Idle"), V(VNecro + "Walk"), V(VNecro + "Cast"), V(VNecro + "Summon"), V(VNecro + "Hit"), V(VNecro + "Death"),
+            V(VMerchant + "Idle"), V(VMerchant + "Walk"), V(VMerchant + "Hit"), V(VMerchant + "Death"),
+            V(VDarkMerchant + "Idle"), V(VDarkMerchant + "Walk"), V(VDarkMerchant + "Hit"), V(VDarkMerchant + "Death"),
+            V(VPilgrim + "Idle"), V(VPilgrim + "Walk"), V(VPilgrim + "Pray"), V(VPilgrim + "Hit"), V(VPilgrim + "Death"),
+            V(SkLord + "Idle"), V(SkLord + "Walk"), V(SkLord + "Attack"), V(SkLord + "Magic"), V(SkLord + "Summon"), V(SkLord + "Hit"), V(SkLord + "Death"),
+
+            // DoubleL 스킬 동작 (AbilityAnims에서 스킬별로 연결)
+            D(DlStab), D(DlPoison), D(DlHook), D(DlSlashA), D(DlSlashB), D(DlHolyBurst), D(DlBash),
+            D(DlBowA), D(DlBowB), D(DlSmash), D(DlCrouch), D(DlJump), D(DlGuardHit),
 
             // 애니메이션 (휴머노이드: 모델 간 리타겟팅)
             C("Great Warior/Move/great sword idle.fbx"),
@@ -139,6 +305,73 @@ namespace DungeonDice
 
         const string DodgeClip = "Archer/Archive/standing dodge backward.fbx";
 
+        const string DlStab = "One Hand Up/Attack_A/OneHand_Up_Attack_1_InPlace.fbx";
+        const string DlSlashB = "One Hand Up/Attack_A/OneHand_Up_Attack_2_InPlace.fbx";
+        const string DlSlashA = "One Hand Up/Attack_A/InPlace/OneHand_Up_Attack_A_1_InPlace.fbx";
+        const string DlPoison = "One Hand Up/Attack_A/InPlace/OneHand_Up_Attack_A_2_InPlace.fbx";
+        const string DlBash = "One Hand Up/Attack_B/InPlace/OneHand_Up_Attack_B_1_InPlace.fbx";
+        const string DlHook = "One Hand Up/Attack_B/InPlace/OneHand_Up_Attack_B_2_InPlace.fbx";
+        const string DlHolyBurst = "One Hand Up/Attack_B/InPlace/OneHand_Up_Attack_B_3_InPlace.fbx";
+        const string DlBowA = "Bow/Attack A/Bow_Attack_A_1_All.fbx";
+        const string DlBowB = "Bow/Attack B/Bow_Attack_B_1_All.fbx";
+        const string DlSmash = "Enemy Attack/InPlace/Enemy_Attack_1_InPlace.fbx";
+        const string DlCrouch = "One Hand Up/Movement/Crouch/Idle/Idle/OneHand_Up_Crouch_Idle_1.fbx";
+        const string DlJump = "One Hand Up/Jump/InPlace/OneHand_Up_Jump_B_InPlace.fbx";
+        const string DlGuardHit = "One Hand Up/Sheild/Hit/InPlace/OneHand_Up_Shield_Block_Hit_1_InPlace.fbx";
+
+        /// <summary>DoubleL 클립 키 (= "DL/" + 상대 경로).</summary>
+        public static string DlKey(string rel) => "DL/" + rel;
+
+        /// <summary>
+        /// 스킬별 동작 (DoubleL). 키 = "애니메이션 세트:스킬 Id" (그 세트를 쓰는 유닛만) 또는 "스킬 Id" (휴머노이드 유닛 모두).
+        /// "세트:guard_hit" = 방어 태세에서 맞을 때 (방패 막기). 없으면 세트의 기본 동작 (Attack/Special/Cast).
+        /// </summary>
+        public static readonly Dictionary<string, string> AbilityAnims = new Dictionary<string, string>
+        {
+            // 검과 방패 (성기사 · 성기사단)
+            ["a_swordshield:slash"] = DlSlashA,
+            ["a_swordshield:holy_burst"] = DlHolyBurst,
+            ["a_swordshield:guard_hit"] = DlGuardHit,
+            // 해골 병사 · 해골 기사: 한손 베기 / 방패 강타
+            ["a_skeleton:slash"] = DlSlashB,
+            ["a_skeleton:shield_bash"] = DlBash,
+            // VARCO 케릭터: 같은 종류 스킬이 둘인 경우 (값 = VARCO 동작 키, "Assets/"로 시작)
+            ["a_v_paladin:shield_bash"] = VPaladin + "ShieldBash",
+            ["a_v_bandit:stab"] = VBandit + "Stab",
+            ["a_v_bandit:shoot"] = VBandit + "Shoot",
+            // 단검류 VARCO 케릭터: 아래 공용 DoubleL 단검 동작 대신 자기 동작 (갈고리 · 함정 · 은신은 공용 그대로)
+            ["a_v_porter:stab"] = VPorter + "Stab",
+            ["a_v_rogue:stab"] = VRogue + "Stab",
+            ["a_v_rogue:poison_blade"] = VRogue + "Slash",
+            ["a_v_assassin:stab"] = VAssassin + "Stab",
+            ["a_v_assassin:poison_blade"] = VAssassin + "Combo",
+            ["a_v_bandit_boss:poison_blade"] = VBanditBoss + "Smash",
+            ["a_v_necro:curse_bolt"] = VNecro + "Cast",
+            ["a_v_necro:raise_skeleton"] = VNecro + "Summon",
+            // 활 (궁수 · 도적단 궁수)
+            ["a_archer:shoot"] = DlBowA,
+            ["a_archer:spread_shot"] = DlBowB,
+            // 단검류 (도적 · 견습 · 그림자 암살자)
+            ["stab"] = DlStab,
+            ["poison_blade"] = DlPoison,
+            ["hook"] = DlHook,
+            ["set_trap"] = DlCrouch,
+            ["vanish"] = DlJump,
+            // 크게 내려찍기 (오크 족장 · 전쟁군주 · 추적자)
+            ["orc_smash"] = DlSmash,
+            ["abyss_smash"] = DlSmash,
+        };
+
+        /// <summary>에디터가 Humanoid로 바꿔야 하는 DoubleL 파일 (상대 경로).</summary>
+        public static IEnumerable<string> DoubleLFiles
+        {
+            get
+            {
+                var seen = new HashSet<string>();
+                foreach (var kv in AbilityAnims) if (!kv.Value.StartsWith("Assets/") && seen.Add(kv.Value)) yield return kv.Value;
+            }
+        }
+
         /// <summary>추가 동작: 회피, 치명타 피격 (기절할 때도 치명타 피격 동작을 쓴다). 없으면 코드 동작/일반 피격으로 대체.</summary>
         public static readonly Dictionary<string, string[]> AnimExtras = new Dictionary<string, string[]>
         {
@@ -148,13 +381,51 @@ namespace DungeonDice
             ["a_mage"] = new[] { DodgeClip, "Magician/React/Standing React Critical Damaged From Front.fbx" },
             ["a_priest"] = new[] { DodgeClip, "Magician/React/Standing React Critical Damaged From Front.fbx" },
             ["a_skeleton"] = new[] { DodgeClip, "Archer/React/standing react small from front Critical Damaged.fbx" },
+            ["a_skel_soldier"] = new[] { DodgeClip, SkSoldier + "Hit" },
+            ["a_skel_archer"] = new[] { DodgeClip, SkArcher + "Hit" },
+            ["a_skel_mage"] = new[] { DodgeClip, SkMage + "Hit" },
+            ["a_wraith"] = new[] { DodgeClip, SkWraith + "Hit" },
+            ["a_bone_knight"] = new[] { DodgeClip, SkKnight + "Hit" },
+            ["a_wraith_lord"] = new[] { DodgeClip, SkLord + "Hit" },
+            ["a_v_zombie"] = new[] { DodgeClip, VZombie + "Hit" },
+            ["a_v_ghoul"] = new[] { DodgeClip, VGhoul + "Hit" },
+            ["a_v_matron"] = new[] { DodgeClip, VMatron + "Hit" },
+            ["a_v_plague"] = new[] { DodgeClip, VPlague + "Hit" },
+            ["a_v_goblin"] = new[] { DodgeClip, VGoblin + "Hit" },
+            ["a_v_knight"] = new[] { DodgeClip, VKnight + "Hit" },
+            ["a_v_archer"] = new[] { DodgeClip, VArcher + "Hit" },
+            ["a_v_paladin"] = new[] { DodgeClip, VPaladin + "Hit" },
+            ["a_v_quest"] = new[] { DodgeClip, VQuest + "Hit" },
+            ["a_v_bandit"] = new[] { DodgeClip, VBandit + "Hit" },
+            ["a_v_berserker"] = new[] { DodgeClip, VBerserker + "Hit" },
+            ["a_v_porter"] = new[] { DodgeClip, VPorter + "Hit" },
+            ["a_v_rogue"] = new[] { DodgeClip, VRogue + "Hit" },
+            ["a_v_assassin"] = new[] { DodgeClip, VAssassin + "Hit" },
+            ["a_v_bandit_boss"] = new[] { DodgeClip, VBanditBoss + "Hit" },
+            ["a_v_ronin"] = new[] { DodgeClip, VRonin + "Hit" },
+            ["a_v_necro"] = new[] { DodgeClip, VNecro + "Hit" },
+            ["a_v_merchant"] = new[] { DodgeClip, VMerchant + "Hit" },
+            ["a_v_dark_merchant"] = new[] { DodgeClip, VDarkMerchant + "Hit" },
+            ["a_v_pilgrim"] = new[] { DodgeClip, VPilgrim + "Hit" },
             ["a_zombie"] = new[] { DodgeClip, "Zombi/React/zombie reaction Critical Damaged.fbx" },
             ["a_vampire"] = new[] { DodgeClip, "Zombi/React/zombie reaction Critical Damaged.fbx" },
         };
 
-        /// <summary>애니메이션 세트: Idle, Move, Attack, Special, Cast, Hit, Death 순서 (Anim 폴더 기준 상대 경로).</summary>
+        /// <summary>애니메이션 세트: Idle, Move, Attack, Special, Cast, Hit, Death 순서 (Anim 폴더 기준 상대 경로, glTF는 "파일#클립"). null = 없음.</summary>
         public static readonly Dictionary<string, string[]> AnimSets = new Dictionary<string, string[]>
         {
+            ["a_worm"] = new[] { Worm + "#Idle", Worm + "#RUN", Worm + "#ATTACK", Worm + "#ATTACK", Worm + "#ATTACK", Worm + "#WOUND_1", Worm + "#DEATH" },
+            ["a_ghoul"] = new[]
+            {
+                ZombieG + "#Idle", ZombieG + "#Walk_InPlace", ZombieG + "#Attack", ZombieG + "#Attack",
+                ZombieG + "#Attack", null, ZombieG + "#FallingBack",
+            },
+            ["a_slime"] = new[]
+            {
+                Slime + "#Idle", Slime + "#Walk", Slime + "#Attack1", Slime + "#Attack2",
+                Slime + "#Pulse", Slime + "#Damage", Slime + "#Death",
+            },
+            ["a_bat"] = new[] { Bat + "#Fly", Bat + "#Fly", null, null, null, null, null },
             ["a_greatsword"] = new[]
             {
                 "Great Warior/Move/great sword idle.fbx", "Great Warior/Move/great sword walk front.fbx",
@@ -197,6 +468,35 @@ namespace DungeonDice
                 "Skeleton/Battle/Attack/Skeleton@Attack01.fbx", "Skeleton/React/Skeleton@Damage01.fbx",
                 "Skeleton/React/Skeleton@Death01.fbx",
             },
+            // VARCO 해골 군단: 동작 파일 = "<몬스터>@<동작>.fbx"
+            ["a_skel_soldier"] = new[] { SkSoldier + "Idle", SkSoldier + "Walk", SkSoldier + "Attack", SkSoldier + "Attack", SkSoldier + "Attack", SkSoldier + "Hit", SkSoldier + "Death" },
+            ["a_skel_archer"] = new[] { SkArcher + "Idle", SkArcher + "Walk", SkArcher + "Shoot", SkArcher + "Shoot", SkArcher + "Shoot", SkArcher + "Hit", SkArcher + "Death" },
+            ["a_skel_mage"] = new[] { SkMage + "Idle", SkMage + "Walk", SkMage + "Attack", SkMage + "Cast", SkMage + "Cast", SkMage + "Hit", SkMage + "Death" },
+            ["a_wraith"] = new[] { SkWraith + "Idle", SkWraith + "Walk", SkWraith + "Curse", SkWraith + "SoulPull", SkWraith + "SoulPull", SkWraith + "Hit", SkWraith + "Death" },
+            ["a_bone_knight"] = new[] { SkKnight + "Idle", SkKnight + "Walk", SkKnight + "Attack", SkKnight + "ShieldBash", SkKnight + "Attack", SkKnight + "Hit", SkKnight + "Death" },
+            // 망령 군주: 기본 공격이 저주탄(투사체)이라 마법 동작, 영혼 끌기 = 소환 동작
+            ["a_wraith_lord"] = new[] { SkLord + "Idle", SkLord + "Walk", SkLord + "Magic", SkLord + "Summon", SkLord + "Attack", SkLord + "Hit", SkLord + "Death" },
+            // VARCO 케릭터 동작
+            ["a_v_zombie"] = new[] { VZombie + "Idle", VZombie + "Walk", VZombie + "Attack", VZombie + "Infect", VZombie + "Infect", VZombie + "Hit", VZombie + "Death" },
+            ["a_v_ghoul"] = new[] { VGhoul + "Idle", VGhoul + "Walk", VGhoul + "Attack", VGhoul + "Attack", VGhoul + "Attack", VGhoul + "Hit", VGhoul + "Death" },
+            ["a_v_matron"] = new[] { VMatron + "Idle", VMatron + "Walk", VMatron + "Attack", VMatron + "Drain", VMatron + "Summon", VMatron + "Hit", VMatron + "Death" },
+            ["a_v_plague"] = new[] { VPlague + "Idle", VPlague + "Walk", VPlague + "Attack", VPlague + "Infect", VPlague + "Infect", VPlague + "Hit", VPlague + "Death" },
+            ["a_v_goblin"] = new[] { VGoblin + "Idle", VGoblin + "Walk", null, null, null, VGoblin + "Hit", VGoblin + "Death" },
+            ["a_v_knight"] = new[] { VKnight + "Idle", VKnight + "Walk", VKnight + "Attack", VKnight + "ShieldBash", VKnight + "Attack", VKnight + "Hit", VKnight + "Death" },
+            ["a_v_archer"] = new[] { VArcher + "Idle", VArcher + "Walk", VArcher + "Shoot", VArcher + "Shoot", VArcher + "Shoot", VArcher + "Hit", VArcher + "Death" },
+            ["a_v_paladin"] = new[] { VPaladin + "Idle", VPaladin + "Walk", VPaladin + "Attack", VPaladin + "Holy", VPaladin + "Holy", VPaladin + "Hit", VPaladin + "Death" },
+            ["a_v_quest"] = new[] { VQuest + "Idle", VQuest + "Walk", null, null, null, VQuest + "Hit", VQuest + "Death" },
+            ["a_v_bandit"] = new[] { VBandit + "Idle", VBandit + "Walk", VBandit + "Stab", VBandit + "Shoot", VBandit + "Shoot", VBandit + "Hit", VBandit + "Death" },
+            ["a_v_berserker"] = new[] { VBerserker + "Idle", VBerserker + "Walk", VBerserker + "Attack", VBerserker + "Whirlwind", VBerserker + "Whirlwind", VBerserker + "Hit", VBerserker + "Death" },
+            ["a_v_porter"] = new[] { VPorter + "Idle", VPorter + "Walk", VPorter + "Stab", VPorter + "Stab", VPorter + "Stab", VPorter + "Hit", VPorter + "Death" },
+            ["a_v_rogue"] = new[] { VRogue + "Idle", VRogue + "Walk", VRogue + "Stab", VRogue + "Slash", VRogue + "Slash", VRogue + "Hit", VRogue + "Death" },
+            ["a_v_assassin"] = new[] { VAssassin + "Idle", VAssassin + "Walk", VAssassin + "Stab", VAssassin + "Combo", VAssassin + "Combo", VAssassin + "Hit", VAssassin + "Death" },
+            ["a_v_bandit_boss"] = new[] { VBanditBoss + "Idle", VBanditBoss + "Walk", VBanditBoss + "Attack", VBanditBoss + "Smash", VBanditBoss + "Smash", VBanditBoss + "Hit", VBanditBoss + "Death" },
+            ["a_v_ronin"] = new[] { VRonin + "Idle", VRonin + "Walk", VRonin + "Attack", VRonin + "Whirlwind", VRonin + "Whirlwind", VRonin + "Hit", VRonin + "Death" },
+            ["a_v_necro"] = new[] { VNecro + "Idle", VNecro + "Walk", VNecro + "Cast", VNecro + "Summon", VNecro + "Cast", VNecro + "Hit", VNecro + "Death" },
+            ["a_v_merchant"] = new[] { VMerchant + "Idle", VMerchant + "Walk", null, null, null, VMerchant + "Hit", VMerchant + "Death" },
+            ["a_v_dark_merchant"] = new[] { VDarkMerchant + "Idle", VDarkMerchant + "Walk", null, null, null, VDarkMerchant + "Hit", VDarkMerchant + "Death" },
+            ["a_v_pilgrim"] = new[] { VPilgrim + "Idle", VPilgrim + "Walk", null, VPilgrim + "Pray", VPilgrim + "Pray", VPilgrim + "Hit", VPilgrim + "Death" },
             ["a_zombie"] = new[]
             {
                 "Zombi/Move/zombie idle.fbx", "Zombi/Move/walking.fbx",
@@ -215,5 +515,15 @@ namespace DungeonDice
 
         static Item M(string key, string path) => new Item(key, path, Kind.Asset);
         static Item C(string rel) => new Item(rel, Anim + rel, Kind.Clip);
+        static Item D(string rel) => new Item(DlKey(rel), DL + rel, Kind.Clip);
+        /// <summary>glTF 안의 클립: 키 = 경로 = "파일#클립 이름".</summary>
+        static Item G(string file, string clip) => new Item(file + "#" + clip, file + "#" + clip, Kind.Clip);
+        /// <summary>VARCO 동작 파일 (클립 하나): 키 = 확장자 뺀 전체 경로, 파일 = 키 + ".fbx".</summary>
+        static Item V(string pathNoExt) => new Item(pathNoExt, pathNoExt + ".fbx", Kind.Clip);
+        /// <summary>
+        /// 아직 VARCO 동작을 못 만든 케릭터용: 키는 자기 동작 이름 그대로 두고, 파일만 해골 동작을 빌려 쓴다
+        /// (모두 휴머노이드라 리타겟됨). 자기 동작 FBX가 들어오면 VF(...)를 V(키)로 바꾸기만 하면 된다.
+        /// </summary>
+        static Item VF(string pathNoExt, string fallbackNoExt) => new Item(pathNoExt, fallbackNoExt + ".fbx", Kind.Clip);
     }
 }

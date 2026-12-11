@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace DungeonDice
 {
@@ -17,6 +17,8 @@ namespace DungeonDice
         public static int EmptyRoomPct = 30;
         /// <summary>함정 수 배율 (%). 0이면 함정 없음.</summary>
         public static int TrapPct = 100;
+        /// <summary>테마 방: 층마다 최소~최대 개수, 몬스터 수 배율 %, 테마 보스 확률 %, 방마다 추가 함정 수.</summary>
+        public static int ThemeMin = 1, ThemeMax = 2, ThemeMonsterPct = 130, ThemeBossPct = 35, ThemeTraps = 2, ThemeDecor = 2;
 
         /// <summary>몬스터 구성 가중치: 일반 · 등급 붙은 일반 · 룸 보스 · 에어리어 보스 · 황금 고블린.</summary>
         public static readonly int[] MonsterKindW = new int[5];
@@ -60,6 +62,14 @@ namespace DungeonDice
         /// <summary>테스트 씬의 층 수 (1~5, 기본 3 — 다층 · 계단 · 거대 웜 시험용).</summary>
         public static int TestFloors = 3;
 
+        // ── 낮 / 밤 ───────────────────────────────────────
+        /// <summary>낮 턴 수 · 밤 턴 수 (낮 → 밤 → 낮 …).</summary>
+        public static int DayLength = 5, NightLength = 3;
+        /// <summary>밤: 아군 시야 감소 · 적 공격력 증가.</summary>
+        public static int NightSight = 2, NightAtk = 1;
+        /// <summary>밤 달빛 밝기 % (100 = 기본, 0 = 칠흑).</summary>
+        public static int NightLightPct = 100;
+
         // ── 광원 ─────────────────────────────────────────
         /// <summary>횃불이 닿지 않는 곳의 광원 (기본 50 = 몬스터 보통).</summary>
         public static int LightAmbient = 50;
@@ -70,11 +80,29 @@ namespace DungeonDice
         /// <summary>맵 곳곳의 버려진 횃불 수.</summary>
         public static int TorchPickups = 6;
 
+        // ── 함정 · 보물 상자 ─────────────────────────────
+        public static int SpikeDmg = Database.SpikeDamage;           // 가시 함정 피해
+        public static int PoisonDmg = Database.PoisonTrapDamage;     // 독 함정: 턴당 독 피해
+        public static int PoisonTurns = Database.PoisonTrapTurns;    // 독 함정: 독 턴 수
+        public static int SpikeSharePct = 60;                        // 생성되는 함정 중 가시 함정 비율 % (나머지 독, 불 함정은 기믹)
+        public static int PlayerTrapDmg = Database.SpikeDamage;      // 아군이 설치한 덫(덫 설치) 피해
+        public static int ChestCountPct = 100;                       // 보물 상자 수 배율 %
+        public static int ChestGold = Database.ChestGold;            // 상자: 골드
+        public static int ChestCards = 1;                            // 상자: 카드 장 수
+        public static int ChestTorchPct = 35;                        // 상자: 횃불 카드가 함께 나올 확률 %
+        public static int ChestWood = 1, ChestStone = 1;             // 상자: 목재 · 석재
+        public static int CursedCountPct = 100;                      // 저주 상자 수 배율 %
+        public static int TrialTurns = Database.TrialTurns;          // 저주 상자: 버틸 턴 수
+        public static int TrialCrystal = 2;                          // 저주 상자 시련 극복: 마정석
+
         // ── 그 밖 ───────────────────────────────────────
         public static int MinePayouts = 5;                           // 금광이 골드를 내는 횟수 (그 뒤 고갈)
         public static int AmbushStunBonus = 35;                      // 매복 기습: 기절 확률 +%p
         public static int AmbushDebuffTurns = 1;                     // 매복 기습: 상태 이상 +턴
         public static int WallBurstMinDist = 10;                     // 벽 기습은 본진에서 이 거리 이상
+        public static readonly int[] PixelLevels = { 200, 280, 360, 480, 640 };   // 설정 창의 픽셀 단계 1~5 (1 = 가장 굵음)
+        public static int PixelLevel { get { int b = 0; for (int i = 1; i < PixelLevels.Length; i++) if (Mathf.Abs(PixelLevels[i] - PixelRes) < Mathf.Abs(PixelLevels[b] - PixelRes)) b = i; return b; } }
+        public static int PixelRes = 360;                            // 카메라 픽셀화: 저해상도 타깃의 세로 픽셀 수 (작을수록 굵은 픽셀)
         public static int TrailLen = 3;                              // 보스/추적자가 시야 밖에서 부순 벽: 최근 몇 칸만 보임
 
         static bool loaded;
@@ -84,6 +112,7 @@ namespace DungeonDice
         static void SetDefaults()
         {
             MonsterPct = 100; MaxPerRoom = 5; EmptyRoomPct = 30; TrapPct = 100;
+            ThemeMin = 1; ThemeMax = 2; ThemeMonsterPct = 130; ThemeBossPct = 35; ThemeTraps = 2; ThemeDecor = 2;
             for (int i = 0; i < MonsterKindW.Length; i++) MonsterKindW[i] = MonsterKindDefault[i];
             for (int i = 0; i < CardGradeW10.Length; i++) CardGradeW10[i] = CardGradeDefault[i];
             for (int i = 0; i < FloorW.Length; i++) FloorW[i] = FloorDefault[i];
@@ -94,7 +123,11 @@ namespace DungeonDice
             FallPctPerFloor = Database.VoidFallPct; RopeAp = 4;
             TestFloors = 3;
             LightAmbient = 50; LightPower = 30; LightDef = 1; TorchPickups = 6;
-            MinePayouts = 5; AmbushStunBonus = 35; AmbushDebuffTurns = 1; WallBurstMinDist = 10; TrailLen = 3;
+            DayLength = 5; NightLength = 3; NightSight = 2; NightAtk = 1; NightLightPct = 100;
+            SpikeDmg = Database.SpikeDamage; PoisonDmg = Database.PoisonTrapDamage; PoisonTurns = Database.PoisonTrapTurns; SpikeSharePct = 60;
+            PlayerTrapDmg = Database.SpikeDamage; ChestCountPct = 100; ChestGold = Database.ChestGold; ChestCards = 1; ChestTorchPct = 35;
+            ChestWood = 1; ChestStone = 1; CursedCountPct = 100; TrialTurns = Database.TrialTurns; TrialCrystal = 2;
+            MinePayouts = 5; AmbushStunBonus = 35; AmbushDebuffTurns = 1; WallBurstMinDist = 10; TrailLen = 3; PixelRes = 360;
         }
 
         static int I(string k, int v) => PlayerPrefs.GetInt("dd.gen." + k, v);
@@ -108,6 +141,9 @@ namespace DungeonDice
             MaxPerRoom = PlayerPrefs.GetInt("dd.gen.maxPerRoom", MaxPerRoom);
             EmptyRoomPct = PlayerPrefs.GetInt("dd.gen.emptyRoomPct", EmptyRoomPct);
             TrapPct = PlayerPrefs.GetInt("dd.gen.trapPct", TrapPct);
+            ThemeMin = PlayerPrefs.GetInt("dd.gen.themeMin", ThemeMin); ThemeMax = PlayerPrefs.GetInt("dd.gen.themeMax", ThemeMax);
+            ThemeMonsterPct = PlayerPrefs.GetInt("dd.gen.themeMon", ThemeMonsterPct); ThemeBossPct = PlayerPrefs.GetInt("dd.gen.themeBoss", ThemeBossPct);
+            ThemeTraps = PlayerPrefs.GetInt("dd.gen.themeTraps", ThemeTraps); ThemeDecor = PlayerPrefs.GetInt("dd.gen.themeDecor", ThemeDecor);
             for (int i = 0; i < MonsterKindW.Length; i++) MonsterKindW[i] = PlayerPrefs.GetInt("dd.gen.kind" + i, MonsterKindW[i]);
             for (int i = 0; i < CardGradeW10.Length; i++) CardGradeW10[i] = PlayerPrefs.GetInt("dd.gen.grade" + i, CardGradeW10[i]);
             for (int i = 0; i < FloorW.Length; i++) FloorW[i] = I("floor" + i, FloorW[i]);
@@ -118,9 +154,16 @@ namespace DungeonDice
             WormWarn = I("wormWarn", WormWarn); WormSize = I("wormSize", WormSize); WormDepth = I("wormDepth2", WormDepth);
             FallPctPerFloor = I("fallPct", FallPctPerFloor); RopeAp = I("ropeAp", RopeAp);
             TestFloors = I("testFloors", TestFloors);
+            DayLength = I("dayLen", DayLength); NightLength = I("nightLen", NightLength); NightSight = I("nightSight", NightSight);
+            NightAtk = I("nightAtk", NightAtk); NightLightPct = I("nightLight", NightLightPct);
             LightAmbient = I("lightAmb", LightAmbient); LightPower = I("lightPow", LightPower); LightDef = I("lightDef", LightDef); TorchPickups = I("torchPick", TorchPickups);
+            SpikeDmg = I("spikeDmg", SpikeDmg); PoisonDmg = I("poisonDmg", PoisonDmg); PoisonTurns = I("poisonTurns", PoisonTurns);
+            SpikeSharePct = I("spikeShare", SpikeSharePct); PlayerTrapDmg = I("playerTrap", PlayerTrapDmg);
+            ChestCountPct = I("chestCount", ChestCountPct); ChestGold = I("chestGold", ChestGold); ChestCards = I("chestCards", ChestCards);
+            ChestTorchPct = I("chestTorch", ChestTorchPct); ChestWood = I("chestWood", ChestWood); ChestStone = I("chestStone", ChestStone);
+            CursedCountPct = I("cursedCount", CursedCountPct); TrialTurns = I("trialTurns", TrialTurns); TrialCrystal = I("trialCrystal", TrialCrystal);
             MinePayouts = I("mine", MinePayouts); AmbushStunBonus = I("ambushStun", AmbushStunBonus); AmbushDebuffTurns = I("ambushTurns", AmbushDebuffTurns);
-            WallBurstMinDist = I("burstDist", WallBurstMinDist); TrailLen = I("trail", TrailLen);
+            WallBurstMinDist = I("burstDist", WallBurstMinDist); TrailLen = I("trail", TrailLen); PixelRes = I("pixelRes", PixelRes);
             Clamp();
         }
 
@@ -130,6 +173,8 @@ namespace DungeonDice
             MaxPerRoom = Mathf.Clamp(MaxPerRoom, 1, 12);
             EmptyRoomPct = Mathf.Clamp(EmptyRoomPct, 0, 90);
             TrapPct = Mathf.Clamp(TrapPct, 0, 400);
+            ThemeMin = Mathf.Clamp(ThemeMin, 0, 6); ThemeMax = Mathf.Clamp(ThemeMax, ThemeMin, 8);
+            ThemeMonsterPct = Mathf.Clamp(ThemeMonsterPct, 50, 300); ThemeBossPct = Mathf.Clamp(ThemeBossPct, 0, 100); ThemeTraps = Mathf.Clamp(ThemeTraps, 0, 6); ThemeDecor = Mathf.Clamp(ThemeDecor, 0, 4);
             for (int i = 0; i < MonsterKindW.Length; i++) MonsterKindW[i] = Mathf.Clamp(MonsterKindW[i], 0, 1000);
             if (MonsterKindTotal <= 0) MonsterKindW[0] = 1;
             for (int i = 0; i < CardGradeW10.Length; i++) CardGradeW10[i] = Mathf.Clamp(CardGradeW10[i], 0, 1000);
@@ -154,11 +199,19 @@ namespace DungeonDice
             RopeAp = Mathf.Clamp(RopeAp, 1, 12);
             MinePayouts = Mathf.Clamp(MinePayouts, 1, 50);
             TestFloors = Mathf.Clamp(TestFloors, 1, 5);
+            DayLength = Mathf.Clamp(DayLength, 1, 30); NightLength = Mathf.Clamp(NightLength, 0, 30);
+            NightSight = Mathf.Clamp(NightSight, 0, 6); NightAtk = Mathf.Clamp(NightAtk, 0, 10); NightLightPct = Mathf.Clamp(NightLightPct, 0, 300);
             LightAmbient = Mathf.Clamp(LightAmbient, 0, 100); LightPower = Mathf.Clamp(LightPower, 0, 100); LightDef = Mathf.Clamp(LightDef, 0, 5); TorchPickups = Mathf.Clamp(TorchPickups, 0, 40);
+            SpikeDmg = Mathf.Clamp(SpikeDmg, 0, 50); PoisonDmg = Mathf.Clamp(PoisonDmg, 0, 20); PoisonTurns = Mathf.Clamp(PoisonTurns, 1, 10);
+            SpikeSharePct = Mathf.Clamp(SpikeSharePct, 0, 100); PlayerTrapDmg = Mathf.Clamp(PlayerTrapDmg, 0, 50);
+            ChestCountPct = Mathf.Clamp(ChestCountPct, 0, 400); ChestGold = Mathf.Clamp(ChestGold, 0, 99); ChestCards = Mathf.Clamp(ChestCards, 0, 5);
+            ChestTorchPct = Mathf.Clamp(ChestTorchPct, 0, 100); ChestWood = Mathf.Clamp(ChestWood, 0, 20); ChestStone = Mathf.Clamp(ChestStone, 0, 20);
+            CursedCountPct = Mathf.Clamp(CursedCountPct, 0, 400); TrialTurns = Mathf.Clamp(TrialTurns, 1, 10); TrialCrystal = Mathf.Clamp(TrialCrystal, 0, 20);
             AmbushStunBonus = Mathf.Clamp(AmbushStunBonus, 0, 100);
             AmbushDebuffTurns = Mathf.Clamp(AmbushDebuffTurns, 0, 5);
             WallBurstMinDist = Mathf.Clamp(WallBurstMinDist, 0, 40);
             TrailLen = Mathf.Clamp(TrailLen, 0, 20);
+            PixelRes = Mathf.Clamp(PixelRes, 120, 1080);
         }
 
         public static void Save()
@@ -168,6 +221,9 @@ namespace DungeonDice
             PlayerPrefs.SetInt("dd.gen.maxPerRoom", MaxPerRoom);
             PlayerPrefs.SetInt("dd.gen.emptyRoomPct", EmptyRoomPct);
             PlayerPrefs.SetInt("dd.gen.trapPct", TrapPct);
+            PlayerPrefs.SetInt("dd.gen.themeMin", ThemeMin); PlayerPrefs.SetInt("dd.gen.themeMax", ThemeMax);
+            PlayerPrefs.SetInt("dd.gen.themeMon", ThemeMonsterPct); PlayerPrefs.SetInt("dd.gen.themeBoss", ThemeBossPct);
+            PlayerPrefs.SetInt("dd.gen.themeTraps", ThemeTraps); PlayerPrefs.SetInt("dd.gen.themeDecor", ThemeDecor);
             for (int i = 0; i < MonsterKindW.Length; i++) PlayerPrefs.SetInt("dd.gen.kind" + i, MonsterKindW[i]);
             for (int i = 0; i < CardGradeW10.Length; i++) PlayerPrefs.SetInt("dd.gen.grade" + i, CardGradeW10[i]);
             for (int i = 0; i < FloorW.Length; i++) S("floor" + i, FloorW[i]);
@@ -178,9 +234,13 @@ namespace DungeonDice
             S("wormWarn", WormWarn); S("wormSize", WormSize); S("wormDepth2", WormDepth);
             S("fallPct", FallPctPerFloor); S("ropeAp", RopeAp);
             S("testFloors", TestFloors);
+            S("dayLen", DayLength); S("nightLen", NightLength); S("nightSight", NightSight); S("nightAtk", NightAtk); S("nightLight", NightLightPct);
             S("lightAmb", LightAmbient); S("lightPow", LightPower); S("lightDef", LightDef); S("torchPick", TorchPickups);
+            S("spikeDmg", SpikeDmg); S("poisonDmg", PoisonDmg); S("poisonTurns", PoisonTurns); S("spikeShare", SpikeSharePct); S("playerTrap", PlayerTrapDmg);
+            S("chestCount", ChestCountPct); S("chestGold", ChestGold); S("chestCards", ChestCards); S("chestTorch", ChestTorchPct);
+            S("chestWood", ChestWood); S("chestStone", ChestStone); S("cursedCount", CursedCountPct); S("trialTurns", TrialTurns); S("trialCrystal", TrialCrystal);
             S("mine", MinePayouts); S("ambushStun", AmbushStunBonus); S("ambushTurns", AmbushDebuffTurns);
-            S("burstDist", WallBurstMinDist); S("trail", TrailLen);
+            S("burstDist", WallBurstMinDist); S("trail", TrailLen); S("pixelRes", PixelRes);
             PlayerPrefs.Save();
         }
 

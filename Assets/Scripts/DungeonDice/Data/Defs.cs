@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace DungeonDice
 {
@@ -34,7 +34,7 @@ namespace DungeonDice
     /// <summary>범위 안에서 효과가 적용될 대상 (시전자 팀 기준).</summary>
     public enum Affects { Enemies, Allies, Self, All }
 
-    public enum EffectKind { Damage, Heal, Dot, Stun, AtkBuff, Shield, GainAp, Summon, Knockback, Regen, Pull, PlaceTrap, Stealth, Gems }
+    public enum EffectKind { Damage, Heal, Dot, Stun, AtkBuff, Shield, GainAp, Summon, Knockback, Regen, Pull, PlaceTrap, Stealth, Gems, Cleanse }
 
     /// <summary>NPC 종류. None이면 일반 유닛.</summary>
     public enum NpcKind { None, Merchant, QuestGiver, Recruit, Pilgrim, Bandit, Shrine, DarkMerchant }
@@ -80,6 +80,9 @@ namespace DungeonDice
         /// <summary>은신: 적에게 보이지 않고 다른 지상 유닛 사이를 빠져나갈 수 있다. 대신 스킬 AP +1, 이동 AP +1. 공격하거나 맞으면 풀린다.</summary>
         public static EffectDef Stealth(int turns) =>
             new EffectDef { Kind = EffectKind.Stealth, Duration = turns, Affects = Affects.Allies };
+        /// <summary>정화: 해로운 상태(독 등 도트 · 기절 · 공격력 약화)를 모두 없앤다.</summary>
+        public static EffectDef Cleanse() =>
+            new EffectDef { Kind = EffectKind.Cleanse, Affects = Affects.Allies };
         public static EffectDef Regen(int perTurn, int turns) =>
             new EffectDef { Kind = EffectKind.Regen, Amount = perTurn, Duration = turns, Affects = Affects.Allies };
     }
@@ -96,15 +99,19 @@ namespace DungeonDice
         public int ApCost = 2;
         public int MpCost;                    // 마나 소모 (MP가 없는 유닛은 MP 스킬을 쓸 수 없음)
         public int Range = 1;
+        public int MinRange;                  // 이보다 가까우면 못 씀 (원거리 사격 2 = 바로 옆에선 못 쏘고 단검 찌르기로 대신)
         public TargetKind Target = TargetKind.Enemy;
         public AreaKind Area = AreaKind.Single;
         public int AreaSize = 1;
         public EffectDef[] Effects = new EffectDef[0];
         public AnimKind Anim = AnimKind.Attack;
         public string ProjectileVfx;          // 원거리면 발사체 이펙트 키 (null = 근접/즉시)
+        public string ProjectileModel;        // 발사체 모델 키 (화살 등, 진행 방향을 향함). 없으면 이펙트 → 가는 막대
         public bool Projectile;               // 발사체 사용 여부
         public Color ProjectileColor = Color.white;
         public string ImpactVfx;
+        public string CastVfx;                // 시전자에게서 대상 쪽으로 뿜는 이펙트 (화염 방사 등). 범위 끝을 향함
+        public float CastVfxScale = 1f;
         public float ImpactScale = 1f;
         /// <summary>다층 던전: 1이면 바로 위/아래 층의 같은 자리에도 절반 효과 (메테오 같은 큰 범위 스킬).</summary>
         public int VerticalRange;
@@ -134,9 +141,25 @@ namespace DungeonDice
         public string UnlockTag;
 
         // 특수
+        public string NativeWeapon;       // 고유 두 손 무기 ("두손 검", "활"): 손 두 칸을 차지하고 뺄 수 없다 → 횃불 · 손 장비 불가
+        public bool TwoHanded => NativeWeapon != null;
+        // 무기 전환: 기본 무기 ↔ 보조 무기. 기본이 두 손(NativeWeapon)이면 보조는 한 손, 기본이 한 손(MainWeapon)이면 보조는 두 손
+        public string MainWeapon;         // 기본 한 손 무기 이름 (NativeWeapon이 없을 때, 표시용)
+        public string AltWeapon;          // 보조 무기 이름 (null이면 전환 불가)
+        public string AltAnimSet;         // 보조 무기일 때 애니메이션 세트 (null = 그대로)
+        public string[] AltAbilities;     // 보조 무기일 때 기술 (null = 그대로)
+        public bool CanSwitchWeapon => AltWeapon != null;
+        public bool AltTwoHand => NativeWeapon == null;   // 기본이 한 손이면 보조는 두 손
+        public string BaseWeapon => NativeWeapon ?? MainWeapon;
+        // 무기 전환 메뉴용: 한 손 쪽 / 양 손 쪽 무기 이름과 기술
+        public string OneHandName => NativeWeapon != null ? AltWeapon : MainWeapon;
+        public string TwoHandName => NativeWeapon ?? AltWeapon;
+        public string[] OneHandSkills => NativeWeapon != null ? AltAbilities ?? Abilities : Abilities;
+        public string[] TwoHandSkills => NativeWeapon != null ? Abilities : AltAbilities ?? Abilities;
         public bool Flying;               // 공중 유닛: 낭떠러지 위를 날고, 지상 유닛과 같은 칸에 있을 수 있음. 함정 무시
         public bool Boss;                 // 보스: 밀쳐내기 면역, 상단 체력바 표시
         public bool ChargesPortal;        // 소환 제단으로 무조건 돌진하며 막는 벽을 부순다 (오크)
+        public float AnimSpeed = 1f;       // 모델 애니메이션 재생 속도 배율 (빠르게 만들어진 동작은 0.5 등으로 늦춘다)
         public string Procedural;         // 모델 대신 코드로 만드는 외형 ("bat", "wisp", "barricade")
         public bool IsObstacle;           // 방해물 (임시 벽/상자): 중립, 길을 막고 공격으로 부술 수 있음
         public int DropGoldMax;           // 방해물: 플레이어가 부수면 0~이 값의 골드
@@ -194,6 +217,8 @@ namespace DungeonDice
         public string AnimSet;            // ArtCatalog 애니메이션 세트 키
         public string Vfx;                // 상시 이펙트 (건물 불꽃 등)
         public float Height = 1.1f;
+        /// <summary>무거운 유닛: 끌어당기기에 끌려오지 않는다 (보스 · 밀림 면역 · 덩치 큰 놈 · 중무장).</summary>
+        public bool Heavy => Boss || Unstoppable || Height >= 1.3f || MaxHp >= 15;
         public float Footprint = 0.8f;
         public Color Tint = Color.white;
         public PrimitiveType FallbackShape = PrimitiveType.Capsule;

@@ -94,3 +94,16 @@ crashlytics-build.properties
 # 개발자 PC 기기 ID · 빌드 토큰 (에디터/빌드 메뉴가 자동 생성)
 /Assets/Resources/DungeonDice/BuildInfo.asset
 /Assets/Resources/DungeonDice/BuildInfo.asset.meta
+
+# Google Cloud credentials
+service-account.json
+/[Aa]ssets/VARCO3DImports/
+/[Aa]ssets/VARCO3DImports.meta
+/[Aa]ssets/Sketchfab For Unity/
+/[Aa]ssets/Sketchfab For Unity.meta
+/[Aa]ssets/Resources/PerformanceTestRun*
+/Docs/Image/
+
+# 로컬 도구 설정 (Claude Code · MCP)
+/.claude/
+/.mcp.json

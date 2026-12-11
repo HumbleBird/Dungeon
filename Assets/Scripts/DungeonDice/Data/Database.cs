@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace DungeonDice
@@ -57,7 +57,7 @@ namespace DungeonDice
         public const int StairsAp = 1;             // 계단 오르내리기 / 순간이동 문양 / 뛰어내리기 AP
 
         // 던전 기믹
-        public const int VentDamage = 3;           // 화염 분사구 분출 피해 (+ 화상 1 x 2턴)
+        public const int VentDamage = 3;           // 불 함정(분사구) 분출 피해 (+ 화상 1 x 2턴)
         public const int FountainHeal = 6;         // 회복의 샘
         public const int FountainCooldown = 6;     // 샘이 다시 차오르는 턴
 
@@ -130,10 +130,20 @@ namespace DungeonDice
 
         // 몬스터 구성 비율 (%): 일반 54 · 일반+등급 20 · 룸 보스 15 · 에어리어 보스 10 · 황금 고블린 1
         public const float MonsterNormal = 54f, MonsterGraded = 20f, MonsterRoomBoss = 15f, MonsterAreaBoss = 10f, MonsterGoblin = 1f;
-        public static readonly string[] RoomBosses = { "ghoul_matron", "bone_knight", "plague_lord" };
+        /// <summary>던전 보스 후보: 판마다 하나를 무작위로 (보스를 추가하면 여기에 넣으면 됨).</summary>
+        public static readonly string[] Bosses = { "orc", "boss_slime" };
+        public static string PickBoss() => Bosses[Random.Range(0, Bosses.Length)];
+
+        public static readonly string[] RoomBosses = { "ghoul_matron", "bone_knight", "plague_lord", "king_slime" };
+        /// <summary>쓰러지면 쪼개지는 몬스터: 다음 단계 유닛 (두 마리). 대왕 슬라임 → 큰 → 덩어리 → 꼬마 (최대 3번).</summary>
+        public static readonly Dictionary<string, string> SlimeSplits = new Dictionary<string, string>
+        {
+            ["king_slime"] = "king_slime_1", ["boss_slime"] = "king_slime_1", ["king_slime_1"] = "king_slime_2", ["king_slime_2"] = "king_slime_3",
+        };
         public static readonly string[] AreaBosses = { "wraith_lord", "orc_warlord", "shadow_assassin" };
         public const int AreaBossSense = 9;        // 에어리어 보스 감지 거리 (일반 몬스터 5)
-        public const int GoblinLifeTurns = 8;      // 황금 고블린은 이 턴이 지나면 사라진다
+        public const int GoblinLifeTurns = 8;      // (안 씀) 예전 황금 고블린 수명
+        public const int GoblinEscapes = 3;        // 황금 고블린: 맞은 뒤 아군 시야에서 이만큼 벗어나면 벽 속으로 사라진다
 
         // 떠돌이 상인 습격 이벤트가 일어나는 턴 범위
         public const int MerchantEventMin = 5, MerchantEventMax = 15;
@@ -172,10 +182,12 @@ namespace DungeonDice
         // 유닛 행동
         public const int MovesPerTurn = 1;
         // 낮과 밤
-        public const int DayLength = 5, NightLength = 3;
-        public const int DayNightCycle = DayLength + NightLength;
-        public const int NightSightPenalty = 2;   // 밤: 아군 시야 감소
-        public const int NightEnemyAtk = 1;       // 밤: 적 공격력 증가
+        // 낮/밤 수치는 개발자 창(F1 → 생성 → 낮 / 밤)에서 조절 (GenTuning)
+        public static int DayLength => GenTuning.DayLength;
+        public static int NightLength => GenTuning.NightLength;
+        public static int DayNightCycle => Mathf.Max(1, DayLength + NightLength);
+        public static int NightSightPenalty => GenTuning.NightSight;   // 밤: 아군 시야 감소
+        public static int NightEnemyAtk => GenTuning.NightAtk;        // 밤: 적 공격력 증가
         public const float NightBountyMult = 1.5f;
         // 본진에서 먼 몬스터: 강해지는 비율 > 보상이 늘어나는 비율
         public const float DistHpScale = 1.0f;    // 가장 먼 곳: 체력 +100%
@@ -199,6 +211,8 @@ namespace DungeonDice
         };
 
         static readonly Color Arrow = new Color(0.95f, 0.85f, 0.55f);
+        /// <summary>화살 색 (이 색의 발사체는 화살 모델 m_arrow로 날아감).</summary>
+        public static Color ArrowColor => Arrow;
         static readonly Color Arcane = new Color(0.55f, 0.5f, 1f);
         static readonly Color Holy = new Color(1f, 0.9f, 0.5f);
         static readonly Color Curse = new Color(0.7f, 0.3f, 0.9f);
@@ -211,13 +225,16 @@ namespace DungeonDice
                 Effects = new[] { EffectDef.Dmg() } });
             A(new AbilityDef { Id = "stab", Name = "찌르기", Desc = "인접한 적에게 공격력만큼 피해 (AP 1)", ApCost = 1, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
+            // 원거리 유닛이 바로 옆의 적에게 쓰는 약한 근접 공격 (사격 · 마법탄은 2칸 이상 떨어져야 쓸 수 있다). 자기 근접 스킬이 없을 때 자동으로 쓴다
+            A(new AbilityDef { Id = "dagger", Name = "단검 찌르기", Desc = "바로 옆 적에게 공격력-1 피해 (AP 1). 원거리 유닛은 붙어 있으면 이것밖에 못 쓴다", ApCost = 1, Range = 1,
+                Effects = new[] { EffectDef.Dmg(-1) } });
             A(new AbilityDef { Id = "staff", Name = "지팡이", Desc = "인접한 적에게 공격력만큼 피해", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
-            A(new AbilityDef { Id = "shoot", Name = "사격", Desc = "3칸 이내 적 1명에게 공격력만큼 피해", ApCost = 2, Range = 3,
-                Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arrow });
-            A(new AbilityDef { Id = "magic_bolt", Name = "마력탄", Desc = "2칸 이내 적 1명에게 공격력만큼 피해", ApCost = 2, Range = 2,
+            A(new AbilityDef { Id = "shoot", Name = "사격", Desc = "2~3칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 3, MinRange = 2,
+                Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arrow, ProjectileModel = "m_arrow" });
+            A(new AbilityDef { Id = "magic_bolt", Name = "마력탄", Desc = "2칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 2, MinRange = 2,
                 Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arcane });
-            A(new AbilityDef { Id = "curse_bolt", Name = "저주탄", Desc = "2칸 이내 적 1명에게 공격력만큼 피해", ApCost = 2, Range = 2,
+            A(new AbilityDef { Id = "curse_bolt", Name = "저주탄", Desc = "2칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 2, MinRange = 2,
                 Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Curse, ImpactVfx = "vfx_curse" });
             A(new AbilityDef { Id = "bite", Name = "물어뜯기", Desc = "인접한 적에게 공격력만큼 피해", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
@@ -229,9 +246,9 @@ namespace DungeonDice
             A(new AbilityDef { Id = "shield_bash", Name = "방패 강타", Desc = "공격력+1 피해, 1턴 기절, 1칸 밀쳐냄",
                 ApCost = 3, Range = 1, Anim = AnimKind.Special,
                 Effects = new[] { EffectDef.Dmg(1), EffectDef.Stun(1), EffectDef.Push(1) } });
-            A(new AbilityDef { Id = "spread_shot", Name = "확산 사격", Desc = "대상과 그 양 옆의 적에게 공격력만큼 피해",
-                ApCost = 4, Range = 3, Area = AreaKind.Sides, Anim = AnimKind.Special,
-                Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arrow });
+            A(new AbilityDef { Id = "spread_shot", Name = "확산 사격", Desc = "대상과 그 양 옆의 적에게 공격력만큼 피해 (2칸 이상 떨어져야 함)",
+                ApCost = 4, Range = 3, MinRange = 2, Area = AreaKind.Sides, Anim = AnimKind.Special,
+                Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arrow, ProjectileModel = "m_arrow" });
             A(new AbilityDef { Id = "fireball", Name = "화염구", Desc = "대상 칸과 십자 1칸에 공격력만큼 피해 + 화상(1, 2턴)",
                 ApCost = 4, MpCost = 3, Range = 3, Target = TargetKind.Tile, Area = AreaKind.Diamond, AreaSize = 1, Anim = AnimKind.Special,
                 Effects = new[] { EffectDef.Dmg(), EffectDef.Dot(1, 2, "화상") },
@@ -242,6 +259,9 @@ namespace DungeonDice
             A(new AbilityDef { Id = "heal", Name = "치유", Desc = "2칸 이내 아군의 체력 4 회복",
                 ApCost = 2, MpCost = 2, Range = 2, Target = TargetKind.Ally, Anim = AnimKind.Cast,
                 Effects = new[] { EffectDef.Heal(4) }, ImpactVfx = "vfx_heal" });
+            A(new AbilityDef { Id = "cleanse", Name = "정화", Desc = "2칸 이내 아군의 해로운 상태(독 · 기절 · 약화)를 모두 없애고 체력 2 회복",
+                ApCost = 2, MpCost = 2, Range = 2, Target = TargetKind.AllyUnit, Anim = AnimKind.Cast,
+                Effects = new[] { EffectDef.Cleanse(), EffectDef.Heal(2) }, ImpactVfx = "vfx_holy" });
             A(new AbilityDef { Id = "bless", Name = "축복", Desc = "대상 주변 아군에게 공격력+1(2턴), 보호막 2",
                 ApCost = 3, MpCost = 3, Range = 2, Target = TargetKind.Ally, Area = AreaKind.Diamond, AreaSize = 1, Anim = AnimKind.Cast,
                 Effects = new[] { EffectDef.Buff(1, 2), EffectDef.Shield(2) }, ImpactVfx = "vfx_buff" });
@@ -263,15 +283,19 @@ namespace DungeonDice
 
             A(new AbilityDef { Id = "orc_smash", Name = "강타", Desc = "인접한 대상에게 공격력만큼 피해", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
-            A(new AbilityDef { Id = "wind_blade", Name = "바람 칼날", Desc = "2칸 이내 적 1명에게 공격력만큼 피해", ApCost = 2, Range = 2,
+            A(new AbilityDef { Id = "flamethrower", Name = "화염 방사", Desc = "앞쪽 일직선 3칸에 공격력-1 피해 + 화상(1, 2턴)",
+                ApCost = 3, MpCost = 2, Range = 1, Target = TargetKind.Tile, Area = AreaKind.Pierce, AreaSize = 2, Anim = AnimKind.Cast,
+                Effects = new[] { EffectDef.Dmg(-1), EffectDef.Dot(1, 2, "화상") },
+                CastVfx = "vfx_flamethrower", CastVfxScale = 0.6f, ImpactVfx = "vfx_flames", ImpactScale = 0.35f });
+            A(new AbilityDef { Id = "wind_blade", Name = "바람 칼날", Desc = "2칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 2, MinRange = 2,
                 Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = new Color(0.7f, 1f, 0.9f) });
             A(new AbilityDef { Id = "gust", Name = "돌풍", Desc = "공격력만큼 피해 + 2칸 밀쳐냄 (낭떠러지로 밀면 추락)",
                 ApCost = 3, MpCost = 2, Range = 2, Anim = AnimKind.Special,
                 Effects = new[] { EffectDef.Dmg(), EffectDef.Push(2) }, Projectile = true, ProjectileColor = new Color(0.7f, 1f, 0.9f), ImpactVfx = "vfx_dust" });
 
-            A(new AbilityDef { Id = "hook", Name = "갈고리 사슬", Desc = "3칸 이내 적에게 공격력-1 피해 + 2칸 끌어당김",
-                ApCost = 3, Range = 3, Anim = AnimKind.Special,
-                Effects = new[] { EffectDef.Dmg(-1), EffectDef.Pull(2) }, Projectile = true, ProjectileColor = new Color(0.75f, 0.75f, 0.8f) });
+            A(new AbilityDef { Id = "hook", Name = "갈고리 던지기", Desc = "2~3칸 떨어진 적에게 공격력-1 피해 + 1칸 끌어당김 (무거운 적은 안 끌림, 저항 가능)",
+                ApCost = 3, Range = 3, MinRange = 2, Anim = AnimKind.Special,
+                Effects = new[] { EffectDef.Dmg(-1), EffectDef.Pull(1) }, Projectile = true, ProjectileColor = new Color(0.75f, 0.75f, 0.8f) });
             A(new AbilityDef { Id = "set_trap", Name = "덫 설치", Desc = "2칸 이내 빈 칸에 가시 덫 설치 (적만 발동, 적은 덫을 모름)",
                 ApCost = 2, Range = 2, Target = TargetKind.EmptyTile, Anim = AnimKind.Cast,
                 Effects = new[] { new EffectDef { Kind = EffectKind.PlaceTrap, Amount = 0 } }, ImpactVfx = "vfx_dust" });
@@ -285,7 +309,7 @@ namespace DungeonDice
 
             // 건물 자동 행동
             A(new AbilityDef { Id = "tower_shot", Name = "감시탑 사격", Desc = "3칸 이내 적에게 2 피해", ApCost = 0, Range = 3,
-                Effects = new[] { EffectDef.Dmg(2, false) }, Projectile = true, ProjectileColor = Arrow });
+                Effects = new[] { EffectDef.Dmg(2, false) }, Projectile = true, ProjectileColor = Arrow, ProjectileModel = "m_arrow" });
 
             // 스킬 카드 (시전자 없음, 공격력 대신 고정 수치)
             A(new AbilityDef { Id = "card_fireball", Name = "화염구", Desc = "대상 칸과 십자 1칸에 3 피해 + 화상(1, 2턴)",
@@ -320,83 +344,123 @@ namespace DungeonDice
 
             // ── 유닛 ───────────────────────────────────────────
             U(new UnitDef { Id = "warrior", Name = "전사", Desc = "균형 잡힌 근접 전투원", MaxHp = 11, Atk = 3,
-                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword",
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword", NativeWeapon = "두손 검",
+                AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
                 FallbackColor = new Color(0.8f, 0.28f, 0.22f) });
             U(new UnitDef { Id = "berserker", Name = "광전사", Desc = "주사위 1d12 — 한 방을 노리는 도박", MaxHp = 9, Atk = 3,
-                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword",
-                Tint = new Color(1f, 0.55f, 0.45f), FallbackColor = new Color(0.9f, 0.2f, 0.15f) });
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_berserker", AnimSet = "a_v_berserker", AnimSpeed = 0.5f, NativeWeapon = "두손 검",
+                AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
+                FallbackColor = new Color(0.9f, 0.2f, 0.15f) });
             U(new UnitDef { Id = "knight", Name = "기사", Desc = "단단한 방패. 적을 기절시킨다", MaxHp = 15, Atk = 2,
-                Abilities = new[] { "slash", "shield_bash" }, Model = "m_paladin", AnimSet = "a_swordshield",
+                Abilities = new[] { "slash", "shield_bash" }, Model = "m_v_knight", AnimSet = "a_v_knight", AnimSpeed = 0.5f,
+                MainWeapon = "한손 검 · 방패", AltWeapon = "두손 검", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "whirlwind" },
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.68f, 0.7f, 0.78f) });
             U(new UnitDef { Id = "archer", Name = "궁수", Desc = "원거리 사격, 확산 사격", MaxHp = 7, Atk = 2,
-                Abilities = new[] { "shoot", "spread_shot" }, Model = "m_archer", AnimSet = "a_archer",
+                Abilities = new[] { "shoot", "spread_shot" }, Model = "m_v_archer", AnimSet = "a_v_archer", AnimSpeed = 0.5f, NativeWeapon = "활",
+                AltWeapon = "단검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "stab" },
                 FallbackColor = new Color(0.25f, 0.62f, 0.3f) });
             U(new UnitDef { Id = "mage", Name = "마법사", Desc = "강력한 범위 마법, 허약함", MaxHp = 6, MaxMp = 6, Atk = 3,
-                Abilities = new[] { "magic_bolt", "fireball" }, Model = "m_mage", AnimSet = "a_mage",
+                Abilities = new[] { "magic_bolt", "fireball", "flamethrower" }, Model = "m_mage", AnimSet = "a_mage",
+                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
                 FallbackColor = new Color(0.45f, 0.3f, 0.85f) });
             U(new UnitDef { Id = "porter", Name = "던전 짐꾼", Desc = "약하지만 소모품을 4개까지 든다. 옆 아군에게 아이템을 건넨다", MaxHp = 6, Atk = 1,
-                Abilities = new[] { "stab" }, Model = "m_warrior", AnimSet = "a_greatsword",
-                Tint = new Color(0.75f, 0.6f, 0.4f), Height = 0.9f, FallbackColor = new Color(0.55f, 0.42f, 0.28f) });
+                Abilities = new[] { "stab" }, Model = "m_v_porter", AnimSet = "a_v_porter", AnimSpeed = 0.5f,
+                MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash" },
+                Height = 0.9f, FallbackColor = new Color(0.55f, 0.42f, 0.28f) });
             U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능", MaxHp = 8, Atk = 2,
-                Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_warrior", AnimSet = "a_greatsword",
-                Tint = new Color(0.55f, 0.45f, 0.7f), Height = 1.0f, FallbackColor = new Color(0.22f, 0.22f, 0.28f) });
-            U(new UnitDef { Id = "cleric", Name = "성직자", Desc = "치유와 축복", MaxHp = 8, MaxMp = 6, Atk = 1,
-                Abilities = new[] { "staff", "heal", "bless" }, Model = "m_priest", AnimSet = "a_priest",
+                Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_v_rogue", AnimSet = "a_v_rogue", AnimSpeed = 0.5f,
+                MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "hook", "set_trap", "vanish" },
+                Height = 1.0f, FallbackColor = new Color(0.22f, 0.22f, 0.28f) });
+            U(new UnitDef { Id = "cleric", Name = "성직자", Desc = "치유 · 축복 · 정화(해로운 상태 해제)", MaxHp = 8, MaxMp = 6, Atk = 1,
+                Abilities = new[] { "staff", "heal", "bless", "cleanse" }, Model = "m_priest", AnimSet = "a_priest",
+                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
                 FallbackColor = new Color(0.95f, 0.92f, 0.75f) });
             U(new UnitDef { Id = "necromancer", Name = "강령술사", Desc = "해골 병사를 일으킨다", MaxHp = 7, MaxMp = 6, Atk = 2,
-                Abilities = new[] { "curse_bolt", "raise_skeleton" }, Model = "m_priest", AnimSet = "a_mage",
-                Tint = new Color(0.6f, 0.45f, 0.95f), FallbackColor = new Color(0.4f, 0.2f, 0.5f) });
+                Abilities = new[] { "curse_bolt", "raise_skeleton" }, Model = "m_v_necromancer", AnimSet = "a_v_necro", AnimSpeed = 0.5f,
+                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
+                FallbackColor = new Color(0.4f, 0.2f, 0.5f) });
             U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 16, MaxMp = 4, Atk = 3,
-                Abilities = new[] { "slash", "holy_burst", "shield_bash" }, Model = "m_paladin", AnimSet = "a_swordshield",
-                Tint = new Color(1f, 0.92f, 0.65f), Height = 1.25f, FallbackColor = new Color(1f, 0.85f, 0.4f) });
+                Abilities = new[] { "slash", "holy_burst", "shield_bash" }, Model = "m_v_paladin", AnimSet = "a_v_paladin", AnimSpeed = 0.5f,
+                MainWeapon = "한손 검 · 방패", AltWeapon = "두손 검", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "whirlwind", "holy_burst" },
+                Height = 1.25f, FallbackColor = new Color(1f, 0.85f, 0.4f) });
             U(new UnitDef { Id = "wisp", Name = "바람 정령", Desc = "공중 유닛. 낭떠러지 위를 날고 함정을 무시한다", MaxHp = 6, MaxMp = 4, Atk = 2,
                 Abilities = new[] { "wind_blade", "gust" }, Procedural = "wisp", Flying = true, Height = 0.6f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.5f, 0.95f, 1f) });
             U(new UnitDef { Id = "skeleton", Name = "해골 병사", Desc = "소환된 해골", MaxHp = 5, Atk = 2,
-                Abilities = new[] { "slash" }, Model = "m_skeleton", AnimSet = "a_skeleton",
+                Abilities = new[] { "slash" }, Model = "m_skel_soldier", AnimSet = "a_skel_soldier", AnimSpeed = 0.5f,
                 FallbackColor = new Color(0.85f, 0.85f, 0.78f) });
 
             // 적
             U(new UnitDef { Id = "ghoul", Name = "구울", MaxHp = 5, Atk = 1, Abilities = new[] { "bite" },
-                Model = "m_ghoul", AnimSet = "a_zombie", Height = 0.95f, FallbackShape = PrimitiveType.Sphere,
+                Model = "m_v_ghoul", AnimSet = "a_v_ghoul", AnimSpeed = 0.5f, Height = 0.95f, FallbackShape = PrimitiveType.Sphere,
                 FallbackColor = new Color(0.4f, 0.55f, 0.35f) });
             U(new UnitDef { Id = "zombie", Name = "좀비", MaxHp = 8, Atk = 2, Abilities = new[] { "bite", "infect" },
-                Model = "m_zombie", AnimSet = "a_zombie", FallbackColor = new Color(0.45f, 0.5f, 0.3f) });
+                Model = "m_v_zombie", AnimSet = "a_v_zombie", AnimSpeed = 0.5f, FallbackColor = new Color(0.45f, 0.5f, 0.3f) });
             U(new UnitDef { Id = "skel_archer", Name = "해골 궁수", MaxHp = 5, Atk = 2, Abilities = new[] { "shoot", "spread_shot" },
-                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(0.75f, 0.85f, 1f),
+                Model = "m_skel_archer", AnimSet = "a_skel_archer", AnimSpeed = 0.5f,
                 FallbackColor = new Color(0.82f, 0.82f, 0.9f) });
+            U(new UnitDef { Id = "skel_mage", Name = "해골 법사", Desc = "눈에서 붉은 빛이 새어 나오는 해골 마법사. 멀리서 마력탄 · 저주탄을 쏜다", MaxHp = 4, Atk = 3,
+                Abilities = new[] { "magic_bolt", "curse_bolt" }, Model = "m_skel_mage", AnimSet = "a_skel_mage", AnimSpeed = 0.5f,
+                FallbackColor = new Color(0.7f, 0.55f, 0.5f) });
             U(new UnitDef { Id = "vampire", Name = "뱀파이어 군주", MaxHp = 20, MaxMp = 6, Atk = 3,
                 Abilities = new[] { "bite", "drain", "summon_ghoul" }, Model = "m_vampire", AnimSet = "a_vampire",
                 Height = 1.35f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.5f, 0.15f, 0.2f) });
 
             U(new UnitDef { Id = "bat", Name = "흡혈 박쥐", Desc = "공중 유닛", MaxHp = 4, Atk = 1, Abilities = new[] { "bite", "drain" },
-                Procedural = "bat", Flying = true, Height = 0.5f, FallbackShape = PrimitiveType.Sphere,
+                Model = "m_bat", AnimSet = "a_bat", AnimSpeed = 0.5f, Procedural = "bat", Flying = true, Height = 0.5f, Footprint = 0.75f, FallbackShape = PrimitiveType.Sphere,
                 FallbackColor = new Color(0.3f, 0.15f, 0.3f) });
             U(new UnitDef { Id = "wraith", Name = "망령", Desc = "공중 유닛. 영혼을 끌어당긴다", MaxHp = 7, Atk = 2, Abilities = new[] { "curse_bolt", "soul_pull" },
-                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(0.55f, 0.75f, 1f), Flying = true, Height = 0.95f,
+                Model = "m_wraith", AnimSet = "a_wraith", AnimSpeed = 0.5f, Flying = true, Height = 0.95f,
                 FallbackColor = new Color(0.6f, 0.7f, 0.95f) });
             U(new UnitDef { Id = "orc", Name = "오크 족장", Desc = "보스. 소환 제단으로 돌진하며 가로막는 벽을 부순다",
                 MaxHp = 30, Atk = 4, Abilities = new[] { "orc_smash" }, Boss = true, ChargesPortal = true,
-                Model = "m_orc", AnimSet = "a_zombie", Tint = new Color(0.55f, 0.85f, 0.45f), Height = 1.75f, Footprint = 1.0f,
+                Model = "m_orc_chief", Height = 1.6f, Footprint = 1.4f,   // 높이 = 치켜든 도끼 끝까지
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.35f, 0.55f, 0.25f) });
+
+            U(new UnitDef { Id = "slime", Name = "슬라임", Desc = "끈적한 산성 덩어리. 감염으로 독을 묻힌다", MaxHp = 6, Atk = 2, Abilities = new[] { "bite", "infect" },
+                Model = "m_slime", AnimSet = "a_slime", Height = 0.6f, Footprint = 0.75f, Evasion = 0, StunResist = 30,
+                FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.35f, 0.85f, 0.45f) });
+
+            // 대왕 슬라임 (룸 보스): 쓰러지면 반으로 쪼개진다 (최대 3번). 쪼개질수록 작고 약해진다 — SlimeSplits
+            U(new UnitDef { Id = "king_slime", Name = "대왕 슬라임", Desc = "룸 보스. 쓰러지면 두 마리로 쪼개진다 (최대 3번, 쪼개질 때마다 작고 약해짐)",
+                MaxHp = 26, Atk = 4, Defense = 1, Abilities = new[] { "orc_smash", "infect" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
+                Accuracy = 85, Evasion = 0, StunResist = 60, DiceCount = 2, DiceSides = 4,
+                Model = "m_slime_king", Height = 1.7f, Footprint = 1.0f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
+            // 보스 슬라임 (던전 보스): 오크 족장처럼 깨어나면 본진으로 진군. 쓰러지면 큰 슬라임 둘로 쪼개지고(최대 3번), 조각이 모두 쓰러져야 처치
+            U(new UnitDef { Id = "boss_slime", Name = "보스 슬라임", Desc = "보스. 소환 제단으로 밀려온다. 쓰러지면 두 마리로 쪼개지고(최대 3번) 조각이 모두 쓰러져야 처치",
+                MaxHp = 34, Atk = 4, Abilities = new[] { "orc_smash", "infect" }, Boss = true, ChargesPortal = true,
+                Accuracy = 85, Evasion = 0, StunResist = 80, DiceCount = 2, DiceSides = 4,
+                Model = "m_slime_king", Height = 2.0f, Footprint = 1.0f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
+            U(new UnitDef { Id = "king_slime_1", Name = "큰 슬라임", Desc = "대왕 슬라임 조각 (1번 쪼개짐). 쓰러지면 또 쪼개진다",
+                MaxHp = 13, Atk = 3, Defense = 1, Abilities = new[] { "orc_smash", "infect" }, GemDrop = 2, BountyGold = 1,
+                Accuracy = 85, Evasion = 3, StunResist = 40, DiceCount = 2, DiceSides = 4,
+                Model = "m_slime_king", Height = 1.25f, Footprint = 0.9f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
+            U(new UnitDef { Id = "king_slime_2", Name = "슬라임 덩어리", Desc = "대왕 슬라임 조각 (2번 쪼개짐). 쓰러지면 또 쪼개진다",
+                MaxHp = 7, Atk = 2, Abilities = new[] { "bite", "infect" }, GemDrop = 1, BountyGold = 0,
+                Accuracy = 85, Evasion = 6, StunResist = 20, DiceCount = 2, DiceSides = 3,
+                Model = "m_slime_king", Height = 0.9f, Footprint = 0.75f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
+            U(new UnitDef { Id = "king_slime_3", Name = "꼬마 슬라임", Desc = "대왕 슬라임의 마지막 조각 (더 쪼개지지 않음)",
+                MaxHp = 4, Atk = 1, Abilities = new[] { "bite" }, GemDrop = 1, BountyGold = 0,
+                Accuracy = 85, Evasion = 10, DiceCount = 2, DiceSides = 3,
+                Model = "m_slime_king", Height = 0.6f, Footprint = 0.6f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
 
             // 룸 보스: 자기 방을 지키다가 방에 들어오거나 공격받으면 깨어난다
             U(new UnitDef { Id = "ghoul_matron", Name = "구울 여왕", Desc = "룸 보스. 방을 지키며 구울을 낳는다", MaxHp = 18, MaxMp = 6, Atk = 3,
                 Abilities = new[] { "bite", "drain", "summon_ghoul" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
-                Model = "m_ghoul", AnimSet = "a_zombie", Tint = new Color(0.75f, 0.5f, 0.95f), Height = 1.45f, Footprint = 0.95f,
+                Model = "m_v_ghoul_matron", AnimSet = "a_v_matron", AnimSpeed = 0.5f, Height = 1.45f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.5f, 0.3f, 0.6f) });
             U(new UnitDef { Id = "bone_knight", Name = "해골 기사", Desc = "룸 보스. 방패로 기절시키는 단단한 기사", MaxHp = 20, Atk = 3,
                 Abilities = new[] { "slash", "shield_bash" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
-                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(1f, 0.85f, 0.5f), Height = 1.55f, Footprint = 0.95f,
+                Model = "m_bone_knight", AnimSet = "a_bone_knight", AnimSpeed = 0.5f, Height = 1.55f, Footprint = 0.95f,
                 FallbackColor = new Color(0.9f, 0.85f, 0.6f) });
             U(new UnitDef { Id = "plague_lord", Name = "역병 군주", Desc = "룸 보스. 독을 퍼뜨린다", MaxHp = 22, Atk = 3,
                 Abilities = new[] { "bite", "infect" }, RoomBoss = true, GemDrop = 6, BountyGold = 4,
-                Model = "m_zombie", AnimSet = "a_zombie", Tint = new Color(0.55f, 1f, 0.45f), Height = 1.6f, Footprint = 0.95f,
+                Model = "m_v_plague_lord", AnimSet = "a_v_plague", AnimSpeed = 0.5f, Height = 1.6f, Footprint = 0.95f,
                 FallbackColor = new Color(0.4f, 0.6f, 0.25f) });
             // 에어리어 보스: 넓게 감지하고 주변 몬스터의 공격력을 올린다
             U(new UnitDef { Id = "wraith_lord", Name = "망령 군주", Desc = "에어리어 보스. 공중 유닛. 3칸 안의 몬스터 공격력 +1", MaxHp = 22, Atk = 3,
                 Abilities = new[] { "curse_bolt", "soul_pull" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, Flying = true, GemDrop = 8, BountyGold = 6,
-                Model = "m_skeleton", AnimSet = "a_skeleton", Tint = new Color(0.45f, 0.6f, 1f), Height = 1.4f, Footprint = 0.95f,
+                Model = "m_wraith_lord", AnimSet = "a_wraith_lord", AnimSpeed = 0.5f, Height = 1.4f, Footprint = 0.95f,
                 FallbackColor = new Color(0.4f, 0.5f, 0.95f) });
             U(new UnitDef { Id = "orc_warlord", Name = "오크 전쟁군주", Desc = "에어리어 보스. 3칸 안의 몬스터 공격력 +1", MaxHp = 28, Atk = 4,
                 Abilities = new[] { "orc_smash", "whirlwind" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, GemDrop = 8, BountyGold = 6,
@@ -404,12 +468,12 @@ namespace DungeonDice
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.6f, 0.3f, 0.2f) });
             U(new UnitDef { Id = "shadow_assassin", Name = "그림자 암살자", Desc = "에어리어 보스. 은신해서 다가온다 (바로 옆에서만 보임). 3칸 안의 몬스터 공격력 +1", MaxHp = 16, Atk = 4,
                 Abilities = new[] { "stab", "poison_blade", "vanish" }, AreaBoss = true, AtkAura = 1, AuraRange = 3, GemDrop = 8, BountyGold = 6,
-                Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.35f, 0.3f, 0.45f), Height = 1.2f,
+                Model = "m_v_shadow_assassin", AnimSet = "a_v_assassin", AnimSpeed = 0.5f, Height = 1.2f,
                 FallbackColor = new Color(0.2f, 0.2f, 0.3f) });
             // 이로운 특수 몬스터
-            U(new UnitDef { Id = "gold_goblin", Name = "황금 고블린", Desc = "싸우지 않고 도망친다. 잡으면 골드와 다운잼을 잔뜩 준다. 몇 턴 뒤 사라짐", MaxHp = 10, Atk = 0,
-                Abilities = new string[0], Fleer = true, GemDrop = 12, BountyGold = 15,
-                Model = "m_ghoul", AnimSet = "a_zombie", Tint = new Color(1f, 0.85f, 0.25f), Height = 0.85f,
+            U(new UnitDef { Id = "gold_goblin", Name = "황금 고블린", Desc = "싸우지 않는다. 맞으면 계속 도망치고, 아군 시야에서 3번 벗어나면 벽 속으로 사라진다. 잡으면 골드와 다운잼을 엄청나게 준다", MaxHp = 5, Atk = 0,
+                Abilities = new string[0], Fleer = true, GemDrop = 40, BountyGold = 80,
+                Model = "m_v_golden_goblin", AnimSet = "a_v_goblin", AnimSpeed = 0.5f, Height = 0.85f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(1f, 0.8f, 0.2f) });
 
             // 건물
@@ -417,7 +481,7 @@ namespace DungeonDice
                 MaxHp = 20, IsBuilding = true, IsPortal = true, Model = "m_altar", Height = 1.1f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.3f, 0.45f, 0.9f) });
             U(new UnitDef { Id = "mine", Name = "금광", Desc = "매 턴 골드 +2, 5번 내면 고갈되어 무너짐. 맵에 하나만 (사라지기 전까지 카드가 다시 나오지 않음)", MaxHp = 8, IsBuilding = true, Income = 2, UniqueBuilding = true,
-                Model = "m_wagon", Height = 0.8f, Footprint = 0.95f, FallbackShape = PrimitiveType.Cube,
+                Model = "m_gold_mine", Height = 1.0f, Footprint = 0.95f, FallbackShape = PrimitiveType.Cube,
                 FallbackColor = new Color(0.85f, 0.7f, 0.2f) });
             U(new UnitDef { Id = "forge", Name = "대장간", Desc = "6칸 이내 아군 유닛 공격력 +1", MaxHp = 10, IsBuilding = true, AtkAura = 1, AuraRange = 6,
                 Model = "kit:Braiser", Vfx = "vfx_fire_small", Height = 0.9f, Footprint = 0.8f,
@@ -443,40 +507,41 @@ namespace DungeonDice
                 IsBuilding = true, IsObstacle = true, BuildNearUnits = true, Procedural = "barricade", Height = 0.9f, Footprint = 0.9f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.45f, 0.3f, 0.17f) });
             U(new UnitDef { Id = "crate", Name = "임시 상자", Desc = "낮은 나무 상자. 길을 막지만 궁수/마법사는 넘어서 쏠 수 있음. 부수면 골드가 나올 수 있음", MaxHp = 4,
-                IsBuilding = true, IsObstacle = true, LowObstacle = true, DropGoldMax = 2, Model = "m_box", Height = 0.6f, Footprint = 0.7f,
+                IsBuilding = true, IsObstacle = true, LowObstacle = true, DropGoldMax = 2, Model = "m_v_crate", Height = 0.6f, Footprint = 0.7f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.55f, 0.38f, 0.2f) });
 
             // 특수 적
             U(new UnitDef { Id = "nest", Name = "몬스터 둥지", Desc = "아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 본진에서 멀수록 강한 몬스터와 큰 보상",
-                MaxHp = 14, IsBuilding = true, IsSpawner = true, Procedural = "nest", Height = 0.9f, Footprint = 0.9f,
+                MaxHp = 14, IsBuilding = true, IsSpawner = true, Model = "m_nest", Procedural = "nest", Height = 0.9f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.45f, 0.15f, 0.4f) });
             U(new UnitDef { Id = "stalker", Name = "심연의 추적자", Desc = "오래 싸우지 않으면 나타나 제단으로 돌진한다. 처치해도 보상 없음",
                 MaxHp = 40, Atk = 5, Abilities = new[] { "abyss_smash" }, ChargesPortal = true, NoReward = true, Unstoppable = true,
-                Model = "m_orc", AnimSet = "a_zombie", Tint = new Color(0.45f, 0.3f, 0.75f), Height = 1.9f, Footprint = 1.0f,
+                Model = "m_abyss_tracer", Height = 1.9f, Footprint = 1.2f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.3f, 0.15f, 0.45f) });
             U(new UnitDef { Id = "bandit_boss", Name = "도적 두목", Desc = "적대 NPC. 공격이 맞으면 골드를 빼앗는다. 옆에서 말을 걸면 통행료로 보낼 수 있다",
                 MaxHp = 12, Atk = 3, Abilities = new[] { "slash", "poison_blade" }, Npc = NpcKind.Bandit, StealGold = 2, BountyGold = 4,
-                Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.75f, 0.4f, 0.35f), Height = 1.15f,
+                Model = "m_v_bandit_boss", AnimSet = "a_v_bandit_boss", AnimSpeed = 0.5f, Height = 1.15f,
                 FallbackColor = new Color(0.5f, 0.2f, 0.15f) });
             U(new UnitDef { Id = "bandit", Name = "도적", Desc = "적대 NPC. 공격이 맞으면 골드를 빼앗는다", MaxHp = 7, Atk = 2,
                 Abilities = new[] { "stab", "shoot" }, Npc = NpcKind.Bandit, StealGold = 1, BountyGold = 1,
-                Model = "m_archer", AnimSet = "a_archer", Tint = new Color(0.65f, 0.45f, 0.4f), Height = 1.0f,
+                Model = "m_v_bandit", AnimSet = "a_v_bandit", AnimSpeed = 0.5f, Height = 1.0f,
                 FallbackColor = new Color(0.45f, 0.25f, 0.2f) });
 
             // 우호 NPC (중립): 아군 유닛을 옆에 두고 클릭하면 대화
             U(new UnitDef { Id = "merchant", Name = "떠돌이 상인", Desc = "카드와 물약을 판다", MaxHp = 10, Npc = NpcKind.Merchant,
-                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(1f, 0.82f, 0.45f), FallbackColor = new Color(0.9f, 0.7f, 0.3f) });
+                Model = "m_v_merchant", AnimSet = "a_v_merchant", AnimSpeed = 0.5f, FallbackColor = new Color(0.9f, 0.7f, 0.3f) });
             U(new UnitDef { Id = "dark_merchant", Name = "암흑 상인", Desc = "대가를 받고 유닛의 능력을 키워 준다 (체력·공격 등을 깎는 거래)", MaxHp = 10, Npc = NpcKind.DarkMerchant,
-                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(0.45f, 0.28f, 0.62f), FallbackColor = new Color(0.35f, 0.2f, 0.5f) });
+                Model = "m_v_dark_merchant", AnimSet = "a_v_dark_merchant", AnimSpeed = 0.5f, FallbackColor = new Color(0.35f, 0.2f, 0.5f) });
             U(new UnitDef { Id = "questgiver", Name = "의뢰인", Desc = "퀘스트(마차 호위, 현상수배)를 준다", MaxHp = 10, Npc = NpcKind.QuestGiver,
-                Model = "m_paladin", AnimSet = "a_swordshield", Tint = new Color(0.75f, 0.8f, 1f), FallbackColor = new Color(0.6f, 0.65f, 0.9f) });
+                Model = "m_v_questgiver", AnimSet = "a_v_quest", AnimSpeed = 0.5f, FallbackColor = new Color(0.6f, 0.65f, 0.9f) });
             U(new UnitDef { Id = "ronin", Name = "떠돌이 검객", Desc = "말을 걸면 동료가 된다", MaxHp = 10, Atk = 3, Npc = NpcKind.Recruit,
-                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword", Tint = new Color(0.7f, 0.9f, 0.75f),
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_ronin", AnimSet = "a_v_ronin", AnimSpeed = 0.5f,
+                NativeWeapon = "두손 검", AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
                 FallbackColor = new Color(0.4f, 0.7f, 0.5f) });
             U(new UnitDef { Id = "pilgrim", Name = "순례자", Desc = "말을 걸면 주변 아군을 치유한다 (3턴마다)", MaxHp = 8, Npc = NpcKind.Pilgrim,
-                Model = "m_priest", AnimSet = "a_priest", Tint = new Color(0.85f, 1f, 0.85f), FallbackColor = new Color(0.8f, 0.95f, 0.8f) });
+                Model = "m_v_pilgrim", AnimSet = "a_v_pilgrim", AnimSpeed = 0.5f, FallbackColor = new Color(0.8f, 0.95f, 0.8f) });
             U(new UnitDef { Id = "blessing_stone", Name = "축복의 비석", Desc = "캠프 기도소의 선물. 옆에서 말을 걸면 주변 아군에게 축복 (4턴마다)",
-                MaxHp = 12, IsBuilding = true, Npc = NpcKind.Shrine, Model = "m_angel", Tint = new Color(0.65f, 0.85f, 1f), Height = 1.1f, Footprint = 0.7f,
+                MaxHp = 12, IsBuilding = true, Npc = NpcKind.Shrine, Model = "m_blessing_stone", Height = 1.1f, Footprint = 0.7f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.6f, 0.8f, 1f) });
             U(new UnitDef { Id = "wagon", Name = "상인 마차", Desc = "호위 퀘스트: 아군이 4칸 안에 있으면 목적지로 3칸씩 움직인다. 부서지면 실패",
                 MaxHp = 14, IsWagon = true, Unstoppable = true, Model = "m_wagon", Height = 0.8f, Footprint = 0.95f,
@@ -563,7 +628,9 @@ namespace DungeonDice
             T("vampire",      2, 6, 9,      40, 1,   3, 6,   3);
             T("bat",          3, 2, 0,      10, 0,   2, 0,   1);
             T("wraith",       2, 4, 0,      30, 0,   1, 2,   2);
+            T("skel_mage",    2, 4, 0,      20, 0,   1, 2,   1);
             T("orc",          2, 4, 0,      0,  0,   0, 0,   0);
+            T("boss_slime",   2, 4, 0,      0,  0,   0, 0,   0);
             T("stalker",      2, 4, 0,      0,  0,   0, 0,   0);
             T("bandit_boss",  2, 4, 0,      30, 1,   2, 0,   2);
             T("bandit",       2, 4, 0,      20, 0,   2, 0,   2);
@@ -621,7 +688,9 @@ namespace DungeonDice
             K("vampire",      90,   15,  15,   175,      0,       40);
             K("bat",          85,   30,  5,    150,      0,       0);
             K("wraith",       90,   25,  5,    150,      0,       30);
+            K("skel_mage",    90,   5,   10,   150,      0,       10);
             K("orc",          85,   0,   15,   175,      25,      80);   // 보스: 묵직한 한 방
+            K("boss_slime",   85,   0,   10,   150,      0,       80);
             K("stalker",      90,   0,   10,   175,      30,      100);
             K("bandit_boss",  90,   15,  15,   150,      0,       20);
             K("bandit",       90,   20,  10,   150,      0,       0);
@@ -637,7 +706,7 @@ namespace DungeonDice
             // 방어력: 공격 피해를 이만큼 줄인다 (최소 1). 도트/함정/반격은 무시
             foreach (var kv in new (string id, int def)[] {
                 ("warrior", 1), ("knight", 2), ("paladin", 2), ("cleric", 1), ("skeleton", 1), ("ronin", 1),
-                ("zombie", 1), ("vampire", 1), ("orc", 2), ("stalker", 2), ("bandit_boss", 1),
+                ("zombie", 1), ("vampire", 1), ("orc", 2), ("boss_slime", 1), ("stalker", 2), ("bandit_boss", 1),
                 ("ghoul_matron", 1), ("bone_knight", 2), ("plague_lord", 1), ("wraith_lord", 1), ("orc_warlord", 2), ("shadow_assassin", 0),
                 ("portal", 1), ("tower", 1), ("forge", 1), ("hall", 1), ("outpost", 1), ("nest", 1), ("wagon", 1) })
                 if (Units.TryGetValue(kv.id, out var du)) du.Defense = kv.def;

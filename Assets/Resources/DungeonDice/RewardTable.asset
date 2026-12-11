@@ -77,6 +77,24 @@ MonoBehaviour:
     ignoreCardLimit: 0
     chestChance: 0
     mpToKiller: 2
+  - monster: skel_mage
+    goldMin: 1
+    goldMax: 3
+    cardChance: 0.6
+    cardCount: 1
+    cards: []
+    ignoreCardLimit: 0
+    chestChance: 0
+    mpToKiller: 1
+  - monster: gold_goblin
+    goldMin: 20
+    goldMax: 30
+    cardChance: 1
+    cardCount: 2
+    cards: []
+    ignoreCardLimit: 1
+    chestChance: 1
+    mpToKiller: 0
   - monster: vampire
     goldMin: 5
     goldMax: 8

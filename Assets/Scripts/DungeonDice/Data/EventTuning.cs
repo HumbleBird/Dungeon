@@ -18,6 +18,8 @@ namespace DungeonDice
         public static bool MerchantOn = true;
         public static int MerchantMin = Database.MerchantEventMin;
         public static int MerchantMax = Database.MerchantEventMax;
+        /// <summary>상인(도적 습격) 이벤트와 몬스터 웨이브 출현 사이 최소 턴 간격 (0 = 같은 턴도 허용).</summary>
+        public static int EventGap = 2;
 
         public static bool WallBurstOn = true;
         /// <summary>적 턴마다 벽 기습 확률 (%).</summary>
@@ -40,6 +42,7 @@ namespace DungeonDice
             MerchantOn = PlayerPrefs.GetInt("dd.ev.merchant", 1) == 1;
             MerchantMin = PlayerPrefs.GetInt("dd.ev.merchantMin", Database.MerchantEventMin);
             MerchantMax = PlayerPrefs.GetInt("dd.ev.merchantMax", Database.MerchantEventMax);
+            EventGap = PlayerPrefs.GetInt("dd.ev.eventGap", 2);
             WallBurstOn = PlayerPrefs.GetInt("dd.ev.wallBurst", 1) == 1;
             WallBurstPct = PlayerPrefs.GetInt("dd.ev.wallBurstPct", Mathf.RoundToInt(Database.WallBurstChance * 100f));
             RoomAmbushPct = PlayerPrefs.GetInt("dd.ev.roomAmbushPct", Mathf.RoundToInt(Database.RoomAmbushChance * 100f));
@@ -55,6 +58,7 @@ namespace DungeonDice
             WaveMaxSize = Mathf.Clamp(WaveMaxSize, WaveBaseSize, 30);
             MerchantMin = Mathf.Clamp(MerchantMin, 1, 60);
             MerchantMax = Mathf.Clamp(MerchantMax, MerchantMin, 80);
+            EventGap = Mathf.Clamp(EventGap, 0, 10);
             WallBurstPct = Mathf.Clamp(WallBurstPct, 0, 100);
             RoomAmbushPct = Mathf.Clamp(RoomAmbushPct, 0, 100);
         }
@@ -71,6 +75,7 @@ namespace DungeonDice
             PlayerPrefs.SetInt("dd.ev.merchant", MerchantOn ? 1 : 0);
             PlayerPrefs.SetInt("dd.ev.merchantMin", MerchantMin);
             PlayerPrefs.SetInt("dd.ev.merchantMax", MerchantMax);
+            PlayerPrefs.SetInt("dd.ev.eventGap", EventGap);
             PlayerPrefs.SetInt("dd.ev.wallBurst", WallBurstOn ? 1 : 0);
             PlayerPrefs.SetInt("dd.ev.wallBurstPct", WallBurstPct);
             PlayerPrefs.SetInt("dd.ev.roomAmbushPct", RoomAmbushPct);
@@ -87,6 +92,7 @@ namespace DungeonDice
             WaveMaxSize = Database.WaveMaxSize;
             MerchantMin = Database.MerchantEventMin;
             MerchantMax = Database.MerchantEventMax;
+            EventGap = 2;
             WallBurstPct = Mathf.RoundToInt(Database.WallBurstChance * 100f);
             RoomAmbushPct = Mathf.RoundToInt(Database.RoomAmbushChance * 100f);
             Save();

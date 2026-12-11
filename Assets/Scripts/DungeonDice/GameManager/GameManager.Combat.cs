@@ -1,0 +1,226 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DungeonDice
+{
+    /// <summary>
+    /// 전투 판정 (명중/회피, 치명타, 기절/기절 저항)과 카드 시너지.
+    /// - 맞힐 확률 = 공격자 명중 - 대상 회피 (최소 Database.MinHitChance). 카드/도트/건물·방해물 대상은 항상 맞는다.
+    /// - 치명타: 피해 × CritDamage%.
+    /// - 기절: 스킬/카드의 기절 효과와 공격의 기절 확률 모두 대상의 기절 저항으로 막을 수 있다.
+    /// - 시너지: 같은 태그를 가진 아군 유닛들이 서로 SynergyRadius칸 이내로 모여 '무리'를 이루면,
+    ///   그 무리 안의 서로 다른 유닛 종류 수로 단계가 정해진다 (무리에 속한 유닛만 보너스).
+    /// </summary>
+    public partial class GameManager
+    {
+        /// <summary>a와 b가 서로 적대하는가 (중립은 누구와도 적대하지 않음 — 공격 대상은 될 수 있음).</summary>
+        public static bool Hostile(Team a, Team b) => a != b && a != Team.Neutral && b != Team.Neutral;
+
+        // ── 능력치 ────────────────────────────────────────
+        public int Accuracy(Unit u) => u == null ? 100 : u.Def.Accuracy + SynergyOf(u).Accuracy + Grades.Accuracy[GradeOf(u)];
+        public int Evasion(Unit u) => u == null || u.IsBuilding ? 0 : Mathf.Max(0, u.Def.Evasion + u.BonusEvasion + SynergyOf(u).Evasion + Grades.Evasion[GradeOf(u)]);
+        public int CritChance(Unit u) => u == null ? 0 : Mathf.Clamp(u.Def.CritChance + SynergyOf(u).Crit + Grades.Crit[GradeOf(u)], 0, 100);
+
+        static int GradeOf(Unit u) => u == null ? 0 : Mathf.Clamp(u.Grade, 0, Grades.Count - 1);
+
+        /// <summary>
+        /// 이 유닛이 스킬을 쓸 때의 AP 소모. 등급이 높으면 줄어든다 (영웅: 특수 스킬 -1, 전설: 모든 스킬 -1, 최소 1).
+        /// </summary>
+        public int ApCostOf(AbilityDef ab, Unit u)
+        {
+            if (ab == null) return 0;
+            int stealth = u != null && u.Stealthed && ab.Id != "vanish" ? 1 : 0;   // 은신: 스킬 AP +1
+            if (u == null || u.Grade <= 0 || ab.ApCost <= 1) return ab.ApCost + stealth;
+            bool basic = u.Abilities.Length > 0 && u.Abilities[0] == ab.Id;
+            return Mathf.Max(1, ab.ApCost - Grades.ApCut(u.Grade, basic)) + stealth;
+        }
+        public int StunChance(Unit u) => u == null ? 0 : Mathf.Clamp(u.Def.StunChance + SynergyOf(u).StunChance, 0, 100);
+        public int StunResist(Unit u) => u == null ? 0 : u.IsBuilding ? 100 : Mathf.Clamp(u.Def.StunResist + SynergyOf(u).StunResist, 0, 100);
+
+        /// <summary>caster가 target을 맞힐 확률 (%).</summary>
+        public int HitChance(Unit caster, Unit target)
+        {
+            if (caster == null || target == null) return 100;
+            if (target.IsBuilding || target.IsStunned) return 100;              // 건물/방해물/기절한 대상은 피하지 못함
+            if (target.Def.Boss && BossState == BossPhase.Dormant) return 100;  // 잠든 보스
+            return Mathf.Clamp(Accuracy(caster) - Evasion(target), Database.MinHitChance, 100);
+        }
+
+        /// <summary>한 번의 시전에서 대상 하나에 대한 판정 결과.</summary>
+        struct HitRoll
+        {
+            public bool Hit;
+            public bool Crit;
+        }
+
+        HitRoll RollHit(Unit caster, Unit target)
+        {
+            if (caster == null) return new HitRoll { Hit = true };
+            bool hit = Random.Range(0, 100) < HitChance(caster, target);
+            bool crit = hit && !target.IsBuilding && Random.Range(0, 100) < CritChance(caster);
+            return new HitRoll { Hit = hit, Crit = crit };
+        }
+
+        /// <summary>회피 연출: 옆으로 피하는 동작 + "회피!"</summary>
+        void ShowMiss(Unit target, Unit caster)
+        {
+            var from = caster != null ? caster.transform.position : target.transform.position - Cam.transform.forward;
+            target.PlayDodge(from);
+            AddPopup(target, "회피!", new Color(0.75f, 0.9f, 1f));
+            AddLog($"{(caster != null ? caster.Def.Name : "공격")} → {target.Def.Name} <color=#9fd0ff>빗나감 (회피)</color>");
+            if (!target.Hidden)
+            {
+                AudioManager.Sfx(Sounds.Evade, 0.75f);
+                FeelDodge();
+            }
+        }
+
+        /// <summary>기절 시도. 기절 저항 판정에 성공하면 막는다.</summary>
+        void TryStun(Unit u, int turns, string why = null)
+        {
+            if (u == null || u.Dead || u.IsBuilding) return;
+            int res = StunResist(u);
+            if (res > 0 && Random.Range(0, 100) < res)
+            {
+                AddPopup(u, "기절 저항!", new Color(0.85f, 0.85f, 0.95f));
+                AddLog($"{u.Def.Name}: 기절 저항 ({res}%)");
+                return;
+            }
+            StatChanged(u);
+            u.Statuses.RemoveAll(s => s.Kind == StatusKind.Stun);
+            u.Statuses.Add(new Status { Kind = StatusKind.Stun, Turns = turns });
+            u.PlayStunned();
+            AddPopup(u, why != null ? $"{why} 기절!" : "기절!", new Color(0.6f, 0.75f, 1f));
+            AddLog($"{u.Def.Name} 기절 ({turns}턴)");
+            if (!u.Hidden) FeelStun();
+        }
+
+        // ── 시너지 ────────────────────────────────────────
+        /// <summary>태그별 현재 단계 (-1 = 꺼짐)와 종류 수. RefreshSynergies()가 갱신.</summary>
+        public readonly Dictionary<string, int> SynergyTiers = new Dictionary<string, int>();
+        public readonly Dictionary<string, int> SynergyCounts = new Dictionary<string, int>();
+        readonly HashSet<string> synSeen = new HashSet<string>();
+        string synSignature = "";
+        readonly Dictionary<Unit, SynergyTier> synCache = new Dictionary<Unit, SynergyTier>();
+        static readonly SynergyTier NoBonus = new SynergyTier();
+        /// <summary>(유닛, 시너지 Id) → 그 유닛이 속한 무리의 단계.</summary>
+        readonly Dictionary<(Unit, string), int> synUnitTier = new Dictionary<(Unit, string), int>();
+        /// <summary>시너지별 가장 강한 무리의 유닛들 (패널/하이라이트용).</summary>
+        public readonly Dictionary<string, List<Unit>> SynergyGroups = new Dictionary<string, List<Unit>>();
+        bool synDirty;
+
+        /// <summary>
+        /// 시너지 다시 계산: 태그별로 SynergyRadius 이내로 이어진 무리를 찾고, 무리마다 서로 다른 종류 수로 단계를 정한다.
+        /// 바뀌면 로그를 남긴다.
+        /// </summary>
+        void RefreshSynergies(bool announce = true)
+        {
+            SynergyTiers.Clear();
+            SynergyCounts.Clear();
+            synCache.Clear();
+            synUnitTier.Clear();
+            SynergyGroups.Clear();
+            var tagged = new List<Unit>();
+            foreach (var s in Database.Synergies)
+            {
+                tagged.Clear();
+                foreach (var u in Units)
+                    if (u.Controllable && !u.Dead && System.Array.IndexOf(u.Def.Tags, s.Id) >= 0) tagged.Add(u);
+
+                int bestN = 0, bestTier = -1;
+                List<Unit> bestGroup = null;
+                var done = new HashSet<Unit>();
+                foreach (var start in tagged)
+                {
+                    if (done.Contains(start)) continue;
+                    // 무리 찾기 (체비셰프 거리 SynergyRadius 이내로 연결)
+                    var group = new List<Unit> { start };
+                    done.Add(start);
+                    for (int gi = 0; gi < group.Count; gi++)
+                        foreach (var o in tagged)
+                            if (!done.Contains(o) && Chebyshev(o.Pos, group[gi].Pos) <= Database.SynergyRadius) { done.Add(o); group.Add(o); }
+                    synSeen.Clear();
+                    foreach (var g in group) synSeen.Add(g.Def.Id);
+                    int n = synSeen.Count, tier = -1;
+                    for (int i = 0; i < s.Need.Length; i++) if (n >= s.Need[i]) tier = i;
+                    foreach (var g in group) synUnitTier[(g, s.Id)] = tier;
+                    if (n > bestN || (n == bestN && tier > bestTier)) { bestN = n; bestTier = tier; bestGroup = group; }
+                }
+                SynergyCounts[s.Id] = bestN;
+                SynergyTiers[s.Id] = bestTier;
+                if (bestGroup != null) SynergyGroups[s.Id] = bestGroup;
+            }
+
+            var sig = new System.Text.StringBuilder();
+            foreach (var s in Database.Synergies) sig.Append(SynergyTiers[s.Id]).Append(',');
+            var now = sig.ToString();
+            if (now == synSignature) return;
+            var before = synSignature;
+            synSignature = now;
+            if (!announce || before.Length == 0) return;
+
+            var old = before.Split(',');
+            int k = 0;
+            foreach (var s in Database.Synergies)
+            {
+                int prev = k < old.Length && int.TryParse(old[k], out var p) ? p : -1;
+                int cur = SynergyTiers[s.Id];
+                k++;
+                if (cur == prev) continue;
+                string hex = ColorUtility.ToHtmlStringRGB(s.Color);
+                if (cur > prev) AddLog($"<color=#{hex}>시너지 발동 — {s.Name} {s.Need[cur]}: {s.Tiers[cur].Desc}</color>");
+                else if (cur >= 0) AddLog($"<color=#888888>시너지 약화 — {s.Name} {s.Need[cur]}: {s.Tiers[cur].Desc}</color>");
+                else AddLog($"<color=#888888>시너지 해제 — {s.Name}</color>");
+            }
+        }
+
+        /// <summary>유닛이 받는 시너지 보너스 합 (아군 유닛만).</summary>
+        SynergyTier SynergyOf(Unit u)
+        {
+            if (u == null || !u.IsPlayer || u.IsBuilding || u.Def.Tags.Length == 0) return NoBonus;
+            if (synCache.TryGetValue(u, out var cached)) return cached;
+            var sum = new SynergyTier();
+            foreach (var tag in u.Def.Tags)
+            {
+                if (!synUnitTier.TryGetValue((u, tag), out int tier) || tier < 0) continue;
+                var s = Database.Synergy(tag);
+                if (s == null) continue;
+                var t = s.Tiers[tier];
+                sum.Atk += t.Atk; sum.Accuracy += t.Accuracy; sum.Evasion += t.Evasion; sum.Crit += t.Crit;
+                sum.StunChance += t.StunChance; sum.StunResist += t.StunResist; sum.MpRegen += t.MpRegen;
+            }
+            synCache[u] = sum;
+            return sum;
+        }
+
+        /// <summary>플레이어 턴 시작: 회복 시너지(신성) 적용 — 발동한 무리의 유닛만.</summary>
+        void ApplyTurnSynergies()
+        {
+            bool any = false;
+            foreach (var u in Units.ToArray())
+            {
+                if (!u.Controllable || u.Dead || u.Hp >= u.MaxHp) continue;
+                int heal = 0;
+                foreach (var tag in u.Def.Tags)
+                {
+                    if (!synUnitTier.TryGetValue((u, tag), out int tier) || tier < 0) continue;
+                    var s = Database.Synergy(tag);
+                    if (s != null) heal += s.Tiers[tier].HealAll;
+                }
+                if (heal <= 0) continue;
+                HealUnit(u, heal);
+                any = true;
+            }
+            if (any) AddLog("<color=#ffe680>시너지: 신성 무리 체력 회복</color>");
+        }
+
+        /// <summary>유닛 패널/툴팁용 전투 능력치 한 줄.</summary>
+        public string CombatStatText(Unit u)
+        {
+            if (u.IsBuilding) return Defense(u) > 0 ? $"방어 {Defense(u)}" : "";
+            string crit = $"치명 {CritChance(u)}% (x{u.Def.CritDamage / 100f:0.##})";
+            string stun = StunChance(u) > 0 ? $" · 기절 {StunChance(u)}%" : "";
+            return $"방어 {Defense(u)} · 명중 {Accuracy(u)} · 회피 {Evasion(u)} · {crit}{stun} · 저항 {StunResist(u)}%";
+        }
+    }
+}
