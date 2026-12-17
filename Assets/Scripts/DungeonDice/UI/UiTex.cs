@@ -33,13 +33,16 @@ namespace DungeonDice
         }
 
         /// <summary>한글이 들어가는 텍스트용 폰트 (메이플스토리 Bold, 없으면 OS 폰트).</summary>
+        static int krFontLang = -1;
         public static Font KoreanFont
         {
             get
             {
-                if (krFont == null) krFont = Resources.Load<Font>("Art/Fonts/MapleFont/Maplestory Bold");
+                if (krFont != null && krFontLang != Loc.Lang) krFont = null;   // 언어가 바뀌면 다시 고른다 (메이플 폰트는 한글만 있음)
+                krFontLang = Loc.Lang;
+                if (krFont == null && Loc.Lang == 0) krFont = Resources.Load<Font>("Art/Fonts/MapleFont/Maplestory Bold");
                 if (krFont == null)
-                    krFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Arial" }, 16);
+                    krFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "AppleGothic", "Yu Gothic", "Microsoft YaHei", "Microsoft JhengHei", "Hiragino Sans", "PingFang SC", "PingFang TC", "Noto Sans CJK KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans KR", "Droid Sans Fallback", "Arial" }, 16);
                 return krFont;
             }
         }
@@ -376,9 +379,9 @@ namespace DungeonDice
         {
             var old = style.normal.textColor;
             style.normal.textColor = new Color(0, 0, 0, color.a * 0.85f);
-            GUI.Label(new Rect(r.x + offset, r.y + offset, r.width, r.height), text, style);
+            LocGUI.Label(new Rect(r.x + offset, r.y + offset, r.width, r.height), text, style);
             style.normal.textColor = color;
-            GUI.Label(r, text, style);
+            LocGUI.Label(r, text, style);
             style.normal.textColor = old;
         }
     }

@@ -33,6 +33,10 @@ namespace DungeonDice
         public static readonly int[] CardGradeW10 = new int[Grades.Count];
         static readonly int[] CardGradeDefault = { 800, 120, 50, 24, 6 };
 
+        // ── 시작 손패 ───────────────────────────────────
+        /// <summary>새 던전에서 처음 받는 유닛 카드 수: 전위 · 후위 · 아무 유닛.</summary>
+        public static int StartFront = 1, StartBack = 1, StartAny = 0;
+
         // ── 층 ─────────────────────────────────────────
         /// <summary>층 수 가중치: 1층 · 2층 · 3층 · 4층 · 5층.</summary>
         public static readonly int[] FloorW = new int[5];
@@ -116,6 +120,7 @@ namespace DungeonDice
             for (int i = 0; i < MonsterKindW.Length; i++) MonsterKindW[i] = MonsterKindDefault[i];
             for (int i = 0; i < CardGradeW10.Length; i++) CardGradeW10[i] = CardGradeDefault[i];
             for (int i = 0; i < FloorW.Length; i++) FloorW[i] = FloorDefault[i];
+            StartFront = 1; StartBack = 1; StartAny = 0;
             TargetMinutes = 30; BossSameFloorPct = 25;
             BossWakeKills = Database.BossWakeKills; BossWakeTurn = Database.BossWakeTurn; BossWakeMinutes = Mathf.RoundToInt(Database.BossWakeMinutes);
             BossWakeRoom = true; BossWakeHit = true;
@@ -147,6 +152,7 @@ namespace DungeonDice
             for (int i = 0; i < MonsterKindW.Length; i++) MonsterKindW[i] = PlayerPrefs.GetInt("dd.gen.kind" + i, MonsterKindW[i]);
             for (int i = 0; i < CardGradeW10.Length; i++) CardGradeW10[i] = PlayerPrefs.GetInt("dd.gen.grade" + i, CardGradeW10[i]);
             for (int i = 0; i < FloorW.Length; i++) FloorW[i] = I("floor" + i, FloorW[i]);
+            StartFront = I("startFront", StartFront); StartBack = I("startBack", StartBack); StartAny = I("startAny", StartAny);
             TargetMinutes = I("minutes", TargetMinutes); BossSameFloorPct = I("bossSame", BossSameFloorPct);
             BossWakeKills = I("bossKills", BossWakeKills); BossWakeTurn = I("bossTurn", BossWakeTurn); BossWakeMinutes = I("bossMin", BossWakeMinutes);
             BossWakeRoom = B("bossRoom", BossWakeRoom); BossWakeHit = B("bossHit", BossWakeHit);
@@ -159,7 +165,7 @@ namespace DungeonDice
             LightAmbient = I("lightAmb", LightAmbient); LightPower = I("lightPow", LightPower); LightDef = I("lightDef", LightDef); TorchPickups = I("torchPick", TorchPickups);
             SpikeDmg = I("spikeDmg", SpikeDmg); PoisonDmg = I("poisonDmg", PoisonDmg); PoisonTurns = I("poisonTurns", PoisonTurns);
             SpikeSharePct = I("spikeShare", SpikeSharePct); PlayerTrapDmg = I("playerTrap", PlayerTrapDmg);
-            ChestCountPct = I("chestCount", ChestCountPct); ChestGold = I("chestGold", ChestGold); ChestCards = I("chestCards", ChestCards);
+            ChestCountPct = I("chestCount", ChestCountPct); ChestGold = I("chestGold2", ChestGold); ChestCards = I("chestCards", ChestCards);
             ChestTorchPct = I("chestTorch", ChestTorchPct); ChestWood = I("chestWood", ChestWood); ChestStone = I("chestStone", ChestStone);
             CursedCountPct = I("cursedCount", CursedCountPct); TrialTurns = I("trialTurns", TrialTurns); TrialCrystal = I("trialCrystal", TrialCrystal);
             MinePayouts = I("mine", MinePayouts); AmbushStunBonus = I("ambushStun", AmbushStunBonus); AmbushDebuffTurns = I("ambushTurns", AmbushDebuffTurns);
@@ -184,6 +190,8 @@ namespace DungeonDice
             int fw = 0;
             for (int i = 0; i < FloorW.Length; i++) { FloorW[i] = Mathf.Clamp(FloorW[i], 0, 100); fw += FloorW[i]; }
             if (fw <= 0) FloorW[0] = 1;
+            StartFront = Mathf.Clamp(StartFront, 0, Database.MaxHand); StartBack = Mathf.Clamp(StartBack, 0, Database.MaxHand - StartFront);
+            StartAny = Mathf.Clamp(StartAny, 0, Database.MaxHand - StartFront - StartBack);   // 손패를 넘치면 먼저 받은 카드가 파괴된다
             TargetMinutes = Mathf.Clamp(TargetMinutes, 10, 90);
             BossSameFloorPct = Mathf.Clamp(BossSameFloorPct, 0, 100);
             BossWakeKills = Mathf.Clamp(BossWakeKills, 0, 99);
@@ -227,6 +235,7 @@ namespace DungeonDice
             for (int i = 0; i < MonsterKindW.Length; i++) PlayerPrefs.SetInt("dd.gen.kind" + i, MonsterKindW[i]);
             for (int i = 0; i < CardGradeW10.Length; i++) PlayerPrefs.SetInt("dd.gen.grade" + i, CardGradeW10[i]);
             for (int i = 0; i < FloorW.Length; i++) S("floor" + i, FloorW[i]);
+            S("startFront", StartFront); S("startBack", StartBack); S("startAny", StartAny);
             S("minutes", TargetMinutes); S("bossSame", BossSameFloorPct);
             S("bossKills", BossWakeKills); S("bossTurn", BossWakeTurn); S("bossMin", BossWakeMinutes);
             S("bossRoom", BossWakeRoom ? 1 : 0); S("bossHit", BossWakeHit ? 1 : 0);
@@ -237,7 +246,7 @@ namespace DungeonDice
             S("dayLen", DayLength); S("nightLen", NightLength); S("nightSight", NightSight); S("nightAtk", NightAtk); S("nightLight", NightLightPct);
             S("lightAmb", LightAmbient); S("lightPow", LightPower); S("lightDef", LightDef); S("torchPick", TorchPickups);
             S("spikeDmg", SpikeDmg); S("poisonDmg", PoisonDmg); S("poisonTurns", PoisonTurns); S("spikeShare", SpikeSharePct); S("playerTrap", PlayerTrapDmg);
-            S("chestCount", ChestCountPct); S("chestGold", ChestGold); S("chestCards", ChestCards); S("chestTorch", ChestTorchPct);
+            S("chestCount", ChestCountPct); S("chestGold2", ChestGold); S("chestCards", ChestCards); S("chestTorch", ChestTorchPct);
             S("chestWood", ChestWood); S("chestStone", ChestStone); S("cursedCount", CursedCountPct); S("trialTurns", TrialTurns); S("trialCrystal", TrialCrystal);
             S("mine", MinePayouts); S("ambushStun", AmbushStunBonus); S("ambushTurns", AmbushDebuffTurns);
             S("burstDist", WallBurstMinDist); S("trail", TrailLen); S("pixelRes", PixelRes);
@@ -271,14 +280,17 @@ namespace DungeonDice
             return Mathf.RoundToInt(FloorW[i] * 100f / Mathf.Max(1, total));
         }
 
-        /// <summary>목표 시간에 맞춘 던전 전체 넓이(칸). 30분 ≈ 3600칸 (예전 단층 평균 크기 정도).</summary>
-        public static int AreaBudget => TargetMinutes * 120;
+        /// <summary>
+        /// 목표 시간에 맞춘 던전 전체 넓이(칸). 30분 ≈ 1350칸.
+        /// 예전 120칸/분(30분 ≈ 3600칸)은 실제 플레이가 33분에 한참 남아 3시간 넘게 걸릴 속도라 약 1/3로 줄였다 (2026-12-14).
+        /// </summary>
+        public static int AreaBudget => TargetMinutes * 45;
 
         /// <summary>층 수에 맞춘 층 하나의 한 변 길이 범위.</summary>
         public static Vector2Int FloorSide(int floors)
         {
             float side = Mathf.Sqrt(AreaBudget / (float)Mathf.Max(1, floors));
-            int lo = Mathf.Clamp(Mathf.RoundToInt(side * 0.85f), floors > 1 ? 28 : 40, 70);
+            int lo = Mathf.Clamp(Mathf.RoundToInt(side * 0.85f), floors > 1 ? 24 : 32, 70);
             int hi = Mathf.Clamp(Mathf.RoundToInt(side * 1.1f), lo, 72);
             return new Vector2Int(lo, hi);
         }

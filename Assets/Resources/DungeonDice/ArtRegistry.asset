@@ -12,42 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c1db9b88f343d429dda8488ce7e7e3, type: 3}
   m_Name: ArtRegistry
   m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.ArtRegistry
-  catalogHash: 16D7D79E_349
+  catalogHash: EAE5C77E_376
   entries:
   - key: m_warrior
-    path: Assets/Resources/Art/Pack/Character/Player/Great Sword/Maria WProp J J
-      Ong.fbx
-    asset: {fileID: 919132149155446097, guid: 460fd9a6d1643544ea32a112ed23fe7c, type: 3}
-  - key: m_paladin
-    path: Assets/Resources/Art/Pack/Character/Player/Paladin/Paladin WProp J Nordstrom.fbx
-    asset: {fileID: 919132149155446097, guid: e444a494bd94d1a4fa655d65f4f2446d, type: 3}
-  - key: m_archer
-    path: Assets/Resources/Art/Pack/Character/Player/Archer/Erika Archer.fbx
-    asset: {fileID: 919132149155446097, guid: 1b2bf9276785cbb4cb7539f8580b6b38, type: 3}
+    path: Assets/VARCO3DImports/Characters/Warrior/Warrior.prefab
+    asset: {fileID: 5473003426036346249, guid: f5bbb430a9f35f6429537966b5e513ed, type: 3}
   - key: m_mage
-    path: Assets/Resources/Art/Pack/Character/Player/Magiction/Prefab/Magician_RIO.prefab
-    asset: {fileID: 7940719953895527930, guid: 6a3c3c37133b6ae4d9590995c8166d88, type: 3}
+    path: Assets/VARCO3DImports/Characters/Mage/Mage.prefab
+    asset: {fileID: 7482854858816514194, guid: 3df73a52d85c4974f9b77d7917a6ef13, type: 3}
   - key: m_priest
-    path: Assets/Resources/Art/Pack/Character/Player/Priest/Priest.fbx
-    asset: {fileID: 919132149155446097, guid: 615b8e7eb09d30044906fb85a2f72f3a, type: 3}
-  - key: m_skeleton
-    path: Assets/Resources/Art/Pack/Character/Enemies/Skeleton Animations/Models/Skeleton.fbx
-    asset: {fileID: 919132149155446097, guid: 8ed68a3a383765a4bb2001de21d699c1, type: 3}
-  - key: m_ghoul
-    path: Assets/Plugins/Model/Sketchfab/Monsters/Zombie/scene.gltf
-    asset: {fileID: 8128668236925612103, guid: f3296109c12cec34686b39c100bba68b, type: 3}
-  - key: m_ghoul_old
-    path: Assets/Resources/Art/Pack/Character/Enemies/Ghoul/guol.fbx
-    asset: {fileID: 919132149155446097, guid: d3a0f71a9c695c742acc9aa523a245a6, type: 3}
-  - key: m_zombie
-    path: Assets/Resources/Art/Pack/Character/Enemies/Parasite Zombi/Parasite L Starkie.fbx
-    asset: {fileID: 919132149155446097, guid: 5da677731e391f949aea30535159ec2a, type: 3}
+    path: Assets/VARCO3DImports/Characters/Cleric/Cleric.prefab
+    asset: {fileID: 3849053057606519279, guid: 45d3b064a98575645b07789058978657, type: 3}
   - key: m_vampire
-    path: Assets/Resources/Art/Pack/Character/Enemies/Vampire_alucard/source/Vampire.fbx
-    asset: {fileID: 919132149155446097, guid: e0e1e10238ed76c4b9ada7c0fcfb8c72, type: 3}
+    path: Assets/VARCO3DImports/Characters/Vampire_Lord/Vampire_Lord.prefab
+    asset: {fileID: 2010267630589442862, guid: d573eb62fd4d01c4cb3f296e20157b9b, type: 3}
   - key: m_orc
-    path: Assets/Resources/Art/Pack/Character/Enemies/Zombi/Zombi.fbx
-    asset: {fileID: 919132149155446097, guid: 0b52f1478e95aa441934d71922b2177c, type: 3}
+    path: Assets/VARCO3DImports/Characters/Orc_Warlord/Orc_Warlord.prefab
+    asset: {fileID: 7774283186895277695, guid: 1d47fa3d93f911341a01862e04da87fc, type: 3}
   - key: m_worm
     path: Assets/Plugins/Model/Sketchfab/Monsters/Worm Monster/scene.gltf
     asset: {fileID: 8128668236925612103, guid: a55514912a3349b46b1f036fd1c9360e, type: 3}
@@ -55,11 +36,11 @@ MonoBehaviour:
     path: Assets/Plugins/Model/Sketchfab/Monsters/Slime/slime.glb
     asset: {fileID: 8128668236925612103, guid: 57c5330346c726f4cb9ceb535eedc7c8, type: 3}
   - key: m_slime_king
-    path: Assets/Plugins/Model/Sketchfab/Monsters/Slime King/SlimeKing.prefab
-    asset: {fileID: 5819058805636769101, guid: e0fe66c58f8f979479aad8dec08543ef, type: 3}
+    path: Assets/VARCO3DImports/Characters/Props/KingSlime.prefab
+    asset: {fileID: 2170522918011149955, guid: 1186948ef3452524699d6f78f629c232, type: 3}
   - key: m_bat
-    path: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/vampire_bat.glb
-    asset: {fileID: 8128668236925612103, guid: 0990a5575c756414fa10a9e4cdd80ee6, type: 3}
+    path: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/bat.glb
+    asset: {fileID: 8128668236925612103, guid: 3cfe03ecf5b74a34384d5e7b21a60ab0, type: 3}
   - key: m_orc_chief
     path: Assets/VARCO3DImports/Orch Clan Chief/OrcChief.prefab
     asset: {fileID: 5745954626889580845, guid: b72fbf48bea2408495f0536c2224249d, type: 3}
@@ -69,6 +50,18 @@ MonoBehaviour:
   - key: m_nest
     path: Assets/VARCO3DImports/Monster Nest/d2c8c894.prefab
     asset: {fileID: 100053004656927864, guid: bf13cbf39a66df74e91b848b3d88ab29, type: 3}
+  - key: m_boss_spider
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb
+    asset: {fileID: 8771091787928289351, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
+  - key: m_spiderling
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.prefab
+    asset: {fileID: 6055345847175409447, guid: dc93b30cfa86f594d86fec09fb0d8626, type: 3}
+  - key: m_boss_zombie
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie.prefab
+    asset: {fileID: 6542843532468234607, guid: 2d2ab566fc0084845becb94e6c3744cc, type: 3}
+  - key: m_boss_centipede
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.prefab
+    asset: {fileID: 1487909035076309304, guid: cde691c9154fdb64bb32e0f636b14168, type: 3}
   - key: m_blessing_stone
     path: Assets/VARCO3DImports/BlessingStone/BlessingStone.prefab
     asset: {fileID: 6602732627092765803, guid: 155f1220122a1a443a828af5e1f59dbd, type: 3}
@@ -93,27 +86,6 @@ MonoBehaviour:
   - key: ck_door
     path: Assets/VARCO3DImports/Dungeon Kit/Crypt_Door.prefab
     asset: {fileID: 6425757383156409337, guid: 3bb7eabbf6ca61b488e82db2833ccb1d, type: 3}
-  - key: ck_floor_a_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_FloorA.glb
-    asset: {fileID: 8688467083786147558, guid: 906a0ee3fde39054d907f7e5fae8b232, type: 3}
-  - key: ck_floor_b_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_FloorB.glb
-    asset: {fileID: 8688467083786147558, guid: 7d9523ac85779274ea27437368749772, type: 3}
-  - key: ck_wall_a_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_WallA.glb
-    asset: {fileID: 8688467083786147558, guid: 01601ba6fc9cf7940bda028f1d175189, type: 3}
-  - key: ck_wall_b_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_WallB.glb
-    asset: {fileID: 8688467083786147558, guid: 2f39dd2ca8be2254384864582dd4e4ae, type: 3}
-  - key: ck_wall_c_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_WallC.glb
-    asset: {fileID: 8688467083786147558, guid: f215b65e3373b004dbe119c0deeef029, type: 3}
-  - key: ck_pillar_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_Pillar.glb
-    asset: {fileID: 8688467083786147558, guid: 368f60f79d285554a8bd25d971106216, type: 3}
-  - key: ck_door_glb
-    path: Assets/VARCO3DImports/Dungeon Kit/Crypt_Door.glb
-    asset: {fileID: 8688467083786147558, guid: c7ffb23749a149d45b784c49c5e9d98d, type: 3}
   - key: m_skel_soldier
     path: Assets/VARCO3DImports/Skeletons/Skeleton_Soldier/Skeleton_Soldier.prefab
     asset: {fileID: 8863403096568526884, guid: 51995b0c8eabb714982fa2e25f7e112d, type: 3}
@@ -196,7 +168,7 @@ MonoBehaviour:
     path: Assets/VARCO3DImports/Characters/Pilgrim/Pilgrim.prefab
     asset: {fileID: 4546971852107652240, guid: 3902f7439096f7249985bfa55342080d, type: 3}
   - key: m_spike
-    path: Assets/Resources/Art/Pack/Trap/WoodenSpike/Wooden_Spike.prefab
+    path: Assets/ArtLib/Pack/Trap/WoodenSpike/Wooden_Spike.prefab
     asset: {fileID: 6461637141342979122, guid: ee12e8aa93377344dba86545e03c0dcd, type: 3}
   - key: m_trap_spike_plate
     path: Assets/VARCO3DImports/Characters/Props/Trap_SpikePlate.fbx
@@ -207,6 +179,99 @@ MonoBehaviour:
   - key: m_fire_trap
     path: Assets/VARCO3DImports/Characters/Props/Trap_FirePlate.fbx
     asset: {fileID: 919132149155446097, guid: 637ebfde4f51dad4eac48d12ac7a9dc6, type: 3}
+  - key: m_lever
+    path: Assets/VARCO3DImports/Characters/Props/Lever.glb
+    asset: {fileID: -1139808728922908273, guid: 6cb7bc5e9807e4a4a98eb905259a4b3c, type: 3}
+  - key: m_trapdoor
+    path: Assets/VARCO3DImports/Characters/Props/TrapDoor.glb
+    asset: {fileID: -1139808728922908273, guid: 1c5cd3544c1ddac47b058977c01cef68, type: 3}
+  - key: m_watchtower
+    path: Assets/VARCO3DImports/Characters/Props/WatchTower.glb
+    asset: {fileID: -1139808728922908273, guid: 2e5ae0a9670c42d41b69c50c646ee38f, type: 3}
+  - key: m_barricade
+    path: Assets/VARCO3DImports/Characters/Props/Barricade.glb
+    asset: {fileID: -1139808728922908273, guid: 2b00b1a19de898c42be32319e5b1edfa, type: 3}
+  - key: m_i_potion
+    path: Assets/VARCO3DImports/Characters/Props/Items/potion.glb
+    asset: {fileID: -1139808728922908273, guid: fe10ebdf7f5f9684d9a5a0fe9c5b19f4, type: 3}
+  - key: m_i_mana
+    path: Assets/VARCO3DImports/Characters/Props/Items/mana.glb
+    asset: {fileID: -1139808728922908273, guid: 982621e66667d8f41a47d99283cb5f5c, type: 3}
+  - key: m_i_swift
+    path: Assets/VARCO3DImports/Characters/Props/Items/swift.glb
+    asset: {fileID: -1139808728922908273, guid: e0fbba3163e17b340969749c81dd8421, type: 3}
+  - key: m_i_bandage
+    path: Assets/VARCO3DImports/Characters/Props/Items/bandage.glb
+    asset: {fileID: -1139808728922908273, guid: aafe754751300664ca63be96725bf3f0, type: 3}
+  - key: m_i_dagger
+    path: Assets/VARCO3DImports/Characters/Props/Items/dagger.glb
+    asset: {fileID: -1139808728922908273, guid: 26ad41dbba4d58f43aaa90b55e62dcda, type: 3}
+  - key: m_i_sword
+    path: Assets/VARCO3DImports/Characters/Props/Items/sword.glb
+    asset: {fileID: -1139808728922908273, guid: 6399fbfc527cdda45b83446ef8b63ca5, type: 3}
+  - key: m_i_shield
+    path: Assets/VARCO3DImports/Characters/Props/Items/shield.glb
+    asset: {fileID: -1139808728922908273, guid: a4339a55ec31fa0479528308b5150bca, type: 3}
+  - key: m_i_axe
+    path: Assets/VARCO3DImports/Characters/Props/Items/axe.glb
+    asset: {fileID: -1139808728922908273, guid: 53248f731d0fa0443a1d9f2f2599d2b1, type: 3}
+  - key: m_i_firebomb
+    path: Assets/VARCO3DImports/Characters/Props/Items/firebomb.glb
+    asset: {fileID: -1139808728922908273, guid: 856c207f132733e4ba8455afc5223b8e, type: 3}
+  - key: m_i_oilbomb
+    path: Assets/VARCO3DImports/Characters/Props/Items/oilbomb.glb
+    asset: {fileID: -1139808728922908273, guid: 9ea26456e8c7bfe42bd8f80a19241d67, type: 3}
+  - key: m_i_frostbomb
+    path: Assets/VARCO3DImports/Characters/Props/Items/frostbomb.glb
+    asset: {fileID: -1139808728922908273, guid: ec8a2d5fe65c6644293511c13e2bc28b, type: 3}
+  - key: m_i_shuriken
+    path: Assets/VARCO3DImports/Characters/Props/Items/shuriken.glb
+    asset: {fileID: -1139808728922908273, guid: 3ec30b1fe4da3c644a03351edbfed9be, type: 3}
+  - key: m_i_fire_arrow
+    path: Assets/VARCO3DImports/Characters/Props/Items/fire_arrow.glb
+    asset: {fileID: -1139808728922908273, guid: f280e5ed56379d044b95b29e87e27fea, type: 3}
+  - key: m_i_poison_arrow
+    path: Assets/VARCO3DImports/Characters/Props/Items/poison_arrow.glb
+    asset: {fileID: -1139808728922908273, guid: f5aca22c6f745bd45acc386a3a22ce7b, type: 3}
+  - key: m_i_bastard
+    path: Assets/VARCO3DImports/Characters/Props/Items/bastard.glb
+    asset: {fileID: -1139808728922908273, guid: ea6bb4f9e3ccc1a488300800741227ad, type: 3}
+  - key: m_i_mace
+    path: Assets/VARCO3DImports/Characters/Props/Items/mace.glb
+    asset: {fileID: -1139808728922908273, guid: d085537e51ad8a94fa12df2e621971c6, type: 3}
+  - key: m_i_kn_sword
+    path: Assets/VARCO3DImports/Characters/Props/Items/kn_sword.glb
+    asset: {fileID: -1139808728922908273, guid: c49ad49ea99bf3549a736831981dd222, type: 3}
+  - key: m_i_kn_shield
+    path: Assets/VARCO3DImports/Characters/Props/Items/kn_shield.glb
+    asset: {fileID: -1139808728922908273, guid: d244abc7ff7fa0d469893d9db42d0539, type: 3}
+  - key: m_i_vamp_blade
+    path: Assets/VARCO3DImports/Characters/Props/Items/vamp_blade.glb
+    asset: {fileID: -1139808728922908273, guid: ccd4718c7cdef3147ba31d716bb3bfc0, type: 3}
+  - key: m_i_venom_dagger
+    path: Assets/VARCO3DImports/Characters/Props/Items/venom_dagger.glb
+    asset: {fileID: -1139808728922908273, guid: ad7fe30dadac7024eacbb1415d808a8d, type: 3}
+  - key: m_i_warhammer
+    path: Assets/VARCO3DImports/Characters/Props/Items/warhammer.glb
+    asset: {fileID: -1139808728922908273, guid: d59f6cd8f8e60f442bb9da2054bd157c, type: 3}
+  - key: m_i_tower_shield
+    path: Assets/VARCO3DImports/Characters/Props/Items/tower_shield.glb
+    asset: {fileID: -1139808728922908273, guid: dab1dbe42b3ec0145bb40b5f47046b4d, type: 3}
+  - key: m_i_lucky_charm
+    path: Assets/VARCO3DImports/Characters/Props/Items/lucky_charm.glb
+    asset: {fileID: -1139808728922908273, guid: 0a7851770cb8c9f4aae31388719422a4, type: 3}
+  - key: m_i_elixir
+    path: Assets/VARCO3DImports/Characters/Props/Items/elixir.glb
+    asset: {fileID: -1139808728922908273, guid: d2746758284a3f3409fac1f02b8a5ee0, type: 3}
+  - key: m_i_fury
+    path: Assets/VARCO3DImports/Characters/Props/Items/fury.glb
+    asset: {fileID: -1139808728922908273, guid: 397b5ebe32e997c4589ecd43f5ab22bc, type: 3}
+  - key: m_i_smoke
+    path: Assets/VARCO3DImports/Characters/Props/Items/smoke.glb
+    asset: {fileID: -1139808728922908273, guid: 87faa87c8ede8794cb472b4f33ff6d99, type: 3}
+  - key: m_i_ironskin
+    path: Assets/VARCO3DImports/Characters/Props/Items/ironskin.glb
+    asset: {fileID: -1139808728922908273, guid: f8ad0fd427a6fee4fb0ce7a6aa15ef66, type: 3}
   - key: m_theme_crypt
     path: Assets/VARCO3DImports/Characters/Props/Theme_CryptProp.fbx
     asset: {fileID: 0}
@@ -256,31 +321,28 @@ MonoBehaviour:
     path: Assets/VARCO3DImports/Characters/Props/GoldMine.fbx
     asset: {fileID: 919132149155446097, guid: 1cc1b288f5fda2f43800b7290198a163, type: 3}
   - key: m_altar
-    path: Assets/Resources/Art/Pack/Environment/Structure/Altar_for_Diana/Altar_for_Diana.prefab
-    asset: {fileID: 6096716169813991666, guid: d584f32fb8a02f34aac440b11b820602, type: 3}
+    path: Assets/VARCO3DImports/Characters/Props/Altar.fbx
+    asset: {fileID: 919132149155446097, guid: 98c0d1091c66c614899a6015d6667eef, type: 3}
   - key: m_wagon
-    path: Assets/Resources/Art/Wagon.fbx
-    asset: {fileID: 919132149155446097, guid: f2188007460e85e439d9bd0c71e8f855, type: 3}
+    path: Assets/VARCO3DImports/Characters/Props/Wagon.fbx
+    asset: {fileID: 919132149155446097, guid: c6fe51a9e1aa32e45bcf0edc2133bb42, type: 3}
   - key: m_angel
-    path: Assets/Resources/Art/Pack/Building/Enemy/Angel/Angel.prefab
+    path: Assets/ArtLib/Pack/Building/Enemy/Angel/Angel.prefab
     asset: {fileID: 8866615460728686312, guid: ae6af9b4a2e81ab44b6d8e367f3df86a, type: 3}
   - key: m_heart
-    path: Assets/Resources/Art/Pack/Environment/Structure/Heart_in_glass/Heart_in_glass.prefab
+    path: Assets/ArtLib/Pack/Environment/Structure/Heart_in_glass/Heart_in_glass.prefab
     asset: {fileID: 1753924779668375908, guid: 16c7e5695aafff14aa6e1d25e339e585, type: 3}
   - key: m_statue
-    path: Assets/Resources/Art/Pack/Environment/Structure/Santa_Muerte_statue/Santa_Muerte_statue.prefab
+    path: Assets/ArtLib/Pack/Environment/Structure/Santa_Muerte_statue/Santa_Muerte_statue.prefab
     asset: {fileID: 8293395195245354997, guid: c7e1ab9435313cf47b2450646585ed14, type: 3}
   - key: m_chest
-    path: Assets/Resources/Art/Pack/Interact Object/Chest/Chest.prefab
+    path: Assets/ArtLib/Pack/Interact Object/Chest/Chest.prefab
     asset: {fileID: 899046501215575387, guid: a1ee8bee5f7abdc49bbc2c4283b44903, type: 3}
   - key: m_torch
-    path: Assets/Resources/Art/Pack/Environment/Prop/Torch/Torch.prefab
+    path: Assets/ArtLib/Pack/Environment/Prop/Torch/Torch.prefab
     asset: {fileID: 7645741980872158216, guid: 548130fe9e7639d4dacd1113854deb58, type: 3}
-  - key: m_box
-    path: Assets/Resources/Art/Pack/Interact Object/wooden_box/wooden_box.prefab
-    asset: {fileID: 5675690962048002859, guid: a1d1568d5bd3aef4e9c42432de653969, type: 3}
   - key: kit
-    path: Assets/Resources/Art/Pack/Environment/Structure/Modular_Dungeon_Kit/Modular_Dungeon_Kit.prefab
+    path: Assets/ArtLib/Pack/Environment/Structure/Modular_Dungeon_Kit/Modular_Dungeon_Kit.prefab
     asset: {fileID: 3169654520029521416, guid: 7f4e5b119356dc4458ee8e9d3289ea2b, type: 3}
   - key: m_gem
     path: Assets/Plugins/Model/Sketchfab/Props/DownJam/DownJam.glb
@@ -292,6 +354,14 @@ MonoBehaviour:
     path: Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons
       and Shields/Swords/Sword.001.prefab
     asset: {fileID: 7877441343542505112, guid: 645ec62e9afaadd4abb74bf74ae13308, type: 3}
+  - key: m_sword_2h
+    path: Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons
+      and Shields/Broadswords/Broadsword.001.prefab
+    asset: {fileID: 4826507475498438846, guid: af902531ba220e3448eb8ea00faf2cdf, type: 3}
+  - key: m_axe_2h
+    path: Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons
+      and Shields/Axes/Axe2.001.prefab
+    asset: {fileID: 3653727716527440463, guid: 9d778f76944f52a44a1cc0101857a560, type: 3}
   - key: m_arrow
     path: Assets/Plugins/Model/Floreswa/Prefabs/Arrow_Broadhead.prefab
     asset: {fileID: 8392472981199763856, guid: e8f1de8296cdae743ab508f46731cc0a, type: 3}
@@ -304,14 +374,6 @@ MonoBehaviour:
   - key: m_stairs
     path: Assets/Plugins/Model/Sketchfab/Structures/Stairs/dungeon_stairs_type_2.glb
     asset: {fileID: -6689036041284674117, guid: 5fe4886fd968db24f80fe3791ddb8eb0, type: 3}
-  - key: vfx_hit
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Weapon
-      Effects/Prefabs/FleshImpacts.prefab
-    asset: {fileID: 1096893136476370, guid: 24b82347924701148a13c746edfb6b22, type: 3}
-  - key: vfx_hit_metal
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Weapon
-      Effects/Prefabs/MetalImpacts.prefab
-    asset: {fileID: 1892351807075712, guid: 44be68b4fc4366142a9cd1ae1f761ea4, type: 3}
   - key: vfx_dust
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Fire
       & Explosion Effects/Prefabs/DustExplosion.prefab
@@ -340,10 +402,6 @@ MonoBehaviour:
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Misc
       Effects/Prefabs/ElectricalSparks.prefab
     asset: {fileID: 1000011396044746, guid: 96b2ec0239d11fa4b9792311efceb8ed, type: 3}
-  - key: vfx_sparks
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Misc
-      Effects/Prefabs/SparksEffect.prefab
-    asset: {fileID: 1000011945391522, guid: 78b71003e8b357d4bbf89c8b5e5e4f0e, type: 3}
   - key: vfx_summon
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Fire
       & Explosion Effects/Prefabs/EnergyExplosion.prefab
@@ -379,10 +437,6 @@ MonoBehaviour:
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Goop
       Effects/Prefabs/GoopSprayEffect.prefab
     asset: {fileID: 1000012909287652, guid: abb9f519b142e304d9c45b56afa768bc, type: 3}
-  - key: vfx_earth
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Magic
-      Effects/Prefabs/EarthShatter.prefab
-    asset: {fileID: 1314945738539566, guid: 32c9fd11a72259d45aa26ae41c34c5aa, type: 3}
   - key: vfx_stone
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Weapon
       Effects/Prefabs/StoneImpacts.prefab
@@ -391,18 +445,6 @@ MonoBehaviour:
     path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Weapon
       Effects/Prefabs/SandImpacts.prefab
     asset: {fileID: 1312255355084822, guid: bca9020d2c9c915448fb5263a425faf4, type: 3}
-  - key: vfx_respawn
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Misc
-      Effects/Prefabs/Respawn.prefab
-    asset: {fileID: 3281665843732006339, guid: bd2fe1eb2e3ba454088c57397144535f, type: 3}
-  - key: vfx_steam
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Smoke
-      & Steam Effects/Prefabs/RisingSteam.prefab
-    asset: {fileID: 1475368415682648, guid: efe021d4c307b5449b8121d46791cf95, type: 3}
-  - key: vfx_splash
-    path: Assets/Plugins/Model/UnityTechnologies/ParticlePack/EffectExamples/Water
-      Effects/Prefabs/BigSplash.prefab
-    asset: {fileID: 1722726733478836, guid: c1c88308ebb5d2541a282905b854ee4c, type: 3}
   - key: Assets/Plugins/Model/Sketchfab/Monsters/Worm Monster/scene.gltf#Idle
     path: Assets/Plugins/Model/Sketchfab/Monsters/Worm Monster/scene.gltf#Idle
     asset: {fileID: 8513874004014098567, guid: a55514912a3349b46b1f036fd1c9360e, type: 3}
@@ -451,9 +493,24 @@ MonoBehaviour:
   - key: Assets/Plugins/Model/Sketchfab/Monsters/Slime/slime.glb#Death
     path: Assets/Plugins/Model/Sketchfab/Monsters/Slime/slime.glb#Death
     asset: {fileID: -4669247909627572057, guid: 57c5330346c726f4cb9ceb535eedc7c8, type: 3}
-  - key: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/vampire_bat.glb#Fly
-    path: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/vampire_bat.glb#Fly
-    asset: {fileID: 4100824462711553299, guid: 0990a5575c756414fa10a9e4cdd80ee6, type: 3}
+  - key: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/bat.glb#ArmatureAction
+    path: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/bat.glb#ArmatureAction
+    asset: {fileID: -3558221070192455683, guid: 3cfe03ecf5b74a34384d5e7b21a60ab0, type: 3}
+  - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Idle
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Idle
+    asset: {fileID: 8513874004014098567, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
+  - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Walk
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Walk
+    asset: {fileID: -1881101361428871385, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
+  - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Attack
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Attack
+    asset: {fileID: 1405534378272388581, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
+  - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Hit
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Hit
+    asset: {fileID: -5193681874456876713, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
+  - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Death
+    path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Death
+    asset: {fileID: -4669247909627572057, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
   - key: Assets/VARCO3DImports/Skeletons/Skeleton_Soldier/Skeleton_Soldier@Idle
     path: Assets/VARCO3DImports/Skeletons/Skeleton_Soldier/Skeleton_Soldier@Idle.fbx
     asset: {fileID: 1827226128182048838, guid: 1e6091c361ee199478c961ee66658a25, type: 3}
@@ -610,6 +667,24 @@ MonoBehaviour:
   - key: Assets/VARCO3DImports/Characters/Plague_Lord/Plague_Lord@Death
     path: Assets/VARCO3DImports/Characters/Plague_Lord/Plague_Lord@Death.fbx
     asset: {fileID: -623603649343465320, guid: 24fa18e79522d534e98cbafdd079c64f, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Idle
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Idle.fbx
+    asset: {fileID: 1827226128182048838, guid: b5ee7ffbae0cc43499b18e21907e8fdd, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Walk
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Walk.fbx
+    asset: {fileID: 1827226128182048838, guid: fb6576596730f894d98bb96c91436b18, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Attack
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Attack.fbx
+    asset: {fileID: 1827226128182048838, guid: 7b709f37fe2bcb848a09815435d5f62c, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Smash
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Smash.fbx
+    asset: {fileID: 1827226128182048838, guid: cdc7644cded45a54dacb1e8d99d0e637, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Hit
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Hit.fbx
+    asset: {fileID: 1827226128182048838, guid: ff5cc9486f57f73438afd47841fffb98, type: 3}
+  - key: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Death
+    path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie@Death.fbx
+    asset: {fileID: 1827226128182048838, guid: 4f942df734c75fc4ebdd6a72a12cc68c, type: 3}
   - key: Assets/VARCO3DImports/Characters/Golden_Goblin/Golden_Goblin@Idle
     path: Assets/VARCO3DImports/Characters/Golden_Goblin/Golden_Goblin@Idle.fbx
     asset: {fileID: -623603649343465320, guid: c3be310065ef20144a3054be518c4154, type: 3}
@@ -929,184 +1004,178 @@ MonoBehaviour:
     path: Assets/Plugins/Animation_DoubleL/One Hand Up/Sheild/Hit/InPlace/OneHand_Up_Shield_Block_Hit_1_InPlace.fbx
     asset: {fileID: 6154729784276833565, guid: 9d2d599a540d0fe47b807a9df230b07c, type: 3}
   - key: Great Warior/Move/great sword idle.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/Move/great sword idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Move/great sword idle.fbx
     asset: {fileID: 3060610079319413300, guid: 26eaa5e8fed6b064fb0562fa6cb4449a, type: 3}
   - key: Great Warior/Move/great sword walk front.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/Move/great sword walk
-      front.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Move/great sword walk front.fbx
     asset: {fileID: 3060610079319413300, guid: 0bd1fed7788302141a8e0b81de678633, type: 3}
   - key: Great Warior/Battle/Attack/great sword attack 1.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/Battle/Attack/great sword
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Battle/Attack/great sword
       attack 1.fbx
     asset: {fileID: 3060610079319413300, guid: 1afc6de2bebb6b842b9f1c845a7c3451, type: 3}
   - key: Great Warior/Battle/Attack/great sword attack 2.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/Battle/Attack/great sword
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Battle/Attack/great sword
       attack 2.fbx
     asset: {fileID: 3060610079319413300, guid: 34f07349853f4254cac14a273dc68324, type: 3}
   - key: Great Warior/Battle/Attack/great sword attack 3.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/Battle/Attack/great sword
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Battle/Attack/great sword
       attack 3.fbx
     asset: {fileID: 3060610079319413300, guid: ddbbef3918dde4b47855852f19e59c27, type: 3}
   - key: Great Warior/React/great sword impact Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/React/great sword impact
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/React/great sword impact
       Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: 5b888bbd4749c694882e168a9e5319a1, type: 3}
   - key: Great Warior/React/two handed sword death.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/React/two handed sword
-      death.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/React/two handed sword death.fbx
     asset: {fileID: 3060610079319413300, guid: 149fe867a019f334ba5c22565ad1d594, type: 3}
   - key: Warior(Paladin)/Move/sword and shield idle.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/Move/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Move/sword and shield
       idle.fbx
     asset: {fileID: 3060610079319413300, guid: e12a454d521294f4d974fa31bb3d965c, type: 3}
   - key: Warior(Paladin)/Move/sword and shield walk Front.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/Move/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Move/sword and shield
       walk Front.fbx
     asset: {fileID: 3060610079319413300, guid: 65607ec644739cf49aba7509d6a4e58d, type: 3}
   - key: Warior(Paladin)/Battle/Attack/sword and shield attack 1.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/Battle/Attack/sword
-      and shield attack 1.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Battle/Attack/sword and
+      shield attack 1.fbx
     asset: {fileID: 3060610079319413300, guid: 4e23a0fd445d7484f86233715ce415ad, type: 3}
   - key: Warior(Paladin)/React/sword and shield Shield Attack.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/React/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/React/sword and shield
       Shield Attack.fbx
     asset: {fileID: 3060610079319413300, guid: 8ae2d3736e2fd5d4fa119637bb1543b3, type: 3}
   - key: Warior(Paladin)/Battle/Attack/sword and shield attack Jump Spin.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/Battle/Attack/sword
-      and shield attack Jump Spin.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Battle/Attack/sword and
+      shield attack Jump Spin.fbx
     asset: {fileID: 3060610079319413300, guid: 65748d9e245582b45be9c3893c87f787, type: 3}
   - key: Warior(Paladin)/React/sword and shield impact Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/React/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/React/sword and shield
       impact Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: a1713bb240cdbaa48ac19c1c89a01dda, type: 3}
   - key: Warior(Paladin)/React/sword and shield death.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/React/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/React/sword and shield
       death.fbx
     asset: {fileID: 3060610079319413300, guid: dac5886b56d34f7489765719bf882f47, type: 3}
   - key: Archer/Move/standing idle 01.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Move/standing idle 01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Move/standing idle 01.fbx
     asset: {fileID: 3060610079319413300, guid: 85b47f2f39eb7b44ba01a86c511c3745, type: 3}
   - key: Archer/Move/standing walk forward.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Move/standing walk forward.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Move/standing walk forward.fbx
     asset: {fileID: 3060610079319413300, guid: 1aeb9917aec1a024f8035ef3a58026b7, type: 3}
   - key: Archer/Battle/Attack/standing aim recoil.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Battle/Attack/standing aim recoil.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Battle/Attack/standing aim recoil.fbx
     asset: {fileID: 3060610079319413300, guid: 6d812cfad9062314983d3d95e412bfc4, type: 3}
   - key: Archer/Battle/Attack/standing aim overdraw.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Battle/Attack/standing aim overdraw.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Battle/Attack/standing aim overdraw.fbx
     asset: {fileID: 3060610079319413300, guid: bc2c5dd80f326764396ae283cca8b767, type: 3}
   - key: Archer/Battle/Attack/standing draw arrow.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Battle/Attack/standing draw
-      arrow.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Battle/Attack/standing draw arrow.fbx
     asset: {fileID: 3060610079319413300, guid: fc812f670f6ea98468b0567d48c31f7b, type: 3}
   - key: Archer/React/standing react small from front Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/React/standing react small from
+    path: Assets/ArtLib/Animation/Humonoid/Archer/React/standing react small from
       front Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: 6f2a2aa7393c38447af1a62c8995207b, type: 3}
   - key: Archer/React/standing death forward 01.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/React/standing death forward
-      01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/React/standing death forward 01.fbx
     asset: {fileID: 3060610079319413300, guid: 282e6ad105d263f4a87850f6e2b0df89, type: 3}
   - key: Magician/Move/standing idle.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/Move/standing idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Move/standing idle.fbx
     asset: {fileID: 3060610079319413300, guid: 1c3cb6486f0dd4444a40fc65491f9a10, type: 3}
   - key: Magician/Move/Standing Walk Forward.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/Move/Standing Walk Forward.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Move/Standing Walk Forward.fbx
     asset: {fileID: 3060610079319413300, guid: b04e66753bdf027449017532b2c40236, type: 3}
   - key: Magician/Battle/Attack/Standing 1H Magic Attack 01 Straight.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/Battle/Attack/Standing 1H
-      Magic Attack 01 Straight.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Battle/Attack/Standing 1H Magic
+      Attack 01 Straight.fbx
     asset: {fileID: 3060610079319413300, guid: abf2d29f82292ab4babcab703e4b63aa, type: 3}
   - key: Magician/Battle/Attack/Standing 2H Magic Area Attack 01.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/Battle/Attack/Standing 2H
-      Magic Area Attack 01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Battle/Attack/Standing 2H Magic
+      Area Attack 01.fbx
     asset: {fileID: 3060610079319413300, guid: 63a4bd375ddcfcc41bbbfceeb955f5db, type: 3}
   - key: Magician/Battle/Attack/standing 1H cast spell 01.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/Battle/Attack/standing 1H
-      cast spell 01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Battle/Attack/standing 1H cast
+      spell 01.fbx
     asset: {fileID: 3060610079319413300, guid: ec5e113490fdf3842abdc604d7fccbe9, type: 3}
   - key: Magician/React/Standing React Small From Front.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/React/Standing React Small
-      From Front.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/React/Standing React Small From
+      Front.fbx
     asset: {fileID: 3060610079319413300, guid: ac0032f9a35bcc8428c022c83c541f71, type: 3}
   - key: Magician/React/Standing React Death Forward.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/React/Standing React Death
-      Forward.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/React/Standing React Death Forward.fbx
     asset: {fileID: 3060610079319413300, guid: f774d99d7bbb77f4cb6f2e9746b30c4a, type: 3}
   - key: Preist/Priest@Magic Heal.fbx
-    path: Assets/Resources/Animation/Humonoid/Preist/Priest@Magic Heal.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Preist/Priest@Magic Heal.fbx
     asset: {fileID: 3060610079319413300, guid: a15aa069e8e7cc34db1609e68be36cfb, type: 3}
   - key: Skeleton/Move/Skeleton@Idle01.fbx
-    path: Assets/Resources/Animation/Humonoid/Skeleton/Move/Skeleton@Idle01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Skeleton/Move/Skeleton@Idle01.fbx
     asset: {fileID: 3060610079319413300, guid: b1db32bf678632d4795b4299bce3da68, type: 3}
   - key: Skeleton/Move/Skeleton@Walk01.fbx
-    path: Assets/Resources/Animation/Humonoid/Skeleton/Move/Skeleton@Walk01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Skeleton/Move/Skeleton@Walk01.fbx
     asset: {fileID: 3060610079319413300, guid: 74640c8c77162bb40aab8b2fc995e156, type: 3}
   - key: Skeleton/Battle/Attack/Skeleton@Attack01.fbx
-    path: Assets/Resources/Animation/Humonoid/Skeleton/Battle/Attack/Skeleton@Attack01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Skeleton/Battle/Attack/Skeleton@Attack01.fbx
     asset: {fileID: 3060610079319413300, guid: 0c16cb1c1956d6e4ab7756249d85d85c, type: 3}
   - key: Skeleton/React/Skeleton@Damage01.fbx
-    path: Assets/Resources/Animation/Humonoid/Skeleton/React/Skeleton@Damage01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Skeleton/React/Skeleton@Damage01.fbx
     asset: {fileID: 3060610079319413300, guid: 6368e4bf7c7401d4ba9753b66d2c84fe, type: 3}
   - key: Skeleton/React/Skeleton@Death01.fbx
-    path: Assets/Resources/Animation/Humonoid/Skeleton/React/Skeleton@Death01.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Skeleton/React/Skeleton@Death01.fbx
     asset: {fileID: -4847777627775502037, guid: 254689aa2c1fc52488b6438382c952c8, type: 3}
   - key: Zombi/Move/zombie idle.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/Move/zombie idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/Move/zombie idle.fbx
     asset: {fileID: 3060610079319413300, guid: c77440976f24d0146affa9af92104284, type: 3}
   - key: Zombi/Move/walking.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/Move/walking.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/Move/walking.fbx
     asset: {fileID: 3060610079319413300, guid: df69262916935db4b952b4f78e158cc7, type: 3}
   - key: Zombi/Battle/zombie attack.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/Battle/zombie attack.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/Battle/zombie attack.fbx
     asset: {fileID: 3060610079319413300, guid: 3457086d9666beb498e097d5b7defbf5, type: 3}
   - key: Zombi/Battle/zombie attack 2.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/Battle/zombie attack 2.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/Battle/zombie attack 2.fbx
     asset: {fileID: 3060610079319413300, guid: 8295271b466dd894a876be60a0eb87c4, type: 3}
   - key: Zombi/Battle/zombie attack 3.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/Battle/zombie attack 3.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/Battle/zombie attack 3.fbx
     asset: {fileID: 3060610079319413300, guid: 026760cffaf73a943a7896fe352d6f63, type: 3}
   - key: Zombi/React/zombie reaction Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/React/zombie reaction Damaged.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/React/zombie reaction Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: ef05152cc81a3534d96b2c85cc80ec93, type: 3}
   - key: Zombi/React/Zombie Death.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/React/Zombie Death.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/React/Zombie Death.fbx
     asset: {fileID: 3060610079319413300, guid: dd5a44caf4018874db704f31d15586f2, type: 3}
   - key: Vampire/Move/Vampire Idle.fbx
-    path: Assets/Resources/Animation/Humonoid/Vampire/Move/Vampire Idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Vampire/Move/Vampire Idle.fbx
     asset: {fileID: -203655887218126122, guid: d6dbadc183d39d146996553ccaba7281, type: 3}
   - key: Vampire/Move/Vampire Walk.fbx
-    path: Assets/Resources/Animation/Humonoid/Vampire/Move/Vampire Walk.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Vampire/Move/Vampire Walk.fbx
     asset: {fileID: -203655887218126122, guid: 8267a096bb5581342958dc824e7082bd, type: 3}
   - key: Vampire/Battle/Attack/One Arm Scratch.fbx
-    path: Assets/Resources/Animation/Humonoid/Vampire/Battle/Attack/One Arm Scratch.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Vampire/Battle/Attack/One Arm Scratch.fbx
     asset: {fileID: -203655887218126122, guid: 7bb7fa510bb7e304d9b7901d6cda8807, type: 3}
   - key: Vampire/Battle/Attack/Two Arm Scratch.fbx
-    path: Assets/Resources/Animation/Humonoid/Vampire/Battle/Attack/Two Arm Scratch.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Vampire/Battle/Attack/Two Arm Scratch.fbx
     asset: {fileID: -203655887218126122, guid: 132acd13caa6fd44fa41863c49b74e32, type: 3}
   - key: Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx
-    path: Assets/Resources/Animation/Humonoid/Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Vampire/Battle/Attack/Vampire Summon_Ghoul.fbx
     asset: {fileID: -203655887218126122, guid: 59d23756b5cd61f40bb39d293fa46ba4, type: 3}
   - key: Archer/Archive/standing dodge backward.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/Archive/standing dodge backward.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Archive/standing dodge backward.fbx
     asset: {fileID: 3060610079319413300, guid: 01a836a20eb49854da4300891c3d42e5, type: 3}
   - key: Archer/React/standing react small from front Critical Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Archer/React/standing react small from
+    path: Assets/ArtLib/Animation/Humonoid/Archer/React/standing react small from
       front Critical Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: 2b05ef3b03109a44fa043de7a5bd6e1f, type: 3}
   - key: Great Warior/React/great sword impact Critical Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Great Warior/React/great sword impact
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/React/great sword impact
       Critical Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: adfd95b7615e701499b94e33e39fbfbb, type: 3}
   - key: Warior(Paladin)/React/sword and shield impact Critical Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Warior(Paladin)/React/sword and shield
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/React/sword and shield
       impact Critical Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: bff533b89cfa63d4492cc28015d15a11, type: 3}
   - key: Magician/React/Standing React Critical Damaged From Front.fbx
-    path: Assets/Resources/Animation/Humonoid/Magician/React/Standing React Critical
+    path: Assets/ArtLib/Animation/Humonoid/Magician/React/Standing React Critical
       Damaged From Front.fbx
     asset: {fileID: 3060610079319413300, guid: 64c5b2723fa017545b85caec471e94ac, type: 3}
   - key: Zombi/React/zombie reaction Critical Damaged.fbx
-    path: Assets/Resources/Animation/Humonoid/Zombi/React/zombie reaction Critical
-      Damaged.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Zombi/React/zombie reaction Critical Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: 6524bd3581443374687966f0de3305bd, type: 3}

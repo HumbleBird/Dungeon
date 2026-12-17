@@ -1,0 +1,355 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DungeonDice
+{
+    /// <summary>
+    /// 보스 기믹.
+    /// 오크 족장: 한 턴 예고(붉은 칸) 후 일직선 돌진 — 유닛을 들이받으면 큰 피해, 벽 · 기둥에 박으면 스스로 2턴 기절.
+    ///            붙어 있으면 전방 광역 강타 (피해 + 1턴 기절, 재사용 3턴).
+    /// 보스 슬라임: 깨어나면 보스방 바닥 대부분이 독 웅덩이 (3턴마다 다시 퍼짐, 지나간 자리에도 남음). 적의 턴이 올 때 그 위에 선 아군은 독.
+    ///            붙어 있는 아군 하나를 5턴 동안 삼킨다 (행동 불가 · 매 턴 피해). 시간이 지나거나 슬라임이 죽으면 뱉어낸다.
+    /// 독거미 여왕: 깨어나면 보스방에 거미줄을 친다 (4턴마다 다시). 적의 턴이 올 때 거미줄 위에 선 아군은 1턴 묶이고 거미줄이 사라진다.
+    /// 도살 거인: 적의 턴이 올 때 보스 주변 1칸의 아군은 역병(독 1, 2턴).
+    /// 해골 지네: 오크 족장과 같은 돌진 · 강타 (기둥에 박으면 기절).
+    /// shortcut: 예고한 돌진 · 독 웅덩이 배치는 저장되지 않음 (불러오면 다시 시작), 필요하면 RunSave에 추가.
+    /// </summary>
+    public class BossGimmickSystem
+    {
+        readonly GameManager gm;
+        public BossGimmickSystem(GameManager gm) { this.gm = gm; }
+
+        const string SwallowLabel = "삼켜짐", PoolLabel = "독 웅덩이";
+        const int ChargeLen = 7, ChargeCooldown = 4, SlamCooldown = 3, PoolRerollTurns = 3, SwallowTurns = 5, SwallowCooldown = 7;
+        const float PoolShare = 0.7f;
+
+        Vector2Int? chargeDir;
+        int chargeCd = 1, slamCd, poolAge, swallowCd = 2;
+        readonly List<GameObject> chargeMarks = new List<GameObject>();
+        readonly Dictionary<Vector2Int, GameObject> pools = new Dictionary<Vector2Int, GameObject>();
+        Unit swallowed, swallower;
+        const int WebRerollTurns = 4; const float WebShare = 0.3f;
+        int webAge;
+        readonly Dictionary<Vector2Int, GameObject> webs = new Dictionary<Vector2Int, GameObject>();
+
+        public bool IsPool(Vector2Int p) => pools.ContainsKey(p);
+        public static bool IsSwallowed(Unit u) => u != null && u.Statuses.Exists(s => s.Label == SwallowLabel);
+
+        // ── 보스 턴 ───────────────────────────────────────
+        /// <summary>보스의 행동 앞부분. AP를 다 쓰면 이번 턴 끝.</summary>
+        internal IEnumerator Act(Unit e)
+        {
+            if (e.Def.Id == "orc" || e.Def.Id == "boss_centipede") yield return OrcAct(e);
+            else if (e.Def.Id == "boss_spider") yield return SpiderAct(e);
+            else if (e.Def.Id == "boss_slime") yield return SlimeAct(e);
+        }
+
+        /// <summary>적의 턴 시작 (보스들이 움직이기 전): 독 웅덩이 피해 · 삼킨 유닛 정리.</summary>
+        internal void OnEnemyTurnStart()
+        {
+            CheckRelease();
+            PlagueAura();
+            WebCatch();
+            if (pools.Count == 0) return;
+            foreach (var u in gm.Units)
+            {
+                if (!u.IsPlayer || u.Dead || u.IsBuilding || IsSwallowed(u) || !pools.ContainsKey(u.Pos)) continue;
+                u.Statuses.RemoveAll(s => s.Label == PoolLabel);
+                u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = 2, Turns = 2, Label = PoolLabel });
+                gm.AddPopup(u, "독 웅덩이!", new Color(0.6f, 1f, 0.3f));
+                gm.AddLog($"{u.Def.Name}: 독 웅덩이 위에 서 있어 중독 (턴당 2, 2턴)");
+            }
+        }
+
+        /// <summary>보스 · 삼킨 슬라임이 죽었을 때.</summary>
+        internal void OnUnitKilled(Unit u)
+        {
+            if (u == swallower) Release("슬라임이 쓰러져");
+            if (u.Def.Id == "boss_slime") ClearPools();
+            if (u.Def.Id == "orc" || u.Def.Id == "boss_centipede") { ClearMarks(); chargeDir = null; }
+            if (u.Def.Id == "boss_spider") ClearWebs();
+        }
+
+        // ── 오크 족장 ─────────────────────────────────────
+        IEnumerator OrcAct(Unit e)
+        {
+            if (chargeCd > 0) chargeCd--;
+            if (slamCd > 0) slamCd--;
+
+            if (chargeDir.HasValue) { yield return DoCharge(e); e.Ap = 0; yield break; }
+
+            // 붙어 있으면 전방 광역 강타
+            var adj = NearestFoe(e, 1);
+            if (adj != null && slamCd == 0 && e.Ap >= 2)
+            {
+                yield return FrontSlam(e, Dir(e.Pos, adj.Pos));
+                slamCd = SlamCooldown;
+                e.Ap -= 2;
+                yield break;
+            }
+
+            // 일직선(가로 · 세로 · 대각선) 2~6칸에 유닛이 보이면 돌진 예고
+            if (chargeCd > 0) yield break;
+            foreach (var u in gm.Units)
+            {
+                if (u.Team == e.Team || u.Dead || u.IsBuilding || !u.IsPlayer || TacticsSystem.HiddenFromFoes(u)) continue;
+                var d = u.Pos - e.Pos;
+                int n = GameManager.Chebyshev(u.Pos, e.Pos);
+                if (n < 2 || n > ChargeLen - 1 || !(d.x == 0 || d.y == 0 || Mathf.Abs(d.x) == Mathf.Abs(d.y))) continue;
+                var dir = Dir(e.Pos, u.Pos);
+                bool clear = true;
+                for (int i = 1; i < n; i++) { var p = e.Pos + dir * i; if (!gm.Map.IsGround(p)) { clear = false; break; } }
+                if (!clear) continue;
+                chargeDir = dir;
+                chargeCd = ChargeCooldown;
+                MarkCharge(e, dir);
+                e.FaceTowards(GameManager.GridToWorld(u.Pos));
+                e.PlayAction(AnimKind.Special);
+                gm.AddPopup(e, "돌진 준비!", new Color(1f, 0.35f, 0.25f), true);
+                gm.AddLog($"<color=#ff8a6a>{e.Def.Name}이(가) 돌진을 준비합니다! 붉은 칸에서 비키세요 — 벽이나 기둥에 박으면 기절합니다.</color>");
+                yield return new WaitForSeconds(0.5f);
+                e.Ap = 0;
+                yield break;
+            }
+        }
+
+        IEnumerator DoCharge(Unit e)
+        {
+            var dir = chargeDir.Value;
+            chargeDir = null;
+            ClearMarks();
+            gm.AddPopup(e, "돌진!", new Color(1f, 0.35f, 0.25f), true);
+            var path = new List<Vector2Int>();
+            Unit hit = null;
+            bool crash = false;
+            var p = e.Pos;
+            for (int i = 0; i < ChargeLen; i++)
+            {
+                var q = p + dir;
+                if (!gm.Map.InBounds(q) || gm.Map.Get(q) == TileType.Wall) { crash = true; break; }
+                var b = gm.UnitAtLayer(q, false);
+                if (b != null)
+                {
+                    if (b.Team != e.Team && !b.IsBuilding) hit = b;
+                    else crash = b.IsBuilding || b.Def.IsObstacle;   // 기둥 · 건물 · 방해물
+                    break;
+                }
+                if (!gm.Map.IsGround(q)) break;   // 구멍 · 장식 앞에서 멈춤
+                path.Add(q);
+                p = q;
+            }
+            if (path.Count > 0) yield return gm.MoveAlong(e, path);
+            if (e.Dead) yield break;
+            AudioManager.Sfx(Sounds.OrcSmash, 0.9f);
+            gm.FeelSystem.FeelBreak();
+            if (hit != null)
+            {
+                int dmg = gm.EffectiveAtk(e) * 2;
+                e.FaceTowards(hit.transform.position);
+                e.PlayAction(AnimKind.Attack);
+                gm.AbilitySystem.DealDamage(hit, dmg, "돌진", e.transform.position);
+                if (!hit.Dead) gm.CombatSystem.TryStun(hit, 1, "돌진");
+                gm.AddLog($"<color=#ff8a6a>{e.Def.Name}의 돌진이 {hit.Def.Name}을(를) 들이받았습니다! ({dmg})</color>");
+            }
+            else if (crash)
+            {
+                e.Statuses.RemoveAll(s => s.Kind == StatusKind.Stun);
+                e.Statuses.Add(new Status { Kind = StatusKind.Stun, Turns = 2 });   // 보스 기절 저항 무시
+                e.PlayStunned();
+                gm.AddPopup(e, "쾅! 기절!", new Color(0.6f, 0.75f, 1f), true);
+                gm.AddLog($"<color=#9fe09a>{e.Def.Name}이(가) 벽에 박아 기절했습니다! (2턴) — 지금 공격하세요!</color>");
+            }
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        IEnumerator FrontSlam(Unit e, Vector2Int dir)
+        {
+            var side = new Vector2Int(-dir.y, dir.x);
+            var tiles = new List<Vector2Int> { e.Pos + dir, e.Pos + dir + side, e.Pos + dir - side, e.Pos + dir * 2 };
+            if (dir.x != 0 && dir.y != 0) tiles = new List<Vector2Int> { e.Pos + dir, e.Pos + new Vector2Int(dir.x, 0), e.Pos + new Vector2Int(0, dir.y), e.Pos + dir * 2 };
+            e.FaceTowards(GameManager.GridToWorld(e.Pos + dir));
+            float windup = e.PlayAction(AnimKind.Special);
+            yield return new WaitForSeconds(windup);
+            AudioManager.Sfx(Sounds.OrcSmash, 1f);
+            gm.FeelSystem.FeelBreak();
+            gm.AddPopup(e, "대지 강타!", new Color(1f, 0.6f, 0.3f), true);
+            int atk = gm.EffectiveAtk(e);
+            foreach (var t in tiles)
+            {
+                Art.Vfx("vfx_hit", GameManager.GridToWorld(t), 0.3f, 1.2f, gm.root);
+                var u = gm.UnitAtLayer(t, false);
+                if (u == null || u.Team == e.Team || u.Dead) continue;
+                gm.AbilitySystem.DealDamage(u, atk, "대지 강타", e.transform.position);
+                if (!u.Dead) gm.CombatSystem.TryStun(u, 1, "대지 강타");
+            }
+            gm.AddLog($"{e.Def.Name}: 대지 강타 — 앞쪽 4칸 피해 {atk} + 기절");
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        void MarkCharge(Unit e, Vector2Int dir)
+        {
+            ClearMarks();
+            var p = e.Pos;
+            for (int i = 0; i < ChargeLen; i++)
+            {
+                p += dir;
+                if (!gm.Map.InBounds(p) || gm.Map.Get(p) == TileType.Wall) break;
+                chargeMarks.Add(Tile(p, new Color(1f, 0.2f, 0.15f), "ChargeMark"));
+                if (!gm.Map.IsGround(p)) break;
+            }
+        }
+
+        void ClearMarks() { foreach (var m in chargeMarks) if (m != null) Object.Destroy(m); chargeMarks.Clear(); }
+
+        // ── 독거미 여왕 ───────────────────────────────────
+        IEnumerator SpiderAct(Unit e)
+        {
+            if (webs.Count == 0 || ++webAge >= WebRerollTurns)
+            {
+                ClearWebs(); webAge = 0;
+                var room = gm.Map.BossRoom;
+                for (int x = room.xMin; x < room.xMax; x++)
+                    for (int y = room.yMin; y < room.yMax; y++)
+                    {
+                        var p = new Vector2Int(x, y);
+                        if (gm.Map.IsGround(p) && gm.Map.Get(p) != TileType.Spawn && !gm.Map.Links.ContainsKey(p) && Random.value < WebShare)
+                            webs[p] = Tile(p, new Color(0.92f, 0.92f, 0.95f), "SpiderWeb");
+                    }
+                gm.AddPopup(e, "거미줄!", new Color(0.9f, 0.9f, 1f), true);
+                gm.AddLog("<color=#dcdcf0>보스방에 거미줄이 쳐졌습니다! 적의 턴이 올 때 흰 칸 위에 서 있으면 1턴 묶입니다.</color>");
+                yield return new WaitForSeconds(0.4f);
+            }
+        }
+
+        void WebCatch()
+        {
+            if (webs.Count == 0) return;
+            foreach (var u in gm.Units)
+            {
+                if (!u.IsPlayer || u.Dead || u.IsBuilding || IsSwallowed(u) || !webs.TryGetValue(u.Pos, out var w)) continue;
+                if (w != null) Object.Destroy(w);
+                webs.Remove(u.Pos);
+                gm.CombatSystem.TryStun(u, 1, "거미줄");
+                gm.AddLog($"{u.Def.Name}: 거미줄에 걸려 1턴 묶임");
+            }
+        }
+
+        void ClearWebs() { foreach (var g in webs.Values) if (g != null) Object.Destroy(g); webs.Clear(); }
+
+        // ── 도살 거인 ─────────────────────────────────────
+        void PlagueAura()
+        {
+            foreach (var b in gm.Units)
+            {
+                if (b.Def.Id != "boss_zombie" || b.Dead || !b.Aggro) continue;
+                foreach (var u in gm.Units)
+                {
+                    if (!u.IsPlayer || u.Dead || u.IsBuilding || IsSwallowed(u) || GameManager.Chebyshev(u.Pos, b.Pos) > 1) continue;
+                    u.Statuses.RemoveAll(s => s.Label == "역병");
+                    u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = 1, Turns = 2, Label = "역병" });
+                    gm.AddPopup(u, "역병!", new Color(0.6f, 0.8f, 0.3f));
+                    gm.AddLog($"{u.Def.Name}: {b.Def.Name} 곁에서 역병에 걸림 (턴당 1, 2턴)");
+                }
+            }
+        }
+
+        // ── 보스 슬라임 ───────────────────────────────────
+        IEnumerator SlimeAct(Unit e)
+        {
+            if (swallowCd > 0) swallowCd--;
+            if (pools.Count == 0 || ++poolAge >= PoolRerollTurns) { RerollPools(e); yield return new WaitForSeconds(0.4f); }
+            AddPool(e.Pos);   // 지나간 자리
+
+            if (swallowed == null && swallowCd == 0 && e.Ap >= 2)
+            {
+                var prey = NearestFoe(e, 1, u => !u.Def.IsWagon && !u.Def.IsObstacle);
+                if (prey != null)
+                {
+                    e.FaceTowards(prey.transform.position);
+                    float windup = e.PlayAction(AnimKind.Special);
+                    yield return new WaitForSeconds(windup);
+                    swallowed = prey; swallower = e;
+                    prey.Statuses.RemoveAll(s => s.Kind == StatusKind.Stun);
+                    prey.Statuses.Add(new Status { Kind = StatusKind.Stun, Turns = SwallowTurns, Label = SwallowLabel });
+                    prey.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = 1, Turns = SwallowTurns, Label = "소화" });
+                    prey.SetHidden(true);
+                    Art.Vfx("vfx_poison_small", prey.transform.position, 0.4f, 2f, gm.root);
+                    gm.AddPopup(e, "꿀꺽!", new Color(0.6f, 1f, 0.3f), true);
+                    gm.AddLog($"<color=#ff8a6a>{e.Def.Name}이(가) {prey.Def.Name}을(를) 삼켰습니다! {SwallowTurns}턴 뒤에 뱉어내거나, 슬라임을 쓰러뜨리면 풀려납니다.</color>");
+                    swallowCd = SwallowCooldown;
+                    e.Ap -= 2;
+                }
+            }
+        }
+
+        void RerollPools(Unit e)
+        {
+            ClearPools();
+            poolAge = 0;
+            var room = gm.Map.BossRoom;
+            for (int x = room.xMin; x < room.xMax; x++)
+                for (int y = room.yMin; y < room.yMax; y++)
+                {
+                    var p = new Vector2Int(x, y);
+                    if (gm.Map.IsGround(p) && gm.Map.Get(p) != TileType.Spawn && !gm.Map.Links.ContainsKey(p) && Random.value < PoolShare) AddPool(p);
+                }
+            gm.AddPopup(e, "독이 퍼진다!", new Color(0.6f, 1f, 0.3f), true);
+            gm.AddLog("<color=#b8ff7a>보스방 바닥에 독이 퍼졌습니다! 적의 턴이 올 때 초록 웅덩이 위에 서 있으면 중독됩니다.</color>");
+        }
+
+        void AddPool(Vector2Int p)
+        {
+            if (pools.ContainsKey(p) || !gm.Map.InBounds(p)) return;
+            pools[p] = Tile(p, new Color(0.3f, 0.9f, 0.2f), "PoisonPool");
+        }
+
+        void ClearPools() { foreach (var g in pools.Values) if (g != null) Object.Destroy(g); pools.Clear(); }
+
+        internal void CheckRelease()
+        {
+            if (swallowed == null) return;
+            if (swallowed.Dead) { swallowed = swallower = null; return; }
+            if (!IsSwallowed(swallowed) || swallower == null || swallower.Dead) Release("시간이 지나");
+        }
+
+        void Release(string why)
+        {
+            var u = swallowed;
+            swallowed = null;
+            var from = swallower;
+            swallower = null;
+            if (u == null || u.Dead) return;
+            u.Statuses.RemoveAll(s => s.Label == SwallowLabel || s.Label == "소화");
+            var spot = gm.WorldSystem.FreeSpotNear(from != null ? from.Pos : u.Pos, 3, false);
+            if (spot.HasValue) { u.Pos = spot.Value; u.transform.position = GameManager.GridToWorld(spot.Value); }
+            u.SetHidden(false);
+            gm.AddPopup(u, "탈출!", new Color(0.8f, 1f, 0.6f), true);
+            gm.AddLog($"{u.Def.Name}이(가) {why} 슬라임에게서 풀려났습니다.");
+            gm.FogSystem.ApplyFogToUnits();
+        }
+
+        // ── 공용 ──────────────────────────────────────────
+        GameObject Tile(Vector2Int p, Color c, string name)
+        {
+            var q = Gfx.Prim(PrimitiveType.Quad, gm.root, GameManager.GridToWorld(p) + Vector3.up * 0.03f, new Vector3(0.9f, 0.9f, 1f), c, false, 0.9f, name);
+            q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            return q;
+        }
+
+        Unit NearestFoe(Unit e, int range, System.Predicate<Unit> ok = null)
+        {
+            Unit best = null;
+            foreach (var u in gm.Units)
+            {
+                if (u.Team == e.Team || u.Dead || u.IsBuilding || u.IsNeutral || TacticsSystem.HiddenFromFoes(u) || IsSwallowed(u)) continue;
+                if (ok != null && !ok(u)) continue;
+                int d = GameManager.Chebyshev(e.Pos, u.Pos);
+                if (d <= range && (best == null || u.Hp < best.Hp)) best = u;
+            }
+            return best;
+        }
+
+        static Vector2Int Dir(Vector2Int from, Vector2Int to) => new Vector2Int(System.Math.Sign(to.x - from.x), System.Math.Sign(to.y - from.y));
+    }
+}

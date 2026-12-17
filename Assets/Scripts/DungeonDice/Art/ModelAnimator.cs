@@ -22,8 +22,8 @@ namespace DungeonDice
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable cur, prev;
-        float fadeT = 1f;
-        bool curLoop, hold;
+        float fadeT = 1f, rate;   // rate: 지금 동작만의 속도 (0 = Speed)
+        bool curLoop, hold, grounded;
         float acc;
 
         public bool Init(Animator animator, AnimClips clips)
@@ -31,6 +31,8 @@ namespace DungeonDice
             if (animator == null || clips == null || clips.Idle == null) return false;
             Clips = clips;
             InitGrounding(animator);
+            InitStepFeet(animator);
+            spine = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
             animator.runtimeAnimatorController = null;
             animator.applyRootMotion = true;           // RootMotionSink가 루트 모션을 버려 제자리 재생
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -60,12 +62,15 @@ namespace DungeonDice
         public void PlayMove() => Play(Clips?.Move != null ? Clips.Move : Clips?.Idle, true);
 
         /// <summary>한 번 재생하고 길이를 돌려준다. 끝나면 대기 동작으로 복귀 (holdLast면 마지막 프레임 고정).</summary>
-        public float PlayOnce(AnimationClip clip, bool holdLast = false)
+        /// <param name="grounded">피격처럼 발이 땅에 있어야 하는 동작: 재생하는 동안에도 발을 바닥에 붙인다.</param>
+        public float PlayOnce(AnimationClip clip, bool holdLast = false, bool grounded = false, float rate = 0f)
         {
             if (clip == null || !graph.IsValid()) return 0f;
             Play(clip, false);
             hold = holdLast;
-            return clip.length / Mathf.Max(0.05f, Speed);
+            this.grounded = grounded;
+            this.rate = rate;
+            return clip.length / Mathf.Max(0.05f, rate > 0f ? rate : Speed);
         }
 
         void Play(AnimationClip clip, bool loop)
@@ -87,14 +92,30 @@ namespace DungeonDice
             cur = AnimationClipPlayable.Create(graph, clip);
             mixer.ConnectInput(1, cur, 0);
             curLoop = loop;
-            hold = false;
+            hold = grounded = false;
+            rate = 0f;
+            if (footUp != null) System.Array.Clear(footUp, 0, footUp.Length);
             fadeT = prev.IsValid() ? 0f : 1f;
             ApplyWeights();
             // 동작이 바뀌면 다음 스텝을 기다리지 않고 즉시 새 포즈를 보여준다
             acc = 0f;
             graph.Evaluate(0f);
             Ground();
+            ApplyLean();
             ApplyHold();
+        }
+
+        // ── 휘청임 ────────────────────────────────────
+        // 몸 전체를 기울이면 한쪽 발이 바닥에서 뜨므로 허리뼈부터 위만 기울인다.
+        Transform spine;
+        public bool CanLean => spine != null;
+        public Quaternion Lean = Quaternion.identity;
+
+        void ApplyLean()
+        {
+            if (spine == null || Lean == Quaternion.identity) return;
+            var body = transform.parent != null ? transform.parent.rotation : Quaternion.identity;
+            spine.rotation = body * Lean * Quaternion.Inverse(body) * spine.rotation;
         }
 
         // ── 횃불 들기 ─────────────────────────────────
@@ -184,7 +205,7 @@ namespace DungeonDice
 
         void Ground()
         {
-            if (feet == null || !curLoop || fadeT < 1f) return;
+            if (feet == null || !(curLoop || grounded) || fadeT < 1f) return;
             float ground = model.parent != null ? model.parent.position.y : 0f;
             float err = ground + footHeight - LowestFoot(feet);
             if (Mathf.Abs(err) < 0.002f) return;
@@ -194,6 +215,46 @@ namespace DungeonDice
             // 너무 멀리 밀려나지 않게 (다른 코드가 모델을 옮겼을 때 대비)
             var d = model.localPosition - baseLocal;
             if (Mathf.Abs(d.y) > 0.5f) model.localPosition = baseLocal;
+        }
+
+        // ── 발소리 ────────────────────────────────────
+        // 걷기 동작에서 발 뼈가 들렸다가 가장 낮은 발 높이로 내려온 스텝(8fps)에 Footstep을 낸다 → 화면의 발 디딤과 맞는다.
+        // 발 뼈가 둘 이상 없는 모델(슬라임 등)은 걷기 한 바퀴가 돌 때마다 한 번.
+        public event System.Action Footstep;
+        Transform[] stepFeet;
+        bool[] footUp;
+
+        void InitStepFeet(Animator animator)
+        {
+            var list = new System.Collections.Generic.List<Transform>();
+            if (animator.isHuman)
+            {
+                foreach (var b in new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+                    if (animator.GetBoneTransform(b) is Transform t) list.Add(t);
+            }
+            else
+                foreach (var t in animator.GetComponentsInChildren<Transform>(true))
+                {
+                    string n = t.name.ToLowerInvariant();
+                    if (n.Contains("foot") && !n.Contains("toe") && !n.Contains("end") && !n.Contains("ik") && !n.Contains("target")) list.Add(t);
+                }
+            if (list.Count < 2) return;
+            stepFeet = list.ToArray();
+            footUp = new bool[stepFeet.Length];
+        }
+
+        void CheckFootsteps(bool wrapped)
+        {
+            if (Footstep == null || !curLoop || Clips == null || cur.GetAnimationClip() != Clips.Move || fadeT < 1f) return;
+            if (stepFeet == null) { if (wrapped) Footstep(); return; }
+            float low = LowestFoot(stepFeet);
+            for (int i = 0; i < stepFeet.Length; i++)
+            {
+                float h = stepFeet[i].position.y - low;
+                // 월드 단위 (유닛 키 ≈ 1.1). shortcut: 발을 거의 안 드는 걸음은 소리가 안 남, 그런 모델이 나오면 모델 키에 비례하게
+                if (h > 0.035f) footUp[i] = true;
+                else if (footUp[i] && h < 0.012f) { footUp[i] = false; Footstep(); }
+            }
         }
 
         void ApplyWeights()
@@ -216,8 +277,9 @@ namespace DungeonDice
                 fadeT = Mathf.Min(1f, fadeT + dt / Fade);
                 ApplyWeights();
             }
-            graph.Evaluate(dt * Speed);
+            graph.Evaluate(dt * (rate > 0f ? rate : Speed));
             Ground();
+            ApplyLean();
             ApplyHold();
 
             var clip = cur.GetAnimationClip();
@@ -228,6 +290,7 @@ namespace DungeonDice
             if (curLoop)
             {
                 if (t >= len) cur.SetTime(t % len);
+                CheckFootsteps(t >= len);
             }
             else if (t >= len)
             {
@@ -236,6 +299,7 @@ namespace DungeonDice
                     cur.SetTime(len - 0.001);
                     cur.SetSpeed(0);
                     graph.Evaluate(0f);
+                    ApplyLean();
                     ApplyHold();
                 }
                 else PlayIdle();

@@ -9,11 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 6f7355d8dfdb460ba4e52f29b73dcd1b, type: 3}
   m_Name: UpdateConfig
-  m_EditorClassIdentifier: Assembly-CSharp:DungeonDice:UpdateConfig
-  manifestUrl: 
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.UpdateConfig
+  manifestUrl: https://github.com/HumbleBird/Dungeon/releases/latest/download/manifest.json
   checkOnStart: 1
-  downloadBaseUrl: 
+  downloadBaseUrl: https://github.com/HumbleBird/Dungeon/releases/latest/download/
   releaseNotes: 
   minimumVersion: 

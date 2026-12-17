@@ -27,7 +27,6 @@ namespace DungeonDice
         public int Mp;
         public int Shield;
         public Stance Stance;
-        public bool StanceLocked;     // 태세 중 능력치 변화가 생겨 이번 턴엔 바꿀 수 없음
         public Vector2Int Pos;
         public int Ap;
         public int BonusAp;
@@ -58,6 +57,7 @@ namespace DungeonDice
         public int Hotkey;                // 숫자 단축키 (1~9, 10 = 0키). 0 = 없음
         public int SplitFamily;           // 분열 몬스터(대왕 슬라임) 가족 번호 (0 = 없음): 가족이 모두 쓰러져야 보상
         public string SplitRoot;          // 분열 가족의 원래 몬스터 Id (보상 기준)
+        public bool AttackReveal;         // 시야 밖의 적이 공격하는 동안만 보임
         public int LastAbility = -1;      // 마지막으로 적에게 쓴 스킬 (적 클릭 시 그대로 다시 사용)
         public int StickyAbility = -1;    // 더블클릭으로 고정한 스킬 (StickyTurn 턴에만)
         public int StickyTurn;
@@ -75,19 +75,82 @@ namespace DungeonDice
         public bool Talked;
         public List<string> Stock;        // 상인 물건 (카드 Id)
         public List<string> Bag = new List<string>();   // 소모품 가방 (아이템 Id)
+        // shortcut: 저장하지 않음 — 이어하기 하면 다시 장착 상태, 남겨야 하면 RunSaveSystem에 추가
+        public readonly HashSet<string> UnloadedArrows = new HashSet<string>();   // 가방에 있지만 장착을 끈 특수 화살 (아이템 Id)
+        /// <summary>특수 화살을 가방에 넣을 수 있는 계열 (궁수 · 도적 · 짐꾼).</summary>
+        public static bool ArrowUser(string unitId) => unitId is "archer" or "rogue" or "porter";
         public string Hand1, Hand2;       // 장비 (한손 두 개, 또는 양손 하나 = Hand1)
         public bool UsingAlt;             // 무기 전환: 보조 무기를 들었다 (UnitDef.AltWeapon)
-        public string[] Abilities => UsingAlt && Def.AltAbilities != null ? Def.AltAbilities : Def.Abilities;
+
+        // 레벨 (Leveling): 아군 유닛만
+        public int Level = 1, Xp;
+        public readonly List<string> Learned = new List<string>();   // 레벨이 올라 배운 기술 (Lv1 기본 기술 말고)
+        public bool UsesLevels => IsPlayer && !IsBuilding && !Def.IsWagon && !Def.IsObstacle;
+        /// <summary>아직 배우지 못한 기술인가 (기본 기술 · 보조 무기 전용 기술은 언제나 쓸 수 있음).</summary>
+        public bool SkillLocked(string id)
+        {
+            if (!UsesLevels) return false;
+            int i = System.Array.IndexOf(Def.Abilities, id);
+            return i >= Leveling.BaseSkillCount(Def) && !Learned.Contains(id);
+        }
+        string[] abCache;
+        bool abCacheAlt;
+        int abCacheLearned = -1;
+        string abCacheHands;
+
+        // 손 칸 장비 (StartHands 유닛): 근접 무기를 들어야 무기 기술, 활이면 사격, 지팡이면 지팡이 공격, 방패면 방패 기술 · 방어 태세
+        static readonly HashSet<string> WeaponSkills = new HashSet<string> { "slash", "stab", "whirlwind", "dagger", "poison_blade" };
+        static readonly HashSet<string> BowSkills = new HashSet<string> { "shoot", "spread_shot", "shoot_fire", "shoot_poison" };
+        static readonly HashSet<string> StaffSkills = new HashSet<string> { "staff" };
+        static readonly HashSet<string> ShieldSkills = new HashSet<string> { "shield_bash" };
+        public bool HandGear => Def.StartHands != null && !UsingAlt;
+        public string[] StashedHands;     // 두손 검으로 바꾼 동안 넣어 둔 손 장비
+        bool HoldsAny(System.Predicate<ItemDef> f) => (ItemDb.Get(Hand1) is ItemDef a && f(a)) || (ItemDb.Get(Hand2) is ItemDef b && f(b));
+        public bool HoldsShield => !HandGear || HoldsAny(d => d.ShieldItem);
+        public bool HoldsWeapon => !HandGear || HoldsAny(d => d.IsWeapon);
+        public bool HoldsBow => HandGear ? HoldsAny(d => d.Category == WeaponCat.Bow) : System.Array.IndexOf(Def.Abilities, "shoot") >= 0 && !UsingAlt;
+        bool HandBlocked(string id) => HandGear && ((WeaponSkills.Contains(id) && !HoldsWeapon) || (ShieldSkills.Contains(id) && !HoldsShield) ||
+                                                    (BowSkills.Contains(id) && !HoldsBow) || (StaffSkills.Contains(id) && !HoldsAny(d => d.Category == WeaponCat.Staff)));
+        /// <summary>지금 쓸 수 있는 기술 (무기 · 레벨 반영).</summary>
+        public string[] Abilities
+        {
+            get
+            {
+                var raw = UsingAlt && Def.AltAbilities != null ? Def.AltAbilities : Def.Abilities;
+                if (!UsesLevels && !HandGear && Bag.Count == 0 && Hand1 == null && Hand2 == null) return raw;
+                string hands = Hand1 + "|" + Hand2 + "|" + string.Join(",", Bag) + "|" + string.Join(",", UnloadedArrows);
+                if (abCache == null || abCacheAlt != UsingAlt || abCacheLearned != Learned.Count || abCacheHands != hands)
+                {
+                    var l = new List<string>();
+                    foreach (var id in raw) if (!SkillLocked(id) && !HandBlocked(id)) l.Add(id);
+                    // 든 무기의 공격 기술: 단검 → 찌르기, 지팡이 → 지팡이 휘두르기, 그 밖 근접 무기 → 베기
+                    foreach (var h in new[] { Hand1, Hand2 })
+                        if (ItemDb.Get(h) is ItemDef hi && WeaponAttack(hi.Category) is string wa && !l.Contains(wa)) l.Add(wa);
+                    // 가방의 폭탄 · 수리검 · 특수 화살: 기술 목록 뒤에 (행동 ▶ 아이템에서 고른다)
+                    foreach (var b in Bag)
+                        if (ItemDb.Get(b) is ItemDef bi && bi.Grants != null && !l.Contains(bi.Grants) && (!bi.NeedsBow || (HoldsBow && !UnloadedArrows.Contains(b)))) l.Add(bi.Grants);
+                    abCache = l.ToArray(); abCacheAlt = UsingAlt; abCacheLearned = Learned.Count; abCacheHands = hands;
+                }
+                return abCache;
+            }
+        }
+        static string WeaponAttack(WeaponCat c) => c switch
+        {
+            WeaponCat.Dagger => "stab",
+            WeaponCat.Staff => "staff",
+            WeaponCat.Blade or WeaponCat.Greatsword or WeaponCat.Axe or WeaponCat.Blunt => "slash",
+            _ => null,
+        };
         public string AnimSet => UsingAlt && Def.AltAnimSet != null ? Def.AltAnimSet : Def.AnimSet;
         public string WeaponName => UsingAlt ? Def.AltWeapon : Def.BaseWeapon;
         /// <summary>지금 무기가 한 손 무기인가 (무기 전환 메뉴의 한 손 / 양 손).</summary>
         public bool OneHanded => UsingAlt ? !Def.AltTwoHand : Def.NativeWeapon == null;
         /// <summary>두 손 무기를 들고 있어 손이 다 찼다 (횃불 · 손 장비 불가).</summary>
-        public bool HandsLocked => UsingAlt ? Def.AltTwoHand : Def.NativeWeapon != null;
-        /// <summary>장비를 들 수 있는 손 칸 수: 두 손 무기 0 · 한 손 무기로 바꿈 1 · 그 밖 2.</summary>
-        public int FreeHands => HandsLocked ? 0 : UsingAlt ? 1 : 2;
+        public bool HandsLocked => !HandGear && (UsingAlt ? Def.AltTwoHand : Def.NativeWeapon != null);
+        /// <summary>장비를 들 수 있는 손 칸 수: 손 칸 장비(StartHands) 2 · 두 손 보조 무기 0 · 한 손 보조 무기 1 · 그 밖 2.</summary>
+        public int FreeHands => HandGear ? 2 : HandsLocked ? 0 : UsingAlt ? 1 : 2;
         public GameObject HeldTorchFx;    // 든 횃불 외형/빛
-        public int BagCap => Def.Id == "porter" ? 4 : 2;
+        public int BagCap => Def.Id == "porter" ? 3 : 2;
         public bool HasTorch => (Hand1 != null && ItemDb.Get(Hand1)?.Torch == true) || (Hand2 != null && ItemDb.Get(Hand2)?.Torch == true);
         public int Uid;                   // 저장용 고유 번호
         public int IncomePaid;            // 수입 건물(금광)이 골드를 낸 횟수 → 한도에 닿으면 고갈되어 무너짐
@@ -125,8 +188,9 @@ namespace DungeonDice
         public bool IsNeutral => Team == Team.Neutral;
         /// <summary>길을 막는 중립 오브젝트 (방해물 또는 망가진 건물).</summary>
         public bool IsObstacle => Def.IsObstacle || Broken;
-        public int MaxHp => Starve > 0 ? Mathf.Max(1, Mathf.RoundToInt((Def.MaxHp + BonusMaxHp + GradeHp + LeaderHp) * StarveMult))
-                                       : Def.MaxHp + BonusMaxHp + GradeHp + LeaderHp;
+        public int MaxHp => Starve > 0 ? Mathf.Max(1, Mathf.RoundToInt((Def.MaxHp + BonusMaxHp + GradeHp + LeaderHp + LevelHp) * StarveMult))
+                                       : Def.MaxHp + BonusMaxHp + GradeHp + LeaderHp + LevelHp;
+        int LevelHp => UsesLevels ? Leveling.LevelHp(Level, Def.MaxHp) : 0;
         public int MaxMp => Def.MaxMp > 0 ? Def.MaxMp + Grades.Mp[Mathf.Clamp(Grade, 0, Grades.Count - 1)] : 0;
         int GradeHp => Grade > 0 ? Mathf.RoundToInt(Def.MaxHp * Grades.HpPct[Mathf.Clamp(Grade, 0, Grades.Count - 1)] / 100f) : 0;
         /// <summary>지도자 효과 (기사단장: 아군 유닛 체력 +2, 사령군주: 해골 병사 체력 +3).</summary>
@@ -153,8 +217,9 @@ namespace DungeonDice
         public readonly List<string> ActionsThisTurn = new List<string>();
         public bool AttackedThisTurn;
         public string StanceThisTurn;     // 방어 / 휴식 / 매복
+        public int StanceAp;              // 방어 · 휴식에 쏟은 AP (높을수록 피해 감소 · 회복이 크다)
 
-        /// <summary>이번 턴에 능력치 변화(피격·버프·회복 등)나 행동이 있었음 → 방어/휴식 불가.</summary>
+        /// <summary>이번 턴에 능력치 변화(피격·버프·회복 등)나 행동이 있었음 → 무기 전환 불가.</summary>
         public bool ChangedThisTurn;
 
         public void ResetTurnLog()
@@ -224,6 +289,7 @@ namespace DungeonDice
             Aggro = team == Team.Player;
             procSeed = Random.value * 6f;
             name = (team == Team.Player ? "P_" : team == Team.Enemy ? "E_" : "N_") + def.Id;
+            if (def.StartHands != null) { Hand1 = def.StartHands[0]; Hand2 = def.StartHands[1]; }
             transform.SetParent(parent, false);
             transform.position = GameManager.GridToWorld(pos);
 
@@ -260,9 +326,11 @@ namespace DungeonDice
                     animator = model.AddComponent<ModelAnimator>();
                     animator.Speed = def.AnimSpeed;
                     if (!animator.Init(anim, clips)) { Destroy(animator); animator = null; }
+                    else animator.Footstep += OnFootstep;
                 }
                 else if (anim != null) anim.enabled = false;   // 클립이 없으면 T포즈 대신 기본 포즈 유지
                 // 몬스터 둥지 모델: 입구에서 새어 나오는 보랏빛
+                if (def.Procedural == "mimic") mimic = MimicRig.Attach(model, Body);
                 if (def.Procedural == "nest") Gfx.PointLight(Body, new Vector3(0, 0.45f, 0), new Color(0.75f, 0.3f, 1f), 2.6f, 1.6f);
             }
             else BuildFallback(def);
@@ -480,6 +548,21 @@ namespace DungeonDice
 
         void FaceYaw(float yaw) => Visual.rotation = Quaternion.Euler(0, yaw, 0);
 
+        float lastStep;
+
+        /// <summary>발이 땅에 닿을 때 (ModelAnimator). 종류마다 다른 발소리를 작게 낸다. 보이지 않는 유닛 · 날짐승은 소리 없음.</summary>
+        void OnFootstep()
+        {
+            if (!moving || Hidden || Dead || Def.Flying || Def.Id.Contains("wraith") || Time.time - lastStep < 0.12f) return;
+            lastStep = Time.time;
+            string id = Def.Id;
+            if (id.Contains("slime")) { AudioManager.SfxAny(Sounds.StepSlime, Def.Boss || Def.Height >= 1.3f ? 0.8f : 0.6f); return; }
+            if (id.StartsWith("skel") || id == "bone_knight") AudioManager.SfxAny(Sounds.StepBone, 0.5f);
+            else if (Def.Boss || Def.Height >= 1.3f) AudioManager.SfxAny(Sounds.StepHeavy, 0.8f);
+            else AudioManager.SfxAny(Sounds.StepLight, 0.45f);
+            if (id == "knight" || id == "paladin" || id == "warrior" || id == "bone_knight" || id.StartsWith("orc")) AudioManager.SfxAny(Sounds.StepArmor, 0.35f);
+        }
+
         public void SetMoving(bool moving)
         {
             this.moving = moving;
@@ -488,22 +571,37 @@ namespace DungeonDice
             else animator.PlayIdle();
         }
 
+        /// <summary>마지막 공격 · 스킬 동작이 끝나는 시각 (그 전에는 걷지 않는다).</summary>
+        public float ActionEndsAt { get; private set; }
+
         /// <summary>스킬 동작 재생. 타격 시점까지의 대기 시간을 돌려준다.</summary>
+        MimicRig mimic;
+
         public float PlayAction(AnimKind kind, string abilityId = null)
         {
             if (animator == null || animator.Clips == null)
             {
                 // 뼈대 없는 모델/도형: 코드로 할퀴기/덤벼들기
                 if (IsBuilding) return 0.1f;
+                if (mimic != null) mimic.Chomp();
                 procAct = ProcAct.Attack;
                 procKind = kind;
                 procStart = Time.time;
+                ActionEndsAt = Time.time + ProcAttackTime;
                 return kind == AnimKind.Special ? 0.3f : 0.26f;   // 타격 순간까지
             }
             // 스킬 전용 동작 (DoubleL): 휴머노이드 모델만 (제네릭 모델은 세트 기본 동작)
             var special = HumanRig ? Art.AbilityClip(AnimSet, abilityId) : null;
-            float len = animator.PlayOnce(special != null ? special : animator.Clips.For(kind));
-            return Mathf.Clamp(len * 0.45f, 0.15f, 0.7f);
+            var clip = special != null ? special : animator.Clips.For(kind);
+            if (clip == null) return 0.15f;
+            // 타격 자세(클립의 45%)가 0.7초 안에 나오도록 긴 동작은 원래 속도까지 빠르게. 활은 시위를 다 당긴 순간에 화살이 나가게 맞춘다
+            bool bow = ArtCatalog.BowRelease.TryGetValue(AnimSet ?? "", out float hitAt) && Database.Ability(abilityId)?.Projectile == true;
+            if (!bow) hitAt = 0.45f;
+            float want = clip.length * hitAt / (bow ? 0.9f : 0.7f);
+            float rate = bow ? want : Mathf.Clamp(want, animator.Speed, Mathf.Max(animator.Speed, 1f));
+            float len = animator.PlayOnce(clip, rate: rate);
+            ActionEndsAt = Time.time + Mathf.Min(len, 2f);   // 여러 번 휘두르는 긴 동작은 첫 동작까지만
+            return Mathf.Clamp(len * hitAt, 0.15f, bow ? 0.9f : 0.7f);
         }
 
         /// <summary>피격: 맞은 방향 반대로 움찔 + (있으면) 피격 애니메이션. 치명타는 더 크게 휘청인다.</summary>
@@ -519,21 +617,28 @@ namespace DungeonDice
             {
                 // 방어 태세에서 맞으면 방패 막기 동작 (있으면)
                 var block = Stance == Stance.Guard && !crit && HumanRig ? Art.AbilityClip(AnimSet, "guard_hit") : null;
-                animator.PlayOnce(block != null ? block : crit && animator.Clips.CritHit != null ? animator.Clips.CritHit : animator.Clips.Hit);
+                animator.PlayOnce(block != null ? block : crit && animator.Clips.CritHit != null ? animator.Clips.CritHit : animator.Clips.Hit, grounded: true, rate: Mathf.Max(animator.Speed, 1f));   // 피격은 맞는 순간 바로 움찔하게 원래 속도
             }
         }
 
-        /// <summary>회피: 공격 반대쪽 옆으로 몸을 빼며 뒤로 물러난다 (+ 있으면 회피 애니메이션).</summary>
+        /// <summary>회피 동작에서 몸이 다 빠지는 데 걸리는 시간. 공격이 닿기 이만큼 전에 PlayDodge를 부른다.</summary>
+        public const float DodgeLead = 0.12f;
+        const float DodgeHold = 0.16f, DodgeBack = 0.32f;
+
+        /// <summary>
+        /// 회피: 공격해 온 쪽으로 몸을 돌리고, 몸을 숙이며 그 반대쪽(뒤 · 살짝 옆)으로 물러섰다가 돌아온다.
+        /// 옆이나 뒤에서 맞아도 공격 방향과 어긋나지 않는다. (회피 클립은 뒤로 걷는 이동이 구워져 있어 쓰지 않는다)
+        /// </summary>
         public void PlayDodge(Vector3 fromWorld)
         {
             if (Dead || IsBuilding) return;
             var d = transform.position - fromWorld;
             d.y = 0f;
+            if (d.sqrMagnitude > 0.0001f) FaceTowards(fromWorld);
             var back = d.sqrMagnitude > 0.0001f ? d.normalized : -Visual.forward;
             var side = Vector3.Cross(Vector3.up, back) * (Random.value < 0.5f ? -1f : 1f);
-            dodgeDir = (back * 0.6f + side).normalized;
+            dodgeDir = (back + side * 0.45f).normalized;
             dodgeStart = Time.time;
-            if (animator != null && animator.Clips != null && animator.Clips.Dodge != null) animator.PlayOnce(animator.Clips.Dodge);
         }
 
         /// <summary>치명타를 넣은 순간: 앞으로 한 번 더 파고든다.</summary>
@@ -548,7 +653,7 @@ namespace DungeonDice
         {
             if (Dead || IsBuilding) return;
             stunHitStart = Time.time;
-            if (animator != null && animator.Clips != null && animator.Clips.CritHit != null) animator.PlayOnce(animator.Clips.CritHit);
+            if (animator != null && animator.Clips != null && animator.Clips.CritHit != null) animator.PlayOnce(animator.Clips.CritHit, grounded: true, rate: Mathf.Max(animator.Speed, 1f));
         }
 
         /// <summary>보스 각성 격분: 전용 'enrage' 클립(없으면 스페셜 동작) + 몸을 젖혀 부풀며 떠는 코드 연출 + 붉은 번쩍임.</summary>
@@ -579,18 +684,39 @@ namespace DungeonDice
         public bool HasAnimation => animator != null;
 
         // ── 무기 전환 외형 ────────────────────────────────
-        Transform nativeWeapon;    // 모델에 붙은 고유 두 손 무기 (전사: Maria_sword)
+        Transform nativeWeapon;    // 모델에 붙은 기본 무기의 칼날 (방향을 재는 기준)
+        readonly List<Transform> baseProps = new List<Transform>();   // 모델에 붙은 기본 무기 · 방패 (보조 무기를 들면 숨김)
+        readonly List<bool> basePropShield = new List<bool>();
         Transform rightHand;
         Vector3 bladeLocalDir;     // 오른손 기준 칼날 방향 (기본 자세에서 잰 값)
-        GameObject oneHandProp;
+        GameObject oneHandProp;    // 보조 무기 외형 (한 손 검 / 두 손 검 / 양손 도끼)
+
+        /// <summary>이름(자신 또는 모델 안의 부모)에 무기 · 방패 단어가 있는가.</summary>
+        static string PropKind(Transform t, Transform root)
+        {
+            for (; t != null && t != root; t = t.parent)
+            {
+                var n = t.name.ToLowerInvariant();
+                if (n.Contains("shield")) return "shield";
+                if (n.Contains("sword") || n.Contains("dagger") || n.Contains("blade") || n.Contains("axe") || n.Contains("staff") || n.Contains("wand") || n.Contains("bow")) return "blade";
+            }
+            return null;
+        }
 
         void CaptureNativeWeapon(GameObject model, Animator anim)
         {
-            if (!Def.CanSwitchWeapon || Def.NativeWeapon == null || !anim.isHuman) return;   // 두 손 기본 무기만 (보조 = 한 손 검)
+            if (!Def.CanSwitchWeapon || !anim.isHuman) return;
             rightHand = anim.GetBoneTransform(HumanBodyBones.RightHand);
+            leftHand = anim.GetBoneTransform(HumanBodyBones.LeftHand);
             if (rightHand == null) return;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
-                if (r.name.ToLowerInvariant().Contains("sword")) { nativeWeapon = r.transform; break; }
+            {
+                var k = PropKind(r.transform, model.transform);
+                if (k == null) continue;
+                baseProps.Add(r.transform);
+                basePropShield.Add(k == "shield");
+                if (k == "blade" && nativeWeapon == null) nativeWeapon = r.transform;
+            }
             if (nativeWeapon == null) return;
             var dir = nativeWeapon.GetComponent<Renderer>().bounds.center - rightHand.position;   // 손잡이(손) → 칼날 가운데
             if (dir.sqrMagnitude < 1e-6f) { nativeWeapon = null; return; }
@@ -610,10 +736,11 @@ namespace DungeonDice
                 animator.Speed = UsingAlt && Def.AltAnimSet != null ? 1f : Def.AnimSpeed;
                 animator.SetClips(Art.Clips(AnimSet));
             }
-            if (UsingAlt && oneHandProp == null && nativeWeapon != null)
+            if (UsingAlt && oneHandProp == null && nativeWeapon != null && !Def.AltWeapon.StartsWith("활"))   // 궁수는 활을 그대로 쥠
             {
-                float len = Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
-                oneHandProp = Art.SpawnPointing("m_sword_1h", rightHand, len);
+                bool two = Def.AltTwoHand;   // 기본이 한 손(기사 · 성기사 · 도적 · 짐꾼)이면 보조는 두 손 무기
+                float len = two ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
+                oneHandProp = Art.SpawnPointing(!two ? "m_sword_1h" : Def.AltWeapon.Contains("도끼") ? "m_axe_2h" : "m_sword_2h", rightHand, len);
                 if (oneHandProp != null)
                 {
                     var t = oneHandProp.transform;
@@ -624,7 +751,71 @@ namespace DungeonDice
                 }
             }
             if (!UsingAlt && oneHandProp != null) { Destroy(oneHandProp); oneHandProp = null; }
-            if (nativeWeapon != null) nativeWeapon.gameObject.SetActive(!(UsingAlt && oneHandProp != null));
+            for (int i = 0; i < baseProps.Count; i++)
+            {
+                if (baseProps[i] == null) continue;
+                bool show = !(UsingAlt && oneHandProp != null);
+                // 기사 · 성기사: 처음 든 검 · 방패를 내려놓으면 모델에서도 숨김
+                if (show && Def.StartHands != null)
+                {
+                    string nat = basePropShield[i] ? (Def.StartHands.Length > 1 ? Def.StartHands[1] : null) : Def.StartHands[0];
+                    show = nat != null && (Hand1 == nat || Hand2 == nat);
+                }
+                baseProps[i].gameObject.SetActive(show);
+            }
+            SyncHandProps();
+        }
+
+        // ── 손 칸 장비 외형 (VARCO 아이템 모델 "m_" + 아이템 id) ──
+        Transform leftHand;
+        readonly List<GameObject> handProps = new List<GameObject>();
+
+        /// <summary>손 칸에 든 장비를 손에 그린다. 무기는 오른손(이미 차 있으면 왼손), 방패는 왼손. 모델에 붙은 처음 장비 · 횃불은 그리지 않는다.</summary>
+        void SyncHandProps()
+        {
+            foreach (var g in handProps) if (g != null) Destroy(g);
+            handProps.Clear();
+            if (!HandGear || rightHand == null) return;
+            // 모델에 붙은 처음 무기를 보이고 있으면 오른손은 찬 것
+            bool rightUsed = nativeWeapon != null && nativeWeapon.gameObject.activeSelf;
+            foreach (var id in new[] { Hand1, Hand2 })
+            {
+                var it = ItemDb.Get(id);
+                if (it == null || it.Torch || (baseProps.Count > 0 && System.Array.IndexOf(Def.StartHands, id) >= 0)) continue;
+                bool left = it.ShieldItem || rightUsed;
+                if (!left) rightUsed = true;
+                var hand = left ? leftHand : rightHand;
+                if (hand == null) continue;
+                var holder = new GameObject("HandProp").transform;
+                holder.SetParent(hand, false);
+                holder.localScale = Vector3.one / Mathf.Max(0.0001f, hand.lossyScale.x);   // 뼈의 크기(FBX 단위)를 상쇄
+                GameObject m;
+                if (it.ShieldItem)
+                {
+                    m = Art.SpawnModel("m_" + id, holder, Mathf.Clamp(VisualHeight * (it.Id == "i_tower_shield" ? 0.55f : 0.4f), 0.22f, 0.6f), 0f, Color.white);
+                    holder.rotation = transform.rotation;   // 방패 앞면이 유닛 앞을 향하게
+                    holder.position = hand.position + transform.forward * 0.04f - Vector3.up * VisualHeight * 0.15f;
+                }
+                else if (!it.IsWeapon)   // 부적 같은 장신구: 손에 작게 매달기
+                {
+                    m = Art.SpawnModel("m_" + id, holder, Mathf.Clamp(VisualHeight * 0.15f, 0.08f, 0.2f), 0f, Color.white);
+                    holder.rotation = transform.rotation;
+                    holder.position = hand.position - Vector3.up * VisualHeight * 0.15f;
+                }
+                else
+                {
+                    float len = it.Kind == ItemKind.TwoHand ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
+                    m = Art.SpawnPointing("m_" + id, holder, len);
+                    // 칼날 방향: 오른손은 처음 무기에서 잰 방향, 왼손은 좌우를 뒤집어 쓴다. shortcut: 리그마다 왼손 뼈 축이 다르면 어긋날 수 있음
+                    Vector3 dir = nativeWeapon == null ? (transform.forward + Vector3.up).normalized
+                        : left ? hand.TransformDirection(Vector3.Scale(bladeLocalDir, new Vector3(-1f, 1f, 1f))).normalized
+                        : hand.TransformDirection(bladeLocalDir).normalized;
+                    holder.rotation = Quaternion.LookRotation(dir);
+                    holder.position = hand.position + dir * (len * 0.4f);   // 손잡이를 쥐게
+                }
+                if (m == null) { Destroy(holder.gameObject); continue; }
+                handProps.Add(holder.gameObject);
+            }
         }
 
         void Update()
@@ -693,6 +884,7 @@ namespace DungeonDice
             var pos = Vector3.zero;
             var rot = Quaternion.identity;
             var scl = Vector3.one;
+            var lean = Quaternion.identity;   // 휘청임: 사람 뼈대는 허리 위만 기울여 발이 바닥에 붙어 있게 한다
 
             if (animator == null && !IsBuilding)
             {
@@ -737,17 +929,20 @@ namespace DungeonDice
                 var local = Visual.InverseTransformDirection(hitDir);
                 pos += local * (0.16f * hitPower * f) + new Vector3(((int)(h * 16f) % 2 == 0 ? 1f : -1f) * 0.03f * hitPower * f, 0, 0);
                 scl = Vector3.Scale(scl, new Vector3(1f + 0.1f * f, 1f - 0.12f * hitPower * f, 1f + 0.1f * f));
-                if (hitPower > 1f) rot *= Quaternion.Euler(-14f * f, 0, ((int)(h * 12f) % 2 == 0 ? 8f : -8f) * f);
+                if (hitPower > 1f) lean *= Quaternion.Euler(-14f * f, 0, ((int)(h * 12f) % 2 == 0 ? 8f : -8f) * f);
             }
 
-            // 회피: 옆으로 빠졌다가 돌아옴 (0.45초)
-            float dg = Step(Time.time - dodgeStart);
-            if (dg < 0.45f && !Dead)
+            // 회피: 휙 빠져서 잠깐 버티고 부드럽게 돌아옴 (짧은 동작이라 8fps로 끊지 않는다)
+            float dg = Time.time - dodgeStart;
+            if (dg < DodgeLead + DodgeHold + DodgeBack && !Dead)
             {
-                float f = Mathf.Sin(dg / 0.45f * Mathf.PI);
+                float f = dg < DodgeLead ? Mathf.Sin(dg / DodgeLead * Mathf.PI * 0.5f)
+                    : 1f - Mathf.SmoothStep(0f, 1f, (dg - DodgeLead - DodgeHold) / DodgeBack);
                 var local = Visual.InverseTransformDirection(dodgeDir);
-                pos += local * (0.42f * f) + Vector3.up * (0.06f * f);
-                rot *= Quaternion.Euler(0, 0, -Mathf.Sign(local.x) * 16f * f);
+                pos += local * (0.42f * f);
+                // 몸을 뒤로 젖히고 빠지는 쪽으로 살짝 기울이며 낮춘다 (위에서 내려오는 칼을 피하는 자세)
+                lean *= Quaternion.Euler(-14f * f, 0, -Mathf.Sign(local.x) * 9f * f);
+                scl = Vector3.Scale(scl, new Vector3(1f, 1f - 0.08f * f, 1f));
             }
 
             // 치명타 돌진: 앞으로 짧게 파고듦 (0.25초)
@@ -766,12 +961,11 @@ namespace DungeonDice
                 if (sh < 0.4f)
                 {
                     float f = 1f - sh / 0.4f;
-                    rot *= Quaternion.Euler(-20f * f, 0, ((int)(sh * 16f) % 2 == 0 ? 12f : -12f) * f);
+                    lean *= Quaternion.Euler(-20f * f, 0, ((int)(sh * 16f) % 2 == 0 ? 12f : -12f) * f);
                 }
                 else if (IsStunned)
                 {
-                    rot *= Quaternion.Euler(4f * Mathf.Sin(now * 3.1f), 0, 9f * Mathf.Sin(now * 4.3f));
-                    pos += new Vector3(0.04f * Mathf.Sin(now * 4.3f), 0, 0);
+                    lean *= Quaternion.Euler(4f * Mathf.Sin(now * 3.1f), 0, 9f * Mathf.Sin(now * 4.3f));
                 }
             }
 
@@ -789,6 +983,8 @@ namespace DungeonDice
                 scl = Vector3.Scale(scl, Vector3.one * (1f + 0.14f * f));
             }
 
+            if (animator != null && animator.CanLean) animator.Lean = lean;
+            else rot *= lean;
             Body.localPosition = pos;
             Body.localRotation = rot;
             Body.localScale = scl;
@@ -998,7 +1194,7 @@ namespace DungeonDice
                 Stance.Ambush => "<color=#b8b8b8>매복</color>",
                 _ => null
             };
-            string head = parts0 == null ? "" : parts0 + (StanceLocked ? "<color=#888888>(고정)</color>" : "");
+            string head = parts0 == null ? "" : parts0;
             string rest = StatusTextCore();
             return head.Length > 0 && rest.Length > 0 ? head + " " + rest : head + rest;
         }

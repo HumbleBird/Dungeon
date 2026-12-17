@@ -11,40 +11,6 @@ using UnityEngine.Networking;
 
 namespace DungeonDice
 {
-    /// <summary>
-    /// 계정 설정. Assets/Resources/DungeonDice/AccountConfig.asset (없으면 에디터가 빈 값으로 만든다).
-    /// Google 로그인을 쓰려면 Google Cloud Console → API 및 서비스 → 사용자 인증 정보 →
-    /// "OAuth 클라이언트 ID" (애플리케이션 유형: 데스크톱 앱)을 만들어 ID와 보안 비밀을 넣는다.
-    /// (데스크톱 앱 클라이언트의 보안 비밀은 Google 정책상 기밀로 취급되지 않으므로 빌드에 들어가도 된다)
-    /// Firebase 웹 API 키를 넣으면 로그인한 Google 계정으로 Firebase 사용자(서버 쪽 개인 계정)도 만든다.
-    /// </summary>
-    [CreateAssetMenu(menuName = "DungeonDice/Account Config", fileName = "AccountConfig")]
-    public class AccountConfig : ScriptableObject
-    {
-        [Tooltip("Google OAuth 클라이언트 ID (데스크톱 앱) — 예: 1234-abc.apps.googleusercontent.com")]
-        public string googleClientId = "";
-        [Tooltip("Google OAuth 클라이언트 보안 비밀 (데스크톱 앱)")]
-        public string googleClientSecret = "";
-        [Tooltip("(선택) Firebase 프로젝트의 웹 API 키. 넣으면 Firebase Authentication에 Google 계정으로 가입/로그인한다")]
-        public string firebaseApiKey = "";
-        [Tooltip("게스트로 시작하기 허용")]
-        public bool allowGuest = true;
-
-        public bool GoogleReady => !string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret);
-
-        static AccountConfig loaded;
-        static bool tried;
-        public static AccountConfig Current
-        {
-            get
-            {
-                if (!tried) { tried = true; loaded = Resources.Load<AccountConfig>("DungeonDice/AccountConfig"); }
-                if (loaded == null) loaded = CreateInstance<AccountConfig>();
-                return loaded;
-            }
-        }
-    }
-
     /// <summary>개인 계정 정보 (이 PC에 저장).</summary>
     [Serializable]
     public class AccountProfile
@@ -52,6 +18,7 @@ namespace DungeonDice
         public string provider;      // "google" / "guest"
         public string id;            // Google 계정 고유 번호(sub) 또는 게스트 무작위 Id
         public string firebaseUid;   // Firebase를 쓰면 서버 쪽 사용자 Id
+        public string firebaseRefresh;   // Firebase 갱신 토큰 (클라우드 백업용 ID 토큰을 다시 받을 때)
         public string nickname;      // 게임 안에서 쓰는 이름
         public string email;
         public string googleName;
@@ -232,7 +199,7 @@ namespace DungeonDice
             }
 
             // (선택) Firebase: Google ID 토큰으로 서버 계정 가입/로그인
-            string fbUid = null;
+            string fbUid = null, fbRefresh = null;
             if (!string.IsNullOrWhiteSpace(cfg.firebaseApiKey))
             {
                 Status = "서버 계정에 연결하는 중…";
@@ -243,7 +210,11 @@ namespace DungeonDice
                     req.downloadHandler = new DownloadHandlerBuffer();
                     req.SetRequestHeader("Content-Type", "application/json");
                     yield return req.SendWebRequest();
-                    if (req.result == UnityWebRequest.Result.Success) fbUid = JsonUtility.FromJson<FirebaseResponse>(req.downloadHandler.text)?.localId;
+                    if (req.result == UnityWebRequest.Result.Success)
+                    {
+                        var fr = JsonUtility.FromJson<FirebaseResponse>(req.downloadHandler.text);
+                        fbUid = fr?.localId; fbRefresh = fr?.refreshToken;
+                    }
                     else Debug.LogWarning("[DungeonDice] Firebase 연결 실패 (Google 계정만으로 계속): " + req.error);
                 }
             }
@@ -255,8 +226,15 @@ namespace DungeonDice
             current.googleName = claims.name;
             current.pictureUrl = claims.picture;
             current.lastLoginAt = now;
-            if (fbUid != null) current.firebaseUid = fbUid;
+            if (fbUid != null) { current.firebaseUid = fbUid; current.firebaseRefresh = fbRefresh; }
             Save();
+
+            // 클라우드 백업: 이 기기에 진행이 없거나 클라우드 쪽이 더 새로우면 받아오고, 아니면 올린다
+            if (fbUid != null && cfg.CloudReady)
+            {
+                Status = "진행 상황을 확인하는 중…";
+                yield return CloudSave.SyncAfterLogin();
+            }
             Busy = false; Status = null;
             done?.Invoke(true, null);
         }
@@ -310,7 +288,15 @@ namespace DungeonDice
         }
 
         [Serializable] class TokenResponse { public string id_token; public string access_token; }
-        [Serializable] class FirebaseResponse { public string localId; }
+        [Serializable] class FirebaseResponse { public string localId; public string refreshToken; }
+
+        /// <summary>CloudSave가 갱신 토큰을 바꿨을 때 저장.</summary>
+        internal static void SaveRefreshToken(string token)
+        {
+            if (current == null || string.IsNullOrEmpty(token) || current.firebaseRefresh == token) return;
+            current.firebaseRefresh = token;
+            Save();
+        }
         [Serializable] class IdClaims { public string sub; public string email; public string name; public string picture; }
 
         /// <summary>ID 토큰(JWT)의 본문을 읽는다. Google 토큰 엔드포인트에서 HTTPS로 직접 받은 토큰이므로 서명 검증은 생략한다.</summary>

@@ -27,7 +27,7 @@ namespace DungeonDice.EditorTools
         static readonly string[] Roots = { Root, CharRoot };
         const string Marker = "dd-varco-skeleton-v2";
 
-        enum Slot { RightBlade, LeftBlade, RightUpright, LeftUpright, LeftShield }
+        enum Slot { RightBlade, LeftBlade, RightUpright, LeftUpright, LeftShield, RightStaff }
 
         struct Weapon
         {
@@ -42,7 +42,9 @@ namespace DungeonDice.EditorTools
         /// </summary>
         static readonly System.Collections.Generic.Dictionary<string, (float First, float Last)> Trims = new()
         {
-            ["Berserker@Attack"] = (48f, 213f),
+            // 광전사: 휘두르는 순간(손 속도 최고)이 클립 45% · 0.7초 근처에 오게 첫 휘두름만 (Attack 136f, Whirlwind 132f)
+            ["Berserker@Attack"] = (112f, 165f),
+            ["Berserker@Whirlwind"] = (108f, 162f),
             ["Bandit_Boss@Smash"] = (23f, 183f),
             ["Necromancer@Summon"] = (213f, 428f),
             ["Pilgrim@Pray"] = (138f, 328f),
@@ -59,6 +61,7 @@ namespace DungeonDice.EditorTools
             (Root, "Wraith_Lord", new[] { new Weapon("WraithLord_Sword", Slot.RightBlade, 0.42f, 0.85f) }),
             (Root, "Skeleton_Mage", new[] { new Weapon("Mage_Staff", Slot.RightUpright, 0.7f, 0.55f) }),
             (CharRoot, "Zombie", new Weapon[0]),
+            (CharRoot, "Boss_Zombie", new Weapon[0]),
             (CharRoot, "Ghoul", new Weapon[0]),
             (CharRoot, "Ghoul_Matron", new Weapon[0]),
             (CharRoot, "Plague_Lord", new Weapon[0]),
@@ -78,7 +81,29 @@ namespace DungeonDice.EditorTools
             (CharRoot, "Merchant", new Weapon[0]),
             (CharRoot, "Dark_Merchant", new Weapon[0]),
             (CharRoot, "Pilgrim", new[] { new Weapon("Pilgrim_Staff", Slot.RightUpright, 1.05f, 0.62f) }),
+            (CharRoot, "Warrior", new[] { new Weapon("Berserker_Greatsword", Slot.RightBlade, 0.6f, 0.86f) }),
+            (CharRoot, "Mage", new[] { new Weapon("Mage_Staff", Slot.RightStaff, 0.95f, 0.55f) }),
+            (CharRoot, "Cleric", new[] { new Weapon("Cleric_Staff", Slot.RightStaff, 0.95f, 0.55f) }),
+            (CharRoot, "Vampire_Lord", new Weapon[0]),
+            (CharRoot, "Orc_Warlord", new[] { new Weapon("Bandit_Boss_Cleaver", Slot.RightBlade, 0.5f, 0.86f) }),
         };
+
+        /// <summary>자기 동작이 없고 다른 동작 팩을 쓰는 캐릭터: 프리팹을 굳힐 대기 자세 (게임에서 트는 것과 같은 클립).</summary>
+        static readonly System.Collections.Generic.Dictionary<string, string> BorrowedIdle = new()
+        {
+            ["Warrior"] = "Assets/ArtLib/Animation/Humonoid/Great Warior/Move/great sword idle.fbx",
+            ["Mage"] = "Assets/ArtLib/Animation/Humonoid/Magician/Move/standing idle.fbx",
+            ["Cleric"] = "Assets/ArtLib/Animation/Humonoid/Magician/Move/standing idle.fbx",
+            ["Vampire_Lord"] = "Assets/ArtLib/Animation/Humonoid/Vampire/Move/Vampire Idle.fbx",
+            ["Orc_Warlord"] = CharRoot + "Bandit_Boss/Bandit_Boss@Idle.fbx",
+        };
+
+        /// <summary>무기 파일: 그 폴더에 없으면 해골 쪽 무기를 같이 쓴다.</summary>
+        static string WeaponPath(string root, string file)
+        {
+            string p = root + "Weapons/" + file + ".fbx";
+            return File.Exists(p) ? p : Root + "Weapons/" + file + ".fbx";
+        }
 
         static VarcoSkeletonSetup()
         {
@@ -208,7 +233,8 @@ namespace DungeonDice.EditorTools
                 string dir = root + name + "/";
                 string prefabPath = dir + name + ".prefab";
                 // 다시 만드는 경우: 메뉴(force) · 프리팜 없음 · 그 몬스터나 그 무기 파일을 다시 임포트함 (손본 프리팜을 괜히 덮지 않게)
-                bool stale = reimported.Contains(dir) || weapons.Any(w => reimported.Contains(root + "Weapons/" + w.File + ".fbx"));
+                bool stale = reimported.Contains(dir) || weapons.Any(w => reimported.Contains(WeaponPath(root, w.File)));
+                stale |= ShieldOnArm(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath));
                 if (!force && !stale && AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null) continue;
                 var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(dir + name + ".fbx");
                 if (fbx == null) continue;
@@ -216,7 +242,7 @@ namespace DungeonDice.EditorTools
                 var scene = EditorSceneManager.NewPreviewScene();
                 try
                 {
-                    if (BuildOne(scene, root, name, fbx, weapons, LoadClip(dir + name + "@Idle.fbx") ?? LoadClip(Root + "Skeleton_Soldier/Skeleton_Soldier@Idle.fbx"), prefabPath)) any = true;   // 자기 대기 동작이 아직 없으면 해골 병사 것으로 포즈
+                    if (BuildOne(scene, root, name, fbx, weapons, (BorrowedIdle.TryGetValue(name, out var borrowed) ? LoadClip(borrowed) : LoadClip(dir + name + "@Idle.fbx")) ?? LoadClip(Root + "Skeleton_Soldier/Skeleton_Soldier@Idle.fbx"), prefabPath)) any = true;   // 자기 대기 동작이 아직 없으면 해골 병사 것으로 포즈
                 }
                 finally { EditorSceneManager.ClosePreviewScene(scene); }
             }
@@ -248,13 +274,19 @@ namespace DungeonDice.EditorTools
             var fwd = Vector3.Cross(right.normalized, Vector3.up);
             float h = Bounds(model).size.y;
 
-            foreach (var w in weapons)
+            foreach (var w in weapons.Where(w => w.Slot != Slot.LeftShield && w.Slot != Slot.RightStaff))
                 Attach(scene, assetRoot, w, fwd, h, lh, rh, Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.RightLowerArm));
 
             // 게임은 +Z를 앞으로 본다
             model.transform.localRotation = Quaternion.Inverse(Quaternion.LookRotation(fwd, Vector3.up));
 
             if (idle != null) Pose(anim, idle);
+            // 방패는 대기 자세에서 왼손에 쥐여 준다 (T자 자세에서 팔에 붙이면 팔이 돌아가면서 손에서 벗어난다)
+            foreach (var w in weapons.Where(w => w.Slot == Slot.LeftShield))
+                AttachShield(scene, assetRoot, w, h, lh, Bone(HumanBodyBones.LeftLowerArm), model.transform.localRotation);
+            // 지팡이도 대기 자세에서 오른손에 똑바로 세워 쥐여 준다 (T자 자세에서 세우면 팔을 내릴 때 옆으로 눕는다)
+            foreach (var w in weapons.Where(w => w.Slot == Slot.RightStaff))
+                Attach(scene, assetRoot, w, Vector3.forward, h, lh, rh, Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.RightLowerArm));
             FitSkinBounds(model);
 
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -265,7 +297,7 @@ namespace DungeonDice.EditorTools
         /// <summary>무기를 손(방패는 아래팔) 뼈에 붙인다. 무기 모델은 위가 +Y로 서 있고 앞면이 캐릭터와 같은 쪽을 본다고 가정.</summary>
         static void Attach(Scene scene, string root, Weapon w, Vector3 fwd, float h, Transform lh, Transform rh, Transform lLower, Transform rLower)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>(root + "Weapons/" + w.File + ".fbx");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(WeaponPath(root, w.File));
             if (src == null) { Debug.LogWarning("[DungeonDice] 무기 없음: " + w.File); return; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(src, scene);
             go.name = "Weapon_" + w.File;   // Art.TryBounds가 크기 계산에서 뺀다
@@ -296,6 +328,7 @@ namespace DungeonDice.EditorTools
                     bone = lh; anchor = Palm(lh, lLower, h);
                     break;
                 case Slot.RightUpright:
+                case Slot.RightStaff:
                     bone = rh; anchor = Palm(rh, rLower, h);
                     break;
                 case Slot.LeftUpright:
@@ -312,6 +345,35 @@ namespace DungeonDice.EditorTools
             go.transform.rotation = rot * orient;
             go.transform.position = anchor - rot * (grip * k);
             go.transform.SetParent(bone, true);
+        }
+
+        /// <summary>예전 방식(아래팔에 붙인 방패)으로 만든 프리팹인가 → 다시 만든다.</summary>
+        static bool ShieldOnArm(GameObject prefab) => prefab != null && prefab.GetComponentsInChildren<Transform>(true)
+            .Any(t => t.name.StartsWith("Weapon_") && t.name.EndsWith("_Shield") && t.parent != null && !t.parent.name.EndsWith("Hand"));
+
+        /// <summary>캐릭터가 +Z를 보는 대기 자세에서 방패를 왼손 앞에 세워 붙인다. face = 캐릭터를 +Z로 돌린 회전 (방패 앞면도 같이 돈다).</summary>
+        static void AttachShield(Scene scene, string root, Weapon w, float h, Transform lh, Transform lLower, Quaternion face)
+        {
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(root + "Weapons/" + w.File + ".fbx");
+            if (src == null) { Debug.LogWarning("[DungeonDice] 무기 없음: " + w.File); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(src, scene);
+            go.name = "Weapon_" + w.File;
+            var t = go.transform;
+            t.localScale = Vector3.one;
+            t.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var raw = Bounds(go).size;
+            var longAxis = raw.x >= raw.y && raw.x >= raw.z ? Vector3.right : raw.z >= raw.y ? Vector3.forward : Vector3.up;
+            t.rotation = face * Quaternion.FromToRotation(longAxis, Vector3.up);
+            var size = Bounds(go).size;
+            float k = w.Size * h / Mathf.Max(0.0001f, size.y);
+            // 기사 방패 모델은 네모 기둥처럼 두껍다 → 앞뒤로 눌러 판으로 만든다
+            float flat = Mathf.Min(1f, 0.22f * size.y / Mathf.Max(0.0001f, size.z));
+            var depth = Quaternion.Inverse(t.rotation) * Vector3.forward;
+            t.localScale = new Vector3(Mathf.Abs(depth.x) > 0.7f ? k * flat : k, Mathf.Abs(depth.y) > 0.7f ? k * flat : k, Mathf.Abs(depth.z) > 0.7f ? k * flat : k);
+            var b = Bounds(go);
+            var grip = new Vector3(b.center.x, b.min.y + 0.55f * b.size.y, b.min.z);   // 뒷면의 손잡이 자리
+            t.position += Palm(lh, lLower, h) + Vector3.forward * (0.015f * h) - grip;
+            t.SetParent(lh, true);
         }
 
         static Vector3 Palm(Transform hand, Transform lower, float h)
@@ -335,6 +397,7 @@ namespace DungeonDice.EditorTools
         /// <summary>대기 동작 첫 프레임으로 뼈를 옮겨 둔다.</summary>
         static void Pose(Animator anim, AnimationClip clip)
         {
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // 미리보기 씬에는 카메라가 없어, 끄지 않으면 포즈가 뼈에 적용되지 않는다 (T자로 남음)
             anim.Rebind();
             var g = PlayableGraph.Create("DungeonDice.SkeletonPose");
             try

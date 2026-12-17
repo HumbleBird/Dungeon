@@ -18,8 +18,8 @@ namespace DungeonDice
                 bool hover = r.Contains(Event.current.mousePosition);
                 UiTex.Fill(r, new Color(0f, 0f, 0f, hover ? 0.65f : 0.45f));
                 var st = new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 15 };
-                GUI.Label(r, $"<color=#ffffff>{Account.DisplayName}</color>  <color=#bbbbbb>({Account.Current.ProviderName})</color>", st);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { nickInput = Account.DisplayName; accountError = null; page = Page.Account; AudioManager.Sfx(Sounds.Click); }
+                LocGUI.Label(r, $"<color=#ffffff>{Account.DisplayName}</color>  <color=#bbbbbb>({Account.Current.ProviderName})</color>", st);
+                if (LocGUI.Button(r, GUIContent.none, GUIStyle.none)) { nickInput = Account.DisplayName; accountError = null; accountDeleteAsk = false; page = Page.Account; AudioManager.Sfx(Sounds.Click); }
                 y += 38f * k;
             }
             var us = Updater.Current;
@@ -35,9 +35,9 @@ namespace DungeonDice
         void DrawLoginPage(float x, float y, float w, float k)
         {
             var cfg = AccountConfig.Current;
-            GUI.Label(new Rect(x, y, w, 50), "처음 오셨군요! 플레이할 개인 계정을 만들어 주세요.\n진행(캠프·업적·저장)은 이 계정으로 이어집니다.", krSmall);
+            LocGUI.Label(new Rect(x, y, w, 50), "처음 오셨군요! 플레이할 개인 계정을 만들어 주세요.\n진행(캠프·업적·저장)은 이 계정으로 이어집니다.", krSmall);
             y += 64;
-            GUI.Label(new Rect(x, y, w, 24), "<b>닉네임</b>  <color=#a98a7e>(게임 안에서 쓰는 이름, 16자까지)</color>", krStyle);
+            LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임</b>  <color=#a98a7e>(게임 안에서 쓰는 이름, 16자까지)</color>", krStyle);
             y += 28;
             GUI.enabled = !Account.Busy;
             nickInput = GUI.TextField(new Rect(x, y, w, 38), nickInput ?? "", 16, krField);
@@ -47,7 +47,7 @@ namespace DungeonDice
             float bw = w, bh = 52f * k;
             if (Account.Busy)
             {
-                GUI.Label(new Rect(x, y, w, 50), $"<color=#8fd8ff>{Account.Status}</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 50), $"<color=#8fd8ff>{Account.Status}</color>", krSmall);
                 y += 56;
                 if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
                 return;
@@ -61,18 +61,18 @@ namespace DungeonDice
                     if (!ok) { accountError = err; return; }
                     if (!string.IsNullOrWhiteSpace(nickInput)) Account.SetNickname(nickInput);
                     page = Page.Main;
-                    Toast($"{Account.DisplayName}님, 환영합니다!");
+                    Toast(CloudSave.LastMessage ?? $"{Account.DisplayName}님, 환영합니다!");
                 }));
             }
             y += bh + 8;
             if (!cfg.GoogleReady)
             {
-                GUI.Label(new Rect(x, y, w, 40), "<color=#d9a066>Google 로그인 준비 안 됨: Resources/DungeonDice/AccountConfig에 OAuth 클라이언트 ID·보안 비밀(데스크톱 앱)을 넣으세요.</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 40), "<color=#d9a066>Google 로그인 준비 안 됨: Resources/DungeonDice/AccountConfig에 OAuth 클라이언트 ID·보안 비밀(데스크톱 앱)을 넣으세요.</color>", krSmall);
                 y += 44;
             }
             else
             {
-                GUI.Label(new Rect(x, y, w, 24), "<color=#a98a7e>브라우저가 열리면 Google 계정을 고르세요.</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 24), "<color=#a98a7e>브라우저가 열리면 Google 계정을 고르세요.</color>", krSmall);
                 y += 28;
             }
 
@@ -90,27 +90,29 @@ namespace DungeonDice
                     }
                 }
                 y += bh + 6;
-                GUI.Label(new Rect(x, y, w, 40), "<color=#a98a7e>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 40), "<color=#a98a7e>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>", krSmall);
                 y += 44;
             }
-            if (!string.IsNullOrEmpty(accountError)) GUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
+            if (!string.IsNullOrEmpty(accountError)) LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
         }
+
+        bool accountDeleteAsk;   // 계정 삭제를 한 번 눌러 확인을 기다리는 중
 
         // ── 내 계정 ───────────────────────────────────────
         void DrawAccountPage(float x, float y, float w, float k)
         {
             var a = Account.Current;
             if (a == null) { page = Page.Login; return; }
-            GUI.Label(new Rect(x, y, w, 26), $"<b>{Account.DisplayName}</b>  <color=#a98a7e>{a.ProviderName} 계정</color>", krStyle); y += 30;
-            if (!a.IsGuest && !string.IsNullOrEmpty(a.email)) { GUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{a.email}</color>", krSmall); y += 24; }
-            GUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>만든 날 {a.createdAt} · 마지막 로그인 {a.lastLoginAt}</color>", krSmall); y += 34;
+            LocGUI.Label(new Rect(x, y, w, 26), $"<b>{Account.DisplayName}</b>  <color=#a98a7e>{a.ProviderName} 계정</color>", krStyle); y += 30;
+            if (!a.IsGuest && !string.IsNullOrEmpty(a.email)) { LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{a.email}</color>", krSmall); y += 24; }
+            LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>만든 날 {a.createdAt} · 마지막 로그인 {a.lastLoginAt}</color>", krSmall); y += 34;
 
-            GUI.Label(new Rect(x, y, w, 24), "<b>닉네임 바꾸기</b>", krStyle); y += 28;
+            LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임 바꾸기</b>", krStyle); y += 28;
             nickInput = GUI.TextField(new Rect(x, y, w - 90, 36), nickInput ?? "", 16, krField);
             var save = new Rect(x + w - 82, y, 82, 36);
             UiTex.Bevel(save, UiTex.Ember, UiTex.GoldHi);
-            GUI.Label(save, "<color=#ffffff>저장</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter });
-            if (GUI.Button(save, GUIContent.none, GUIStyle.none)) { Account.SetNickname(nickInput); Toast("닉네임을 바꿨습니다"); }
+            LocGUI.Label(save, "<color=#ffffff>저장</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter });
+            if (LocGUI.Button(save, GUIContent.none, GUIStyle.none)) { Account.SetNickname(nickInput); Toast("닉네임을 바꿨습니다"); }
             y += 52;
 
             float bw = w, bh = 48f * k;
@@ -119,25 +121,25 @@ namespace DungeonDice
             {
                 if (Account.Busy)
                 {
-                    GUI.Label(new Rect(x, y, w, 40), $"<color=#8fd8ff>{Account.Status}</color>", krSmall); y += 44;
+                    LocGUI.Label(new Rect(x, y, w, 40), $"<color=#8fd8ff>{Account.Status}</color>", krSmall); y += 44;
                     if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
                     y += bh + 8;
                 }
                 else
                 {
-                    if (MenuButton(new Rect(x, y, bw, bh), "LINK GOOGLE", true))
+                    if (MenuButton(new Rect(x, y, bw, bh), "LINK GOOGLE", !CloudSave.Deleting))
                     {
                         string keep = Account.DisplayName;
                         StartCoroutine(Account.GoogleSignIn((ok, err) =>
                         {
                             accountError = ok ? null : err;
-                            if (ok) { Account.SetNickname(keep); nickInput = keep; Toast("Google 계정으로 바꿨습니다"); }
+                            if (ok) { Account.SetNickname(keep); nickInput = keep; Toast(CloudSave.LastMessage ?? "Google 계정으로 바꿨습니다"); }
                         }));
                     }
                     y += bh + 8;
                 }
             }
-            if (MenuButton(new Rect(x, y, bw, bh), "LOGOUT", !Account.Busy))
+            if (MenuButton(new Rect(x, y, bw, bh), "LOGOUT", !Account.Busy && !CloudSave.Deleting))
             {
                 Account.Logout();
                 nickInput = "";
@@ -145,7 +147,31 @@ namespace DungeonDice
                 Toast("로그아웃했습니다");
             }
             y += bh + 8;
-            if (!string.IsNullOrEmpty(accountError)) GUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
+            if (MenuButton(new Rect(x, y, bw, bh), CloudSave.Deleting ? "DELETING..." : accountDeleteAsk ? "DELETE FOREVER" : "DELETE ACCOUNT", !Account.Busy && !CloudSave.Deleting, danger: true))
+            {
+                AudioManager.Sfx(Sounds.Click);
+                accountError = null;
+                if (!accountDeleteAsk) accountDeleteAsk = true;
+                else
+                {
+                    accountDeleteAsk = false;
+                    StartCoroutine(CloudSave.DeleteAccount((ok, err) =>
+                    {
+                        accountError = err;
+                        if (!Account.HasAccount) { nickInput = ""; page = Page.Login; }
+                        if (ok) Toast("계정을 삭제했습니다");
+                    }));
+                }
+            }
+            y += bh + 8;
+            if (accountDeleteAsk)
+            {
+                LocGUI.Label(new Rect(x, y, w, 44), "<color=#ff7a6a>서버의 백업과 이 기기의 저장 · 업적이 모두 지워지고 되돌릴 수 없습니다. 한 번 더 누르면 삭제합니다.</color>", krSmall);
+                y += 46;
+            }
+            PrivacyLink(new Rect(x, y, w, 24));
+            y += 30;
+            if (!string.IsNullOrEmpty(accountError)) LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
         }
 
         // ── 업데이트 ──────────────────────────────────────
@@ -153,18 +179,18 @@ namespace DungeonDice
         {
             var m = Updater.Latest;
             var s = Updater.Current;
-            GUI.Label(new Rect(x, y, w, 26), $"지금 버전 <b>{Updater.CurrentVersion}</b>" + (m != null ? $"  →  최신 <b>{m.version}</b>" : ""), krStyle); y += 30;
-            if (Updater.Mandatory) { GUI.Label(new Rect(x, y, w, 40), "<color=#ff7a6a>이 버전으로는 더 플레이할 수 없습니다. 업데이트가 필요합니다.</color>", krSmall); y += 40; }
+            LocGUI.Label(new Rect(x, y, w, 26), $"지금 버전 <b>{Updater.CurrentVersion}</b>" + (m != null ? $"  →  최신 <b>{m.version}</b>" : ""), krStyle); y += 30;
+            if (Updater.Mandatory) { LocGUI.Label(new Rect(x, y, w, 40), "<color=#ff7a6a>이 버전으로는 더 플레이할 수 없습니다. 업데이트가 필요합니다.</color>", krSmall); y += 40; }
             if (m != null)
             {
-                GUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{m.date} · {(m.size > 0 ? $"{m.size / 1048576f:0.0} MB" : "")}</color>", krSmall); y += 26;
+                LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{m.date} · {(m.size > 0 ? $"{m.size / 1048576f:0.0} MB" : "")}</color>", krSmall); y += 26;
                 if (m.notes != null && m.notes.Length > 0)
                 {
-                    GUI.Label(new Rect(x, y, w, 24), "<b>바뀐 점</b>", krStyle); y += 26;
+                    LocGUI.Label(new Rect(x, y, w, 24), "<b>바뀐 점</b>", krStyle); y += 26;
                     foreach (var n in m.notes)
                     {
-                        if (y > r.yMax - 220) { GUI.Label(new Rect(x, y, w, 22), "…", krSmall); y += 22; break; }
-                        GUI.Label(new Rect(x + 8, y, w - 8, 40), "• " + n, krSmall);
+                        if (y > r.yMax - 220) { LocGUI.Label(new Rect(x, y, w, 22), "…", krSmall); y += 22; break; }
+                        LocGUI.Label(new Rect(x + 8, y, w - 8, 40), "• " + n, krSmall);
                         y += 22;
                     }
                 }
@@ -174,15 +200,15 @@ namespace DungeonDice
             switch (s)
             {
                 case Updater.State.Checking:
-                    GUI.Label(new Rect(x, y, w, 30), "확인 중…", krStyle);
+                    LocGUI.Label(new Rect(x, y, w, 30), "확인 중…", krStyle);
                     break;
                 case Updater.State.UpToDate:
                 case Updater.State.Idle:
-                    GUI.Label(new Rect(x, y, w, 30), "최신 버전입니다.", krStyle); y += 36;
+                    LocGUI.Label(new Rect(x, y, w, 30), "최신 버전입니다.", krStyle); y += 36;
                     if (MenuButton(new Rect(x, y, bw, bh), "CHECK AGAIN", true)) StartCoroutine(Updater.Check());
                     break;
                 case Updater.State.Disabled:
-                    GUI.Label(new Rect(x, y, w, 44), "<color=#a98a7e>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
+                    LocGUI.Label(new Rect(x, y, w, 44), "<color=#a98a7e>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
                     break;
                 case Updater.State.Available:
                     if (MenuButton(new Rect(x, y, bw, bh), "DOWNLOAD", true)) StartCoroutine(Updater.Download());
@@ -193,13 +219,13 @@ namespace DungeonDice
                     UiTex.Fill(bar, UiTex.Outline);
                     UiTex.Fill(new Rect(bar.x + 2, bar.y + 2, bar.width - 4, bar.height - 4), UiTex.SurfaceLow);
                     UiTex.Fill(new Rect(bar.x + 2, bar.y + 2, (bar.width - 4) * Updater.Progress, bar.height - 4), UiTex.Ember);
-                    GUI.Label(bar, $"<color=#ffffff>{Mathf.RoundToInt(Updater.Progress * 100)}%</color>", new GUIStyle(krSmall) { alignment = TextAnchor.MiddleCenter });
+                    LocGUI.Label(bar, $"<color=#ffffff>{Mathf.RoundToInt(Updater.Progress * 100)}%</color>", new GUIStyle(krSmall) { alignment = TextAnchor.MiddleCenter });
                     y += 32;
                     if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Updater.CancelDownload();
                     break;
                 }
                 case Updater.State.Ready:
-                    GUI.Label(new Rect(x, y, w, 26), "받기 완료 — 설치하면 게임이 다시 시작됩니다.", krSmall); y += 28;
+                    LocGUI.Label(new Rect(x, y, w, 26), "받기 완료 — 설치하면 게임이 다시 시작됩니다.", krSmall); y += 28;
                     if (MenuButton(new Rect(x, y, bw, bh), "INSTALL", true))
                     {
                         var err = Updater.ApplyAndRestart();
@@ -207,7 +233,7 @@ namespace DungeonDice
                     }
                     break;
                 case Updater.State.Failed:
-                    GUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{Updater.Error}</color>", krSmall); y += 46;
+                    LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{Updater.Error}</color>", krSmall); y += 46;
                     if (MenuButton(new Rect(x, y, bw, bh), "RETRY", true)) StartCoroutine(Updater.Latest != null ? Updater.Download() : Updater.Check());
                     break;
             }

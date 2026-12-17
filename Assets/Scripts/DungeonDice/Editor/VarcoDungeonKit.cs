@@ -16,7 +16,7 @@ namespace DungeonDice.EditorTools
     {
         public const string Folder = "Assets/VARCO3DImports/Dungeon Kit";
         static readonly string[] Parts = { "FloorA", "FloorB", "WallA", "WallB", "WallC", "Pillar", "Door" };
-        static readonly string[] Props = { "Assets/VARCO3DImports/BlessingStone/BlessingStone" };   // 확장자 없이
+        static readonly string[] Props = { "Assets/VARCO3DImports/BlessingStone/BlessingStone", "Assets/VARCO3DImports/Spiderling/Spiderling", "Assets/VARCO3DImports/Boss Centipede/BossCentipede" };   // 확장자 없이
 
         static VarcoDungeonKit()
         {

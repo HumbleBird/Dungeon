@@ -37,8 +37,8 @@ namespace DungeonDice
             FirstWaveTurn = PlayerPrefs.GetInt("dd.ev.firstWave", Database.FirstWaveTurn);
             WaveInterval = PlayerPrefs.GetInt("dd.ev.waveInterval", Database.WaveInterval);
             WaveWarnTurns = PlayerPrefs.GetInt("dd.ev.waveWarn", Database.WaveWarnTurns);
-            WaveBaseSize = PlayerPrefs.GetInt("dd.ev.waveBase", Database.WaveBaseSize);
-            WaveMaxSize = PlayerPrefs.GetInt("dd.ev.waveMax", Database.WaveMaxSize);
+            WaveBaseSize = PlayerPrefs.GetInt("dd.ev.waveBase2", Database.WaveBaseSize);
+            WaveMaxSize = PlayerPrefs.GetInt("dd.ev.waveMax2", Database.WaveMaxSize);
             MerchantOn = PlayerPrefs.GetInt("dd.ev.merchant", 1) == 1;
             MerchantMin = PlayerPrefs.GetInt("dd.ev.merchantMin", Database.MerchantEventMin);
             MerchantMax = PlayerPrefs.GetInt("dd.ev.merchantMax", Database.MerchantEventMax);
@@ -70,8 +70,8 @@ namespace DungeonDice
             PlayerPrefs.SetInt("dd.ev.firstWave", FirstWaveTurn);
             PlayerPrefs.SetInt("dd.ev.waveInterval", WaveInterval);
             PlayerPrefs.SetInt("dd.ev.waveWarn", WaveWarnTurns);
-            PlayerPrefs.SetInt("dd.ev.waveBase", WaveBaseSize);
-            PlayerPrefs.SetInt("dd.ev.waveMax", WaveMaxSize);
+            PlayerPrefs.SetInt("dd.ev.waveBase2", WaveBaseSize);
+            PlayerPrefs.SetInt("dd.ev.waveMax2", WaveMaxSize);
             PlayerPrefs.SetInt("dd.ev.merchant", MerchantOn ? 1 : 0);
             PlayerPrefs.SetInt("dd.ev.merchantMin", MerchantMin);
             PlayerPrefs.SetInt("dd.ev.merchantMax", MerchantMax);

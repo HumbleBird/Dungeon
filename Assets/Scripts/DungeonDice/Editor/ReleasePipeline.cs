@@ -32,12 +32,13 @@ namespace DungeonDice.EditorTools
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                 EnsureFolder();
-                if (AssetDatabase.LoadAssetAtPath<UpdateConfig>(UpdateConfigPath) == null)
+                // 로드 실패(null)가 아니라 파일 유무로 판단: 못 읽었을 때 만들면 넣어 둔 키·주소를 빈 값으로 덮어쓴다
+                if (!File.Exists(UpdateConfigPath))
                 {
                     AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<UpdateConfig>(), UpdateConfigPath);
                     Debug.Log($"[DungeonDice] 업데이트 설정 생성: {UpdateConfigPath} (manifestUrl을 넣으면 업데이트 확인이 켜집니다)");
                 }
-                if (AssetDatabase.LoadAssetAtPath<AccountConfig>(AccountConfigPath) == null)
+                if (!File.Exists(AccountConfigPath))
                 {
                     AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AccountConfig>(), AccountConfigPath);
                     Debug.Log($"[DungeonDice] 계정 설정 생성: {AccountConfigPath} (Google OAuth 클라이언트 ID/보안 비밀을 넣으면 Google 로그인이 켜집니다)");
@@ -83,6 +84,14 @@ namespace DungeonDice.EditorTools
             PlayerSettings.bundleVersion = $"{v[0]}.{v[1]}.{v[2]}";
             AssetDatabase.SaveAssets();
             Debug.Log($"[DungeonDice] 버전 {old} → {PlayerSettings.bundleVersion}");
+        }
+
+        /// <summary>Windows(설치/업데이트 zip + manifest)와 Android APK를 차례로 만든다. 저장은 지우지 않는다.</summary>
+        [MenuItem("DungeonDice/Release/Build All (Windows + Android)")]
+        static void BuildAll()
+        {
+            BuildRelease();
+            AndroidBuild.Build(false);
         }
 
         [MenuItem("DungeonDice/Release/Build Windows + Update Package")]

@@ -60,7 +60,7 @@ namespace DungeonDice
     /// Crumble: 무너지는 바닥 (밟으면 금이 가고, 금 간 바닥을 떠나면 무너져 낭떠러지가 됨)
     /// Fountain: 회복의 샘 (아군이 밟으면 체력 회복 + 독 해제, 한 번 쓰면 몇 턴 동안 마름)
     /// </summary>
-    public enum GimmickType { FireVent, Crumble, Fountain }
+    public enum GimmickType { FireVent, Crumble, Fountain, Lever, TrapDoor }
 
     /// <summary>
     /// 절차적으로 생성되는 던전 맵. 방 여러 개를 복도로 잇고, 일부 방에 낭떠러지를 판다.
@@ -113,7 +113,7 @@ namespace DungeonDice
         public readonly HashSet<Vector2Int> WormDug = new HashSet<Vector2Int>();
         /// <summary>밧줄이 걸린 구멍 칸 (위층 쪽). 밧줄 외형이 위층 구멍 가장자리와 아래층 착지 칸에 남는다.</summary>
         public readonly HashSet<Vector2Int> Ropes = new HashSet<Vector2Int>();
-        /// <summary>플레이어가 벽에 건 횃불: 칸 → 벽 방향.</summary>
+        /// <summary>벽에 건 횃불: 바닥 칸 → 벽 방향.</summary>
         public readonly Dictionary<Vector2Int, Vector2Int> WallTorches = new Dictionary<Vector2Int, Vector2Int>();
         public readonly Dictionary<Vector2Int, GimmickType> Gimmicks = new Dictionary<Vector2Int, GimmickType>();
         /// <summary>기믹 상태: 화염 분사구 = 주기 오프셋(0~2), 무너지는 바닥 = 1이면 금 감, 샘 = 남은 마름 턴.</summary>
@@ -552,7 +552,9 @@ namespace DungeonDice
                         down.x >= lowerRect.xMax - 2 || down.y >= lowerRect.yMax - 2) continue;
                     if (Get(down) == TileType.Spawn || Links.ContainsKey(down)) continue;
                     // 본진(3x3) 가장자리에서 최소 MinStairFromBase칸 (체비쇼프 거리 ≤ 실제 걸음 수라 걸어서도 그 이상)
-                    if (FloorOf(Portal) == f && Chebyshev(Portal, down) - 1 < MinStairFromBase) continue;
+                    // 본진이 위층이면 내려가는 계단 쪽(up)이 본진 방에 놓일 수 있어 같이 본다
+                    var atBase = FloorOf(Portal) == f ? down : up;
+                    if (FloorOf(Portal) == FloorOf(atBase) && Chebyshev(Portal, atBase) - 1 < MinStairFromBase) continue;
                     int score = int.MaxValue;
                     foreach (var e in entries) score = Mathf.Min(score, Manhattan(e, down));
                     foreach (var (lo, hi) in StairPairs) if (FloorOf(lo) == f) score = Mathf.Min(score, Manhattan(lo, down) * 2);   // 계단끼리는 떨어뜨림
@@ -601,6 +603,8 @@ namespace DungeonDice
         /// 방/복도가 다 파인 뒤의 공통 단계: 낭떠러지, 뚫린 층, 보물/보스, 적, 둥지, 도적, NPC, 상자, 함정, 기믹, 방해물.
         /// rooms[bossRoom]이 보스룸, rooms[spawnRoom]이 본진 방.
         /// </summary>
+        const int NpcMinGap = 24;   // shortcut: 길 거리 근사 (방 2개 + 복도), 방이 아주 크면 더 늘릴 것
+
         bool Populate(List<RectInt> rooms, int bossRoom, int spawnRoom, bool force)
         {
             int area = PlayArea;
@@ -684,7 +688,7 @@ namespace DungeonDice
                 var p = FreeTileIn(BossRoom, used, true);
                 if (p.x < 0) break;
                 used.Add(p);
-                EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(bossId == "boss_slime" ? "slime" : k == 0 ? "skel_archer" : "skeleton", p));
+                EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(bossId == "boss_slime" ? "slime" : bossId == "boss_spider" ? "spiderling" : k == 0 ? "skel_archer" : "skeleton", p));
             }
 
             // 일반 적: 멀수록 강한 적, 방 일부는 비어 있음
@@ -715,7 +719,7 @@ namespace DungeonDice
                 if (!themed && i != treasureRoom && Random.value < GenTuning.EmptyRoomPct / 100f) { emptyRooms.Add(i); continue; }
                 // 수: 방 크기 + 본진에서 멀수록 조금씩 늘어남 (가까운 방 1~2, 먼 방 3~5) × 몬스터 수 배율
                 float baseCount = 1f + r.width * r.height / 45f + t * 2.6f + Random.Range(-0.4f, 0.6f);
-                int count = Mathf.Clamp(Mathf.RoundToInt(baseCount * GenTuning.MonsterPct / 100f), GenTuning.MonsterPct > 0 ? 1 : 0, GenTuning.MaxPerRoom);
+                int count = Mathf.Clamp(Mathf.RoundToInt(baseCount * GenTuning.MonsterPct / 100f * Database.Pressure), GenTuning.MonsterPct > 0 ? 1 : 0, GenTuning.MaxPerRoom);
                 if (count <= 0) { emptyRooms.Add(i); continue; }
                 if (t < 0.2f) count = Mathf.Min(count, 2);         // 본진 근처는 약하게
                 if (themed) count = Mathf.Clamp(Mathf.RoundToInt(count * GenTuning.ThemeMonsterPct / 100f), 1, GenTuning.MaxPerRoom + 2);
@@ -794,13 +798,22 @@ namespace DungeonDice
             var npcRooms = Shuffled(emptyRooms);
             foreach (int i in Shuffled(order)) if (!npcRooms.Contains(i)) npcRooms.Add(i);
             int ni = 0;
+            var npcRoomIdx = new List<int>();
             foreach (int i in npcRooms)
             {
                 if (ni >= npcIds.Count) break;
                 if (i == treasureRoom || RoomDist(dist, rooms[i]) / maxD < 0.08f) continue;
+                // NPC끼리는 방 2개 이상 떨어뜨림 (길로 NpcMinGap칸 이상)
+                var fromHere = GroundDistances(Center(rooms[i]));
+                bool close = false;
+                foreach (int o in npcRoomIdx) if (fromHere.Count > 0 && RoomDist(fromHere, rooms[o]) < NpcMinGap) { close = true; break; }
+                if (close) continue;
                 var p = FreeTileIn(rooms[i], used, true);
                 if (p.x < 0) continue;
                 used.Add(p);
+                npcRoomIdx.Add(i);
+                // NPC 방에는 몬스터를 두지 않는다
+                EnemySpawns.RemoveAll(e => rooms[i].Contains(e.Value));
                 Npcs.Add(new KeyValuePair<string, Vector2Int>(npcIds[ni++], p));
             }
 
@@ -971,6 +984,33 @@ namespace DungeonDice
                 }
             }
 
+            // 레버: 당기면 다른 방의 가시 천장이 떨어진다 (적을 몰아넣고 당기는 함정). 상태 = 목표 칸 번호 + 1, 당기면 0
+            int levers = Mathf.Clamp(area / 1500, 1, 3);
+            for (int tries = 0; tries < 60 && levers > 0; tries++)
+            {
+                int a = Random.Range(0, rooms.Count), b = Random.Range(0, rooms.Count);
+                if (a == b || a == bossRoom || a == spawnRoom || b == spawnRoom) continue;
+                var lp = FreeTileIn(rooms[a], used, true);
+                var tc = Center(rooms[b]);
+                if (lp.x < 0 || FloorOf(lp) != FloorOf(tc) || Manhattan(lp, tc) < 8 || Get(tc) != TileType.Floor) continue;
+                Gimmicks[lp] = GimmickType.Lever; GimmickState[lp] = tc.y * Width + tc.x + 1; used.Add(lp);
+                levers--;
+            }
+
+            // 함정문: 밟으면 아래층으로 떨어진다 (아래층 같은 자리가 바닥일 때만 — 낭떠러지 위에는 두지 않음)
+            int doors = FloorCount > 1 ? Mathf.Clamp(area / 1800, 1, 3) : 0;
+            for (int tries = 0; tries < 120 && doors > 0; tries++)
+            {
+                var r = rooms[Random.Range(0, rooms.Count)];
+                var p = new Vector2Int(Random.Range(r.x + 1, r.xMax - 1), Random.Range(r.y + 1, r.yMax - 1));
+                int f = FloorOf(p);
+                if (f <= 0 || !Free(p) || T(p) < 0.2f) continue;
+                var below = OnFloor(p, f - 1);
+                if (!IsGround(below) || Voids.Contains(below) || Traps.ContainsKey(below) || Links.ContainsKey(below)) continue;
+                Gimmicks[p] = GimmickType.TrapDoor; GimmickState[p] = 0; used.Add(p);
+                doors--;
+            }
+
             // 회복의 샘: 중간쯤 거리의 방
             int fountains = Mathf.Clamp(area / 2200, 1, 3);
             foreach (int i in Shuffled(Range(rooms.Count)))
@@ -1069,7 +1109,7 @@ namespace DungeonDice
         static List<string> RoomSquad(float t, int count)
         {
             var list = new List<string>();
-            string first = GameManager.PickMonster(t, true);
+            string first = TacticsSystem.PickMonster(t, true);
             bool boss = System.Array.IndexOf(Database.RoomBosses, first) >= 0 || System.Array.IndexOf(Database.AreaBosses, first) >= 0;
             list.Add(first);
             if (first == "gold_goblin") return list;   // 황금 고블린은 혼자

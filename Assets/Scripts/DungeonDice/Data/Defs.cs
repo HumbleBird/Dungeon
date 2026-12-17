@@ -34,7 +34,7 @@ namespace DungeonDice
     /// <summary>범위 안에서 효과가 적용될 대상 (시전자 팀 기준).</summary>
     public enum Affects { Enemies, Allies, Self, All }
 
-    public enum EffectKind { Damage, Heal, Dot, Stun, AtkBuff, Shield, GainAp, Summon, Knockback, Regen, Pull, PlaceTrap, Stealth, Gems, Cleanse }
+    public enum EffectKind { Damage, Heal, Dot, Stun, AtkBuff, Shield, GainAp, Summon, Knockback, Regen, Pull, PlaceTrap, Stealth, Gems, Cleanse, Oil }
 
     /// <summary>NPC 종류. None이면 일반 유닛.</summary>
     public enum NpcKind { None, Merchant, QuestGiver, Recruit, Pilgrim, Bandit, Shrine, DarkMerchant }
@@ -42,7 +42,7 @@ namespace DungeonDice
     /// <summary>유닛 태세. 일반이 아니면 이동/공격 불가. 태세 중 능력치 변화(피격/버프/회복)가 생기면 그 턴에는 바꿀 수 없다.</summary>
     public enum Stance { None, Guard, Rest, Ambush }
 
-    public enum StatusKind { Dot, Stun, AtkBuff, Regen, Trial, Guard, Ambush, Stealth }
+    public enum StatusKind { Dot, Stun, AtkBuff, Regen, Trial, Guard, Ambush, Stealth, Oil }
 
     public class EffectDef
     {
@@ -93,6 +93,8 @@ namespace DungeonDice
     public class AbilityDef
     {
         public AbilityDef Clone() => (AbilityDef)MemberwiseClone();
+        /// <summary>능력치 표가 만든 사본(MonsterTable: "stab#m.rogue.0")이면 원래 스킬 Id.</summary>
+        public static string BaseId(string id) { int i = id == null ? -1 : id.IndexOf('#'); return i < 0 ? id : id.Substring(0, i); }
         public string Id;
         public string Name;
         public string Desc;
@@ -115,6 +117,10 @@ namespace DungeonDice
         public float ImpactScale = 1f;
         /// <summary>다층 던전: 1이면 바로 위/아래 층의 같은 자리에도 절반 효과 (메테오 같은 큰 범위 스킬).</summary>
         public int VerticalRange;
+        public Element Element;               // 공격 속성 (불 · 얼음 · 번개 · 독)
+        public bool Blunt;                    // 둔기 공격: 슬라임에게는 피해 1
+        public string FromItem;               // 가방 아이템이 준 기술: 쓰면 그 아이템이 하나 사라진다
+        public int MaxTargets;                // 범위 공격이 맞히는 최대 수 (0 = 범위 안 전부). 대상 칸에서 가까운 순
 
         public bool IsInstant => Target == TargetKind.Self || Target == TargetKind.None;
     }
@@ -141,8 +147,10 @@ namespace DungeonDice
         public string UnlockTag;
 
         // 특수
+        public string[] StartHands;       // 처음 손 칸 (왼손, 오른손): 기사 검 · 방패, 전사 두손 검, 궁수 활 … 빼거나 바꿔 낄 수 있다
         public string NativeWeapon;       // 고유 두 손 무기 ("두손 검", "활"): 손 두 칸을 차지하고 뺄 수 없다 → 횃불 · 손 장비 불가
         public bool TwoHanded => NativeWeapon != null;
+        public int AltAtkPct = 100;       // 보조 무기(한 손)로 바꾸면 공격력이 이 %로 (광전사 50)
         // 무기 전환: 기본 무기 ↔ 보조 무기. 기본이 두 손(NativeWeapon)이면 보조는 한 손, 기본이 한 손(MainWeapon)이면 보조는 두 손
         public string MainWeapon;         // 기본 한 손 무기 이름 (NativeWeapon이 없을 때, 표시용)
         public string AltWeapon;          // 보조 무기 이름 (null이면 전환 불가)
@@ -156,6 +164,7 @@ namespace DungeonDice
         public string TwoHandName => NativeWeapon ?? AltWeapon;
         public string[] OneHandSkills => NativeWeapon != null ? AltAbilities ?? Abilities : Abilities;
         public string[] TwoHandSkills => NativeWeapon != null ? Abilities : AltAbilities ?? Abilities;
+        public bool BackRow;              // 후위 (궁수 · 마법사 · 성직자처럼 뒤에 서는 유닛). 아니면 전위: 시작 손패를 나눌 때 쓴다
         public bool Flying;               // 공중 유닛: 낭떠러지 위를 날고, 지상 유닛과 같은 칸에 있을 수 있음. 함정 무시
         public bool Boss;                 // 보스: 밀쳐내기 면역, 상단 체력바 표시
         public bool ChargesPortal;        // 소환 제단으로 무조건 돌진하며 막는 벽을 부순다 (오크)

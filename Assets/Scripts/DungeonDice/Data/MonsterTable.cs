@@ -7,7 +7,7 @@ namespace DungeonDice
     public class AbilityIdAttribute : PropertyAttribute { }
 
     /// <summary>
-    /// 몬스터 능력치 표. Assets/Resources/DungeonDice/MonsterTable.asset 을 인스펙터에서 편집한다.
+    /// 몬스터 · 아군 유닛 능력치 표. Assets/Resources/DungeonDice/MonsterTable.asset 을 인스펙터에서 편집한다.
     /// (없으면 에디터가 지금 코드의 기본값으로 만들어 준다. 메뉴: DungeonDice > Open Monster Table / Reset Monster Table)
     /// 게임 중에는 개발자 창(F1) → 몬스터 탭에서도 바꿀 수 있다 (에디터에서는 이 에셋에 그대로 저장됨).
     ///
@@ -102,6 +102,8 @@ namespace DungeonDice
 
             [Header("스킬 (첫 번째 = 일반 공격)")]
             public List<AbilityEntry> abilities = new List<AbilityEntry>();
+            [Tooltip("무기를 바꿨을 때의 스킬 (비어 있으면 코드 기본값)")]
+            public List<AbilityEntry> altAbilities = new List<AbilityEntry>();
 
             [HideInInspector] public string filledFor;
         }
@@ -152,6 +154,15 @@ namespace DungeonDice
             return list;
         }
 
+        /// <summary>유닛 카드로 소환하는 아군 유닛 (개발자 창 → 아군 탭).</summary>
+        public static List<UnitDef> AllyDefs()
+        {
+            var list = new List<UnitDef>();
+            foreach (var c in Database.Cards.Values)
+                if (c.Type == CardType.Unit && Database.Unit(c.Ref) is UnitDef d && !list.Contains(d)) list.Add(d);
+            return list;
+        }
+
         // ── 기본값 ────────────────────────────────────────
         public static Entry FromDef(UnitDef d)
         {
@@ -168,12 +179,20 @@ namespace DungeonDice
             e.diceCount = d.DiceCount; e.diceSides = d.DiceSides; e.maxAp = d.MaxAp;
             e.guardReduce = d.GuardReduce; e.guardCounter = d.GuardCounter; e.restHp = d.RestHp; e.restMp = d.RestMp; e.ambushDmg = d.AmbushDmg;
             e.flying = d.Flying; e.unstoppable = d.Unstoppable; e.stealGold = d.StealGold; e.bountyGold = d.BountyGold;
-            e.abilities = new List<AbilityEntry>();
-            foreach (var id in d.Abilities)
+            e.abilities = ReadAbilities(d.Abilities);
+            e.altAbilities = ReadAbilities(d.AltAbilities);
+        }
+
+        static List<AbilityEntry> ReadAbilities(string[] ids)
+        {
+            var list = new List<AbilityEntry>();
+            if (ids == null) return list;
+            foreach (var id in ids)
             {
                 var a = Database.Ability(id);
-                if (a != null) e.abilities.Add(FromAbility(BaseAbilityOf(a)));
+                if (a != null) list.Add(FromAbility(BaseAbilityOf(a)));
             }
+            return list;
         }
 
         public static AbilityEntry FromAbility(AbilityDef a)
@@ -211,6 +230,7 @@ namespace DungeonDice
             if (originals != null) return;
             originals = new Dictionary<string, Entry>();
             foreach (var d in MonsterDefs()) originals[d.Id] = FromDef(d);
+            foreach (var d in AllyDefs()) originals[d.Id] = FromDef(d);
         }
 
         /// <summary>몬스터 사본 스킬이면 원래 스킬로.</summary>
@@ -267,16 +287,24 @@ namespace DungeonDice
             d.GuardReduce = e.guardReduce; d.GuardCounter = e.guardCounter; d.RestHp = e.restHp; d.RestMp = e.restMp; d.AmbushDmg = e.ambushDmg;
             d.Flying = e.flying; d.Unstoppable = e.unstoppable; d.StealGold = e.stealGold; d.BountyGold = e.bountyGold;
 
+            var ids = WriteAbilities(e.monster, e.abilities, "");
+            if (ids.Length > 0) d.Abilities = ids;
+            ids = WriteAbilities(e.monster, e.altAbilities, "alt");
+            if (ids.Length > 0) d.AltAbilities = ids;
+        }
+
+        static string[] WriteAbilities(string unit, List<AbilityEntry> list, string slot)
+        {
             var ids = new List<string>();
-            for (int i = 0; i < e.abilities.Count; i++)
+            for (int i = 0; i < list.Count; i++)
             {
-                var ae = e.abilities[i];
+                var ae = list[i];
                 var baseAb = ae != null ? Database.Ability(ae.ability) : null;
                 if (baseAb == null) continue;
                 baseAb = BaseAbilityOf(baseAb);
                 if (!ae.custom) { ids.Add(baseAb.Id); continue; }
                 var c = baseAb.Clone();
-                c.Id = $"{baseAb.Id}{CloneTag}{e.monster}.{i}";
+                c.Id = $"{baseAb.Id}{CloneTag}{unit}.{slot}{i}";
                 if (!string.IsNullOrEmpty(ae.name)) c.Name = ae.name;
                 c.ApCost = Mathf.Max(0, ae.apCost); c.MpCost = Mathf.Max(0, ae.mpCost); c.Range = Mathf.Max(0, ae.range);
                 c.Target = ae.target; c.Area = ae.area; c.AreaSize = Mathf.Max(0, ae.areaSize);
@@ -294,7 +322,7 @@ namespace DungeonDice
                 Database.Abilities[c.Id] = c;
                 ids.Add(c.Id);
             }
-            if (ids.Count > 0) d.Abilities = ids.ToArray();
+            return ids.ToArray();
         }
 
         /// <summary>스킬 표시값 갱신: 직접 조정이 꺼진 스킬은 원래 스킬 값으로 다시 채운다 (스킬을 바꾸면 새 스킬 값으로).</summary>
@@ -324,6 +352,7 @@ namespace DungeonDice
                     }
                 }
                 if (e.abilities != null) foreach (var ae in e.abilities) RefreshAbility(ae);
+                if (e.altAbilities != null) foreach (var ae in e.altAbilities) RefreshAbility(ae);
             }
         }
 

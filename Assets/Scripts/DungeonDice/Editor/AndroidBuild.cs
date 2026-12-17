@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
@@ -46,6 +46,7 @@ namespace DungeonDice.EditorTools
         {
             var info = AssetDatabase.LoadAssetAtPath<BuildInfo>(BuildInfoPath);
             if (info != null) return info;
+            if (File.Exists(BuildInfoPath)) throw new InvalidOperationException("BuildInfo를 읽지 못했습니다 (덮어쓰지 않음): " + BuildInfoPath);
             if (!AssetDatabase.IsValidFolder("Assets/Resources")) AssetDatabase.CreateFolder("Assets", "Resources");
             if (!AssetDatabase.IsValidFolder("Assets/Resources/DungeonDice")) AssetDatabase.CreateFolder("Assets/Resources", "DungeonDice");
             info = ScriptableObject.CreateInstance<BuildInfo>();
@@ -59,6 +60,23 @@ namespace DungeonDice.EditorTools
         [MenuItem("DungeonDice/Release/Build Android APK")]
         static void BuildKeep() => Build(false);
 
+        /// <summary>구글 플레이 업로드용 .aab. 업로드 키(Player Settings > Publishing Settings의 Custom Keystore)로 서명한다.</summary>
+        [MenuItem("DungeonDice/Release/Build Android AAB (Google Play)")]
+        static void BuildPlay()
+        {
+            if (!PlayerSettings.Android.useCustomKeystore || !File.Exists(PlayerSettings.Android.keystoreName)
+                || string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) || string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+            {
+                EditorUtility.DisplayDialog("업로드 키 필요",
+                    "Edit > Project Settings > Player > Android > Publishing Settings에서\n" +
+                    "Custom Keystore를 켜고 키스토어를 고른 뒤(없으면 Keystore Manager로 생성) 두 비밀번호를 입력하세요.\n" +
+                    "비밀번호는 에디터를 다시 열 때마다 다시 입력해야 합니다. 키스토어 파일과 비밀번호는 잃어버리지 않게 따로 보관하세요.", "확인");
+                SettingsService.OpenProjectSettings("Project/Player");
+                return;
+            }
+            Build(false, true);
+        }
+
         [MenuItem("DungeonDice/Release/Delete Local Saves (this PC)")]
         static void DeleteLocal()
         {
@@ -67,7 +85,7 @@ namespace DungeonDice.EditorTools
             Debug.Log("[DungeonDice] 이 PC의 저장을 모두 지웠습니다: " + Application.persistentDataPath);
         }
 
-        public static void Build(bool cleanSaves)
+        public static void Build(bool cleanSaves, bool playStore = false)
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
             {
@@ -99,7 +117,7 @@ namespace DungeonDice.EditorTools
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.Android.bundleVersionCode = Mathf.Max(1, PlayerSettings.Android.bundleVersionCode + 1);
-            EditorUserBuildSettings.buildAppBundle = false;   // .aab 대신 .apk
+            EditorUserBuildSettings.buildAppBundle = playStore;   // 스토어는 .aab, 테스트 배포는 .apk
 
             // 3) 씬 (테스트 씬 제외)
             var scenes = new List<string>();
@@ -112,7 +130,9 @@ namespace DungeonDice.EditorTools
             string product = Sanitize(PlayerSettings.productName);
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android", version));
             Directory.CreateDirectory(dir);
-            string apk = Path.Combine(dir, $"{product}_{version}{(cleanSaves ? "_clean" : "")}.apk");
+            string apk = Path.Combine(dir, $"{product}_{version}{(cleanSaves ? "_clean" : "")}{(playStore ? ".aab" : ".apk")}");
+            var prevTarget = EditorUserBuildSettings.activeBuildTarget;
+            var prevGroup = EditorUserBuildSettings.selectedBuildTargetGroup;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes.ToArray(),
@@ -121,12 +141,14 @@ namespace DungeonDice.EditorTools
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
             });
+            // 에디터를 Android 플랫폼으로 두면 VARCO 바닥 · 벽(glb)의 노멀맵이 잘못 풀려 은색 컨테이너처럼 보인다 → 원래 플랫폼으로 되돌림
+            if (prevTarget != BuildTarget.Android) EditorUserBuildSettings.SwitchActiveBuildTarget(prevGroup, prevTarget);
             if (report.summary.result != BuildResult.Succeeded)
             {
                 Debug.LogError($"[DungeonDice] Android 빌드 실패: {report.summary.result} (오류 {report.summary.totalErrors}). Console의 첫 오류를 확인하세요.");
                 return;
             }
-            Debug.Log($"[DungeonDice] APK 완료: {apk} ({report.summary.totalSize / 1048576f:0.0} MB)\n" +
+            Debug.Log($"[DungeonDice] {(playStore ? "AAB" : "APK")} 완료: {apk} ({report.summary.totalSize / 1048576f:0.0} MB)\n" +
                       $"패키지 {PlayerSettings.GetApplicationIdentifier(nbt)} · 버전 {version} ({PlayerSettings.Android.bundleVersionCode})" +
                       (cleanSaves ? " · 첫 실행 때 기기의 저장을 모두 지움" : " · 저장 유지"));
             EditorUtility.RevealInFinder(apk);

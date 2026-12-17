@@ -1,0 +1,71 @@
+DungeonDice
+BUBBLE STUDIO
+
+
+■ CC BY 4.0 작품
+아래 작품은 Creative Commons Attribution 4.0 라이선스로 사용했습니다.
+https://creativecommons.org/licenses/by/4.0/
+게임에 맞게 크기 · 색 · 재질 · 동작을 바꾼 것이 있습니다.
+
+[음악]
+Dark souls type boss theme — Philémon Weber (Helmet)
+opengameart.org/node/155832
+
+[3D 모델]
+Worm Monster — CR!STALLL
+sketchfab.com/3d-models/worm-monster-5563066315694125b741901681d387c5
+
+Zombie — pxltiger
+sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf
+
+Slime — Rodrigo Bento
+sketchfab.com/3d-models/slime-a126030f5c894e58834cbd72d9e38823
+
+Bat — Dzimge
+sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c
+
+Stylized Crystal Gem pack - Handpainted — ashkan.fancy
+sketchfab.com/3d-models/stylized-crystal-gem-pack-handpainted-9aa1af6e18b24c99af00e850f9fd2658
+
+Fantasy Interior Items — tediuminteractive
+sketchfab.com/3d-models/fantasy-interior-items-6542c39c66394888994d7343fd03fdef
+
+Torch — DJMaesen
+sketchfab.com/3d-models/torch-238cd6056e2940debb4f67fc24c6df35
+
+Modular Dungeon Kit — HenryBoadle
+sketchfab.com/3d-models/modular-dungeon-kit-ecbeefd3212f447ba2f10f1986ad5769
+
+Low Poly Hand Painted Dungeon Plinth — BitGem
+sketchfab.com/3d-models/low-poly-hand-painted-dungeon-plinth-ccaa80d7a16444049f420edd4f4378a4
+
+Dungeon Stairs type 2 — C. Anastasiadis
+sketchfab.com/3d-models/dungeon-stairs-type-2-a26e6098be3d44d698d90bcfafdf26db
+
+Heart in glass — lukinu
+sketchfab.com/3d-models/heart-in-glass-1dacc91d294141658633cce0a79ecd97
+
+Santa Muerte statue — bobeer
+sketchfab.com/3d-models/santa-muerte-statue-c9ee9856ab9844ee863c3674654e03e1
+
+Chest — Aki_Kato
+sketchfab.com/3d-models/chest-6168cb12219a4a61a90ea615559bd74f
+
+Wooden Spike Trap — Ananda Yokesh
+sketchfab.com/3d-models/wooden-spike-trap-6f761415f86b46c5bdd4a5a188426d72
+
+
+■ 그 밖의 모델
+Angel — Just8 (Sketchfab Standard)
+sketchfab.com/3d-models/angel-17d22525b4124088a8827d9c45a2627f
+
+캐릭터 · 몬스터 · 던전 모델 대부분은 VARCO 3D로 만들었습니다.
+
+
+■ 글꼴
+Kobliznik — SIL Open Font License 1.1 (FontStruct)
+메이플스토리 서체 — NEXON Korea
+
+
+■ 엔진
+Made with Unity

@@ -57,6 +57,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: slash
+    altAbilities: []
     filledFor: skeleton
   - monster: ghoul
     use: 1
@@ -102,6 +103,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: bite
+    altAbilities: []
     filledFor: ghoul
   - monster: zombie
     use: 1
@@ -174,6 +176,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: infect
+    altAbilities: []
     filledFor: zombie
   - monster: skel_archer
     use: 1
@@ -238,6 +241,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: spread_shot
+    altAbilities: []
     filledFor: skel_archer
   - monster: vampire
     use: 1
@@ -329,6 +333,7 @@ MonoBehaviour:
         summonId: ghoul
         count: 1
       filledFor: summon_ghoul
+    altAbilities: []
     filledFor: vampire
   - monster: bat
     use: 1
@@ -401,6 +406,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: drain
+    altAbilities: []
     filledFor: bat
   - monster: wraith
     use: 1
@@ -473,6 +479,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: soul_pull
+    altAbilities: []
     filledFor: wraith
   - monster: orc
     use: 1
@@ -518,6 +525,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: orc_smash
+    altAbilities: []
     filledFor: orc
   - monster: ghoul_matron
     use: 1
@@ -609,6 +617,7 @@ MonoBehaviour:
         summonId: ghoul
         count: 1
       filledFor: summon_ghoul
+    altAbilities: []
     filledFor: ghoul_matron
   - monster: bone_knight
     use: 1
@@ -689,6 +698,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: shield_bash
+    altAbilities: []
     filledFor: bone_knight
   - monster: plague_lord
     use: 1
@@ -761,6 +771,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: infect
+    altAbilities: []
     filledFor: plague_lord
   - monster: wraith_lord
     use: 1
@@ -833,6 +844,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: soul_pull
+    altAbilities: []
     filledFor: wraith_lord
   - monster: orc_warlord
     use: 1
@@ -897,6 +909,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: whirlwind
+    altAbilities: []
     filledFor: orc_warlord
   - monster: shadow_assassin
     use: 1
@@ -988,6 +1001,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: vanish
+    altAbilities: []
     filledFor: shadow_assassin
   - monster: gold_goblin
     use: 1
@@ -1014,6 +1028,7 @@ MonoBehaviour:
     stealGold: 0
     bountyGold: 80
     abilities: []
+    altAbilities: []
     filledFor: gold_goblin
   - monster: stalker
     use: 1
@@ -1059,6 +1074,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: abyss_smash
+    altAbilities: []
     filledFor: stalker
   - monster: bandit_boss
     use: 1
@@ -1131,6 +1147,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: poison_blade
+    altAbilities: []
     filledFor: bandit_boss
   - monster: bandit
     use: 1
@@ -1176,25 +1193,7 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: stab
-    - ability: shoot
-      custom: 0
-      name: "\uC0AC\uACA9"
-      apCost: 2
-      mpCost: 0
-      range: 3
-      target: 0
-      area: 0
-      areaSize: 1
-      effects:
-      - kind: 0
-        amount: 0
-        duration: 0
-        addAtk: 1
-        affects: 0
-        label: 
-        summonId: 
-        count: 1
-      filledFor: shoot
+    altAbilities: []
     filledFor: bandit
   - monster: king_slime
     use: 1
@@ -1267,4 +1266,78 @@ MonoBehaviour:
         summonId: 
         count: 1
       filledFor: infect
+    altAbilities: []
     filledFor: king_slime
+  - monster: slime
+    use: 1
+    maxHp: 6
+    maxMp: 0
+    atk: 2
+    defense: 0
+    accuracy: 90
+    evasion: 0
+    critChance: 5
+    critDamage: 150
+    stunChance: 0
+    stunResist: 30
+    diceCount: 2
+    diceSides: 4
+    maxAp: 0
+    guardReduce: 40
+    guardCounter: 0
+    restHp: 2
+    restMp: 2
+    ambushDmg: 0
+    flying: 0
+    unstoppable: 0
+    stealGold: 0
+    bountyGold: 0
+    abilities:
+    - ability: bite
+      custom: 0
+      name: "\uBB3C\uC5B4\uB72F\uAE30"
+      apCost: 2
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      filledFor: bite
+    - ability: infect
+      custom: 0
+      name: "\uAC10\uC5FC"
+      apCost: 3
+      mpCost: 0
+      range: 1
+      target: 0
+      area: 0
+      areaSize: 1
+      effects:
+      - kind: 0
+        amount: 0
+        duration: 0
+        addAtk: 1
+        affects: 0
+        label: 
+        summonId: 
+        count: 1
+      - kind: 2
+        amount: 1
+        duration: 3
+        addAtk: 0
+        affects: 0
+        label: "\uB3C5"
+        summonId: 
+        count: 1
+      filledFor: infect
+    altAbilities: []
+    filledFor: slime

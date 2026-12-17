@@ -107,3 +107,11 @@ service-account.json
 # 로컬 도구 설정 (Claude Code · MCP)
 /.claude/
 /.mcp.json
+/[Aa]ssets/ArtLib/
+/[Aa]ssets/ArtLib.meta
+
+# Google 로그인 키 (공개 저장소에 올리지 않음)
+/[Aa]ssets/Resources/DungeonDice/AccountConfig.asset
+
+# 텍스처를 줄이기 전 원본 (되돌릴 때 Assets 위에 덮어쓰기)
+/ArtOriginals/

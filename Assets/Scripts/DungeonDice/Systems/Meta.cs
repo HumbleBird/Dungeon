@@ -7,27 +7,34 @@ namespace DungeonDice
 {
     // ── 캠프(메타 진행) 저장 데이터 ───────────────────────
     [Serializable] public class CampBuildingSave { public string id; public int level; public int x, y; }
+    /// <summary>판 하나가 이미 캠프로 보낸 자원.</summary>
+    [Serializable] public class RunPaid { public string id; public int wood, stone, crystal; }
     [Serializable] public class LeaderDeckSave { public string leader; public List<string> cards = new List<string>(); }
 
     [Serializable]
     public class MetaSave
     {
-        public int version = 1;
+        public int version = 2;   // 2: 난이도 3단계 (쉬움 0 · 보통 1 · 어려움 2)
         public int wood, stone, crystal;
         public List<CampBuildingSave> buildings = new List<CampBuildingSave>();
         public string leader = "commander";
         public List<LeaderDeckSave> decks = new List<LeaderDeckSave>();
         public int runs, wins;
-        /// <summary>난이도: 0 보통, 1 어려움 (어려움에서만 다운잼 유지비).</summary>
-        public int difficulty;
-        /// <summary>클리어한 난이도 수 (0 = 아직 없음, 1 = 보통 클리어 → 어려움 해금). 다음 난이도는 지금 난이도를 깨야 열린다.</summary>
+        /// <summary>난이도: 0 쉬움, 1 보통, 2 어려움 (어려움에서만 다운잼 유지비).</summary>
+        public int difficulty = 1;
+        /// <summary>클리어한 가장 높은 난이도 + 1 (0 = 아직 없음, 2 = 보통 클리어 → 어려움 해금). 쉬움 · 보통은 처음부터 열려 있다.</summary>
         public int cleared = -1;
         /// <summary>다음 던전의 층 수 (1 = 단층, 2~3 = 다층). 0이면 아직 안 정함. 캠프에 미리 보여 주고 출정할 때 쓴다.</summary>
         public int nextFloors;
+        /// <summary>최근 판들이 이미 받은 자원. 같은 판을 다시 불러와 끝내도 더 번 만큼만 준다.</summary>
+        public List<RunPaid> paidRuns = new List<RunPaid>();
         /// <summary>아이템 카드가 나올 확률 (%) — 카드를 얻을 때 이 확률로 아이템 카드가 대신 나온다.</summary>
         public int itemShare = -1;
         /// <summary>아이템별 등장 가중치 (0 = 안 나옴). 없는 아이템은 기본 가중치.</summary>
         public List<ItemWeightSave> itemWeights = new List<ItemWeightSave>();
+        /// <summary>가진 유물과 장착한 유물 (Relics).</summary>
+        public List<string> relics = new List<string>();
+        public List<string> relicsOn = new List<string>();
     }
 
     [System.Serializable] public class ItemWeightSave { public string id; public int w; }
@@ -54,7 +61,8 @@ namespace DungeonDice
     public static class Meta
     {
         static MetaSave data;
-        static string PathOf => Path.Combine(Application.persistentDataPath, "dungeondice_camp.json");
+        /// <summary>캠프는 슬롯마다 따로 (슬롯이 정해지지 않았으면 null: 메모리에만 둔다).</summary>
+        static string PathOf => SaveSystem.CurrentSlot > 0 ? SaveSystem.CampPathOf(SaveSystem.CurrentSlot) : null;
 
         public static MetaSave Data
         {
@@ -82,6 +90,7 @@ namespace DungeonDice
 
         public static void Save()
         {
+            if (PathOf == null) return;
             try { File.WriteAllText(PathOf, JsonUtility.ToJson(Data)); }
             catch (Exception e) { Debug.LogWarning($"[DungeonDice] 캠프 저장 실패: {e.Message}"); }
         }
@@ -97,15 +106,21 @@ namespace DungeonDice
             if (CampDefs.Leader(data.leader) == null || !CampDefs.LeaderUnlocked(CampDefs.Leader(data.leader))) data.leader = "commander";
             // 예전 저장: 클리어 기록이 있으면 보통은 깬 것으로 본다
             if (data.cleared < 0) data.cleared = data.wins > 0 ? 1 : 0;
+            if (data.version < 2)   // 예전 저장 (보통 0 · 어려움 1): 앞에 쉬움이 생겨 한 칸씩 민다
+            {
+                data.difficulty += 1;
+                if (data.cleared > 0) data.cleared += 1;
+                data.version = 2;
+            }
             data.difficulty = Mathf.Clamp(data.difficulty, 0, MaxDifficultyUnlocked);
             if (data.nextFloors <= 0) RollNextDungeon();
         }
 
         /// <summary>난이도 이름.</summary>
-        public static readonly string[] DifficultyNames = { "보통", "어려움" };
+        public static readonly string[] DifficultyNames = { "쉬움", "보통", "어려움" };
 
         /// <summary>지금 고를 수 있는 가장 높은 난이도 (바로 아래 난이도를 깨야 열린다).</summary>
-        public static int MaxDifficultyUnlocked => Mathf.Clamp(Data.cleared, 0, DifficultyNames.Length - 1);
+        public static int MaxDifficultyUnlocked => Mathf.Clamp(Mathf.Max(Data.cleared, 1), 0, DifficultyNames.Length - 1);
         public static bool DifficultyUnlocked(int d) => d <= MaxDifficultyUnlocked;
 
         /// <summary>난이도 클리어 기록. 새로 열린 난이도가 있으면 그 번호, 없으면 -1.</summary>
@@ -137,7 +152,7 @@ namespace DungeonDice
         }
 
         /// <summary>던전 자원(목재/석재/마정석)을 쓰는가. false면 획득·표시를 끄고 캠프 비용은 무료.</summary>
-        public const bool ResourcesEnabled = false;
+        public const bool ResourcesEnabled = true;
 
         public static bool CanAfford(Cost c) => !ResourcesEnabled || Data.wood >= c.Wood && Data.stone >= c.Stone && Data.crystal >= c.Crystal;
 
@@ -149,6 +164,23 @@ namespace DungeonDice
             Data.stone -= c.Stone;
             Data.crystal -= c.Crystal;
             return true;
+        }
+
+        /// <summary>판 보상 지급. 같은 판이 전에 받은 몫은 빼고, 실제로 준 양을 돌려준다.</summary>
+        public static Cost PayRun(string runId, int wood, int stone, int crystal)
+        {
+            if (Data.paidRuns == null) Data.paidRuns = new List<RunPaid>();
+            var p = Data.paidRuns.Find(r => r.id == runId);
+            if (p == null)
+            {
+                p = new RunPaid { id = runId };
+                Data.paidRuns.Add(p);
+                if (Data.paidRuns.Count > 50) Data.paidRuns.RemoveAt(0);
+            }
+            var give = new Cost(Mathf.Max(0, wood - p.wood), Mathf.Max(0, stone - p.stone), Mathf.Max(0, crystal - p.crystal));
+            p.wood += give.Wood; p.stone += give.Stone; p.crystal += give.Crystal;
+            Add(give.Wood, give.Stone, give.Crystal);
+            return give;
         }
 
         public static void Add(int wood, int stone, int crystal)
@@ -335,6 +367,13 @@ namespace DungeonDice
             },
             new CampBuildingDef
             {
+                Id = "relic_vault", Name = "유물 보관소", Model = "m_chest", Shape = "chest", Color = new Color(0.55f, 0.4f, 0.75f), Height = 1.2f,
+                Desc = "던전에서 찾은 유물을 장착합니다 (캠프 '유물' 탭). 레벨만큼 장착 칸이 생깁니다.",
+                LevelDesc = new[] { "", "유물 1개 장착", "유물 2개 장착", "유물 3개 장착" },
+                Costs = new[] { new Cost(6, 6, 1), new Cost(10, 12, 3), new Cost(16, 18, 6) },
+            },
+            new CampBuildingDef
+            {
                 Id = "watchpost", Name = "망루 작업장", Shape = "tower", Color = new Color(0.55f, 0.5f, 0.45f), Height = 2.0f, DungeonHelper = true,
                 Desc = "던전 시작 시 본진 옆에 감시탑을 세우고, 몬스터 웨이브를 일찍 알아챕니다.",
                 LevelDesc = new[] { "", "시작 감시탑 1개", "시작 감시탑 1개 · 웨이브 경고 +1턴", "시작 감시탑 2개 · 웨이브 경고 +1턴" },
@@ -405,8 +444,12 @@ namespace DungeonDice
         public Dictionary<string, float> ItemWeights = new Dictionary<string, float>();
         /// <summary>어려움 난이도: 다운잼 유지비 / 굶주림이 켜진다. 보통에서는 다운잼이 없다.</summary>
         public bool Hard;
-        /// <summary>난이도 번호 (0 보통, 1 어려움). 클리어하면 다음 난이도가 열린다.</summary>
-        public int Difficulty;
+        /// <summary>난이도 번호 (0 쉬움, 1 보통, 2 어려움). 보통을 클리어하면 어려움이 열린다.</summary>
+        public int Difficulty = 1;
+        /// <summary>경험치 배율 (유물).</summary>
+        public float XpMult = 1f;
+        /// <summary>쉬움: 적 체력 -30% · 공격력 -1.</summary>
+        public bool Easy => Difficulty == 0;
         /// <summary>던전 층 수 (0 = 무작위, 1 = 단층, 2~3 = 다층).</summary>
         public int Floors;
         /// <summary>
@@ -429,7 +472,7 @@ namespace DungeonDice
 
         public static RunConfig Make(string leader, List<string> deck)
         {
-            var r = new RunConfig { LeaderId = CampDefs.Leader(leader) != null ? leader : "commander", Hard = Meta.Data.difficulty == 1,
+            var r = new RunConfig { LeaderId = CampDefs.Leader(leader) != null ? leader : "commander", Hard = Meta.Data.difficulty == 2,
                 Difficulty = Meta.Data.difficulty, Floors = Meta.Data.nextFloors };
             if (deck != null) r.Deck.AddRange(deck);
             r.ItemShare = Meta.ItemShare;
@@ -451,6 +494,7 @@ namespace DungeonDice
             r.FreeTowers = new[] { 0, 1, 1, 2 }[Mathf.Clamp(lv("watchpost"), 0, 3)];
             r.WaveWarnBonus = lv("watchpost") >= 2 ? 1 : 0;
             r.ExtraStartUnits = lv("barracks") >= 3 ? 1 : 0;
+            Relics.ApplyEquipped(r);
             return r;
         }
     }

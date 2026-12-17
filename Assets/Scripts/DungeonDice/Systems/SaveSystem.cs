@@ -45,7 +45,7 @@ namespace DungeonDice
         public Vector2Int pos;
         public int hp, mp, shield, stance, ap, bonusAp, bonusAtk, bonusMaxHp, bonusApPerTurn, bonusDef, bonusEvasion;
         public bool distScaled;
-        public bool stanceLocked, rolled, aggro, stunned, broken;
+        public bool rolled, aggro, stunned, broken;
         public List<StatusSave> statuses = new List<StatusSave>();
         public bool locked, lockedFresh, hasMoved, summonSick;
         public int vigilAp;
@@ -70,6 +70,10 @@ namespace DungeonDice
         public List<string> bag = new List<string>();
         public string hand1, hand2;
         public bool altWeapon;           // 무기 전환: 보조 무기를 든 상태
+        public string stash1, stash2;    // 두손 검으로 바꾼 동안 넣어 둔 손 장비 (기사 · 성기사)
+        public bool handItems;           // 직업 고유 무기도 손 칸 아이템으로 저장한 판 (없으면 예전 저장 → 고유 무기를 쥐여 준다)
+        public int level, xp;            // 레벨 (0 = 레벨이 생기기 전 저장 → 모든 기술을 배운 Lv1)
+        public List<string> learned = new List<string>();
     }
 
     [Serializable]
@@ -80,6 +84,9 @@ namespace DungeonDice
         public bool spawned, engaged;
         public Vector2Int spawn;
         public List<string> units = new List<string>();
+        public List<int> foes = new List<int>();
+        public Vector2Int lastSeen;
+        public int searchLeft;
         public List<Vector2Int> path = new List<Vector2Int>();
     }
 
@@ -109,6 +116,8 @@ namespace DungeonDice
         // 캠프 연동 / 이벤트
         public float playTime;
         public int runWood, runStone, runCrystal;
+        public List<string> runRelics = new List<string>();   // 이번 판에 찾은 유물 (아직 캠프에 안 옮김)
+        public string runId;
         public string leader;
         public List<string> deck = new List<string>();
         public bool hard;
@@ -124,12 +133,12 @@ namespace DungeonDice
         public bool hasGems;
         public bool timeAttack;
         public int difficulty;
+        public int diffVersion;          // 2 = 난이도 3단계 번호 (쉬움 0 · 보통 1 · 어려움 2)
     }
 
     /// <summary>
-    /// 슬롯 파일 읽기/쓰기. 슬롯은 1~3번 셋뿐 (저장 · 불러오기 모두 같은 3칸).
-    /// 자동 저장은 따로 칸이 없고, 지금 하는 판의 슬롯(CurrentSlot)에 덮어쓴다:
-    /// 새 판 = 첫 빈 슬롯을 차지 (빈 칸이 없으면 직접 저장할 때까지 자동 저장 안 함), 불러오거나 직접 저장하면 그 슬롯.
+    /// 슬롯 파일 읽기/쓰기. 슬롯은 1~3번 셋뿐이고, 슬롯 하나 = 캠프 + (하던) 던전 한 벌이다.
+    /// 새 게임은 빈 슬롯에서 캠프부터 시작하고, 던전은 그 슬롯에 내 턴마다 자동 저장한다. 캠프로 돌아가면 던전 저장은 지운다.
     /// </summary>
     public static class SaveSystem
     {
@@ -137,12 +146,10 @@ namespace DungeonDice
         public const int SlotCount = LastSlot - FirstSlot + 1;
         /// <summary>타이틀의 CONTINUE → 던전 씬이 시작될 때 이 슬롯을 불러온다.</summary>
         public static int PendingLoadSlot = -1;
-        /// <summary>지금 하는 판의 슬롯 (-1 = 없음). 내 턴이 돌아올 때마다 여기에 자동 저장한다.</summary>
+        /// <summary>지금 하는 슬롯 (-1 = 없음). 캠프(Meta)와 던전 자동 저장이 모두 이 슬롯을 쓴다.</summary>
         public static int CurrentSlot = -1;
-        /// <summary>새 판이 빈 슬롯을 스스로 차지했는가 (판을 포기하면 그 슬롯을 지운다. 직접 저장/불러온 슬롯은 남김).</summary>
-        public static bool CurrentSlotClaimed;
 
-        /// <summary>새 판: 첫 빈 슬롯 (없으면 -1).</summary>
+        /// <summary>새 게임: 첫 빈 슬롯 (없으면 -1).</summary>
         public static int FirstEmpty()
         {
             for (int i = FirstSlot; i <= LastSlot; i++) if (!Exists(i)) return i;
@@ -161,10 +168,35 @@ namespace DungeonDice
                 }
             }
             catch (Exception ex) { Debug.LogWarning("[DungeonDice] 예전 자동 저장 옮기기 실패: " + ex.Message); }
+            MigrateSharedCamp();
+        }
+
+        /// <summary>예전에는 캠프가 하나뿐이었다: 던전 저장이 있는 슬롯마다(없으면 슬롯 1) 복사해 주고, 다 옮겼으면 지운다.</summary>
+        public static void MigrateSharedCamp()
+        {
+            string old = Path.Combine(Application.persistentDataPath, "dungeondice_camp.json");
+            try
+            {
+                if (!File.Exists(old)) return;
+                bool any = false;
+                for (int i = FirstSlot; i <= LastSlot; i++)
+                {
+                    if (!Exists(i)) continue;
+                    any = true;
+                    if (!File.Exists(CampPathOf(i))) File.Copy(old, CampPathOf(i));
+                }
+                if (!any) File.Copy(old, CampPathOf(FirstSlot));
+                File.Delete(old);
+            }
+            catch (Exception ex) { Debug.LogWarning("[DungeonDice] 예전 캠프 저장 옮기기 실패: " + ex.Message); }
         }
 
         public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, $"dungeondice_save_{slot}.json");
-        public static bool Exists(int slot) => File.Exists(PathOf(slot));
+        public static string CampPathOf(int slot) => Path.Combine(Application.persistentDataPath, $"dungeondice_camp_{slot}.json");
+        /// <summary>쓰고 있는 슬롯인가 (캠프나 던전 중 하나라도 있음).</summary>
+        public static bool Exists(int slot) => HasRun(slot) || File.Exists(CampPathOf(slot));
+        /// <summary>하던 던전이 있는가.</summary>
+        public static bool HasRun(int slot) => File.Exists(PathOf(slot));
 
         public static void Write(int slot, GameSave s)
         {
@@ -176,7 +208,7 @@ namespace DungeonDice
         {
             try
             {
-                if (!Exists(slot)) return null;
+                if (!HasRun(slot)) return null;
                 return JsonUtility.FromJson<GameSave>(File.ReadAllText(PathOf(slot)));
             }
             catch (Exception e)
@@ -186,21 +218,28 @@ namespace DungeonDice
             }
         }
 
+        /// <summary>슬롯을 비운다 (캠프 + 던전).</summary>
         public static void Delete(int slot)
         {
-            if (Exists(slot)) File.Delete(PathOf(slot));
+            File.Delete(PathOf(slot));
+            File.Delete(CampPathOf(slot));
         }
 
-        /// <summary>슬롯 요약 (메뉴 표시용): "턴 12 · 골드 30 · 2026-12-05 14:00". 없으면 null.</summary>
+        /// <summary>던전이 끝났거나 포기함: 던전 저장만 지우고 캠프는 남긴다.</summary>
+        public static void DeleteRun(int slot) => File.Delete(PathOf(slot));
+
+        /// <summary>슬롯 요약 (메뉴 표시용): "턴 12 · 골드 30 · 2026-12-05 14:00", 던전이 없으면 "캠프 · …". 빈 슬롯이면 null.</summary>
         public static string Summary(int slot)
         {
+            if (!Exists(slot)) return null;
+            if (!HasRun(slot)) return $"캠프 · {File.GetLastWriteTime(CampPathOf(slot)):yyyy-MM-dd HH:mm}";
             var s = Read(slot);
-            if (s == null) return null;
+            if (s == null) return "<color=#ffb4ab>던전 저장을 읽을 수 없음</color>";
             var l = CampDefs.Leader(s.leader);
             return $"{(l != null ? l.Title + " · " : "")}턴 {s.turn} · 골드 {s.gold} · {s.savedAt}";
         }
 
-        /// <summary>가장 최근에 저장된 슬롯 (없으면 -1).</summary>
+        /// <summary>가장 최근에 한 슬롯 (없으면 -1).</summary>
         public static int MostRecent()
         {
             int best = -1;
@@ -208,7 +247,8 @@ namespace DungeonDice
             for (int i = FirstSlot; i <= LastSlot; i++)
             {
                 if (!Exists(i)) continue;
-                var t = File.GetLastWriteTime(PathOf(i));
+                DateTime a = File.GetLastWriteTime(PathOf(i)), b = File.GetLastWriteTime(CampPathOf(i));   // 없는 파일은 1601년
+                var t = a > b ? a : b;
                 if (t > bestT) { bestT = t; best = i; }
             }
             return best;

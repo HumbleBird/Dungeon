@@ -24,27 +24,30 @@ namespace DungeonDice
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             // 테스트 씬: 던전과 같은 GameManager를 시험 모드로 (저장/캠프 자원/업적에 남지 않음)
-            bool test = scene.name == GameManager.TestSceneName;
+            bool test = scene.name == TestSceneSetup.TestSceneName;
             bool first = firstScene;
             firstScene = false;
+            // 에디터에서 캠프/던전 씬을 바로 Play: 가장 최근 슬롯, 없으면 빈 슬롯
+            if (scene.name != SceneLoader.TitleScene && SaveSystem.CurrentSlot <= 0)
+                SaveSystem.CurrentSlot = SaveSystem.MostRecent() > 0 ? SaveSystem.MostRecent() : SaveSystem.FirstEmpty();
             if (scene.name == SceneLoader.DungeonScene || test)
             {
-                // 에디터에서 던전 씬을 연 채 Play: 마지막으로 하던 판(매 턴 자동 저장되는 가장 최근 슬롯)을 이어서. 저장이 없으면 새 판
-                if (first && !test && SaveSystem.PendingLoadSlot < 0) SaveSystem.PendingLoadSlot = SaveSystem.MostRecent();
-                GameManager.TestMode = test;
+                // 에디터에서 던전 씬을 연 채 Play: 마지막으로 하던 판(매 턴 자동 저장되는 가장 최근 슬롯)을 이어서. 하던 던전이 없으면 새 판
+                if (first && !test && SaveSystem.PendingLoadSlot < 0 && SaveSystem.HasRun(SaveSystem.CurrentSlot)) SaveSystem.PendingLoadSlot = SaveSystem.CurrentSlot;
+                TestSceneSetup.TestMode = test;
                 Achievements.Suppressed = test;
                 if (Object.FindAnyObjectByType<GameManager>() == null)
                     new GameObject(test ? "DungeonDice (Test)" : "DungeonDice").AddComponent<GameManager>();
             }
             else if (scene.name == SceneLoader.CampScene)
             {
-                GameManager.TestMode = false; Achievements.Suppressed = false;
+                TestSceneSetup.TestMode = false; Achievements.Suppressed = false;
                 if (Object.FindAnyObjectByType<CampScreen>() == null)
                     new GameObject("Camp").AddComponent<CampScreen>();
             }
             else if (scene.name == SceneLoader.TitleScene)
             {
-                GameManager.TestMode = false; Achievements.Suppressed = false;
+                TestSceneSetup.TestMode = false; Achievements.Suppressed = false;
                 if (Object.FindAnyObjectByType<TitleScreen>() == null)
                     new GameObject("TitleScreen").AddComponent<TitleScreen>();
             }

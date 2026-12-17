@@ -6,6 +6,12 @@ namespace DungeonDice
     /// <summary>아이템 종류: 소모품(가방, 1회용) / 한손 장비 / 양손 장비.</summary>
     public enum ItemKind { Consumable, OneHand, TwoHand }
 
+    /// <summary>장비 계열: 직업마다 다룰 수 있는지 · 성능 배율이 다르다 (Database.WeaponProf). 무기 계열은 그 계열 기술을 쓰게 해 준다.</summary>
+    public enum WeaponCat { None, Blade, Greatsword, Dagger, Axe, Blunt, Bow, Staff, Shield }
+
+    /// <summary>공격 속성 (상성 없음, 상태이상만). 불: 화상 / 얼음: 25% 빙결(기절 1턴) / 독: 독.</summary>
+    public enum Element { None, Fire, Ice, Lightning, Poison }
+
     /// <summary>
     /// 유닛이 드는 아이템. 아이템 카드로 손에 들어오고(유닛·스킬·건물 카드와 따로), 유닛에게 끌어다 놓아 장착한다.
     /// - 소모품: 가방 칸 (기본 2, 던전 짐꾼 4). 한 번 쓰면 사라진다.
@@ -17,6 +23,24 @@ namespace DungeonDice
         public ItemKind Kind;
         public int Atk, Def, Heal, Mp, Ap;
         public bool CurePoison;
+        public bool ShieldItem;       // 방패: 방어 태세 · 방패 기술은 방패를 들어야 쓸 수 있다 (StartHands 유닛)
+        public WeaponCat Cat;         // 계열 (None이면 Atk가 있는 한손/양손 장비는 Blade로 친다)
+        public WeaponCat Category => ShieldItem ? WeaponCat.Shield : Cat != WeaponCat.None ? Cat : Kind != ItemKind.Consumable && !Torch && Atk > 0 ? WeaponCat.Blade : WeaponCat.None;
+        /// <summary>근접 무기 (검 · 단검 · 도끼 · 둔기): 베기 같은 무기 기술은 근접 무기를 들어야 쓸 수 있다.</summary>
+        public bool IsWeapon => Category is WeaponCat.Blade or WeaponCat.Greatsword or WeaponCat.Dagger or WeaponCat.Axe or WeaponCat.Blunt;
+        public bool Blunt => Category == WeaponCat.Blunt;   // 둔기: 슬라임에게는 피해 1
+        /// <summary>가방에 있으면 쓸 수 있는 기술 (폭탄 · 수리검 · 특수 화살). 쓰면 아이템 하나가 사라진다.</summary>
+        public string Grants;
+        public bool NeedsBow;         // 특수 화살: 활을 든 유닛만
+        // 장비 특수 효과
+        public int Crit;              // 치명타 확률 +%
+        public int Stun;              // 공격 시 기절 확률 +%
+        public int Lifesteal;         // 공격이 맞으면 체력 회복
+        public int PoisonHit;         // 공격이 맞으면 독 (턴당 피해, 2턴)
+        // 소모품 효과
+        public int AtkBuff;           // 공격력 +n (2턴)
+        public int Shield;            // 보호막 +n
+        public bool Stealth;          // 은신 (2턴)
         public bool Torch;            // 광원 (든 유닛 칸 100, 1칸 멀어질 때마다 -25)
         public bool Potion;           // 유리병: 유닛이 죽으면 깨지는 연출
         public int Price = 6;         // 상인 가격
@@ -47,25 +71,92 @@ namespace DungeonDice
                 Desc = "체력 3 회복 + 독 해제", Color = new Color(0.9f, 0.88f, 0.78f) });
             I(new ItemDef { Id = "i_torch", Name = "횃불", Kind = ItemKind.OneHand, Torch = true, Price = 4, Weight = 1.6f,
                 Desc = "한손. 주변을 밝힌다 (광원: 든 칸 100, 1칸마다 -25). 벽에 설치할 수 있다", Color = new Color(1f, 0.6f, 0.2f) });
-            I(new ItemDef { Id = "i_dagger", Name = "단검", Kind = ItemKind.OneHand, Atk = 1, Price = 5,
+            I(new ItemDef { Id = "i_dagger", Name = "단검", Kind = ItemKind.OneHand, Cat = WeaponCat.Dagger, Atk = 1, Price = 5,
                 Desc = "한손. 공격력 +1", Color = new Color(0.75f, 0.78f, 0.82f) });
             I(new ItemDef { Id = "i_sword", Name = "장검", Kind = ItemKind.OneHand, Atk = 2, Price = 8, Weight = 0.7f,
                 Desc = "한손. 공격력 +2", Color = new Color(0.82f, 0.85f, 0.95f) });
-            I(new ItemDef { Id = "i_shield", Name = "방패", Kind = ItemKind.OneHand, Def = 1, Price = 7, Weight = 0.7f,
+            I(new ItemDef { Id = "i_shield", Name = "방패", Kind = ItemKind.OneHand, ShieldItem = true, Def = 1, Price = 7, Weight = 0.7f,
                 Desc = "한손. 방어력 +1", Color = new Color(0.6f, 0.5f, 0.35f) });
-            I(new ItemDef { Id = "i_axe", Name = "양손 도끼", Kind = ItemKind.TwoHand, Atk = 4, Price = 10, Weight = 0.5f,
+            I(new ItemDef { Id = "i_axe", Name = "양손 도끼", Kind = ItemKind.TwoHand, Cat = WeaponCat.Axe, Atk = 4, Price = 10, Weight = 0.5f,
                 Desc = "양손. 공격력 +4", Color = new Color(0.7f, 0.45f, 0.35f) });
+
+            // 던지는 무기 · 특수 화살 (가방에 넣으면 그 유닛의 기술이 된다. 쓰면 사라짐)
+            I(new ItemDef { Id = "i_firebomb", Name = "화염 폭탄", Kind = ItemKind.Consumable, Grants = "throw_firebomb", Price = 7, Weight = 0.7f,
+                Desc = "던지기 (4칸, 주변 1칸): 불 피해 2 + 화상", Color = new Color(1f, 0.45f, 0.15f) });
+            I(new ItemDef { Id = "i_frostbomb", Name = "냉기 폭탄", Kind = ItemKind.Consumable, Grants = "throw_frostbomb", Price = 7, Weight = 0.5f,
+                Desc = "던지기 (4칸, 주변 1칸): 얼음 피해 1, 25% 빙결", Color = new Color(0.55f, 0.85f, 1f) });
+            I(new ItemDef { Id = "i_shuriken", Name = "수리검", Kind = ItemKind.Consumable, Grants = "throw_shuriken", Price = 4, Weight = 0.9f,
+                Desc = "던지기 (4칸): 공격력 + 1 피해. 한 번 쓰면 사라짐", Color = new Color(0.7f, 0.72f, 0.78f) });
+            I(new ItemDef { Id = "i_fire_arrow", Name = "불타는 화살", Kind = ItemKind.Consumable, Grants = "shoot_fire", NeedsBow = true, Price = 5, Weight = 0.7f,
+                Desc = "활을 든 유닛: 불 사격 (공격력 + 1, 화상). 한 번 쓰면 사라짐", Color = new Color(1f, 0.55f, 0.2f) });
+            I(new ItemDef { Id = "i_poison_arrow", Name = "독 화살", Kind = ItemKind.Consumable, Grants = "shoot_poison", NeedsBow = true, Price = 5, Weight = 0.7f,
+                Desc = "활을 든 유닛: 독 사격 (독 2 × 3턴). 좀비 · 슬라임 같은 독 계열에는 독이 듣지 않음", Color = new Color(0.45f, 0.85f, 0.3f) });
+            I(new ItemDef { Id = "i_bastard", Name = "바스타드 소드", Kind = ItemKind.TwoHand, Cat = WeaponCat.Greatsword, Atk = 3, Crit = 5, Price = 11, Weight = 0.5f,
+                Desc = "양손. 공격력 +3, 치명타 +5%", Color = new Color(0.78f, 0.8f, 0.9f) });
+            I(new ItemDef { Id = "i_mace", Name = "철퇴", Kind = ItemKind.OneHand, Cat = WeaponCat.Blunt, Atk = 2, Stun = 10, Price = 8, Weight = 0.6f,
+                Desc = "한손 둔기. 공격력 +2, 기절 +10%. 슬라임에게는 피해 1", Color = new Color(0.62f, 0.6f, 0.58f) });
+
+            // 기사 · 성기사가 처음 든 검과 방패 (능력치는 유닛 기본값에 이미 들어 있어 0). 아이템 카드로는 나오지 않는다
+            All["i_kn_sword"] = new ItemDef { Id = "i_kn_sword", Name = "기사의 검", Kind = ItemKind.OneHand, Cat = WeaponCat.Blade, Price = 4,
+                Desc = "한손. 처음 든 검 — 무기 기술(베기 등)을 쓸 수 있다", Color = new Color(0.8f, 0.82f, 0.9f) };
+            All["i_kn_shield"] = new ItemDef { Id = "i_kn_shield", Name = "기사의 방패", Kind = ItemKind.OneHand, ShieldItem = true, Def = 1, Price = 4,
+                Desc = "한손. 처음 든 방패 — 방어 태세 · 방패 치기를 쓸 수 있다", Color = new Color(0.55f, 0.6f, 0.75f) };
+
+            // 특수 장비
+            I(new ItemDef { Id = "i_vamp_blade", Name = "흡혈검", Kind = ItemKind.OneHand, Atk = 1, Lifesteal = 1, Price = 11, Weight = 0.5f,
+                Desc = "한손. 공격력 +1, 공격이 맞으면 체력 1 회복", Color = new Color(0.8f, 0.15f, 0.2f) });
+            I(new ItemDef { Id = "i_venom_dagger", Name = "독니 단검", Kind = ItemKind.OneHand, Cat = WeaponCat.Dagger, Atk = 1, PoisonHit = 1, Price = 9, Weight = 0.6f,
+                Desc = "한손. 공격력 +1, 공격이 맞으면 독 (턴당 1, 2턴)", Color = new Color(0.45f, 0.85f, 0.3f) });
+            I(new ItemDef { Id = "i_warhammer", Name = "전쟁 망치", Kind = ItemKind.TwoHand, Cat = WeaponCat.Blunt, Atk = 3, Stun = 20, Price = 12, Weight = 0.4f,
+                Desc = "양손. 공격력 +3, 기절 확률 +20%", Color = new Color(0.6f, 0.6f, 0.65f) });
+            I(new ItemDef { Id = "i_tower_shield", Name = "대형 방패", Kind = ItemKind.OneHand, ShieldItem = true, Def = 2, Price = 11, Weight = 0.4f,
+                Desc = "한손. 방어력 +2", Color = new Color(0.5f, 0.52f, 0.58f) });
+            I(new ItemDef { Id = "i_lucky_charm", Name = "행운의 부적", Kind = ItemKind.OneHand, Cat = WeaponCat.None, Crit = 15, Price = 8, Weight = 0.6f,
+                Desc = "한손. 치명타 확률 +15%", Color = new Color(0.95f, 0.8f, 0.3f) });
+            // 특수 소모품
+            I(new ItemDef { Id = "i_elixir", Name = "엘릭서", Kind = ItemKind.Consumable, Heal = 8, Mp = 4, CurePoison = true, Potion = true, Price = 12, Weight = 0.3f,
+                Desc = "체력 8 · MP 4 회복 + 독 해제", Color = new Color(1f, 0.85f, 0.35f) });
+            I(new ItemDef { Id = "i_fury", Name = "분노의 물약", Kind = ItemKind.Consumable, AtkBuff = 2, Potion = true, Price = 7, Weight = 0.7f,
+                Desc = "공격력 +2 (2턴)", Color = new Color(1f, 0.4f, 0.15f) });
+            I(new ItemDef { Id = "i_smoke", Name = "연막탄", Kind = ItemKind.Consumable, Stealth = true, Price = 6, Weight = 0.6f,
+                Desc = "연기 속에 숨는다: 은신 (2턴, 공격하거나 맞으면 풀림)", Color = new Color(0.55f, 0.55f, 0.6f) });
+            I(new ItemDef { Id = "i_ironskin", Name = "강철 피부 물약", Kind = ItemKind.Consumable, Shield = 4, Potion = true, Price = 7, Weight = 0.7f,
+                Desc = "보호막 +4", Color = new Color(0.7f, 0.75f, 0.8f) });
         }
 
         public static ItemDef Get(string id) => id != null && All.TryGetValue(id, out var d) ? d : null;
+
+        // ── 한손 / 양손 조정 (개발자 창 → 수치 조정 → 아이템). 기본값과 다르면 PlayerPrefs에 남는다 ──
+        static readonly Dictionary<string, ItemKind> defaultKind = new Dictionary<string, ItemKind>();
+        static bool kindsLoaded;
+        public static IEnumerable<ItemDef> Weapons() { foreach (var d in All.Values) if (d.Kind != ItemKind.Consumable && !d.Torch && !d.ShieldItem) yield return d; }
+        public static void LoadKinds()
+        {
+            if (kindsLoaded) return;
+            kindsLoaded = true;
+            foreach (var d in Weapons())
+            {
+                defaultKind[d.Id] = d.Kind;
+                int v = PlayerPrefs.GetInt("dd.item.hands." + d.Id, 0);
+                if (v == 1) d.Kind = ItemKind.OneHand; else if (v == 2) d.Kind = ItemKind.TwoHand;
+            }
+        }
+        public static void SetKind(ItemDef d, ItemKind k)
+        {
+            LoadKinds();
+            d.Kind = k;
+            if (defaultKind.TryGetValue(d.Id, out var def) && def == k) PlayerPrefs.DeleteKey("dd.item.hands." + d.Id);
+            else PlayerPrefs.SetInt("dd.item.hands." + d.Id, k == ItemKind.OneHand ? 1 : 2);
+        }
 
         public static string KindName(ItemKind k) => k == ItemKind.Consumable ? "소모품" : k == ItemKind.OneHand ? "한손" : "양손";
 
         public static string FullDesc(ItemDef d)
         {
             var s = $"<b>{d.Name}</b>  <color=#aaaaaa>{KindName(d.Kind)}</color>\n{d.Desc}";
-            if (d.Kind == ItemKind.Consumable) s += "\n<color=#aaaaaa>유닛 가방에 넣고, 유닛 정보의 아이템 칸을 눌러 사용 (1회)</color>";
-            else s += "\n<color=#aaaaaa>유닛에게 끌어다 놓아 장착</color>";
+            if (d.Grants != null) s += "\n<color=#aaaaaa>가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 우클릭). 쓰면 사라짐</color>";
+            else if (d.Kind == ItemKind.Consumable) s += "\n<color=#aaaaaa>유닛에게 놓으면 바로 사용 · Ctrl을 누른 채 놓으면 가방에 넣기</color>";
+            else s += "\n<color=#aaaaaa>유닛에게 끌어다 놓아 장착 · 직업에 따라 못 들거나 성능이 떨어질 수 있음</color>";
             return s;
         }
     }

@@ -375,7 +375,6 @@ namespace DungeonDice
             foreach (var (key, prefix) in VarcoKit)
             {
                 var go = Get<GameObject>(key);
-                if (go == null) go = Get<GameObject>(key + "_glb");   // LOD 프리팹이 아직 없으면 원본 glb
                 var mf = go != null ? go.GetComponentInChildren<MeshFilter>(true) : null;
                 var mr = mf != null ? mf.GetComponent<MeshRenderer>() : null;
                 if (mf == null || mf.sharedMesh == null || mr == null) continue;
@@ -476,6 +475,7 @@ namespace DungeonDice
         public static AnimationClip AbilityClip(string animSet, string abilityId)
         {
             if (string.IsNullOrEmpty(abilityId)) return null;
+            abilityId = AbilityDef.BaseId(abilityId);   // 수치를 조정한 사본도 원래 동작
             string rel = null;
             if (animSet != null && ArtCatalog.AbilityAnims.TryGetValue(animSet + ":" + abilityId, out var a)) rel = a;
             else if (ArtCatalog.AbilityAnims.TryGetValue(abilityId, out var b)) rel = b;
@@ -560,6 +560,8 @@ namespace DungeonDice
             go.transform.localScale *= scale;
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
             foreach (var a in go.GetComponentsInChildren<AudioSource>(true)) a.enabled = false;
+            // 타격 이펙트 프리팹에는 데모용 구체(맞는 대상)가 들어 있다
+            foreach (var mr in go.GetComponentsInChildren<MeshRenderer>(true)) mr.enabled = false;
             FixParticles(go);
             foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
             {

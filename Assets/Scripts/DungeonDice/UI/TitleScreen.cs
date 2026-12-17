@@ -21,7 +21,7 @@ namespace DungeonDice
         enum Stage { Logo, Menu }
 
         Stage stage = Stage.Logo;
-        float stageStart;
+        float stageTime;
         float scale = 1f, vw, vh;
 
         Texture2D logo, bg;
@@ -32,7 +32,7 @@ namespace DungeonDice
         float toastAt = -10f;
 
         // 메뉴 하위 화면 (게임 안 메뉴와 같은 저장/설정/업적 데이터를 사용)
-        enum Page { Main, Slots, Settings, Achievements, Login, Account, Update }
+        enum Page { Main, Slots, Settings, Achievements, Login, Account, Update, Credits, Privacy }
         Page page = Page.Main;
         Vector2 pageScroll;
         GUIStyle krStyle, krSmall, krTitle, krField;
@@ -47,8 +47,7 @@ namespace DungeonDice
         {
             logo = Resources.Load<Texture2D>("Art/UI/BackGround/Company_Main_01");
             bg = Resources.Load<Texture2D>("Art/UI/BackGround/BG_LobbyScene_001");
-            stageStart = Time.unscaledTime;
-            GameManager.LoadSettingsPrefs();
+            FeelSystem.LoadSettingsPrefs();
             if (logo == null) GoMenu();
             AudioManager.PlayBgm(Sounds.TitleBgm);
         }
@@ -56,63 +55,95 @@ namespace DungeonDice
         void GoMenu()
         {
             stage = Stage.Menu;
-            stageStart = Time.unscaledTime;
+            stageTime = 0f;
             // 처음 시작: 개인 계정(Google / 게스트)부터 만든다
             if (!Account.HasAccount) page = Page.Login;
             StartCoroutine(Updater.CheckOnce());   // 새 버전 확인 (UpdateConfig.manifestUrl)
         }
 
         /// <summary>지금 화면을 벗어날 수 없는가 (계정 만들기 / 필수 업데이트).</summary>
-        bool PageLocked => page == Page.Login || (page == Page.Update && Updater.Mandatory);
+        bool PageLocked => page == Page.Login || (page == Page.Update && Updater.Mandatory) || CloudSave.Deleting;
 
-        float StageTime => Time.unscaledTime - stageStart;
+        float StageTime => stageTime;
 
         void Update()
         {
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             TouchInput.Tick();
+            // 첫 프레임은 로딩 때문에 몇 초씩 걸린다: 그 시간을 세면 로고가 보이기도 전에 지나가 버린다
+            if (!SceneLoader.IsLoading) stageTime += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             bool anyPress = (kb != null && kb.anyKey.wasPressedThisFrame) || (mouse != null && mouse.leftButton.wasPressedThisFrame) || TouchInput.PressedThisFrame;
 
             if (stage == Stage.Logo)
             {
                 // 클릭/아무 키로 건너뛰기
-                if (anyPress && StageTime > 0.2f) GoMenu();
+                if (anyPress && StageTime > 0.5f) GoMenu();
                 else if (StageTime > LogoFadeIn + LogoHold + LogoFadeOut) GoMenu();
                 return;
             }
 
             if (Updater.Mandatory && page == Page.Main) page = Page.Update;   // 필수 업데이트는 먼저
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && page != Page.Main && !PageLocked) { page = Page.Main; AudioManager.Sfx(Sounds.Click, 0.5f); }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && page != Page.Main && !PageLocked) { GoBack(); AudioManager.Sfx(Sounds.Click, 0.5f); }
             if (page == Page.Main && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) && StageTime > 0.3f)
-                StartGame(SaveSystem.MostRecent() >= 0);
+                if (SaveSystem.MostRecent() > 0) Continue(SaveSystem.MostRecent()); else NewGamePressed();
             UpdateEmbers(Time.unscaledDeltaTime);
         }
 
-        /// <summary>NEW GAME(resume=false) → 캠프 / CONTINUE(가장 최근 저장) → 던전.</summary>
-        void StartGame(bool resume = true)
+        void GoBack() => page = Account.HasAccount ? Page.Main : Page.Login;
+
+        void OpenText(Page p)
         {
-            int slot = resume ? SaveSystem.MostRecent() : -1;
-            if (slot >= 0) { LoadDungeon(slot); return; }
-            if (SceneLoader.IsLoading) return;
+            page = p;
+            pageScroll = Vector2.zero;
             AudioManager.Sfx(Sounds.Click);
-            if (!SceneLoader.CampEnabled)
-            {
-                // 캠프 공사 중: 지금 지도자 · 덱으로 바로 출정
-                RunConfig.Current = RunConfig.FromMeta();
-                SaveSystem.PendingLoadSlot = -1;
-                SceneLoader.Load(SceneLoader.DungeonScene);
-                return;
-            }
-            SceneLoader.Load(SceneLoader.CampScene);
         }
 
-        void LoadDungeon(int slot)
+        int deleteAsk;     // 삭제 확인을 기다리는 슬롯
+        bool slotsFull;    // 빈 슬롯이 없어서 새 게임을 못 시작하고 슬롯 창을 열었다
+
+        void OpenSlots(bool full = false)
+        {
+            page = Page.Slots;
+            slotsFull = full;
+            deleteAsk = 0;
+            AudioManager.Sfx(Sounds.Click);
+        }
+
+        /// <summary>NEW GAME: 빈 슬롯에서 시작. 빈 슬롯이 없으면 슬롯 창에서 하나를 비우게 한다.</summary>
+        void NewGamePressed()
+        {
+            int e = SaveSystem.FirstEmpty();
+            if (e > 0) StartNew(e); else OpenSlots(true);
+        }
+
+        /// <summary>빈 슬롯에서 캠프부터 새로 시작.</summary>
+        void StartNew(int slot)
         {
             if (SceneLoader.IsLoading) return;
+            UseSlot(slot);
+            Meta.Save();   // 슬롯을 차지한다
+            GameUI.ClearTutorialSeen();   // 새 게임은 튜토리얼부터
+            SceneLoader.Load(SceneLoader.CampEnabled ? SceneLoader.CampScene : SceneLoader.DungeonScene);
+        }
+
+        /// <summary>하던 슬롯을 이어서: 던전이 있으면 던전, 없으면 캠프.</summary>
+        void Continue(int slot)
+        {
+            if (SceneLoader.IsLoading) return;
+            UseSlot(slot);
+            bool run = SaveSystem.HasRun(slot);
+            if (run) SaveSystem.PendingLoadSlot = slot;
+            SceneLoader.Load(run || !SceneLoader.CampEnabled ? SceneLoader.DungeonScene : SceneLoader.CampScene);
+        }
+
+        void UseSlot(int slot)
+        {
             AudioManager.Sfx(Sounds.Click);
-            SaveSystem.PendingLoadSlot = slot;
-            SceneLoader.Load(SceneLoader.DungeonScene);
+            SaveSystem.CurrentSlot = slot;
+            SaveSystem.PendingLoadSlot = -1;
+            Meta.Load();
+            RunConfig.Current = RunConfig.FromMeta();
         }
 
         void Quit()
@@ -207,8 +238,11 @@ namespace DungeonDice
             UiTex.Fill(new Rect(plate.x + 2, plate.y + 2, plate.width - 4, plate.height - 4), UiTex.SurfaceLow);
             var sub = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 13 };
             sub.normal.textColor = UiTex.Ember;
-            GUI.Label(new Rect(plate.x, plate.y + 6f * k, plate.width, 18f * k), "— DUNGEON TACTICS —", sub);
-            GUI.Label(new Rect(panel.x, plate.y + 18f * k, panel.width, 76f * k), "PROJECT X", titleStyle);
+            LocGUI.Label(new Rect(plate.x, plate.y + 6f * k, plate.width, 18f * k), "— DUNGEON TACTICS —", sub);
+            var name = new GUIContent("DungeonDice");
+            var nameStyle = new GUIStyle(titleStyle);
+            nameStyle.fontSize = Mathf.FloorToInt(titleStyle.fontSize * Mathf.Min(1f, (plate.width - 24f * k) / titleStyle.CalcSize(name).x));   // 판 너비에 맞춤
+            LocGUI.Label(new Rect(panel.x, plate.y + 18f * k, panel.width, 76f * k), name, nameStyle);
             if (page == Page.Main)
             {
                 var mixer = new Rect(panel.x + 12f * k, 392f * k, panel.width - 24f * k, 152f * k);
@@ -227,17 +261,18 @@ namespace DungeonDice
                 return;
             }
             bool hasSave = SaveSystem.MostRecent() >= 0;
-            if (MenuButton(new Rect(cx - bw / 2f, 160f * k, bw, bh), "NEW GAME", true, primary: true)) StartGame(false);
-            if (MenuButton(new Rect(cx - bw / 2f, 237f * k, bw, bh), "CONTINUE", hasSave)) StartGame(true);
-            if (MenuButton(new Rect(cx - bw / 2f, 313f * k, bw, bh), "SAVE SLOTS", true)) { page = Page.Slots; AudioManager.Sfx(Sounds.Click); }
+            if (MenuButton(new Rect(cx - bw / 2f, 160f * k, bw, bh), "NEW GAME", true, primary: true)) NewGamePressed();
+            if (MenuButton(new Rect(cx - bw / 2f, 237f * k, bw, bh), "CONTINUE", hasSave)) Continue(SaveSystem.MostRecent());
+            if (MenuButton(new Rect(cx - bw / 2f, 313f * k, bw, bh), "SAVE SLOTS", true)) OpenSlots();
 
-            float sx = cx - bw / 2f + 2f * k, sw = 268f * k;
+            float sx = cx - bw / 2f + 6f * k, sw = bw - 12f * k;
             Slider(0, new Rect(sx, 405f * k, sw, 36f * k), "MASTER", AudioManager.MasterVolume, v => AudioManager.MasterVolume = v);
             Slider(1, new Rect(sx, 452f * k, sw, 36f * k), "BGM", AudioManager.BgmVolume, v => AudioManager.BgmVolume = v);
             Slider(2, new Rect(sx, 499f * k, sw, 36f * k), "SFX", AudioManager.SfxVolume, v => AudioManager.SfxVolume = v);
 
             if (MenuButton(new Rect(cx - sbw / 2f, 553f * k, sbw, bh), "SETTING", true)) { page = Page.Settings; AudioManager.Sfx(Sounds.Click); }
-            if (MenuButton(new Rect(cx - sbw / 2f, 630f * k, sbw, bh), "ACHIEVEMENTS", true)) { page = Page.Achievements; pageScroll = Vector2.zero; AudioManager.Sfx(Sounds.Click); }
+            if (MenuButton(new Rect(cx - sbw / 2f, 625f * k, sbw, bh), "ACHIEVEMENTS", true)) { page = Page.Achievements; pageScroll = Vector2.zero; AudioManager.Sfx(Sounds.Click); }
+            if (MenuButton(new Rect(cx - sbw / 2f, 697f * k, sbw, bh), "CREDITS", true)) OpenText(Page.Credits);
             if (MenuButton(new Rect(cx - sbw / 2f, 768f * k, sbw, bh), "QUIT", true, danger: true)) Quit();
 
             DrawToast();
@@ -265,7 +300,7 @@ namespace DungeonDice
             UiTex.Bevel(r, UiTex.SurfaceHigh, UiTex.Outline);
             var old = cornerStyle.normal.textColor;
             cornerStyle.normal.textColor = UiTex.GoldHi;
-            GUI.Label(r, text, cornerStyle);
+            LocGUI.Label(r, text, cornerStyle);
             cornerStyle.normal.textColor = old;
         }
 
@@ -298,17 +333,19 @@ namespace DungeonDice
 
             var old = buttonStyle.normal.textColor;
             buttonStyle.normal.textColor = ink;
-            GUI.Label(new Rect(face.x, face.y + 1, face.width, face.height), text, buttonStyle);
+            LocGUI.Label(new Rect(face.x, face.y + 1, face.width, face.height), text, buttonStyle);
             buttonStyle.normal.textColor = old;
 
             if (!enabled) return false;
-            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+            return LocGUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
         void Slider(int id, Rect r, string label, float value, System.Action<float> set)
         {
             var e = Event.current;
-            var track = new Rect(r.x + 18, r.center.y - 7, r.width - 36, 14);
+            // 라벨은 줄 안 왼쪽 칸, 트랙은 그 오른쪽 (패널 밖으로 튀어나오지 않게)
+            float labelW = r.height * 2.3f, pctW = r.height * 1.6f;
+            var track = new Rect(r.x + labelW + 8, r.center.y - 7, r.width - labelW - pctW - 16, 14);
 
             // 입력
             var hit = new Rect(r.x, r.y, r.width, r.height);
@@ -334,9 +371,10 @@ namespace DungeonDice
             var old = smallStyle.normal.textColor;
             smallStyle.normal.textColor = Ink;
             // 줄바꿈 없이 한 줄로 (글자가 칸보다 넓어도 두 줄로 꺾이지 않게 넘쳐서 그림)
-            sliderLabel ??= new GUIStyle(smallStyle) { wordWrap = false, clipping = TextClipping.Overflow, alignment = TextAnchor.MiddleRight };
+            sliderLabel ??= new GUIStyle(smallStyle) { wordWrap = false, clipping = TextClipping.Clip, alignment = TextAnchor.MiddleLeft };
             sliderLabel.normal.textColor = Ink;
-            GUI.Label(new Rect(r.x - 96, r.y, 90, r.height), label, sliderLabel);
+            sliderLabel.fontSize = Mathf.RoundToInt(15 * r.height / 36f);
+            LocGUI.Label(new Rect(r.x + 4, r.y, labelW, r.height), label, sliderLabel);
 
             // 트랙 (어두운 홈 + 주황 채움)
             UiTex.Fill(new Rect(track.x - 1, track.y - 1, track.width + 2, track.height + 2), UiTex.Outline);
@@ -351,8 +389,8 @@ namespace DungeonDice
             UiTex.Fill(new Rect(knob.x + 2, knob.y + 2, knob.width - 4, 2), new Color32(0xff, 0xe0, 0x88, 0xff));
 
             // 퍼센트
-            smallStyle.normal.textColor = UiTex.GoldHi;
-            GUI.Label(new Rect(r.xMax + 14, r.y, 60, r.height), Mathf.RoundToInt(value * 100) + "%", smallStyle);
+            sliderLabel.normal.textColor = UiTex.GoldHi;
+            LocGUI.Label(new Rect(r.xMax - pctW, r.y, pctW, r.height), Mathf.RoundToInt(value * 100) + "%", sliderLabel);
             smallStyle.normal.textColor = old;
         }
 
@@ -362,44 +400,60 @@ namespace DungeonDice
             UiTex.Fill(r, UiTex.Outline);
             UiTex.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), UiTex.SurfaceLow);
             string head = page == Page.Slots ? "저장 슬롯" : page == Page.Settings ? "설정" : page == Page.Login ? "계정 만들기"
-                : page == Page.Account ? "내 계정" : page == Page.Update ? "업데이트" : $"업적  {Achievements.UnlockedCount}/{Achievements.All.Length}";
-            GUI.Label(new Rect(r.x, r.y + 10, r.width, 36), head, krTitle);
+                : page == Page.Account ? "내 계정" : page == Page.Update ? "업데이트" : page == Page.Credits ? "크레딧" : page == Page.Privacy ? "개인정보처리방침" : $"업적  {Achievements.UnlockedCount}/{Achievements.All.Length}";
+            LocGUI.Label(new Rect(r.x, r.y + 10, r.width, 36), head, krTitle);
             float x = r.x + 20, y = r.y + 60, w = r.width - 40;
 
-            if (page == Page.Login) { DrawLoginPage(x, y, w, k); return; }
+            if (page == Page.Login) { DrawLoginPage(x, y, w, k); PrivacyLink(new Rect(x, r.yMax - 36, w, 24)); return; }
             if (page == Page.Account) DrawAccountPage(x, y, w, k);
             else if (page == Page.Update) { DrawUpdatePage(r, x, y, w, k); if (Updater.Mandatory) return; }
+            else if (page == Page.Credits || page == Page.Privacy) DrawTextPage(new Rect(x, y, w, r.yMax - 90 - y));
             else if (page == Page.Slots)
             {
+                if (slotsFull)
+                {
+                    LocGUI.Label(new Rect(x, y, w, 44), SaveSystem.FirstEmpty() > 0 ? "<color=#ffd34d>빈 슬롯을 눌러 새 게임을 시작하세요.</color>"
+                        : "<color=#ffb4ab>빈 슬롯이 없습니다.</color> 지울 슬롯을 골라 삭제하면 그 자리에서 새 게임을 시작할 수 있습니다.", krStyle);
+                    y += 52;
+                }
                 for (int i = SaveSystem.FirstSlot; i <= SaveSystem.LastSlot; i++)
                 {
                     string sum = SaveSystem.Summary(i);
                     string name = $"슬롯 {i}";
                     var row = new Rect(x, y, w, 64);
-                    bool hover = sum != null && row.Contains(Event.current.mousePosition);
+                    bool hover = row.Contains(Event.current.mousePosition);
                     UiTex.Bevel(row, sum == null ? UiTex.Surface : UiTex.SurfaceHigh, hover ? UiTex.GoldHi : UiTex.Outline);
-                    GUI.Label(new Rect(row.x + 14, row.y + 6, w - 120, 26), $"<b>{name}</b>", krStyle);
-                    GUI.Label(new Rect(row.x + 14, row.y + 32, w - 120, 24), sum ?? "<color=#a98a7e>비어 있음</color>", krStyle);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 6, w - 120, 26), $"<b>{name}</b>", krStyle);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 32, w - 96, 24), sum ?? "<color=#a98a7e>비어 있음 — 눌러서 새 게임</color>", krSmall);
                     if (sum != null)
                     {
                         var del = new Rect(row.xMax - 74, row.y + 18, 60, 28);
                         UiTex.Bevel(del, new Color32(0x93, 0x00, 0x0a, 0xff), UiTex.Outline);
-                        GUI.Label(del, "<color=#ffffff>삭제</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 });
-                        if (GUI.Button(del, GUIContent.none, GUIStyle.none)) { SaveSystem.Delete(i); Toast($"{name} 삭제"); }
-                        else if (GUI.Button(row, GUIContent.none, GUIStyle.none)) LoadDungeon(i);
+                        LocGUI.Label(del, deleteAsk == i ? "<color=#ffd34d>확인?</color>" : "<color=#ffffff>삭제</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 });
+                        if (LocGUI.Button(del, GUIContent.none, GUIStyle.none)) 
+                        {
+                            AudioManager.Sfx(Sounds.Click, 0.5f);
+                            if (deleteAsk != i) { deleteAsk = i; Toast($"{name}의 캠프와 던전이 모두 지워집니다. 한 번 더 누르면 삭제"); }
+                            else { SaveSystem.Delete(i); deleteAsk = 0; Toast($"{name} 삭제"); }
+                        }
+                        else if (LocGUI.Button(row, GUIContent.none, GUIStyle.none)) Continue(i);
                     }
+                    else if (LocGUI.Button(row, GUIContent.none, GUIStyle.none)) StartNew(i);
                     y += 74;
                 }
-                GUI.Label(new Rect(x, y + 4, w, 40), "슬롯을 누르면 그 저장으로 시작합니다. 게임 중 저장은 Esc 메뉴 또는 F5.", krSmall);
+                LocGUI.Label(new Rect(x, y + 4, w, 40), "슬롯마다 캠프와 던전이 따로 저장됩니다. 슬롯을 누르면 이어서 시작합니다.", krSmall);
             }
             else if (page == Page.Settings)
             {
                 bool changed = false;
-                changed |= TitleToggle(new Rect(x, y, w, 34), "화면 효과 (색수차/비네트)", ref GameManager.UsePostFx); y += 44;
-                changed |= TitleToggle(new Rect(x, y, w, 34), "피격 흐림 효과", ref GameManager.UseHitBlur); y += 44;
-                changed |= TitleToggle(new Rect(x, y, w, 34), "화면 흔들림", ref GameManager.ScreenShake); y += 44;
-                if (changed) GameManager.SaveSettingsPrefs();
-                GUI.Label(new Rect(x, y + 10, w, 60), "음량은 메인 화면의 MASTER / BGM / SFX 막대로 조절합니다.\n게임 중에는 Esc 메뉴에서도 바꿀 수 있습니다.", krSmall);
+                changed |= TitleToggle(new Rect(x, y, w, 34), "화면 효과 (색수차/비네트)", ref FeelSystem.UsePostFx); y += 44;
+                changed |= TitleToggle(new Rect(x, y, w, 34), "피격 흐림 효과", ref FeelSystem.UseHitBlur); y += 44;
+                changed |= TitleToggle(new Rect(x, y, w, 34), "화면 흔들림", ref FeelSystem.ScreenShake); y += 44;
+                if (changed) FeelSystem.SaveSettingsPrefs();
+                bool share = CloudSave.ShareStats;
+                if (TitleToggle(new Rect(x, y, w, 34), "플레이 통계 보내기 (밸런스 개선용)", ref share)) CloudSave.ShareStats = share;
+                y += 44;
+                LocGUI.Label(new Rect(x, y + 10, w, 60), "음량은 메인 화면의 MASTER / BGM / SFX 막대로 조절합니다.\n게임 중에는 Esc 메뉴에서도 바꿀 수 있습니다.", krSmall);
             }
             else
             {
@@ -414,14 +468,31 @@ namespace DungeonDice
                     UiTex.Bevel(row, has ? new Color32(0x3a, 0x2e, 0x14, 0xff) : UiTex.Surface, has ? new Color32(0xaf, 0x8d, 0x11, 0xff) : UiTex.Outline);
                     if (has) UiTex.Fill(new Rect(row.x, row.y, 4, row.height), UiTex.GoldHi);
                     string prog = a.CounterKey != null && !has ? $"  ({Mathf.Min(Achievements.Counter(a), a.Goal)}/{a.Goal})" : "";
-                    GUI.Label(new Rect(row.x + 14, row.y + 3, row.width - 20, 22), has ? $"<b>{a.Name}</b>" : $"<color=#a98a7e><b>{a.Name}</b></color>", krStyle);
-                    GUI.Label(new Rect(row.x + 14, row.y + 24, row.width - 20, 20), $"<color={(has ? "#e9e1dd" : "#a98a7e")}>{a.Desc}{prog}</color>", krSmall);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 3, row.width - 20, 22), has ? $"<b>{a.Name}</b>" : $"<color=#a98a7e><b>{a.Name}</b></color>", krStyle);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 24, row.width - 20, 20), $"<color={(has ? "#e9e1dd" : "#a98a7e")}>{a.Desc}{prog}</color>", krSmall);
                 }
                 GUI.EndScrollView();
             }
 
             float bw = 220f * k, bh = 48f * k;
-            if (MenuButton(new Rect(r.center.x - bw / 2f, r.yMax - bh - 18, bw, bh), "BACK", true)) { page = Page.Main; AudioManager.Sfx(Sounds.Click, 0.5f); }
+            if (MenuButton(new Rect(r.center.x - bw / 2f, r.yMax - bh - 18, bw, bh), "BACK", !PageLocked)) { GoBack(); AudioManager.Sfx(Sounds.Click, 0.5f); }
+        }
+
+        /// <summary>크레딧 / 개인정보처리방침: Resources/DungeonDice의 글 파일을 그대로 보여 준다.</summary>
+        void DrawTextPage(Rect area)
+        {
+            var file = Resources.Load<TextAsset>(page == Page.Credits ? "DungeonDice/Credits" : "DungeonDice/PrivacyPolicy");
+            var text = new GUIContent(file != null ? file.text : "");
+            var view = new Rect(0, 0, area.width - 18, krSmall.CalcHeight(text, area.width - 18));
+            pageScroll = GUI.BeginScrollView(area, pageScroll, view);
+            LocGUI.Label(view, text, krSmall);
+            GUI.EndScrollView();
+        }
+
+        void PrivacyLink(Rect r)
+        {
+            LocGUI.Label(r, "<color=#8fd8ff>개인정보처리방침 보기</color>", new GUIStyle(krSmall) { alignment = TextAnchor.MiddleCenter });
+            if (LocGUI.Button(r, GUIContent.none, GUIStyle.none)) OpenText(Page.Privacy);
         }
 
         bool TitleToggle(Rect r, string name, ref bool v)
@@ -430,8 +501,8 @@ namespace DungeonDice
             UiTex.Fill(box, UiTex.Outline);
             UiTex.Fill(new Rect(box.x + 2, box.y + 2, 20, 20), UiTex.SurfaceLow);
             if (v) UiTex.Fill(new Rect(box.x + 6, box.y + 6, 12, 12), UiTex.Ember);
-            GUI.Label(new Rect(r.x + 36, r.y, r.width - 36, r.height), name, krStyle);
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { v = !v; AudioManager.Sfx(Sounds.Click, 0.5f); return true; }
+            LocGUI.Label(new Rect(r.x + 36, r.y, r.width - 36, r.height), name, krStyle);
+            if (LocGUI.Button(r, GUIContent.none, GUIStyle.none)) { v = !v; AudioManager.Sfx(Sounds.Click, 0.5f); return true; }
             return false;
         }
 
