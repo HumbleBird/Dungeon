@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c1db9b88f343d429dda8488ce7e7e3, type: 3}
   m_Name: ArtRegistry
   m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.ArtRegistry
-  catalogHash: EAE5C77E_376
+  catalogHash: F8777FBE_386
   entries:
   - key: m_warrior
     path: Assets/VARCO3DImports/Characters/Warrior/Warrior.prefab
@@ -54,14 +54,14 @@ MonoBehaviour:
     path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb
     asset: {fileID: 8771091787928289351, guid: abc0822ad03d2184cbb47f221f518475, type: 3}
   - key: m_spiderling
-    path: Assets/VARCO3DImports/Spiderling/Spiderling.prefab
-    asset: {fileID: 6055345847175409447, guid: dc93b30cfa86f594d86fec09fb0d8626, type: 3}
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb
+    asset: {fileID: 8771091787928289351, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
   - key: m_boss_zombie
     path: Assets/VARCO3DImports/Characters/Boss_Zombie/Boss_Zombie.prefab
     asset: {fileID: 6542843532468234607, guid: 2d2ab566fc0084845becb94e6c3744cc, type: 3}
   - key: m_boss_centipede
-    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.prefab
-    asset: {fileID: 1487909035076309304, guid: cde691c9154fdb64bb32e0f636b14168, type: 3}
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb
+    asset: {fileID: 8771091787928289351, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
   - key: m_blessing_stone
     path: Assets/VARCO3DImports/BlessingStone/BlessingStone.prefab
     asset: {fileID: 6602732627092765803, guid: 155f1220122a1a443a828af5e1f59dbd, type: 3}
@@ -496,6 +496,36 @@ MonoBehaviour:
   - key: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/bat.glb#ArmatureAction
     path: Assets/Plugins/Model/Sketchfab/Monsters/Vampire Bat/source/bat.glb#ArmatureAction
     asset: {fileID: -3558221070192455683, guid: 3cfe03ecf5b74a34384d5e7b21a60ab0, type: 3}
+  - key: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Idle
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Idle
+    asset: {fileID: 8513874004014098567, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
+  - key: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Walk
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Walk
+    asset: {fileID: -1881101361428871385, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
+  - key: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Attack
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Attack
+    asset: {fileID: 1405534378272388581, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
+  - key: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Hit
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Hit
+    asset: {fileID: -5193681874456876713, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
+  - key: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Death
+    path: Assets/VARCO3DImports/Spiderling/Spiderling.glb#Death
+    asset: {fileID: -4669247909627572057, guid: ca7eb315c91568a4f8a6a08cfff95683, type: 3}
+  - key: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Idle
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Idle
+    asset: {fileID: 8513874004014098567, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
+  - key: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Walk
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Walk
+    asset: {fileID: -1881101361428871385, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
+  - key: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Attack
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Attack
+    asset: {fileID: 1405534378272388581, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
+  - key: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Hit
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Hit
+    asset: {fileID: -5193681874456876713, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
+  - key: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Death
+    path: Assets/VARCO3DImports/Boss Centipede/BossCentipede.glb#Death
+    asset: {fileID: -4669247909627572057, guid: 860682f0954f9654fba7828d0d472c73, type: 3}
   - key: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Idle
     path: Assets/VARCO3DImports/Boss Spider/BossSpider.glb#Idle
     asset: {fileID: 8513874004014098567, guid: abc0822ad03d2184cbb47f221f518475, type: 3}

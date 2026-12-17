@@ -26,6 +26,8 @@ namespace DungeonDice
         const string SF = "Assets/Plugins/Model/Sketchfab/";
         const string Varco = "Assets/VARCO3DImports/";
         const string BossSpiderG = Varco + "Boss Spider/BossSpider.glb";
+        const string SpiderlingG = Varco + "Spiderling/Spiderling.glb";
+        const string CentipedeG = Varco + "Boss Centipede/BossCentipede.glb";
         /// <summary>VARCO 3D 해골 몬스터 (휴머노이드 리그 + 동작 FBX). 에디터가 임포트 설정 · 무기 장착 프리팹을 만든다 (Editor/VarcoSkeletonSetup).</summary>
         const string Skel = Varco + "Skeletons/";
         const string SkSoldier = Skel + "Skeleton_Soldier/Skeleton_Soldier@";
@@ -81,9 +83,9 @@ namespace DungeonDice
             M("m_abyss_tracer", Varco + "Tracer of the Abyss/AbyssTracer.prefab"),
             M("m_nest", Varco + "Monster Nest/d2c8c894.prefab"),
             M("m_boss_spider", BossSpiderG),          // 독거미 여왕 (직접 리깅한 glb: Idle/Walk/Attack/Hit/Death)
-            M("m_spiderling", Varco + "Spiderling/Spiderling.prefab"),
+            M("m_spiderling", SpiderlingG),
             M("m_boss_zombie", Chr + "Boss_Zombie/Boss_Zombie.prefab"),
-            M("m_boss_centipede", Varco + "Boss Centipede/BossCentipede.prefab"),
+            M("m_boss_centipede", CentipedeG),
             M("m_blessing_stone", Varco + "BlessingStone/BlessingStone.prefab"),   // 축복의 비석 (Editor/VarcoDungeonKit이 glb → 프리팹)
             // VARCO 납골당 던전 키트 (Editor/VarcoDungeonKit이 glb → LOD 메시 프리팹으로 만든다)
             M("ck_floor_a", Varco + "Dungeon Kit/Crypt_FloorA.prefab"),
@@ -223,6 +225,8 @@ namespace DungeonDice
             G(ZombieG, "Idle"), G(ZombieG, "Walk_InPlace"), G(ZombieG, "Attack"), G(ZombieG, "FallingBack"),
             G(Slime, "Idle"), G(Slime, "Walk"), G(Slime, "Attack1"), G(Slime, "Attack2"), G(Slime, "Pulse"), G(Slime, "Damage"), G(Slime, "Death"),
             G(Bat, "ArmatureAction"),
+            G(SpiderlingG, "Idle"), G(SpiderlingG, "Walk"), G(SpiderlingG, "Attack"), G(SpiderlingG, "Hit"), G(SpiderlingG, "Death"),
+            G(CentipedeG, "Idle"), G(CentipedeG, "Walk"), G(CentipedeG, "Attack"), G(CentipedeG, "Hit"), G(CentipedeG, "Death"),
             G(BossSpiderG, "Idle"), G(BossSpiderG, "Walk"), G(BossSpiderG, "Attack"), G(BossSpiderG, "Hit"), G(BossSpiderG, "Death"),
 
             // VARCO 해골 군단 동작 (휴머노이드)
@@ -448,6 +452,8 @@ namespace DungeonDice
                 Slime + "#Idle", Slime + "#Walk", Slime + "#Attack1", Slime + "#Attack2",
                 Slime + "#Pulse", Slime + "#Damage", Slime + "#Death",
             },
+            ["a_spiderling"] = new[] { SpiderlingG + "#Idle", SpiderlingG + "#Walk", SpiderlingG + "#Attack", SpiderlingG + "#Attack", SpiderlingG + "#Attack", SpiderlingG + "#Hit", SpiderlingG + "#Death" },
+            ["a_boss_centipede"] = new[] { CentipedeG + "#Idle", CentipedeG + "#Walk", CentipedeG + "#Attack", CentipedeG + "#Attack", CentipedeG + "#Attack", CentipedeG + "#Hit", CentipedeG + "#Death" },
             ["a_boss_spider"] = new[] { BossSpiderG + "#Idle", BossSpiderG + "#Walk", BossSpiderG + "#Attack", BossSpiderG + "#Attack", BossSpiderG + "#Attack", BossSpiderG + "#Hit", BossSpiderG + "#Death" },
             ["a_bat"] = new[] { Bat + "#ArmatureAction", Bat + "#ArmatureAction", null, null, null, null, null },
             ["a_greatsword"] = new[]

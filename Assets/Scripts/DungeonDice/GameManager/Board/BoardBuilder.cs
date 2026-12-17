@@ -140,6 +140,7 @@ namespace DungeonDice
             // 던전이 어두워져 벽 횃불은 기본으로 없다 (유닛이 횃불을 들거나 벽에 걸어 밝힌다)
             gm.SurroundingsBuilder.BuildSurroundings();   // 맵 바깥 풍경 (동굴 바닥, 바위, 기둥, 수정, 용암 틈, 화로)
             BuildChest();
+            BuildEscape();
             foreach (var kv in gm.Map.Items) BuildItem(kv.Key, kv.Value);
             foreach (var kv in gm.Map.Traps) BuildTrap(kv.Key, kv.Value);
             gm.FloorSystem.BuildBoardExtras();    // 계단 · 순간이동 문양 · 뚫린 층 · 기믹
@@ -607,6 +608,40 @@ namespace DungeonDice
             Art.Vfx("vfx_buff", holder.position + Vector3.up * 0.7f, 0.15f, 0f, holder);
             Gfx.PointLight(holder, new Vector3(0, 0.9f, 0), new Color(1f, 0.85f, 0.4f), 3f, 2.2f);
             boardObjects[gm.Map.Treasure] = holder.gameObject;
+        }
+
+        static readonly Color EscapeBlue = new Color(0.35f, 0.65f, 1f);
+
+        /// <summary>탈출구: 벽에 문 + 그 옆 파란 횃불 + 바닥의 푸른 원. 닿으면 탈출 (GameManager.TryEscape).</summary>
+        internal void BuildEscape()
+        {
+            var p = gm.Map.Escape;
+            if (p.x < 0 || !gm.Map.IsGround(p)) return;
+            var cell = cells[p.x, p.y];
+            var holder = new GameObject("Escape").transform;
+            holder.SetParent(cell, false);
+            holder.localPosition = Vector3.zero;
+            Vector2Int wall = Vector2Int.up;
+            foreach (var d in Dirs) if (gm.Map.Get(p + d) == TileType.Wall) { wall = d; break; }
+            var wd = WorldDir(wall);
+            var side = Vector3.Cross(Vector3.up, wd);   // 벽을 따라 옆으로
+            var door = new GameObject("Door").transform;
+            door.SetParent(holder, false);
+            door.localPosition = wd * (0.5f - WallThickness / 2f - 0.02f) + Vector3.up * GameManager.FloorY;
+            door.localRotation = Quaternion.LookRotation(-wd);
+            if (Art.SpawnModel("ck_door", door, 1.05f, 0.9f, Color.white) == null)
+            {
+                Gfx.Prim(PrimitiveType.Cube, door, new Vector3(0, 0.5f, 0), new Vector3(0.62f, 1f, 0.1f), new Color(0.2f, 0.14f, 0.1f), false);
+                Gfx.Prim(PrimitiveType.Cube, door, new Vector3(0, 0.5f, -0.02f), new Vector3(0.5f, 0.9f, 0.1f), new Color(0.32f, 0.22f, 0.14f), false);
+            }
+            var torch = new GameObject("BlueTorch").transform;
+            torch.SetParent(holder, false);
+            torch.localPosition = wd * (0.5f - WallThickness / 2f - 0.06f) + side * 0.4f + Vector3.up * (GameManager.FloorY + 0.7f);
+            Gfx.Prim(PrimitiveType.Cylinder, torch, new Vector3(0, -0.12f, 0), new Vector3(0.05f, 0.14f, 0.05f), new Color(0.25f, 0.2f, 0.18f), false, 0f, "Stick");
+            Gfx.Prim(PrimitiveType.Sphere, torch, new Vector3(0, 0.08f, 0), Vector3.one * 0.13f, EscapeBlue, false, 5f, "Flame");
+            var l = Gfx.PointLight(torch, new Vector3(0, 0.1f, 0) - wd * 0.2f, EscapeBlue, 5.5f, 3f);
+            torch.gameObject.AddComponent<TorchFlicker>().Target = l;
+            Gfx.Prim(PrimitiveType.Cylinder, holder, new Vector3(0, GameManager.FloorY + 0.02f, 0), new Vector3(0.8f, 0.01f, 0.8f), new Color(EscapeBlue.r, EscapeBlue.g, EscapeBlue.b, 1f), false, 1.2f, "EscapeRing");
         }
 
         /// <summary>일반 상자(따뜻한 빛) / 저주 상자(보랏빛, 붉은 불꽃).</summary>

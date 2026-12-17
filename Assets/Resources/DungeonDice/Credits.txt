@@ -69,3 +69,6 @@ Kobliznik — SIL Open Font License 1.1 (FontStruct)
 
 ■ 엔진
 Made with Unity
+
+■ 효과음 (회피)
+Swishes Sound Pack — artisticdude (OpenGameArt.org), CC0

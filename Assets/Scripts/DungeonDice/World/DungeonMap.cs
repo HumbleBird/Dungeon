@@ -80,6 +80,8 @@ namespace DungeonDice
         public int Height { get; private set; }
         public Vector2Int Treasure { get; private set; }
         public Vector2Int Portal { get; private set; }
+        /// <summary>탈출구 (문 + 파란 횃불): 아군 유닛 하나만 닿아도 던전에서 탈출한다. 본진이 없는 층의 계단에서 먼 구석. 없으면 x &lt; 0.</summary>
+        public Vector2Int Escape { get; private set; } = new Vector2Int(-1, -1);
         /// <summary>보스(오크 족장 · 보스 슬라임 …)가 잠들어 있는 방. 플레이어 유닛이 들어오면 보스 전투 시작.</summary>
         public RectInt BossRoom { get; private set; }
         public Vector2Int BossSpawn { get; private set; }
@@ -605,6 +607,35 @@ namespace DungeonDice
         /// </summary>
         const int NpcMinGap = 24;   // shortcut: 길 거리 근사 (방 2개 + 복도), 방이 아주 크면 더 늘릴 것
 
+        /// <summary>탈출구 자리: 본진 층이 아닌 층(다층일 때)의 벽가 칸 중 계단(단층이면 본진)에서 가장 먼 곳, 구석이면 가산.</summary>
+        Vector2Int PickEscape(List<RectInt> rooms, List<int> order, int treasureRoom, HashSet<Vector2Int> used, Dictionary<Vector2Int, int> dist)
+        {
+            var best = new Vector2Int(-1, -1);
+            float bestScore = -1f;
+            int sf = FloorOf(Portal);
+            var dirs = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            for (int pass = 0; pass < 2 && best.x < 0; pass++)
+            foreach (int i in order)
+            {
+                var r = rooms[i];
+                if (i == treasureRoom || (pass == 0 && MultiFloor && FloorOf(new Vector2Int(r.x, r.y)) == sf)) continue;
+                foreach (var p in r.allPositionsWithin)
+                {
+                    if (Get(p) != TileType.Floor || used.Contains(p) || Links.ContainsKey(p) || Gimmicks.ContainsKey(p)) continue;
+                    int walls = 0;
+                    foreach (var d in dirs) if (Get(p + d) == TileType.Wall) walls++;
+                    if (walls == 0) continue;
+                    float s = 9999f;
+                    int f = FloorOf(p);
+                    foreach (var l in Links.Keys) if (FloorOf(l) == f) s = Mathf.Min(s, Mathf.Abs(l.x - p.x) + Mathf.Abs(l.y - p.y));
+                    if (s > 9998f) s = dist.TryGetValue(p, out var dd) ? dd : 0;
+                    s += walls >= 2 ? 3f : 0f;
+                    if (s > bestScore) { bestScore = s; best = p; }
+                }
+            }
+            return best;
+        }
+
         bool Populate(List<RectInt> rooms, int bossRoom, int spawnRoom, bool force)
         {
             int area = PlayArea;
@@ -678,6 +709,8 @@ namespace DungeonDice
             if (Treasure.x < 0 || !IsGround(boss) || Links.ContainsKey(boss)) return false;
             used.Add(Treasure);
             used.Add(boss);
+            Escape = PickEscape(rooms, order, treasureRoom, used, dist);
+            if (Escape.x >= 0) foreach (var d in new[] { Vector2Int.zero, Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right }) used.Add(Escape + d);
             BossSpawn = boss;
             string bossId = Database.PickBoss();   // 보스: 후보 중 무작위
             EnemySpawns.Add(new KeyValuePair<string, Vector2Int>(bossId, boss));
@@ -1078,7 +1111,7 @@ namespace DungeonDice
         public MapSave ToSave()
         {
             var s = new MapSave { w = Width, h = Height, tiles = new int[Width * Height],
-                portal = Portal, treasure = Treasure, bossSpawn = BossSpawn, bossRoom = R(BossRoom), spawnRoom = SpawnRoom };
+                portal = Portal, treasure = Treasure, escape = Escape, bossSpawn = BossSpawn, bossRoom = R(BossRoom), spawnRoom = SpawnRoom };
             for (int x = 0; x < Width; x++)
             for (int y = 0; y < Height; y++) s.tiles[y * Width + x] = (int)tiles[x, y];
             foreach (var r in Rooms) s.rooms.Add(R(r));
@@ -1165,7 +1198,7 @@ namespace DungeonDice
             var m = new DungeonMap { Width = s.w, Height = s.h, tiles = new TileType[s.w, s.h] };
             for (int x = 0; x < s.w; x++)
             for (int y = 0; y < s.h; y++) m.tiles[x, y] = (TileType)s.tiles[y * s.w + x];
-            m.Portal = s.portal; m.Treasure = s.treasure; m.BossSpawn = s.bossSpawn;
+            m.Portal = s.portal; m.Treasure = s.treasure; m.Escape = s.escape; m.BossSpawn = s.bossSpawn;
             m.BossRoom = new RectInt((int)s.bossRoom.x, (int)s.bossRoom.y, (int)s.bossRoom.z, (int)s.bossRoom.w);
             m.SpawnRoom = s.spawnRoom;
             foreach (var r in s.rooms) m.Rooms.Add(new RectInt((int)r.x, (int)r.y, (int)r.z, (int)r.w));

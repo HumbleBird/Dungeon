@@ -397,7 +397,7 @@ namespace DungeonDice
             {
                 GamePhase.Player => "<color=#7fb2ff>플레이어 턴</color>",
                 GamePhase.Enemy => "<color=#ff7a6a>적의 턴</color>",
-                GamePhase.Victory => "<color=#ffd34d>클리어!</color>",
+                GamePhase.Victory => GM.Escaped ? "<color=#8fc8ff>탈출!</color>" : "<color=#ffd34d>클리어!</color>",
                 _ => "<color=#999999>패배</color>",
             };
             string treasure = GM.TreasureTaken ? "<color=#ffd34d>획득</color>" : "미획득";
@@ -1788,10 +1788,10 @@ namespace DungeonDice
             Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, 6), accent);
             float x = r.x + 26, w = r.width - 52;
             var head = new GUIStyle(bigC) { alignment = TextAnchor.MiddleLeft };
-            Shadow(new Rect(x, r.y + 26, w, 44), win ? "던전 클리어!" : "패배", head, win ? Gold : new Color(0.95f, 0.3f, 0.3f));
+            Shadow(new Rect(x, r.y + 26, w, 44), win ? (GM.Escaped ? "탈출 성공!" : "던전 클리어!") : "패배", head, win ? Gold : new Color(0.95f, 0.3f, 0.3f));
             LocGUI.Label(new Rect(x, r.y + 38, w, 24), $"<color=#8a8294>플레이 타임 {RunEventSystem.FormatTime(GM.RunEventSystem.PlayTime)}</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleRight });
             LocGUI.Label(new Rect(x, r.y + 76, w, 24),
-                win ? $"{GM.Turn}턴 만에 {GM.BossSystem.BossName}을(를) 쓰러뜨리고 보물을 손에 넣었습니다." : (GM.RunEventSystem.RunCollapsed ? "탐험 시간이 다 되어 던전이 무너졌습니다 (타임 어택)." : "본진 제단이 파괴되었습니다."), small);
+                win ? (GM.Escaped ? $"{GM.Turn}턴 만에 던전에서 탈출했습니다. 자원은 절반만 가져갑니다." : $"{GM.Turn}턴 만에 {GM.BossSystem.BossName}을(를) 쓰러뜨리고 보물을 손에 넣었습니다.") : (GM.RunEventSystem.RunCollapsed ? "탐험 시간이 다 되어 던전이 무너졌습니다 (타임 어택)." : "본진 제단이 파괴되었습니다."), small);
             float by = r.y + 122;
             if (res)
             {
@@ -1800,7 +1800,7 @@ namespace DungeonDice
                 LocGUI.Label(new Rect(box.x + 14, box.y + 10, 120, 22), "<color=#8a8294>얻은 자원</color>", small);
                 LocGUI.Label(new Rect(box.x + 14, box.y + 10, box.width - 28, 22), $"<color=#d9a066>목재 {GM.RunEventSystem.RunWood}</color> · 석재 {GM.RunEventSystem.RunStone} · <color=#8fd8ff>마정석 {GM.RunEventSystem.RunCrystal}</color>", smallR);
                 Fill(new Rect(box.x + 14, box.y + 39, box.width - 28, 1), UiTex.Line);
-                LocGUI.Label(new Rect(box.x + 14, box.y + 46, 160, 22), win ? "<b><color=#ffd34d>캠프로 가져감</color></b>" : "<b><color=#e0503c>캠프로 가져감 (50%)</color></b>", small);
+                LocGUI.Label(new Rect(box.x + 14, box.y + 46, 160, 22), win && !GM.Escaped ? "<b><color=#ffd34d>캠프로 가져감</color></b>" : "<b><color=#e0503c>캠프로 가져감 (50%)</color></b>", small);
                 LocGUI.Label(new Rect(box.x + 14, box.y + 46, box.width - 28, 22), $"<b><color=#d9a066>{GM.RunEventSystem.BankedWood}</color> · {GM.RunEventSystem.BankedStone} · <color=#8fd8ff>{GM.RunEventSystem.BankedCrystal}</color></b>", smallR);
                 by += 100;
             }

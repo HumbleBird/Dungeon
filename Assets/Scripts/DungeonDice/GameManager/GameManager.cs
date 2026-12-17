@@ -169,7 +169,7 @@ namespace DungeonDice
             RunEventSystem.runId = System.Guid.NewGuid().ToString("N");
             ui.ResetHand();
             Selected = null; InputController.ClearModes();
-            TreasureTaken = false; Turn = 0; Gold = RunEventSystem.StartingGold; BonusCardsThisTurn = 0;
+            TreasureTaken = false; Escaped = false; Turn = 0; Gold = RunEventSystem.StartingGold; BonusCardsThisTurn = 0;
             TacticsSystem.Gems = Database.StartGems + RunConfig.Current.StartGemBonus;
             DiceShowUntil = 0f; DiceRolling = false;
             if (TacticsSystem.diceTray != null) TacticsSystem.diceTray.Clear();
@@ -643,8 +643,25 @@ namespace DungeonDice
             if (!u.Dead) FloorSystem.GimmickEnter(u, p);
             if (u.Dead || !u.IsPlayer) return;
             if (!TreasureTaken && p == Map.Treasure && u.Controllable) TakeTreasure(u);
+            if (p == Map.Escape && u.Controllable && !u.IsBuilding && !IsOver) { TryEscape(u); return; }
             if (Map.Items.TryGetValue(p, out var item) && u.Controllable) PickupItem(u, p, item);
             if (u.Controllable) WorldSystem.CheckRoomEnter(u, p);
+            if (u.Controllable) RogueSense(u);
+        }
+
+        /// <summary>탈출 성공 (판 끝): 자원은 50%만 캠프로. 유닛은 캠프로 따라가지 않는다.</summary>
+        internal bool Escaped;
+
+        internal void TryEscape(Unit u)
+        {
+            Escaped = true;
+            Phase = GamePhase.Victory;
+            InputController.ClearModes();
+            Selected = null;
+            AudioManager.Sfx(Sounds.ChestOpen, 0.8f);
+            AddPopup(u, "탈출!", new Color(0.5f, 0.75f, 1f));
+            AddLog($"<color=#8fc8ff>{u.Def.Name}이(가) 탈출구로 빠져나갔습니다! 탈출 성공 (자원 50%)</color>");
+            RunEventSystem.BankRun(false);
         }
 
         internal void TakeTreasure(Unit u)
@@ -661,9 +678,30 @@ namespace DungeonDice
             if (!BossSystem.BossDead) AddLog($"이제 {BossSystem.BossName}을(를) 쓰러뜨리세요.");
         }
 
-        const float MimicPct = 10f;   // 일반 상자가 미믹일 확률 %
+        const int MimicPct = 10, MimicSenseRange = 4;   // 일반 상자가 미믹일 확률 % · 도적이 알아채는 거리
+        readonly HashSet<Vector2Int> mimicRevealed = new HashSet<Vector2Int>();
 
-        IEnumerator MimicAmbush(Unit victim, Vector2Int p)
+        /// <summary>이 상자가 미믹인가: 칸 + 맵 모양으로 정해져 (저장 없이) 같은 판에서는 늘 같다.</summary>
+        internal bool IsMimic(Vector2Int p)
+        {
+            if (!Database.Units.ContainsKey("mimic")) return false;
+            unchecked { return (uint)((p.x * 73856093) ^ (p.y * 19349663) ^ (Map.Treasure.x * 83492791) ^ (Map.Treasure.y * 2654435761u) ^ Map.Portal.x * 40503) % 100u < (uint)MimicPct; }
+        }
+
+        /// <summary>도적의 관찰: 가까이 오면 근처 미믹 상자를 간파한다 (한 번 알리고, 열 때 기습당하지 않음).</summary>
+        void RogueSense(Unit u)
+        {
+            if (u.Def.Id != "rogue") return;
+            foreach (var kv in Map.Items)
+            {
+                if (kv.Value != ItemType.Chest || Chebyshev(kv.Key, u.Pos) > MimicSenseRange || Map.FloorOf(kv.Key) != Map.FloorOf(u.Pos) || !IsMimic(kv.Key) || !mimicRevealed.Add(kv.Key)) continue;
+                AddPopup(u, "미믹 간파!", new Color(1f, 0.45f, 0.35f));
+                AddLog($"<color=#ff8a5a>{u.Def.Name}의 관찰: 저 상자는 미믹입니다!</color>");
+                if (BoardBuilder.boardObjects.TryGetValue(kv.Key, out var go) && go != null) Gfx.PointLight(go.transform, new Vector3(0, 0.6f, 0), new Color(1f, 0.2f, 0.15f), 2.5f, 2f);
+            }
+        }
+
+        IEnumerator MimicAmbush(Unit victim, Vector2Int p, bool ambush)
         {
             var spot = AbilitySystem.IsFreeTile(p, false) ? p : WorldSystem.FreeSpotNear(p, 1, false);
             if (!spot.HasValue) yield break;
@@ -672,8 +710,9 @@ namespace DungeonDice
             WorldSystem.ApplyDistanceScaling(m);
             m.Aggro = true;
             AddPopup(m, "미믹!", new Color(1f, 0.4f, 0.3f));
-            AddLog("<color=#ff8a5a>상자가 미믹이었다! 기습!</color>");
+            AddLog(ambush ? "<color=#ff8a5a>상자가 미믹이었다! 기습!</color>" : "<color=#ff8a5a>미믹이 정체를 드러냈다! (간파해서 기습은 당하지 않음)</color>");
             AudioManager.Sfx(Sounds.Curse, 0.7f);
+            if (!ambush) yield break;
             var basic = InputController.BasicOf(m);
             if (basic == null || victim.Dead) yield break;
             var bonus = new Status { Kind = StatusKind.AtkBuff, Amount = 2, Turns = 1, Label = "기습" };
@@ -722,9 +761,9 @@ namespace DungeonDice
             }
             AudioManager.Sfx(Sounds.ChestOpen, 0.8f);
 
-            if (item == ItemType.Chest && Random.value * 100f < MimicPct && Database.Units.ContainsKey("mimic"))
+            if (item == ItemType.Chest && IsMimic(p))
             {
-                StartCoroutine(MimicAmbush(u, p));   // 상자가 아니었다: 열려는 순간 기습
+                StartCoroutine(MimicAmbush(u, p, !mimicRevealed.Contains(p)));   // 상자가 아니었다: 열려는 순간 기습 (도적이 간파했으면 선공 못 함)
                 return;
             }
             if (item == ItemType.Chest)

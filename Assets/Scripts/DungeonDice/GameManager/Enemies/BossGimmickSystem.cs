@@ -51,6 +51,7 @@ namespace DungeonDice
             CheckRelease();
             PlagueAura();
             WebCatch();
+            EscapeDrain();
             if (pools.Count == 0) return;
             foreach (var u in gm.Units)
             {
@@ -238,6 +239,21 @@ namespace DungeonDice
         void ClearWebs() { foreach (var g in webs.Values) if (g != null) Object.Destroy(g); webs.Clear(); }
 
         // ── 도살 거인 ─────────────────────────────────────
+        const int EscapeDrainDmg = 3, EscapeDrainRange = 2;
+
+        /// <summary>탈출구 근처에서 버티면 턴마다 큰 피해 (들어가면 바로 탈출, 곁에서 눈치만 보는 건 대가가 크다).</summary>
+        void EscapeDrain()
+        {
+            var e = gm.Map.Escape;
+            if (e.x < 0 || gm.IsOver) return;
+            foreach (var u in gm.Units.ToArray())
+            {
+                if (!u.IsPlayer || u.Dead || u.IsBuilding || u.Pos == e || GameManager.Chebyshev(u.Pos, e) > EscapeDrainRange || gm.Map.FloorOf(u.Pos) != gm.Map.FloorOf(e)) continue;
+                gm.AddLog($"<color=#8fc8ff>{u.Def.Name}: 탈출구 곁에서 버티는 중 — 마력에 {EscapeDrainDmg} 피해</color>");
+                gm.AbilitySystem.DealDamage(u, EscapeDrainDmg, "탈출구", GameManager.GridToWorld(u.Pos));
+            }
+        }
+
         void PlagueAura()
         {
             foreach (var b in gm.Units)

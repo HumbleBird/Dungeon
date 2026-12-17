@@ -15,6 +15,7 @@ namespace DungeonDice
         public int w, h;
         public int[] tiles;
         public Vector2Int portal, treasure, bossSpawn;
+        public Vector2Int escape = new Vector2Int(-1, -1);   // 탈출구 (예전 저장에는 없음)
         public Vector4 bossRoom;
         public int spawnRoom;
         public List<Vector4> rooms = new List<Vector4>();

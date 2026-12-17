@@ -383,7 +383,7 @@ namespace DungeonDice
                 AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash" },
                 FallbackColor = new Color(0.8f, 0.28f, 0.22f) });
             U(new UnitDef { Id = "berserker", Name = "광전사", Desc = "주사위 1d12 — 한 방을 노리는 도박", MaxHp = 9, Atk = 3,
-                AltAtkPct = 50, Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_berserker", AnimSet = "a_v_berserker", AnimSpeed = 0.5f, NativeWeapon = "두손 검",
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_berserker", AnimSet = "a_v_berserker", AnimSpeed = 0.5f, NativeWeapon = "두손 검",
                 AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
                 FallbackColor = new Color(0.9f, 0.2f, 0.15f) });
             U(new UnitDef { Id = "knight", Name = "기사", Desc = "단단한 방패. 적을 기절시킨다", MaxHp = 15, Atk = 2,
@@ -402,7 +402,7 @@ namespace DungeonDice
                 Abilities = new[] { "stab" }, Model = "m_v_porter", AnimSet = "a_v_porter", AnimSpeed = 0.5f,
                 MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash" },
                 Height = 0.9f, FallbackColor = new Color(0.55f, 0.42f, 0.28f) });
-            U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능", MaxHp = 8, Atk = 2,
+            U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능. 관찰: 가까운 미믹 상자를 간파", MaxHp = 8, Atk = 2,
                 Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_v_rogue", AnimSet = "a_v_rogue", AnimSpeed = 0.5f,
                 MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "hook", "set_trap", "vanish" },
                 Height = 1.0f, FallbackColor = new Color(0.22f, 0.22f, 0.28f) });
@@ -455,17 +455,17 @@ namespace DungeonDice
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.35f, 0.55f, 0.25f) });
 
             U(new UnitDef { Id = "boss_spider", Name = "독거미 여왕", Desc = "보스. 소환 제단으로 진군한다. 보스방에 거미줄을 치고 새끼 거미를 부화시킨다",
-                MaxHp = 32, Atk = 4, Abilities = new[] { "spider_bite", "venom_fang", "web_shot", "leg_sweep", "summon_spiderling" }, Boss = true, ChargesPortal = true,
+                MaxHp = 44, Atk = 4, Abilities = new[] { "spider_bite", "venom_fang", "web_shot", "leg_sweep", "summon_spiderling" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_spider", AnimSet = "a_boss_spider", AnimSpeed = 0.5f, Height = 1.5f, Footprint = 1.4f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.25f, 0.15f, 0.35f) });
             U(new UnitDef { Id = "spiderling", Name = "새끼 거미", Desc = "독거미 여왕이 부화시키는 새끼. 약하지만 떼로 덤빈다", MaxHp = 4, Atk = 1, Abilities = new[] { "bite" },
-                Model = "m_spiderling", Height = 0.5f, Footprint = 0.7f, Evasion = 10, NoReward = true,
+                Model = "m_spiderling", AnimSet = "a_spiderling", AnimSpeed = 0.5f, Height = 0.5f, Footprint = 0.7f, Evasion = 10, NoReward = true,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.25f, 0.15f, 0.35f) });
             U(new UnitDef { Id = "boss_zombie", Name = "도살 거인", Desc = "보스. 소환 제단으로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다",
                 MaxHp = 36, Atk = 4, Abilities = new[] { "cleaver_chop", "chain_hook", "rot_belch", "gut_stomp", "raise_dead" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_zombie", AnimSet = "a_v_boss_zombie", AnimSpeed = 0.5f, Height = 1.7f, Footprint = 1.4f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.4f, 0.5f, 0.3f) });
             U(new UnitDef { Id = "boss_centipede", Name = "해골 지네", Desc = "보스. 소환 제단으로 돌진한다. 기둥에 박으면 기절",
                 MaxHp = 34, Atk = 4, Abilities = new[] { "scythe_slash", "scythe_cross", "bone_spikes", "tail_whip", "scythe_lunge" }, Boss = true, ChargesPortal = true,
-                Model = "m_boss_centipede", Height = 1.8f, Footprint = 1.5f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.8f, 0.75f, 0.65f) });
+                Model = "m_boss_centipede", AnimSet = "a_boss_centipede", AnimSpeed = 0.5f, Height = 1.8f, Footprint = 1.5f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.8f, 0.75f, 0.65f) });
 
             U(new UnitDef { Id = "slime", Name = "슬라임", Desc = "끈적한 산성 덩어리. 감염으로 독을 묻힌다", MaxHp = 6, Atk = 2, Abilities = new[] { "bite", "infect" },
                 Model = "m_slime", AnimSet = "a_slime", Height = 0.6f, Footprint = 0.75f, Evasion = 0, StunResist = 30,

@@ -24,6 +24,13 @@ namespace DungeonDice.EditorTools
             ("전열 3 vs 해골 4", new[] { ("warrior", 1), ("knight", 1), ("berserker", 1) }, new[] { ("skeleton", 4) }),
             ("균형 4 vs 구울 2 + 좀비 2", new[] { ("knight", 1), ("archer", 1), ("mage", 1), ("cleric", 1) }, new[] { ("ghoul", 2), ("zombie", 2) }),
             ("균형 4 vs 오크 2", new[] { ("knight", 1), ("archer", 1), ("mage", 1), ("cleric", 1) }, new[] { ("orc", 2) }),
+            // 보스 (패턴 · 소환 · 지형 기믹은 모델에 없음 — 순수 수치 비교, 호위병 포함. 아군 Lv2)
+            ("균형 4(Lv2) vs 오크 족장 + 해골 2 + 궁수", new[] { ("knight", 2), ("archer", 2), ("mage", 2), ("cleric", 2) }, new[] { ("orc", 1), ("skeleton", 2), ("skel_archer", 1) }),
+            ("균형 4(Lv2) vs 독거미 여왕 + 새끼 3", new[] { ("knight", 2), ("archer", 2), ("mage", 2), ("cleric", 2) }, new[] { ("boss_spider", 1), ("spiderling", 3) }),
+            ("균형 4(Lv2) vs 도살 거인 + 해골 2 + 궁수", new[] { ("knight", 2), ("archer", 2), ("mage", 2), ("cleric", 2) }, new[] { ("boss_zombie", 1), ("skeleton", 2), ("skel_archer", 1) }),
+            ("균형 4(Lv2) vs 해골 지네 + 해골 2 + 궁수", new[] { ("knight", 2), ("archer", 2), ("mage", 2), ("cleric", 2) }, new[] { ("boss_centipede", 1), ("skeleton", 2), ("skel_archer", 1) }),
+            ("균형 4(Lv2) vs 보스 슬라임 + 슬라임 3", new[] { ("knight", 2), ("archer", 2), ("mage", 2), ("cleric", 2) }, new[] { ("boss_slime", 1), ("slime", 3) }),
+            ("도적 포함 4(Lv1) vs 미믹 1 (기습 없음)", new[] { ("warrior", 1), ("rogue", 1), ("archer", 1), ("cleric", 1) }, new[] { ("mimic", 1) }),
             ("균형 4 vs 슬라임 5", new[] { ("knight", 1), ("archer", 1), ("mage", 1), ("rogue", 1) }, new[] { ("slime", 5) }),
         };
 
@@ -113,6 +120,9 @@ namespace DungeonDice.EditorTools
             }
             return A.Count(x => x.Alive) > B.Count(x => x.Alive);
         }
+
+        /// <summary>터미널 실행: Unity -batchmode -quit -executeMethod DungeonDice.EditorTools.BalanceSim.RunBatch</summary>
+        public static void RunBatch() => Run();
 
         [MenuItem("Dungeon/Balance Sim")]
         public static void Run()

@@ -277,7 +277,7 @@ namespace DungeonDice
             {
                 Id = "commander", Name = "알도", Title = "기사단장", PortraitCard = "c_knight", Color = new Color(0.55f, 0.7f, 1f),
                 Passive = "아군 유닛 최대 체력 +2",
-                Pool = new[] { "c_porter", "c_warrior", "c_knight", "c_berserker", "c_archer", "c_cleric", "c_paladin", "c_mine", "c_forge", "c_tower",
+                Pool = new[] { "c_warrior", "c_knight", "c_berserker", "c_archer", "c_cleric", "c_paladin", "c_mine", "c_forge", "c_tower",
                                "c_outpost", "c_hall", "c_barricade", "c_heal", "c_ward", "c_haste", "c_lightning" },
                 StartDeck = new[] { "c_warrior", "c_warrior", "c_knight", "c_archer", "c_archer", "c_cleric", "c_mine", "c_tower", "c_barricade", "c_heal", "c_ward" },
             },
@@ -285,7 +285,7 @@ namespace DungeonDice
             {
                 Id = "archmage", Name = "세레나", Title = "대마법사", PortraitCard = "c_mage", Color = new Color(0.7f, 0.55f, 1f),
                 Passive = "MP를 가진 아군 유닛의 매 턴 MP 회복 +1",
-                Pool = new[] { "c_porter", "c_mage", "c_wisp", "c_cleric", "c_archer", "c_rogue", "c_mine", "c_arcane", "c_sanctuary", "c_tower", "c_barricade",
+                Pool = new[] { "c_mage", "c_wisp", "c_cleric", "c_archer", "c_rogue", "c_mine", "c_arcane", "c_sanctuary", "c_tower", "c_barricade",
                                "c_fireball", "c_lightning", "c_poison", "c_heal", "c_haste", "c_regen", "c_meteor", "c_timewarp" },
                 StartDeck = new[] { "c_mage", "c_mage", "c_wisp", "c_archer", "c_cleric", "c_mine", "c_arcane", "c_fireball", "c_lightning", "c_haste" },
             },
@@ -293,7 +293,7 @@ namespace DungeonDice
             {
                 Id = "shadow", Name = "카인", Title = "그림자 두령", PortraitCard = "c_rogue", Color = new Color(0.75f, 0.6f, 0.9f), UnlockLevel = 1,
                 Passive = "시작 골드 +3 · 함정 해제 성공률 +20%",
-                Pool = new[] { "c_porter", "c_rogue", "c_berserker", "c_archer", "c_wisp", "c_warrior", "c_mine", "c_outpost", "c_barricade", "c_tower", "c_forge",
+                Pool = new[] { "c_rogue", "c_berserker", "c_archer", "c_wisp", "c_warrior", "c_mine", "c_outpost", "c_barricade", "c_tower", "c_forge",
                                "c_poison", "c_lightning", "c_haste", "c_ward", "c_fireball", "c_stealth" },
                 StartDeck = new[] { "c_rogue", "c_rogue", "c_rogue", "c_berserker", "c_berserker", "c_archer", "c_mine", "c_outpost", "c_barricade", "c_barricade", "c_poison", "c_haste" },
             },
@@ -301,7 +301,7 @@ namespace DungeonDice
             {
                 Id = "lich", Name = "모르그", Title = "사령군주", PortraitCard = "c_necromancer", Color = new Color(0.6f, 0.9f, 0.6f), UnlockLevel = 2,
                 Passive = "해골 병사 공격 +1 · 체력 +3 · 시작 손패에 '망자의 부름'",
-                Pool = new[] { "c_porter", "c_necromancer", "c_rogue", "c_mage", "c_cleric", "c_wisp", "c_knight", "c_hall", "c_mine", "c_sanctuary", "c_tower",
+                Pool = new[] { "c_necromancer", "c_rogue", "c_mage", "c_cleric", "c_wisp", "c_knight", "c_hall", "c_mine", "c_sanctuary", "c_tower",
                                "c_barricade", "c_raise", "c_poison", "c_regen", "c_lightning", "c_heal", "c_stealth" },
                 StartDeck = new[] { "c_rogue", "c_rogue", "c_mage", "c_knight", "c_hall", "c_necromancer", "c_mine", "c_raise", "c_raise", "c_poison" },
             },

@@ -2149,3 +2149,13 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 상자로 위장해 열려는 자를 기습한다	Disguised as a chest, it ambushes whoever tries to open it.	宝箱に化けて、開けようとする者を奇襲する。	伪装成宝箱,偷袭试图打开它的人。	偽裝成寶箱,偷襲試圖打開它的人。
 미믹!	Mimic!	ミミック!	宝箱怪!	寶箱怪!
 <color=#ff8a5a>상자가 미믹이었다! 기습!</color>	<color=#ff8a5a>The chest was a mimic! Ambush!</color>	<color=#ff8a5a>宝箱はミミックだった!奇襲!</color>	<color=#ff8a5a>宝箱是宝箱怪!偷袭!</color>	<color=#ff8a5a>寶箱是寶箱怪!偷襲!</color>
+<color=#8fc8ff>탈출!</color>	<color=#8fc8ff>Escaped!</color>	<color=#8fc8ff>脱出!</color>	<color=#8fc8ff>已撤离!</color>	<color=#8fc8ff>已撤離!</color>
+탈출!	Escape!	脱出!	撤离!	撤離!
+탈출 성공!	Escape successful!	脱出成功!	撤离成功!	撤離成功!
+{0}턴 만에 던전에서 탈출했습니다. 자원은 절반만 가져갑니다.	You escaped the dungeon in {0} turns. Only half of the resources are brought back.	{0}ターンでダンジョンから脱出しました。資源は半分だけ持ち帰ります。	用了{0}回合从地下城撤离。只带回一半资源。	用了{0}回合從地下城撤離。只帶回一半資源。
+<color=#8fc8ff>{0}이(가) 탈출구로 빠져나갔습니다! 탈출 성공 (자원 50%)</color>	<color=#8fc8ff>{0} slipped out through the escape door! Escape successful (50% resources)</color>	<color=#8fc8ff>{0}が脱出口から抜け出した!脱出成功(資源50%)</color>	<color=#8fc8ff>{0}从撤离口逃了出去!撤离成功(资源50%)</color>	<color=#8fc8ff>{0}從撤離口逃了出去!撤離成功(資源50%)</color>
+<color=#8fc8ff>{0}: 탈출구 곁에서 버티는 중 — 마력에 {1} 피해</color>	<color=#8fc8ff>{0}: lingering by the escape door — takes {1} damage from the energy</color>	<color=#8fc8ff>{0}: 脱出口のそばに留まっている — 魔力で{1}ダメージ</color>	<color=#8fc8ff>{0}:停留在撤离口旁 — 受到魔力{1}点伤害</color>	<color=#8fc8ff>{0}:停留在撤離口旁 — 受到魔力{1}點傷害</color>
+미믹 간파!	Mimic spotted!	ミミック看破!	识破宝箱怪!	識破寶箱怪!
+<color=#ff8a5a>{0}의 관찰: 저 상자는 미믹입니다!</color>	<color=#ff8a5a>{0} observes: that chest is a mimic!</color>	<color=#ff8a5a>{0}の観察:あの宝箱はミミックだ!</color>	<color=#ff8a5a>{0}的观察:那个箱子是宝箱怪!</color>	<color=#ff8a5a>{0}的觀察:那個箱子是寶箱怪!</color>
+<color=#ff8a5a>미믹이 정체를 드러냈다! (간파해서 기습은 당하지 않음)</color>	<color=#ff8a5a>The mimic reveals itself! (spotted in advance, so no ambush)</color>	<color=#ff8a5a>ミミックが正体を現した!(看破していたので奇襲は受けない)</color>	<color=#ff8a5a>宝箱怪现出了原形!(提前识破,没有被偷袭)</color>	<color=#ff8a5a>寶箱怪現出了原形!(提前識破,沒有被偷襲)</color>
+싼 공격과 독. 매복 가능. 관찰: 가까운 미믹 상자를 간파	Cheap attacks and poison. Can ambush. Observation: spots nearby mimic chests.	安い攻撃と毒。待ち伏せ可能。観察:近くのミミック宝箱を看破する。	廉价攻击与毒。可埋伏。观察:识破附近的宝箱怪。	廉價攻擊與毒。可埋伏。觀察:識破附近的寶箱怪。
