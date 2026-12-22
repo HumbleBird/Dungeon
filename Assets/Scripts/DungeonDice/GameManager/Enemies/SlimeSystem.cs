@@ -36,9 +36,10 @@ namespace DungeonDice
             try { gm.ActionSystem.GiveKillReward(u); }
             finally { u.SwapDef(old); }
             gm.AddLog($"<color=#7dff9a>{root.Name}의 마지막 조각까지 쓰러뜨렸습니다! 보상 획득</color>");
+            gm.RunEventSystem.Stats.bosses.Add(root.Id);
             if (root.Boss)
             {
-                gm.AddLog($"<color=#ffd34d>보스 {root.Name} 처치!</color>");
+                gm.AddLog($"<color=#ffd34d>{BossSystem.Titled(root.Name)} 처치!</color>");
                 gm.BossSystem.OnBossSlain(u);
             }
         }

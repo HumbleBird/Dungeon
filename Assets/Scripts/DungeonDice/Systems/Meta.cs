@@ -450,6 +450,9 @@ namespace DungeonDice
         /// </summary>
         public bool TimeAttack;
 
+        /// <summary>규칙을 바꾸는 유물의 이름 (RelicSystem이 때에 맞춰 발동).</summary>
+        public readonly HashSet<string> Powers = new HashSet<string>();
+
         // 지도자 효과
         public int UnitHpBonus, MpRegenBonus, DisarmBonus, SkeletonAtk, SkeletonHp, LeaderStartGold;
         public string BonusStartCard;

@@ -809,8 +809,9 @@ namespace DungeonDice
             var pool = new List<(string id, int max, float w)>
             {
                 ("questgiver", 2, 1f), ("ronin", 2, 0.7f), ("pilgrim", 2, 0.8f), ("dark_merchant", 1, 0.6f),
+                ("gambler", 1, 0.7f), ("cursed_altar", 1, 0.7f), ("captive", 1, 0.7f), ("vault", 1, 0.7f),
             };
-            int extra = Random.Range(2, 5) + (area > 6000 ? 1 : 0);
+            int extra = Random.Range(3, 6) + (area > 6000 ? 1 : 0);
             var taken = new Dictionary<string, int>();
             for (int k = 0; k < extra; k++)
             {

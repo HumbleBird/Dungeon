@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DungeonDice
 {
-    public enum QuestKind { Escort, Bounty }
+    public enum QuestKind { Escort, Bounty, Slay, Scout }
 
     /// <summary>의뢰인에게 받은 퀘스트.</summary>
     public class Quest
@@ -17,6 +17,7 @@ namespace DungeonDice
         public Vector2Int Dest;      // 호위 목적지
         public GameObject Marker;
         public bool Done, Failed;
+        public int Need, Count, Until;   // 소탕: 처치 수 · 소탕/정찰: 이 턴까지
     }
 
     /// <summary>
@@ -282,6 +283,7 @@ namespace DungeonDice
         {
             int r = gm.Map.RoomAt(p);
             if (r < 0 || r == gm.Map.SpawnRoom || !enteredRooms.Add(r)) return;
+            gm.FloorGoalSystem.Progress(2, p);
             if (gm.Map.RoomThemeOf.TryGetValue(r, out var th))
             {
                 gm.AddLog($"<color=#d8b0ff>{RoomThemes.Names[(int)th]}</color>에 들어섰습니다 — {RoomThemes.Desc[(int)th]}");
@@ -419,7 +421,8 @@ namespace DungeonDice
 
         internal void OfferQuest(Unit giver)
         {
-            giver.Stock = new List<string> { gm.DayNightSystem.IsNight || Random.value < 0.5f ? "bounty" : "escort" };   // 밤에는 현상수배(밤 사냥)만
+            var kinds = gm.DayNightSystem.IsNight ? new[] { "bounty", "slay" } : new[] { "bounty", "escort", "slay", "scout" };   // 밤에는 사냥 의뢰만
+            giver.Stock = new List<string> { kinds[Random.Range(0, kinds.Length)] };
             giver.QuestId = null;
         }
 
@@ -437,6 +440,42 @@ namespace DungeonDice
                 if (n.IsNpc && n.IsNeutral) return n;
             }
             return null;
+        }
+
+        /// <summary>제단처럼 옆에 유닛이 없어도 여는 대화창.</summary>
+        internal void OpenDialog(Unit npc, Unit talker)
+        {
+            ActiveNpc = npc;
+            NpcTalker = talker;
+            gm.DialogSystem.Dialog.Clear();
+            gm.DialogSystem.npcEnding = false;
+            NpcLine = NpcGreeting(npc);
+            gm.DialogSystem.DialogIndex = 0;
+            gm.DialogSystem.DialogLineAt = Time.unscaledTime;
+        }
+
+        /// <summary>첫 싸움이 늦지 않게: 본진 층의 가까운 곳에 적이 없으면 약한 적 하나가 본진으로 찾아온다.</summary>
+        internal void EnsureFirstFight()
+        {
+            int floor = gm.Map.FloorOf(gm.Map.Portal);
+            foreach (var u in gm.Units)
+                if (u.Team == Team.Enemy && !u.IsBuilding && !u.Def.Boss && portalDist.TryGetValue(u.Pos, out int d) && d <= ProgressTuning.FirstFightNear) return;
+            var spots = new List<Vector2Int>();
+            foreach (var kv in portalDist)
+                if (kv.Value >= ProgressTuning.FirstFightMin && kv.Value <= ProgressTuning.FirstFightMax && gm.Map.FloorOf(kv.Key) == floor && gm.AbilitySystem.IsFreeTile(kv.Key) && !gm.Map.BossRoom.Contains(kv.Key) && !gm.Map.Links.ContainsKey(kv.Key)) spots.Add(kv.Key);
+            if (spots.Count == 0) return;
+            UnitDef def = null;
+            for (int i = 0; i < 12 && def == null; i++)
+            {
+                var c = Database.Unit(DungeonMap.PickEnemy(0f));
+                if (c != null && c.MaxHp <= ProgressTuning.FirstFightMaxHp && !c.IsBuilding) def = c;
+            }
+            def ??= Database.Unit("skeleton");
+            var m = gm.SpawnUnit(def, Team.Enemy, spots[Random.Range(0, spots.Count)]);
+            gm.TacticsSystem.SetupMonster(m, 0);
+            m.Tier = 0.01f;
+            ApplyDistanceScaling(m);
+            m.Aggro = true;
         }
 
         /// <summary>NPC 클릭: 옆에 아군 유닛이 있으면 대화창을 연다.</summary>
@@ -467,7 +506,9 @@ namespace DungeonDice
 
         public void CloseNpc()
         {
+            var gone = EncounterSystem.Leaves(ActiveNpc) ? ActiveNpc : null;   // 다 쓴 만남은 사라진다
             ActiveNpc = null;
+            if (gone != null) RemoveQuietly(gone);
             NpcTalker = null;
             gm.DialogSystem.Dialog.Clear();
             gm.DialogSystem.DialogIndex = 0;
@@ -478,11 +519,12 @@ namespace DungeonDice
         public string NpcHint(Unit n)
         {
             string talk = " — 아군 유닛을 옆에 두고 클릭해서 대화";
+            if (EncounterSystem.Is(n)) return gm.EncounterSystem.Hint(n) + talk;
             switch (n.Def.Npc)
             {
                 case NpcKind.Merchant: return "상인: 카드·회복 물약 판매" + talk;
                 case NpcKind.DarkMerchant: return $"암흑 상인: 대가(체력·공격 등)를 받고 능력을 키워 줌 · 남은 거래 {(n.Stock != null ? n.Stock.Count : 0)}" + talk;
-                case NpcKind.QuestGiver: return (QuestOf(n) != null ? "의뢰인: 의뢰 진행 중" : "의뢰인: 마차 호위 / 현상수배 의뢰") + talk;
+                case NpcKind.QuestGiver: return (QuestOf(n) != null ? "의뢰인: 의뢰 진행 중" : "의뢰인: 호위 · 현상수배 · 소탕 · 정찰 의뢰") + talk;
                 case NpcKind.Recruit: return "떠돌이 검객: 동료로 영입 가능" + talk;
                 case NpcKind.Pilgrim: return (n.NpcCooldown > 0 ? $"순례자: 기도 대기 {n.NpcCooldown}턴" : "순례자: 주변 아군 치유") + talk;
                 case NpcKind.Bandit: return n.HuntTarget != null ? "도적단: 상인을 노리는 중 — 모두 쓰러뜨리면 상인 구출" : n.Aggro ? "도적: 적대 중" : "도적: 적대";
@@ -493,6 +535,8 @@ namespace DungeonDice
 
         internal string NpcGreeting(Unit n)
         {
+            if (n.Def.IsPortal) return "제단의 불꽃이 일렁입니다. 골드를 바치면 힘을 빌려줄 것 같습니다.";
+            if (EncounterSystem.Is(n)) return gm.EncounterSystem.Greeting(n);
             switch (n.Def.Npc)
             {
                 case NpcKind.Merchant: return "어서 오게, 모험가. 던전 깊은 곳에서 건진 물건들이야. 골드만 있으면 뭐든 팔지.";
@@ -502,9 +546,13 @@ namespace DungeonDice
                 case NpcKind.QuestGiver:
                 {
                     var q = QuestOf(n);
+                    if (q != null && q.Kind == QuestKind.Slay) return $"아직 {q.Need - q.Count}마리 남았네. 서둘러 주게.";
+                    if (q != null && q.Kind == QuestKind.Scout) return "표시해 둔 곳까지 누구든 보내 주게. 살아 돌아오는 건 덤일세.";
                     if (q != null) return q.Kind == QuestKind.Escort ? "마차를 무사히 목적지까지 데려다주게. 호위가 곁에 있어야 마차가 움직인다네."
                                                                     : $"{(q.Target != null ? q.Target.Def.Name : "그 녀석")}을(를) 처치해 주게. 지도에 표시해 두었네.";
                     string kind = n.Stock != null && n.Stock.Count > 0 ? n.Stock[0] : "escort";
+                    if (kind == "slay") return $"괴물이 너무 많아. {ContentTuning.SlayTurns}턴 안에 아무 놈이나 {ContentTuning.SlayNeed}마리 줄여 주면 보답하겠네.";
+                    if (kind == "scout") return $"저 너머가 어떤지 알아야겠어. {ContentTuning.ScoutTurns}턴 안에 표시한 곳까지 가 봐 주겠나?";
                     return kind == "escort"
                         ? $"내 상인 마차를 저 너머 방까지 호위해 주겠나? 무사히 도착하면 {Database.EscortReward}골드와 카드를 주지."
                         : $"이 근처에 악명 높은 괴물이 날뛰고 있네. 처치해 주면 {Database.BountyReward}골드와 카드를 주겠네.";
@@ -522,6 +570,13 @@ namespace DungeonDice
             var list = new List<NpcOption>();
             var n = ActiveNpc;
             if (n == null) return list;
+            if (n.Def.IsPortal)
+            {
+                gm.AltarSystem.AddOptions(list);
+                list.Add(new NpcOption { Id = "leave", Label = "물러난다", Enabled = true });
+                return list;
+            }
+            if (EncounterSystem.Is(n)) gm.EncounterSystem.AddOptions(n, NpcTalker, list);
             switch (n.Def.Npc)
             {
                 case NpcKind.Merchant:
@@ -550,7 +605,7 @@ namespace DungeonDice
                     if (QuestOf(n) == null)
                     {
                         string kind = n.Stock != null && n.Stock.Count > 0 ? n.Stock[0] : "escort";
-                        list.Add(new NpcOption { Id = "accept", Label = kind == "escort" ? "수락: 마차 호위" : "수락: 현상수배 처치", Enabled = true });
+                        list.Add(new NpcOption { Id = "accept", Label = kind == "escort" ? "수락: 마차 호위" : kind == "slay" ? "수락: 괴물 소탕" : kind == "scout" ? "수락: 정찰" : "수락: 현상수배 처치", Enabled = true });
                     }
                     break;
                 case NpcKind.Recruit:
@@ -592,6 +647,8 @@ namespace DungeonDice
             AudioManager.Sfx(Sounds.Click, 0.6f);
             if (id == "leave") { NpcLine = gm.DialogSystem.NpcFarewell(n); gm.DialogSystem.npcEnding = true; return; }
 
+            if (n.Def.IsPortal) { string reply = gm.AltarSystem.Choose(id); if (reply != null) NpcLine = reply; return; }
+            if (EncounterSystem.Is(n)) { string reply = gm.EncounterSystem.Choose(n, t, id); if (reply != null) NpcLine = reply; return; }
             if (id.StartsWith("pact") && int.TryParse(id.Substring(4), out int pidx))
             {
                 NpcLine = gm.DarkMerchantSystem.DoPact(n, pidx) ? DarkMerchantSystem.DarkPactReplies[Random.Range(0, DarkMerchantSystem.DarkPactReplies.Length)] : "그 몸으로는... 대가를 치를 수 없겠군.";
@@ -646,7 +703,7 @@ namespace DungeonDice
                 case "accept":
                 {
                     string kind = n.Stock != null && n.Stock.Count > 0 ? n.Stock[0] : "escort";
-                    bool ok = kind == "escort" ? StartEscort(n) : StartBounty(n);
+                    bool ok = kind == "escort" ? StartEscort(n) : kind == "slay" ? StartSlay(n) : kind == "scout" ? StartScout(n) : StartBounty(n);
                     NpcLine = ok ? "고맙네! 부탁하지." : "지금은... 길이 막혀 있군. 나중에 다시 오게.";
                     if (ok) gm.DialogSystem.npcEnding = true;
                     break;
@@ -822,6 +879,56 @@ namespace DungeonDice
             return true;
         }
 
+        /// <summary>소탕: 정해진 턴 안에 아무 적이나 여러 마리.</summary>
+        internal bool StartSlay(Unit giver)
+        {
+            var q = new Quest { Id = "q" + (++questSeq), Kind = QuestKind.Slay, Title = "괴물 소탕", Giver = giver, Need = ContentTuning.SlayNeed, Until = gm.Turn + ContentTuning.SlayTurns };
+            Quests.Add(q);
+            giver.QuestId = q.Id;
+            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 괴물 소탕</color>: {q.Until}턴까지 적 {q.Need}마리를 처치하세요.");
+            return true;
+        }
+
+        /// <summary>정찰: 정해진 턴 안에 아군 하나가 표시된 곳에 닿으면 된다.</summary>
+        internal bool StartScout(Unit giver)
+        {
+            var opts = new List<Vector2Int>();
+            foreach (var kv in gm.Map.DistancesFrom(giver.Pos))
+                if (kv.Value >= 14 && kv.Value <= 28 && gm.Map.RoomAt(kv.Key) >= 0 && gm.Map.RoomAt(kv.Key) != gm.Map.SpawnRoom && !gm.Map.BossRoom.Contains(kv.Key) && gm.AbilitySystem.IsFreeTile(kv.Key)) opts.Add(kv.Key);
+            if (opts.Count == 0) return false;
+            var q = new Quest { Id = "q" + (++questSeq), Kind = QuestKind.Scout, Title = "정찰", Giver = giver, Dest = opts[Random.Range(0, opts.Count)], Until = gm.Turn + ContentTuning.ScoutTurns };
+            q.Marker = MakeQuestMarker(q.Dest);
+            Quests.Add(q);
+            giver.QuestId = q.Id;
+            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 정찰</color>: {q.Until}턴까지 금빛 표시에 아군을 보내세요. 미니맵에도 표시됩니다.");
+            return true;
+        }
+
+        internal void OnEnemySlain()
+        {
+            foreach (var q in new List<Quest>(Quests))
+                if (q.Kind == QuestKind.Slay && !q.Done && !q.Failed && ++q.Count >= q.Need) CompleteQuest(q);
+        }
+
+        internal void CheckScout(Unit u)
+        {
+            foreach (var q in new List<Quest>(Quests))
+                if (q.Kind == QuestKind.Scout && !q.Done && !q.Failed && GameManager.Chebyshev(u.Pos, q.Dest) <= 1 && gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(q.Dest)) CompleteQuest(q);
+        }
+
+        /// <summary>기한이 지난 소탕 · 정찰은 실패 (잃는 것은 없고, 의뢰인은 새 의뢰를 낸다).</summary>
+        void ExpireQuests()
+        {
+            foreach (var q in Quests)
+            {
+                if (q.Until <= 0 || q.Done || q.Failed || gm.Turn <= q.Until) continue;
+                q.Failed = true;
+                if (q.Marker != null) UnityEngine.Object.Destroy(q.Marker);
+                gm.AddLog($"<color=#ff7a6a>퀘스트 실패 — {q.Title}: 기한이 지났습니다.</color>");
+                if (q.Giver != null && !q.Giver.Dead) OfferQuest(q.Giver);
+            }
+        }
+
         internal GameObject MakeQuestMarker(Vector2Int p)
         {
             var go = new GameObject("QuestMarker");
@@ -837,6 +944,7 @@ namespace DungeonDice
         /// <summary>플레이어 턴 시작: 호위 중인 마차가 목적지로 움직인다.</summary>
         internal IEnumerator AdvanceWagons()
         {
+            ExpireQuests();
             foreach (var q in new List<Quest>(Quests))
             {
                 if (q.Kind != QuestKind.Escort || q.Done || q.Failed || gm.IsOver) continue;
@@ -872,7 +980,7 @@ namespace DungeonDice
         {
             if (q.Done || q.Failed) return;
             q.Done = true;
-            int gold = q.Kind == QuestKind.Escort ? Database.EscortReward : Database.BountyReward;
+            int gold = q.Kind == QuestKind.Escort ? Database.EscortReward : q.Kind == QuestKind.Slay ? ContentTuning.SlayReward : q.Kind == QuestKind.Scout ? ContentTuning.ScoutReward : Database.BountyReward;
             if (q.Kind == QuestKind.Bounty && gm.DayNightSystem.IsNight) gold = Mathf.RoundToInt(gold * Database.NightBountyMult);   // 밤 사냥 보너스
             // 보상은 골드 또는 카드 중 하나 (캠프 자원은 주지 않음, 난이도 · 층과 무관)
             bool card = Random.value < 0.5f;
@@ -925,6 +1033,8 @@ namespace DungeonDice
                 if (w == null || w.Dead) return "마차 호위 — 실패";
                 return $"마차 호위 — 목적지까지 {GameManager.Manhattan(w.Pos, q.Dest)}칸 · 마차 체력 {w.Hp}/{w.MaxHp}";
             }
+            if (q.Kind == QuestKind.Slay) return $"괴물 소탕 — {q.Count}/{q.Need} · {q.Until}턴까지";
+            if (q.Kind == QuestKind.Scout) return $"정찰 — 금빛 표시에 도착 · {q.Until}턴까지";
             var m = q.Target;
             return m == null || m.Dead ? "현상수배 — 완료" : $"현상수배 — {m.Def.Name} 처치 (체력 {m.Hp}/{m.MaxHp})";
         }

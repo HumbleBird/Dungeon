@@ -305,27 +305,24 @@ namespace DungeonDice
         void DrawQuestTracker()
         {
             rightY = MinimapBottom + 8;
-            var list = new List<Quest>(GM.WorldSystem.ActiveQuests());
+            var list = TrackerRows();
             if (list.Count == 0) return;
             float w = 260f;
-            float h = 34 + list.Count * 34;
+            float h = 34 + list.Count * 38;
             var r = new Rect(vw - 10 - w, MinimapBottom + 8, w, h);
             Panel(r);
             rightY = r.yMax + 8;
-            float y = PanelHeader(r, "<b><color=#ffd34d>진행 중인 퀘스트</color></b>", $"<size=10><color=#c8ccd8>{list.Count}</color></size>");
-            foreach (var q in list)
+            float y = PanelHeader(r, "<b><color=#ffd34d>목표</color></b>", $"<size=10><color=#c8ccd8>{list.Count}</color></size>");
+            foreach (var (text, at) in list)
             {
-                var row = new Rect(r.x + 8, y, w - 16, 30);
+                var row = new Rect(r.x + 8, y, w - 16, 34);
                 bool hover = row.Contains(Event.current.mousePosition);
                 Fill(row, hover ? UiTex.Amber : UiTex.Line);
                 Fill(new Rect(row.x + 1, row.y + 1, row.width - 2, row.height - 2), new Color(0.125f, 0.11f, 0.15f, 0.85f));
                 Fill(new Rect(row.x + 6, row.center.y - 2, 4, 4), UiTex.Amber);
-                LocGUI.Label(new Rect(row.x + 14, row.y, row.width - 18, 30), GM.WorldSystem.QuestStatus(q), tinyWrap);
-                if (LocGUI.Button(row, GUIContent.none, GUIStyle.none))
-                {
-                    if (q.Target != null && !q.Target.Dead) GM.FogSystem.LookAtTile(q.Target.Pos);
-                }
-                y += 34;
+                LocGUI.Label(new Rect(row.x + 14, row.y, row.width - 18, 34), text, tinyWrap);
+                if (LocGUI.Button(row, GUIContent.none, GUIStyle.none) && at.HasValue) GM.FogSystem.LookAtTile(at.Value);
+                y += 38;
             }
         }
 

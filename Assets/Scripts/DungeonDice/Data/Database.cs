@@ -163,6 +163,8 @@ namespace DungeonDice
         public const int WagonSteps = 3;          // 마차가 한 턴에 움직이는 칸 수
         public const int WagonEscortRange = 4;    // 이 거리 안에 아군이 있어야 마차가 움직임
         public const int BossEngageRange = 3;     // 깨어난 보스는 이 거리 안의 유닛과 먼저 싸운다
+        public const int ChargeStallTurns = 2;    // 돌진하는 적이 이만큼 제단에 다가가지 못하면 막힌 곳을 뛰어넘는다
+        public const int ChargeLeapRange = 4;     // 그때 뛰어넘는 거리
 
         // 망가진 건물 (체력 0이 되면 바로 사라지지 않고 '망가짐' 상태의 방해물이 된다)
         public const int DemolishCost = 1;        // 완전 파괴 (철거)
@@ -463,7 +465,7 @@ namespace DungeonDice
             U(new UnitDef { Id = "boss_zombie", Name = "도살 거인", Desc = "보스. 소환 제단으로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다",
                 MaxHp = 36, Atk = 4, Abilities = new[] { "cleaver_chop", "chain_hook", "rot_belch", "gut_stomp", "raise_dead" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_zombie", AnimSet = "a_v_boss_zombie", AnimSpeed = 0.5f, Height = 1.7f, Footprint = 1.4f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.4f, 0.5f, 0.3f) });
-            U(new UnitDef { Id = "boss_centipede", Name = "해골 지네", Desc = "보스. 소환 제단으로 돌진한다. 기둥에 박으면 기절",
+            U(new UnitDef { Id = "boss_centipede", Name = "해골 지네", Desc = "보스. 땅을 파고들어 솟구치고, 몸을 말아 조인다. 다치면 뼈마디를 떼어 낸다",
                 MaxHp = 34, Atk = 4, Abilities = new[] { "scythe_slash", "scythe_cross", "bone_spikes", "tail_whip", "scythe_lunge" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_centipede", AnimSet = "a_boss_centipede", AnimSpeed = 0.5f, Height = 1.8f, Footprint = 1.5f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.8f, 0.75f, 0.65f) });
 
@@ -593,6 +595,15 @@ namespace DungeonDice
             U(new UnitDef { Id = "blessing_stone", Name = "축복의 비석", Desc = "캠프 기도소의 선물. 옆에서 말을 걸면 주변 아군에게 축복 (4턴마다)",
                 MaxHp = 12, IsBuilding = true, Npc = NpcKind.Shrine, Model = "m_blessing_stone", Height = 1.1f, Footprint = 0.7f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.6f, 0.8f, 1f) });
+            // 고르는 만남 (한 번 쓰면 사라진다, EncounterSystem). 모델은 있는 것을 빌려 쓴다
+            U(new UnitDef { Id = "gambler", Name = "주사위 도박꾼", Desc = "골드를 걸고 주사위로 겨룬다", MaxHp = 10, Npc = NpcKind.Gambler,
+                Model = "m_v_merchant", AnimSet = "a_v_merchant", AnimSpeed = 0.5f, FallbackColor = new Color(0.8f, 0.5f, 0.2f) });
+            U(new UnitDef { Id = "captive", Name = "묶인 포로", Desc = "풀어 주면 동료가 될지도, 함정일지도 모른다", MaxHp = 8, Npc = NpcKind.Captive,
+                Model = "m_v_pilgrim", AnimSet = "a_v_pilgrim", AnimSpeed = 0.5f, FallbackColor = new Color(0.7f, 0.65f, 0.55f) });
+            U(new UnitDef { Id = "cursed_altar", Name = "저주받은 제단", Desc = "피를 바치면 카드를 준다. 부수면 무엇이 나올지 모른다", MaxHp = 12, IsBuilding = true, Npc = NpcKind.CursedAltar,
+                Model = "m_altar", Height = 1.0f, Footprint = 0.8f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.4f, 0.15f, 0.35f) });
+            U(new UnitDef { Id = "vault", Name = "봉인된 금고", Desc = "힘으로 부수거나 자물쇠를 딴다", MaxHp = 12, IsBuilding = true, Npc = NpcKind.Vault,
+                Model = "m_chest", Height = 1.0f, Footprint = 0.9f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.55f, 0.55f, 0.6f) });
             U(new UnitDef { Id = "wagon", Name = "상인 마차", Desc = "호위 퀘스트: 아군이 4칸 안에 있으면 목적지로 3칸씩 움직인다. 부서지면 실패",
                 MaxHp = 14, IsWagon = true, Unstoppable = true, Model = "m_wagon", Height = 0.8f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.6f, 0.45f, 0.25f) });

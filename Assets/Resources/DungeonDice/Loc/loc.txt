@@ -2180,3 +2180,214 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 <color=#ff8a6a>{0}이(가) 좀비를 먹어 치우고 체력을 회복했습니다! 곁의 좀비를 먼저 처치하면 막을 수 있습니다.</color>	<color=#ff8a6a>{0} devoured a zombie and recovered HP! Kill the zombies near it first to prevent this.</color>	<color=#ff8a6a>{0}がゾンビを喰らい、体力を回復した！そばのゾンビを先に倒せば防げます。</color>	<color=#ff8a6a>{0}吞食了僵尸并恢复了体力！先击败它身旁的僵尸即可阻止。</color>	<color=#ff8a6a>{0}吞食了殭屍並恢復了體力！先擊敗牠身旁的殭屍即可阻止。</color>
 역병이 짙어진다!	The plague thickens!	疫病が濃くなる！	瘟疫变浓了！	瘟疫變濃了！
 <color=#ff8a6a>{0}의 역병이 주변 2칸까지 번집니다!</color>	<color=#ff8a6a>{0}'s plague spreads to 2 tiles around it!</color>	<color=#ff8a6a>{0}の疫病が周囲2マスまで広がる！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周围2格！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周圍2格！</color>
+<color=#ffd34d>{0} 처치!</color>	<color=#ffd34d>{0} defeated!</color>	<color=#ffd34d>{0}撃破！</color>	<color=#ffd34d>已击败{0}！</color>	<color=#ffd34d>已擊敗{0}！</color>
+{0}의 공격으로 본진 제단이 파괴되었습니다.	The base altar was destroyed by {0}.	{0}の攻撃で本陣の祭壇が破壊されました。	本营祭坛被{0}摧毁了。	本營祭壇被{0}摧毀了。
+<color=#ff8a5a>{0}이(가) 막힌 길을 뛰어넘었습니다!</color>	<color=#ff8a5a>{0} leapt over the blocked path!</color>	<color=#ff8a5a>{0}が塞がれた道を飛び越えた！</color>	<color=#ff8a5a>{0}跳过了被堵住的路！</color>	<color=#ff8a5a>{0}跳過了被堵住的路！</color>
+밀쳐냄!	Shoved!	押しのけ！	推开！	推開！
+<b>{0} (조각 {1})</b>	<b>{0} ({1} pieces)</b>	<b>{0}（分裂体 {1}）</b>	<b>{0}（分裂体 {1}）</b>	<b>{0}（分裂體 {1}）</b>
+능력치	Stat	能力値	属性	屬性
+새 기술	New skill	新しい技	新技能	新技能
+튼튼한 몸	Sturdy Body	頑丈な体	强健体魄	強健體魄
+날카로운 공격	Sharp Strikes	鋭い攻撃	锐利攻击	銳利攻擊
+단단한 방어	Solid Guard	堅い守り	坚实防御	堅實防禦
+날랜 몸놀림	Nimble Steps	素早い身のこなし	敏捷身法	敏捷身法
+최대 체력 +{0}	Max HP +{0}	最大HP +{0}	最大生命 +{0}	最大生命 +{0}
+공격력 +{0}	Attack +{0}	攻撃力 +{0}	攻击力 +{0}	攻擊力 +{0}
+방어력 +{0}	Defense +{0}	防御力 +{0}	防御力 +{0}	防禦力 +{0}
+회피 +{0}	Evasion +{0}	回避 +{0}	闪避 +{0}	閃避 +{0}
+{0} 레벨 업!	{0} leveled up!	{0} レベルアップ！	{0} 升级！	{0} 升級！
+레벨 업 선택 {0}	Level-up choices {0}	レベルアップ選択 {0}	升级选择 {0}	升級選擇 {0}
+나중에	Later	あとで	稍后	稍後
+본진 제단 <color=#ffd34d>{0} 골드</color>	Altar <color=#ffd34d>{0} gold</color>	祭壇 <color=#ffd34d>{0} ゴールド</color>	祭坛 <color=#ffd34d>{0} 金币</color>	祭壇 <color=#ffd34d>{0} 金幣</color>
+본진 제단에 골드를 바칩니다: 카드 받기 · 손패 바꾸기 · 주변 아군 회복 · 제단 강화. 쓸 때마다 값이 오릅니다.	Offer gold at the home altar: get a card, swap your hand, heal nearby allies or strengthen the altar. Prices rise with each use.	本陣の祭壇にゴールドを捧げます：カード入手・手札交換・周囲の味方を回復・祭壇強化。使うたびに値上がりします。	向主祭坛献上金币：获得卡牌、更换手牌、治疗附近友军、强化祭坛。每次使用后价格上涨。	向主祭壇獻上金幣：獲得卡牌、更換手牌、治療附近友軍、強化祭壇。每次使用後價格上漲。
+제단의 불꽃이 일렁입니다. 골드를 바치면 힘을 빌려줄 것 같습니다.	The altar's flame flickers. It seems ready to lend its power for gold.	祭壇の炎が揺らめく。ゴールドを捧げれば力を貸してくれそうだ。	祭坛的火焰摇曳着。献上金币似乎就能借到力量。	祭壇的火焰搖曳著。獻上金幣似乎就能借到力量。
+불꽃이 다시 잔잔해집니다.	The flame grows calm again.	炎は再び静まった。	火焰再次平静下来。	火焰再次平靜下來。
+제단의 불꽃이 카드 한 장을 토해 냅니다.	The altar's flame spits out a card.	祭壇の炎がカードを一枚吐き出した。	祭坛的火焰吐出了一张卡牌。	祭壇的火焰吐出了一張卡牌。
+카드가 재가 되었다가 새 그림으로 떠오릅니다.	The cards turn to ash, then rise with new faces.	カードが灰になり、新しい絵柄で浮かび上がる。	卡牌化为灰烬，又以新的图案浮现。	卡牌化為灰燼，又以新的圖案浮現。
+따뜻한 빛이 상처를 감쌉니다.	Warm light wraps the wounds.	温かな光が傷を包み込む。	温暖的光芒包裹住伤口。	溫暖的光芒包裹住傷口。
+제단의 돌이 더 단단하게 맞물립니다.	The altar's stones lock together more firmly.	祭壇の石がより固く噛み合う。	祭坛的石块咬合得更加牢固。	祭壇的石塊咬合得更加牢固。
+{0} 카드 받기 — {1} 골드	Take the {0} card — {1} gold	{0}のカードを受け取る — {1} ゴールド	获得{0}卡牌 — {1} 金币	獲得{0}卡牌 — {1} 金幣
+{0} 카드 받기 — {1} 골드 (이미 있음)	Take the {0} card — {1} gold (already owned)	{0}のカードを受け取る — {1} ゴールド（所持済み）	获得{0}卡牌 — {1} 金币（已拥有）	獲得{0}卡牌 — {1} 金幣（已擁有）
+손패를 모두 바꾼다 ({0}장) — {1} 골드	Swap your whole hand ({0} cards) — {1} gold	手札をすべて交換（{0}枚）— {1} ゴールド	更换全部手牌（{0}张）— {1} 金币	更換全部手牌（{0}張）— {1} 金幣
+손에 든 카드를 모두 버리고 같은 장수만큼 새로 뽑습니다	Discard your hand and draw the same number of new cards	手札をすべて捨て、同じ枚数を引き直します	丢弃全部手牌并抽取相同数量的新卡	丟棄全部手牌並抽取相同數量的新卡
+치유의 빛 (제단 {0}칸 안 아군 체력 +{1}) — {2} 골드	Healing light (allies within {0} tiles of the altar, HP +{1}) — {2} gold	癒やしの光（祭壇から{0}マス以内の味方 HP +{1}）— {2} ゴールド	治愈之光（祭坛{0}格内友军生命 +{1}）— {2} 金币	治癒之光（祭壇{0}格內友軍生命 +{1}）— {2} 金幣
+제단 강화 {0}/{1} (제단 최대 체력과 체력 +{2}) — {3} 골드	Strengthen the altar {0}/{1} (altar max HP and HP +{2}) — {3} gold	祭壇強化 {0}/{1}（祭壇の最大HPとHP +{2}）— {3} ゴールド	强化祭坛 {0}/{1}（祭坛最大生命和生命 +{2}）— {3} 金币	強化祭壇 {0}/{1}（祭壇最大生命和生命 +{2}）— {3} 金幣
+제단 강화 (모두 마침)	Strengthen the altar (fully upgraded)	祭壇強化（すべて完了）	强化祭坛（已全部完成）	強化祭壇（已全部完成）
+제단에서 {0} 카드를 받았습니다 (-{1} 골드)	Received the {0} card from the altar (-{1} gold)	祭壇から{0}のカードを受け取りました（-{1} ゴールド）	从祭坛获得了{0}卡牌（-{1} 金币）	從祭壇獲得了{0}卡牌（-{1} 金幣）
+제단: 손패 {0}장을 새로 뽑았습니다 (-{1} 골드)	Altar: redrew {0} cards (-{1} gold)	祭壇：手札{0}枚を引き直しました（-{1} ゴールド）	祭坛：重新抽取了{0}张手牌（-{1} 金币）	祭壇：重新抽取了{0}張手牌（-{1} 金幣）
+제단: 주변 아군 체력 +{0} (-{1} 골드)	Altar: nearby allies HP +{0} (-{1} gold)	祭壇：周囲の味方 HP +{0}（-{1} ゴールド）	祭坛：附近友军生命 +{0}（-{1} 金币）	祭壇：附近友軍生命 +{0}（-{1} 金幣）
+본진 제단 강화 {0}/{1}: 최대 체력 +{2} (-{3} 골드)	Altar strengthened {0}/{1}: max HP +{2} (-{3} gold)	祭壇強化 {0}/{1}：最大HP +{2}（-{3} ゴールド）	主祭坛强化 {0}/{1}：最大生命 +{2}（-{3} 金币）	主祭壇強化 {0}/{1}：最大生命 +{2}（-{3} 金幣）
+제단 강화! 체력 +{0}	Altar strengthened! HP +{0}	祭壇強化！HP +{0}	祭坛强化！生命 +{0}	祭壇強化！生命 +{0}
+마지막 기회	Last chance	最後のチャンス	最后的机会	最後的機會
+아군이 모두 쓰러졌습니다 — 본진 제단에 골드를 바쳐 유닛 카드를 받으세요.	All allies have fallen — offer gold at the home altar for a unit card.	味方は全滅しました — 本陣の祭壇にゴールドを捧げてユニットカードを受け取りましょう。	友军全部倒下了 — 向主祭坛献上金币换取单位卡。	友軍全部倒下了 — 向主祭壇獻上金幣換取單位卡。
+아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.	No allies and no cards left. Buy a unit card at [Altar] in the lower right.	味方も手札もありません。右下の［祭壇］でユニットカードを買えます。	没有友军也没有手牌。可在右下角的[祭坛]购买单位卡。	沒有友軍也沒有手牌。可在右下角的[祭壇]購買單位卡。
+보물상자의 위치가 지도에 표시되었습니다 ({0}).	The treasure chest is now marked on the map ({0}).	宝箱の位置が地図に表示されました（{0}）。	宝箱的位置已标在地图上（{0}）。	寶箱的位置已標在地圖上（{0}）。
+보물상자를 챙기세요 — {0} (누르면 비춤)	Take the treasure chest — {0} (tap to view)	宝箱を手に入れよう — {0}（押すと表示）	去拿宝箱 — {0}（点击查看）	去拿寶箱 — {0}（點擊查看）
+목표	Goals	目標	目标	目標
+보스룸 바로 앞	At the boss room	ボス部屋の目前	就在首领房间前	就在首領房間前
+안에 들어서면 {0}이(가) 깨어나 본진으로 진군합니다. 준비가 되면 들어가세요.	Step inside and {0} will wake and march on your altar. Enter when you are ready.	中に入ると{0}が目覚め、本陣へ進軍します。準備ができたら入りましょう。	进入后{0}会醒来并向主祭坛进军。准备好再进去。	進入後{0}會醒來並向主祭壇進軍。準備好再進去。
+보스가 뒤척입니다	The boss is stirring	ボスが身じろぎしている	首领在翻身	首領在翻身
+늦어도 {0}턴 뒤에 깨어납니다.	It will wake in {0} turns at the latest.	遅くとも{0}ターン後に目覚めます。	最迟{0}回合后醒来。	最遲{0}回合後醒來。
+곧 깨어납니다.	It will wake soon.	まもなく目覚めます。	即将醒来。	即將醒來。
+{0} 적을 처치하면 더 빨라집니다 — 본진 지킬 준비를 하세요.	{0} Killing enemies speeds it up — get ready to defend the altar.	{0} 敵を倒すと早まります — 本陣を守る準備をしましょう。	{0} 击杀敌人会加快 — 准备好防守主祭坛。	{0} 擊殺敵人會加快 — 準備好防守主祭壇。
+{0}이(가) 뒤척입니다. {1}	{0} is stirring. {1}	{0}が身じろぎしている。{1}	{0}在翻身。{1}	{0}在翻身。{1}
+아군 손실	Allies lost	味方の損失	友军损失	友軍損失
+최고의 유닛	Best unit	最優秀ユニット	最佳单位	最佳單位
+Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {1}	Lv.{0} · 擊殺 {1}
+쓰러뜨린 보스	Bosses beaten	倒したボス	击败的首领	擊敗的首領
+찾은 유물	Relics found	見つけた遺物	找到的遗物	找到的遺物
+캠프로 가져감	Taken to camp	キャンプへ持ち帰り	带回营地	帶回營地
+잃어버림	Lost	失った	丢失	遺失
+레벨이 오르면 새 기술이나 능력치 중 하나를 고릅니다.	On level up you choose a new skill or a stat.	レベルアップ時に新しい技か能力値を一つ選びます。	升级时可选择新技能或属性。	升級時可選擇新技能或屬性。
+아직 못 배운 기술: {0}	Skills not yet learned: {0}	まだ覚えていない技：{0}	尚未学会的技能：{0}	尚未學會的技能：{0}
+물러난다	Step back	下がる	退开	退開
+보물상자의 위치가 지도에 표시되었습니다.	The treasure chest is now marked on the map.	宝箱の位置が地図に表示されました。	宝箱的位置已标在地图上。	寶箱的位置已標在地圖上。
+보물상자를 챙기세요 (누르면 비춤)	Take the treasure chest (tap to view)	宝箱を手に入れよう（押すと表示）	去拿宝箱（点击查看）	去拿寶箱（點擊查看）
+사냥꾼의 눈	Hunter's Eye	狩人の目	猎人之眼	獵人之眼
+내 턴에 적을 처치한 유닛은 AP +1 (유닛마다 턴당 {0}번)	A unit that kills on your turn gains AP +1 ({0} times per unit each turn)	自分のターンに敵を倒したユニットはAP +1（ユニットごとに1ターン{0}回）	在我方回合击杀敌人的单位 AP +1（每单位每回合{0}次）	在我方回合擊殺敵人的單位 AP +1（每單位每回合{0}次）
+사냥꾼의 눈! AP +1	Hunter's Eye! AP +1	狩人の目！AP +1	猎人之眼！AP +1	獵人之眼！AP +1
+거울 조각	Mirror Shard	鏡の欠片	镜之碎片	鏡之碎片
+거울 조각!	Mirror Shard!	鏡の欠片！	镜之碎片！	鏡之碎片！
+매 턴 아군이 처음 맞을 공격 하나를 피한다	The first attack that would hit an ally each turn is dodged	毎ターン、味方が最初に受ける攻撃を1回かわす	每回合闪避友军将受到的第一次攻击	每回合閃避友軍將受到的第一次攻擊
+납 박은 주사위	Loaded Die	鉛入りのサイコロ	灌铅骰子	灌鉛骰子
+주사위가 모두 최고 눈이면 골드 +{0} · 보호막 +{1}	When every die rolls its maximum: gold +{0}, shield +{1}	すべてのサイコロが最大の目ならゴールド +{0}・シールド +{1}	骰子全为最大点数时金币 +{0}、护盾 +{1}	骰子全為最大點數時金幣 +{0}、護盾 +{1}
+최고 눈! 골드 +{0} · 보호막 +{1}	Max roll! Gold +{0}, shield +{1}	最大の目！ゴールド +{0}・シールド +{1}	最大点数！金币 +{0}、护盾 +{1}	最大點數！金幣 +{0}、護盾 +{1}
+: {0} — 골드 +{1}, 보호막 +{2}	: {0} — gold +{1}, shield +{2}	：{0} — ゴールド +{1}、シールド +{2}	：{0} — 金币 +{1}，护盾 +{2}	：{0} — 金幣 +{1}，護盾 +{2}
+역병 종	Plague Bell	疫病の鐘	瘟疫之钟	瘟疫之鐘
+역병 종!	Plague Bell!	疫病の鐘！	瘟疫之钟！	瘟疫之鐘！
+독에 걸린 적이 쓰러지면 옆의 적에게 독이 옮는다	When a poisoned enemy falls, poison spreads to adjacent enemies	毒の敵が倒れると隣の敵に毒が移る	中毒的敌人倒下时，毒会传给相邻的敌人	中毒的敵人倒下時，毒會傳給相鄰的敵人
+피의 서약	Blood Oath	血の誓い	鲜血誓约	鮮血誓約
+아군이 쓰러지면 남은 아군 공격력 +{0} ({1}턴)	When an ally falls, the others gain attack +{0} ({1} turns)	味方が倒れると残りの味方の攻撃力 +{0}（{1}ターン）	友军倒下时，其余友军攻击力 +{0}（{1}回合）	友軍倒下時，其餘友軍攻擊力 +{0}（{1}回合）
+: 남은 아군 공격력 +{0} ({1}턴)	: remaining allies attack +{0} ({1} turns)	：残りの味方の攻撃力 +{0}（{1}ターン）	：其余友军攻击力 +{0}（{1}回合）	：其餘友軍攻擊力 +{0}（{1}回合）
+마지막 촛불	Last Candle	最後の蝋燭	最后的蜡烛	最後的蠟燭
+마지막 촛불!	Last Candle!	最後の蝋燭！	最后的蜡烛！	最後的蠟燭！
+본진 제단이 판마다 한 번, 부서질 공격을 체력 1로 버틴다	Once per run, the home altar survives a fatal blow with 1 HP	本陣の祭壇が1プレイに1回、致命的な攻撃をHP 1で耐える	每局一次，主祭坛以1点生命撑过致命攻击	每局一次，主祭壇以1點生命撐過致命攻擊
+마지막 촛불이 본진 제단을 지켰습니다! (판마다 한 번)	The Last Candle protected the home altar! (once per run)	最後の蝋燭が本陣の祭壇を守りました！（1プレイに1回）	最后的蜡烛守护了主祭坛！（每局一次）	最後的蠟燭守護了主祭壇！（每局一次）
+메아리 뿔피리	Echo Horn	こだまの角笛	回声号角	回聲號角
+스킬 카드를 쓰면 {0}% 확률로 손에 돌아온다	A skill card you play has a {0}% chance to return to your hand	スキルカードを使うと{0}%の確率で手札に戻る	使用技能卡后有{0}%概率返回手牌	使用技能卡後有{0}%機率返回手牌
+: {0} 카드가 손으로 돌아왔습니다.	: the {0} card returned to your hand.	：{0}のカードが手札に戻りました。	：{0}卡牌返回了手牌。	：{0}卡牌返回了手牌。
+가시 우상	Thorn Idol	棘の偶像	荆棘神像	荊棘神像
+방어 태세인 아군을 붙어서 때린 적은 {0} 피해	Enemies that hit a guarding ally up close take {0} damage	防御態勢の味方を近接で攻撃した敵は{0}ダメージ	近身攻击防御姿态友军的敌人受到{0}点伤害	近身攻擊防禦姿態友軍的敵人受到{0}點傷害
+가시	Thorns	棘	荆棘	荊棘
+약탈 +{0} 골드	Plunder +{0} gold	略奪 +{0} ゴールド	掠夺 +{0} 金币	掠奪 +{0} 金幣
+귀환 두루마리	Recall Scroll	帰還の巻物	回城卷轴	回城卷軸
+본진 제단 옆으로 순간이동	Teleport next to the home altar	本陣の祭壇の隣へ瞬間移動	瞬移到主祭坛旁	瞬移到主祭壇旁
+다시 굴리는 뼈	Reroll Bone	振り直しの骨	重掷之骨	重擲之骨
+굴린 뒤 행동 전: AP를 다시 굴려 큰 쪽을 쓴다	After rolling, before acting: reroll AP and keep the higher	ロール後・行動前：APを振り直し高い方を使う	掷骰后行动前：重掷AP并取较大值	擲骰後行動前：重擲AP並取較大值
+전투 깃발	Battle Banner	戦いの旗	战斗旗帜	戰鬥旗幟
+주변 2칸 아군: 공격력 +1 (2턴) · 보호막 1	Allies within 2 tiles: attack +1 (2 turns), shield 1	周囲2マスの味方：攻撃力 +1（2ターン）・シールド 1	周围2格友军：攻击力 +1（2回合）、护盾 1	周圍2格友軍：攻擊力 +1（2回合）、護盾 1
+정화의 향	Purifying Incense	浄化の香	净化之香	淨化之香
+주변 2칸 아군: 독 · 화상 · 출혈 해제	Allies within 2 tiles: remove poison, burn and bleed	周囲2マスの味方：毒・火傷・出血を解除	周围2格友军：解除中毒、灼烧、流血	周圍2格友軍：解除中毒、灼燒、流血
+잠의 종	Sleep Bell	眠りの鐘	沉睡之钟	沉睡之鐘
+주변 2칸 적 1턴 기절 (보스 제외)	Stun enemies within 2 tiles for 1 turn (not bosses)	周囲2マスの敵を1ターン気絶（ボスを除く）	周围2格敌人眩晕1回合（首领除外）	周圍2格敵人暈眩1回合（首領除外）
+불사조 깃털	Phoenix Feather	不死鳥の羽	凤凰羽毛	鳳凰羽毛
+가방에 두면 쓰러질 때 체력 절반으로 되살아남 (1회)	Kept in the bag: revive with half HP when you fall (once)	バッグに入れておくと倒れた時にHP半分で復活（1回）	放在背包中，倒下时以一半生命复活（1次）	放在背包中，倒下時以一半生命復活（1次）
+가시 방패	Thorn Shield	棘の盾	荆棘盾	荊棘盾
+한손. 방어력 +1, 붙어서 때린 적에게 1 피해	One-hand. Defense +1, enemies that hit up close take 1 damage	片手。防御力 +1、近接で攻撃した敵に1ダメージ	单手。防御力 +1，近身攻击者受到1点伤害	單手。防禦力 +1，近身攻擊者受到1點傷害
+약탈자의 단검	Plunderer's Dagger	略奪者の短剣	掠夺者匕首	掠奪者匕首
+한손. 공격력 +1, 처치하면 골드 +1	One-hand. Attack +1, gold +1 per kill	片手。攻撃力 +1、倒すとゴールド +1	单手。攻击力 +1，击杀时金币 +1	單手。攻擊力 +1，擊殺時金幣 +1
+가방에 두면 쓰러질 때 저절로 쓰입니다.	Keep it in the bag; it is used automatically when you fall.	バッグに入れておくと倒れた時に自動で使われます。	放在背包中，倒下时会自动使用。	放在背包中，倒下時會自動使用。
+주사위를 굴린 뒤, 행동하기 전에만 쓸 수 있습니다.	Only usable after rolling and before acting.	サイコロを振った後、行動する前にだけ使えます。	只能在掷骰后、行动前使用。	只能在擲骰後、行動前使用。
+본진 제단 옆에 빈자리가 없습니다.	There is no free tile next to the home altar.	本陣の祭壇の隣に空きがありません。	主祭坛旁没有空位。	主祭壇旁沒有空位。
+주변에 해제할 상태가 없습니다.	There is nothing to remove nearby.	周囲に解除できる状態がありません。	附近没有可解除的状态。	附近沒有可解除的狀態。
+주변 2칸에 재울 적이 없습니다.	There is no enemy to stun within 2 tiles.	周囲2マスに眠らせる敵がいません。	周围2格没有可眩晕的敌人。	周圍2格沒有可暈眩的敵人。
+{0}: {1}이(가) 타오르며 되살아났습니다! (체력 {2})	{0}: {1} burst into flame and brought them back! (HP {2})	{0}：{1}が燃え上がり復活しました！（HP {2}）	{0}：{1}燃烧起来，使其复活！（生命 {2}）	{0}：{1}燃燒起來，使其復活！（生命 {2}）
+부활!	Revived!	復活！	复活！	復活！
+귀환	recalled	帰還	回城	回城
+적 기절	enemies stunned	敵を気絶	敌人眩晕	敵人暈眩
+주변 아군 공격 +1	nearby allies attack +1	周囲の味方 攻撃 +1	附近友军攻击 +1	附近友軍攻擊 +1
+주사위 도박꾼	Dice Gambler	サイコロ博徒	骰子赌徒	骰子賭徒
+골드를 걸고 주사위로 겨룬다	Bets gold on a dice duel	ゴールドを賭けてサイコロ勝負をする	押上金币用骰子对决	押上金幣用骰子對決
+묶인 포로	Bound Captive	縛られた捕虜	被缚的俘虏	被縛的俘虜
+풀어 주면 동료가 될지도, 함정일지도 모른다	May join you if freed, or may be a trap	解放すれば仲間になるかも、罠かもしれない	释放后也许会加入，也许是陷阱	釋放後也許會加入，也許是陷阱
+저주받은 제단	Cursed Altar	呪われた祭壇	被诅咒的祭坛	被詛咒的祭壇
+피를 바치면 카드를 준다. 부수면 무엇이 나올지 모른다	Gives cards for blood. Break it and anything may come out	血を捧げるとカードをくれる。壊すと何が出るかわからない	献血可得卡牌。砸开则不知会出现什么	獻血可得卡牌。砸開則不知會出現什麼
+봉인된 금고	Sealed Vault	封印された金庫	封印的金库	封印的金庫
+힘으로 부수거나 자물쇠를 딴다	Break it by force or pick the lock	力ずくで壊すか鍵を開ける	强行砸开或撬锁	強行砸開或撬鎖
+도박꾼: 골드를 걸고 주사위 대결{0}	Dice Gambler: bet gold on a dice duel{0}	サイコロ博徒：ゴールドを賭けて勝負{0}	骰子赌徒：押金币对决{0}	骰子賭徒：押金幣對決{0}
+저주받은 제단: 피를 바치거나 부순다{0}	Cursed Altar: offer blood or break it{0}	呪われた祭壇：血を捧げるか壊す{0}	被诅咒的祭坛：献血或砸毁{0}	被詛咒的祭壇：獻血或砸毀{0}
+묶인 포로: 풀어 줄지 고른다{0}	Bound Captive: decide whether to free them{0}	縛られた捕虜：解放するか選ぶ{0}	被缚的俘虏：选择是否释放{0}	被縛的俘虜：選擇是否釋放{0}
+봉인된 금고: 부수거나 자물쇠를 딴다{0}	Sealed Vault: break it or pick the lock{0}	封印された金庫：壊すか鍵を開ける{0}	封印的金库：砸开或撬锁{0}	封印的金庫：砸開或撬鎖{0}
+두 주사위의 합이 큰 쪽이 이기네. 비기면 돌려주지. 한 판 어떤가?	Two dice, higher total wins. A tie returns the bet. Care for a round?	サイコロ二つ、合計が大きい方の勝ちだ。引き分けなら返す。一勝負どうだ？	两颗骰子，点数大者胜。平局则退还。来一局吗？	兩顆骰子，點數大者勝。平局則退還。來一局嗎？
+(검게 그을린 제단에서 낮은 속삭임이 들립니다. 피를 원하는 것 같습니다.)	(A low whisper comes from the scorched altar. It seems to want blood.)	（黒く焦げた祭壇から低いささやきが聞こえる。血を求めているようだ。）	（焦黑的祭坛传来低语，似乎渴望鲜血。）	（焦黑的祭壇傳來低語，似乎渴望鮮血。）
+제발... 이 밧줄 좀 풀어 주시오. 도적들에게 붙잡혔소.	Please... untie me. Bandits caught me.	頼む…この縄を解いてくれ。盗賊に捕まったのだ。	求求你……解开这绳子。我被盗贼抓住了。	求求你……解開這繩子。我被盜賊抓住了。
+(두꺼운 쇠문에 낡은 봉인이 걸려 있습니다. 안에서 금속 소리가 납니다.)	(An old seal hangs on a thick iron door. Something metallic rattles inside.)	（分厚い鉄扉に古い封印がかかっている。中から金属の音がする。）	（厚重的铁门上挂着旧封印，里面传来金属声。）	（厚重的鐵門上掛著舊封印，裡面傳來金屬聲。）
+운이 따르길 비네.	May luck be with you.	運に恵まれるといいな。	愿好运相伴。	願好運相伴。
+부디... 살펴 가시오.	Please... take care.	どうか…気をつけて。	请……多保重。	請……多保重。
+(조용히 물러납니다.)	(You quietly step back.)	（静かに下がる。）	（悄悄退开。）	（悄悄退開。）
+내기 대결 (남은 판 {0})	Dice duel ({0} left)	サイコロ勝負（残り{0}回）	骰子对决（剩余{0}局）	骰子對決（剩餘{0}局）
+이기면 {0}골드를 받습니다. 지면 건 골드를 잃습니다.	Win to receive {0} gold. Lose and the bet is gone.	勝てば{0}ゴールド受け取ります。負ければ賭け金を失います。	获胜可得{0}金币，失败则失去赌注。	獲勝可得{0}金幣，失敗則失去賭注。
+피를 바친다 ({0} 체력 -{1})	Offer blood ({0} HP -{1})	血を捧げる（{0} HP -{1}）	献上鲜血（{0} 生命 -{1}）	獻上鮮血（{0} 生命 -{1}）
+지금 체력의 절반을 잃고 카드 {0}장을 얻습니다.	Lose half of current HP and gain {0} cards.	現在のHPの半分を失い、カードを{0}枚得ます。	失去当前一半生命并获得{0}张卡牌。	失去目前一半生命並獲得{0}張卡牌。
+제단을 부순다 (도박)	Break the altar (gamble)	祭壇を壊す（賭け）	砸毁祭坛（赌博）	砸毀祭壇（賭博）
+{0}%: 골드 {1}. 아니면 적 {2}마리가 나타납니다.	{0}%: {1} gold. Otherwise {2} enemies appear.	{0}%：{1}ゴールド。それ以外は敵が{2}体現れます。	{0}%：{1}金币。否则出现{2}个敌人。	{0}%：{1}金幣。否則出現{2}個敵人。
+밧줄을 풀어 준다	Untie the rope	縄を解く	解开绳子	解開繩子
+{0}%: 동료가 됩니다. 아니면 도적의 함정입니다 (도적 {1}명).	{0}%: joins you. Otherwise it is a bandit trap ({1} bandits).	{0}%：仲間になります。それ以外は盗賊の罠です（盗賊{1}人）。	{0}%：成为同伴。否则是盗贼的陷阱（{1}名盗贼）。	{0}%：成為同伴。否則是盜賊的陷阱（{1}名盜賊）。
+소지품만 챙긴다	Take only the belongings	持ち物だけいただく	只拿走随身物品	只拿走隨身物品
+아이템 카드 한 장을 얻고 포로는 달아납니다.	Gain one item card; the captive runs away.	アイテムカードを1枚得て、捕虜は逃げます。	获得一张道具卡，俘虏逃走。	獲得一張道具卡，俘虜逃走。
+힘으로 부순다 ({0} 체력 -{1})	Break it by force ({0} HP -{1})	力ずくで壊す（{0} HP -{1}）	强行砸开（{0} 生命 -{1}）	強行砸開（{0} 生命 -{1}）
+골드 {0}과 아이템 카드 한 장을 확실히 얻습니다.	Surely gain {0} gold and one item card.	{0}ゴールドとアイテムカード1枚を確実に得ます。	必定获得{0}金币和一张道具卡。	必定獲得{0}金幣和一張道具卡。
+자물쇠를 딴다 (성공 {0}%)	Pick the lock ({0}% success)	鍵を開ける（成功{0}%）	撬锁（成功率{0}%）	撬鎖（成功率{0}%）
+성공: 골드 {0}과 아이템 카드. 실패: 경보가 울려 적 {1}마리가 옵니다.	Success: {0} gold and an item card. Failure: the alarm brings {1} enemies.	成功：{0}ゴールドとアイテムカード。失敗：警報が鳴り敵が{1}体来ます。	成功：{0}金币和道具卡。失败：警报引来{1}个敌人。	成功：{0}金幣和道具卡。失敗：警報引來{1}個敵人。
+(피가 돌 틈으로 스며들고, 재 속에서 카드가 떠오릅니다.)	(Blood seeps between the stones, and cards rise from the ash.)	（血が石の隙間に染み込み、灰の中からカードが浮かび上がる。）	（鲜血渗入石缝，卡牌从灰烬中浮现。）	（鮮血滲入石縫，卡牌從灰燼中浮現。）
+(제단이 무너지며 숨겨진 금화가 쏟아집니다!)	(The altar collapses and hidden coins pour out!)	（祭壇が崩れ、隠された金貨があふれ出した！）	（祭坛崩塌，藏着的金币倾泻而出！）	（祭壇崩塌，藏著的金幣傾瀉而出！）
+(제단이 갈라지며 갇혀 있던 것들이 기어 나옵니다!)	(The altar splits and the things trapped inside crawl out!)	（祭壇が割れ、閉じ込められていたものが這い出してきた！）	（祭坛裂开，被困之物爬了出来！）	（祭壇裂開，被困之物爬了出來！）
+고맙소! 이 은혜는 싸움으로 갚겠소.	Thank you! I will repay you in battle.	感謝する！この恩は戦いで返そう。	多谢！我会用战斗报答。	多謝！我會用戰鬥報答。
+크크... 순진하긴. 얘들아, 나와라!	Heh... so naive. Come out, boys!	くくく…甘いな。お前たち、出てこい！	呵呵……真天真。弟兄们，出来吧！	呵呵……真天真。弟兄們，出來吧！
+이, 이런... 두고 보시오!	H-hey... you will regret this!	な、なんてことを…覚えていろ！	你、你……等着瞧！	你、你……等著瞧！
+(어깨가 부서질 듯 아프지만, 쇠문이 떨어져 나갑니다.)	(Your shoulder screams, but the iron door gives way.)	（肩が砕けそうに痛むが、鉄扉が外れた。）	（肩膀剧痛，但铁门被撞开了。）	（肩膀劇痛，但鐵門被撞開了。）
+(찰칵. 봉인이 소리 없이 풀립니다.)	(Click. The seal opens without a sound.)	（カチャ。封印が音もなく解けた。）	（咔哒。封印无声地解开了。）	（喀噠。封印無聲地解開了。）
+(철컥! 경보가 울리고 발소리가 몰려옵니다!)	(Clank! The alarm rings and footsteps rush in!)	（ガチャン！警報が鳴り、足音が押し寄せる！）	（哐当！警报响起，脚步声蜂拥而来！）	（哐噹！警報響起，腳步聲蜂擁而來！）
+{0}: +{1} 골드	{0}: +{1} gold	{0}：+{1} ゴールド	{0}：+{1} 金币	{0}：+{1} 金幣
+내기 결과: 나 {0} · 도박꾼 {1} — {2} 골드	Dice duel: you {0}, gambler {1} — {2} gold	サイコロ勝負：自分 {0}・博徒 {1} — {2} ゴールド	骰子对决：我方 {0}、赌徒 {1} — {2} 金币	骰子對決：我方 {0}、賭徒 {1} — {2} 金幣
+그대 {0}, 나 {1}. 제길, 가져가게!	You {0}, me {1}. Damn, take it!	そちら{0}、こちら{1}。ちくしょう、持っていけ！	你{0}，我{1}。可恶，拿去吧！	你{0}，我{1}。可惡，拿去吧！
+그대 {0}, 나 {1}. 내가 이겼군!	You {0}, me {1}. I win!	そちら{0}、こちら{1}。私の勝ちだ！	你{0}，我{1}。我赢了！	你{0}，我{1}。我贏了！
+둘 다 {0}. 비겼네, 돌려주지.	Both {0}. A tie, here is your bet.	どちらも{0}。引き分けだ、返そう。	都是{0}。平局，退给你。	都是{0}。平局，退給你。
+적이 나타났습니다!	Enemies have appeared!	敵が現れました！	敌人出现了！	敵人出現了！
+의뢰인: 호위 · 현상수배 · 소탕 · 정찰 의뢰{0}	Client: escort, bounty, cull and scouting jobs{0}	依頼人：護衛・賞金首・掃討・偵察の依頼{0}	委托人：护送、悬赏、清剿、侦察委托{0}	委託人：護送、懸賞、清剿、偵察委託{0}
+아직 {0}마리 남았네. 서둘러 주게.	{0} left. Please hurry.	あと{0}体だ。急いでくれ。	还剩{0}只。请快一点。	還剩{0}隻。請快一點。
+표시해 둔 곳까지 누구든 보내 주게. 살아 돌아오는 건 덤일세.	Send anyone to the marked spot. Coming back alive is a bonus.	印をつけた場所まで誰か送ってくれ。生きて帰れば儲けものだ。	派谁都行，去标记的地点。能活着回来更好。	派誰都行，去標記的地點。能活著回來更好。
+괴물이 너무 많아. {0}턴 안에 아무 놈이나 {1}마리 줄여 주면 보답하겠네.	Too many monsters. Cull any {1} of them within {0} turns and I will reward you.	怪物が多すぎる。{0}ターン以内にどれでも{1}体減らしてくれれば礼をしよう。	怪物太多了。{0}回合内随便消灭{1}只，我会酬谢你。	怪物太多了。{0}回合內隨便消滅{1}隻，我會酬謝你。
+저 너머가 어떤지 알아야겠어. {0}턴 안에 표시한 곳까지 가 봐 주겠나?	I need to know what lies beyond. Will you reach the marked spot within {0} turns?	あの先の様子が知りたい。{0}ターン以内に印の場所まで行ってくれるか？	我得知道那边的情况。能在{0}回合内到达标记地点吗？	我得知道那邊的情況。能在{0}回合內到達標記地點嗎？
+수락: 괴물 소탕	Accept: Monster cull	受諾：怪物掃討	接受：清剿怪物	接受：清剿怪物
+수락: 정찰	Accept: Scouting	受諾：偵察	接受：侦察	接受：偵察
+괴물 소탕	Monster cull	怪物掃討	清剿怪物	清剿怪物
+정찰	Scouting	偵察	侦察	偵察
+퀘스트 수락 — 괴물 소탕	Quest accepted — Monster cull	クエスト受諾 — 怪物掃討	接受任务 — 清剿怪物	接受任務 — 清剿怪物
+: {0}턴까지 적 {1}마리를 처치하세요.	: defeat {1} enemies by turn {0}.	：{0}ターンまでに敵を{1}体倒しましょう。	：在第{0}回合前击杀{1}个敌人。	：在第{0}回合前擊殺{1}個敵人。
+퀘스트 수락 — 정찰	Quest accepted — Scouting	クエスト受諾 — 偵察	接受任务 — 侦察	接受任務 — 偵察
+: {0}턴까지 금빛 표시에 아군을 보내세요. 미니맵에도 표시됩니다.	: send an ally to the golden marker by turn {0}. It is on the minimap too.	：{0}ターンまでに金色の印へ味方を送りましょう。ミニマップにも表示されます。	：在第{0}回合前派友军到金色标记处。小地图也有显示。	：在第{0}回合前派友軍到金色標記處。小地圖也有顯示。
+퀘스트 실패 — {0}: 기한이 지났습니다.	Quest failed — {0}: time ran out.	クエスト失敗 — {0}：期限が過ぎました。	任务失败 — {0}：已过期限。	任務失敗 — {0}：已過期限。
+괴물 소탕 — {0}/{1} · {2}턴까지	Monster cull — {0}/{1} · by turn {2}	怪物掃討 — {0}/{1}・{2}ターンまで	清剿怪物 — {0}/{1} · 第{2}回合前	清剿怪物 — {0}/{1} · 第{2}回合前
+정찰 — 금빛 표시에 도착 · {0}턴까지	Scouting — reach the golden marker by turn {0}	偵察 — 金色の印に到着・{0}ターンまで	侦察 — 到达金色标记 · 第{0}回合前	偵察 — 到達金色標記 · 第{0}回合前
+좋소. 눈에 띄는 대로 베겠소.	Very well. We will cut down what we see.	よかろう。目につく端から斬ろう。	好。见一个砍一个。	好。見一個砍一個。
+좋소. 우리가 먼저 가 보겠소.	Very well. We will go ahead.	よかろう。我々が先に行こう。	好。我们先去看看。	好。我們先去看看。
+층 목표 달성!	Floor goal complete!	階層目標達成！	楼层目标达成！	樓層目標達成！
+층 목표 달성! {0}	Floor goal complete! {0}	階層目標達成！{0}	楼层目标达成！{0}	樓層目標達成！{0}
+층 목표: {0} — {1}/{2} (보상: {3})	Floor goal: {0} — {1}/{2} (reward: {3})	階層目標：{0} — {1}/{2}（報酬：{3}）	楼层目标：{0} — {1}/{2}（奖励：{3}）	樓層目標：{0} — {1}/{2}（獎勵：{3}）
+층 목표	floor goal	階層目標	楼层目标	樓層目標
+적 {0}마리 처치	defeat {0} enemies	敵を{0}体倒す	击杀{0}个敌人	擊殺{0}個敵人
+상자 {0}개 열기	open {0} chests	宝箱を{0}個開ける	打开{0}个箱子	打開{0}個箱子
+방 {0}곳 탐험	explore {0} rooms	部屋を{0}か所探索	探索{0}个房间	探索{0}個房間
+적 {0}마리 처치 — {1}	Defeat {0} enemies — {1}	敵を{0}体倒す — {1}	击杀{0}个敌人 — {1}	擊殺{0}個敵人 — {1}
+상자 {0}개 열기 — {1}	Open {0} chests — {1}	宝箱を{0}個開ける — {1}	打开{0}个箱子 — {1}	打開{0}個箱子 — {1}
+방 {0}곳 탐험 — {1}	Explore {0} rooms — {1}	部屋を{0}か所探索 — {1}	探索{0}个房间 — {1}	探索{0}個房間 — {1}
+보스. 땅을 파고들어 솟구치고, 몸을 말아 조인다. 다치면 뼈마디를 떼어 낸다	Boss. Burrows and bursts out, coils to crush. Sheds bone segments when wounded	ボス。地中に潜って飛び出し、体を巻いて締め付ける。傷つくと骨の節を切り離す	首领。钻地突袭，盘身绞杀。受伤时会分离骨节	首領。鑽地突襲，盤身絞殺。受傷時會分離骨節
+뼈마디 분리!	Segment shed!	骨節分離！	骨节分离！	骨節分離！
+{0}이(가) 뼈마디를 떼어 냈습니다! 해골 병사가 일어나고 보호막 {1}을(를) 얻습니다.	{0} sheds a segment! A skeleton rises and it gains {1} shield.	{0}が骨の節を切り離しました！骸骨兵が起き上がり、シールド{1}を得ます。	{0}分离了骨节！骷髅兵站起，并获得{1}护盾。	{0}分離了骨節！骷髏兵站起，並獲得{1}護盾。
+몸 말기!	Coiling!	とぐろ！	盘身！	盤身！
+{0}이(가) 몸을 둥글게 맙니다! 다음 턴에 붙어 있는 칸을 모두 조입니다 — 한 칸 물러나세요.	{0} coils up! Next turn it crushes every adjacent tile — step back.	{0}がとぐろを巻きます！次のターンに隣接マスをすべて締め付けます — 一歩下がりましょう。	{0}盘起身体！下回合将绞杀所有相邻格 — 退后一格。	{0}盤起身體！下回合將絞殺所有相鄰格 — 退後一格。
+땅파기!	Burrowing!	穴掘り！	钻地！	鑽地！
+{0}이(가) 땅을 파고듭니다! 다음 턴에 붉은 칸에서 솟구칩니다 — 비키세요.	{0} digs into the ground! Next turn it bursts from the red tiles — move away.	{0}が地中に潜ります！次のターンに赤いマスから飛び出します — 離れましょう。	{0}钻入地下！下回合将从红色格冲出 — 快躲开。	{0}鑽入地下！下回合將從紅色格衝出 — 快躲開。
+조이기	Crush	締め付け	绞杀	絞殺
+조이기!	Crush!	締め付け！	绞杀！	絞殺！
+{0}: 조이기 — 붙어 있던 유닛에 피해 {1} + 기절	{0}: Crush — {1} damage and stun to adjacent units	{0}：締め付け — 隣接ユニットに{1}ダメージ＋気絶	{0}：绞杀 — 相邻单位受到{1}伤害并眩晕	{0}：絞殺 — 相鄰單位受到{1}傷害並暈眩
+{0}이(가) 허공을 조였습니다. 이번 턴은 더 움직이지 못합니다.	{0} crushed empty air. It cannot act again this turn.	{0}は空を締め付けました。このターンはもう動けません。	{0}绞了个空，本回合无法再行动。	{0}絞了個空，本回合無法再行動。
+솟구치기	Burst	突き上げ	破土	破土
+솟구치기!	Burst!	突き上げ！	破土！	破土！
+{0}: 솟구치기 — 붉은 칸에 피해 {1}	{0}: Burst — {1} damage on the red tiles	{0}：突き上げ — 赤いマスに{1}ダメージ	{0}：破土 — 红色格受到{1}伤害	{0}：破土 — 紅色格受到{1}傷害
+{0}이(가) 빈 땅에서 솟구쳤습니다. 이번 턴은 더 움직이지 못합니다.	{0} burst out of empty ground. It cannot act again this turn.	{0}は何もない地面から飛び出しました。このターンはもう動けません。	{0}从空地冲出，本回合无法再行动。	{0}從空地衝出，本回合無法再行動。
+{0} 카드 받기	Take the {0} card	{0}のカードを受け取る	获得{0}卡牌	獲得{0}卡牌
+손패를 모두 바꾼다 ({0}장)	Swap your whole hand ({0} cards)	手札をすべて交換（{0}枚）	更换全部手牌（{0}张）	更換全部手牌（{0}張）
+치유의 빛 (제단 {0}칸 안 아군 체력 +{1})	Healing light (allies within {0} tiles of the altar, HP +{1})	癒やしの光（祭壇から{0}マス以内の味方HP +{1}）	治愈之光（祭坛{0}格内友军生命 +{1}）	治癒之光（祭壇{0}格內友軍生命 +{1}）
+제단 강화 {0}/{1} (제단 최대 체력과 체력 +{2})	Strengthen the altar {0}/{1} (altar max HP and HP +{2})	祭壇強化 {0}/{1}（祭壇の最大HPとHP +{2}）	强化祭坛 {0}/{1}（祭坛最大生命与生命 +{2}）	強化祭壇 {0}/{1}（祭壇最大生命與生命 +{2}）

@@ -404,10 +404,17 @@ namespace DungeonDice
         /// <summary>
         /// 다른 적과 달리 어그로와 무관하게 매 턴 소환 제단으로 돌진한다.
         /// 길을 막는 벽은 부수고(AP 소모), 막아선 플레이어 유닛은 공격하며, 바닥 없는 칸은 지나가지 못한다.
+        /// 같은 편이 막고 있으면 자리를 바꿔 지나가고, 그래도 여러 턴 다가가지 못하면 뛰어넘는다.
         /// </summary>
         internal IEnumerator ChargeAct(Unit e)
         {
+            bool known = chargeProgress.TryGetValue(e.Uid, out var prog);
+            bool stuck = known && prog.stall >= Database.ChargeStallTurns;
+            if (stuck) yield return LeapForward(e, prog.best);
+            if (e == null || e.Dead || gm.IsOver) yield break;
+            int ap0 = e.Ap;
             if (e.Def.Boss) yield return gm.BossGimmickSystem.Act(e);   // 돌진 예고 · 광역 강타 · 독 웅덩이 · 삼키기
+            bool fought = ap0 > 0 && e.Ap <= 0;   // 예고 동작에 AP를 다 썼으면 멈춰 선 게 아니다
             var smash = Database.Ability(e.Abilities[0]);
             bool skillUsed = e.Abilities.Length < 2;   // 전용 기술은 턴당 한 번
             int guard = 30;
@@ -416,6 +423,7 @@ namespace DungeonDice
                 // 제단에 닿으면 강타
                 if (GameManager.RangeDist(e.Pos, gm.PortalUnit.Pos) <= smash.Range)
                 {
+                    fought = true;
                     if (e.Ap < smash.ApCost) break;
                     AudioManager.Sfx(Sounds.OrcSmash, 0.8f);
                     yield return gm.AbilitySystem.Cast(smash, e, e.Team, gm.PortalUnit.Pos, gm.PortalUnit);
@@ -425,7 +433,7 @@ namespace DungeonDice
                 // 전용 기술 (거미줄 발사 · 부화 · 갈고리 · 십자참 …)이 기본 공격보다 나으면 먼저 쓴다
                 if (!skillUsed && gm.BossGimmickSystem.PickSkill(e, out var skill, out var skillAt))
                 {
-                    skillUsed = true;
+                    skillUsed = fought = true;
                     gm.BossGimmickSystem.SkillUsed(e, skill);
                     yield return gm.AbilitySystem.Cast(skill, e, e.Team, skillAt);
                     continue;
@@ -442,12 +450,13 @@ namespace DungeonDice
                 }
                 if (adj != null)
                 {
+                    fought = true;
                     if (e.Ap < smash.ApCost) break;
                     AudioManager.Sfx(Sounds.OrcSmash, 0.8f);
                     yield return gm.AbilitySystem.Cast(smash, e, e.Team, adj.Pos, adj);
                     continue;
                 }
-                if (near != null)
+                if (near != null && !stuck)   // 닿지 않는 유닛을 쫓느라 제자리를 맴돌지 않게
                 {
                     var chase = EnemyPath(e, smash.Range);
                     if (chase.Count > 0)
@@ -472,7 +481,9 @@ namespace DungeonDice
                 var blocker = gm.UnitAtLayer(next, false);
                 if (blocker != null)
                 {
-                    if (blocker.Team == e.Team || e.Ap < smash.ApCost) break;   // 같은 편이 막고 있으면 대기
+                    if (blocker.Team == e.Team && !blocker.IsBuilding) { yield return SwapPast(e, blocker, next); continue; }
+                    fought = true;
+                    if (e.Ap < smash.ApCost) break;
                     AudioManager.Sfx(Sounds.OrcSmash, 0.8f);
                     yield return gm.AbilitySystem.Cast(smash, e, e.Team, next, blocker);
                     continue;
@@ -489,6 +500,58 @@ namespace DungeonDice
                 e.Ap -= steps.Count;
                 yield return gm.MoveAlong(e, steps);
             }
+
+            if (e == null || e.Dead || gm.IsOver || gm.PortalUnit == null || gm.PortalUnit.Dead) yield break;
+            int left = gm.Map.FloorDist(e.Pos, gm.PortalUnit.Pos);
+            // 다가갔거나, 아래층으로 떨어지는 등 멀리 밀려났으면 거기서부터 다시 센다
+            if (!known || left < prog.best || left > prog.best + ChargeResetDist) prog = (left, 0);
+            else if (!fought) prog.stall++;
+            chargeProgress[e.Uid] = prog;
+        }
+
+        /// <summary>돌진하는 적의 진척 (Uid별): 제단까지 가장 가까웠던 거리 · 그 뒤로 싸우지도 다가가지도 못한 턴 수.</summary>
+        internal readonly Dictionary<int, (int best, int stall)> chargeProgress = new Dictionary<int, (int best, int stall)>();
+        const int ChargeResetDist = 8;
+
+        /// <summary>길을 막은 같은 편을 밀치고 자리를 바꾼다 (AP 1).</summary>
+        internal IEnumerator SwapPast(Unit e, Unit ally, Vector2Int next)
+        {
+            var old = e.Pos;
+            e.Ap--;
+            yield return gm.MoveAlong(e, new List<Vector2Int> { next });   // 같은 편끼리는 한 칸에 겹쳐 지나갈 수 있다
+            if (e == null || e.Dead || e.Pos != next || ally == null || ally.Dead || ally.Pos != next) yield break;
+            var spot = GameManager.Manhattan(old, next) == 1 && gm.AbilitySystem.IsFreeTile(old, ally.Flying) ? old : gm.WorldSystem.FreeSpotNear(next, 4, ally.Flying);
+            if (!spot.HasValue) yield break;
+            Vector3 from = ally.transform.position, to = GameManager.GridToWorld(spot.Value);
+            ally.Pos = spot.Value;
+            if (gm.FogSystem.Seen(ally)) gm.AddPopup(ally, "밀쳐냄!", new Color(1f, 0.7f, 0.4f));
+            for (float t = gm.FogSystem.Seen(ally) ? 0f : 1f; t < 1f; t += Time.deltaTime / 0.15f)
+            {
+                if (ally == null) yield break;
+                ally.transform.position = Vector3.Lerp(from, to, t);
+                yield return null;
+            }
+            ally.transform.position = to;
+            gm.FogSystem.ApplyFogToUnits();
+        }
+
+        /// <summary>오래 막힌 돌진: 같은 층에서 제단에 더 가까운 빈 칸으로 뛰어넘는다.</summary>
+        internal IEnumerator LeapForward(Unit e, int best)
+        {
+            if (gm.PortalUnit == null || gm.PortalUnit.Dead) yield break;
+            Vector2Int? spot = null;
+            int r = Database.ChargeLeapRange;
+            for (int dx = -r; dx <= r; dx++)
+            for (int dy = -r; dy <= r; dy++)
+            {
+                var q = e.Pos + new Vector2Int(dx, dy);
+                if (gm.Map.FloorOf(q) != gm.Map.FloorOf(e.Pos) || !gm.AbilitySystem.IsFreeTile(q)) continue;
+                int d = gm.Map.FloorDist(q, gm.PortalUnit.Pos);
+                if (d < best) { best = d; spot = q; }
+            }
+            if (!spot.HasValue) yield break;
+            gm.AddLog($"<color=#ff8a5a>{e.Def.Name}이(가) 막힌 길을 뛰어넘었습니다!</color>");
+            yield return gm.MoveAlong(e, new List<Vector2Int> { spot.Value });
         }
 
         internal IEnumerator BreakWallAction(Unit e, Vector2Int wall)
@@ -555,7 +618,8 @@ namespace DungeonDice
                     else if (gm.Map.IsGround(n))
                     {
                         var o = gm.UnitAtLayer(n, false);
-                        cost = o == null ? 10 : o.Team != e.Team ? 40 : 50;
+                        cost = o == null ? 10 : o.Team != e.Team ? 40 : o.IsBuilding ? 300 : 20;   // 같은 편 유닛은 자리를 바꿔 지나가고, 둥지는 되도록 돌아간다
+                        if (gm.Map.Gimmicks.TryGetValue(n, out var gk) && gk == GimmickType.TrapDoor) cost += 150;   // 함정문에 떨어져 제자리를 맴돌지 않게
                     }
                     else continue;   // 낭떠러지, 외곽 벽
                     cost += Dev(n);

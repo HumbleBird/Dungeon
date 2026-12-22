@@ -488,7 +488,7 @@ namespace DungeonDice
         // ── 처치 보상 (RewardTable) ───────────────────────
         internal Unit lastAttacker;
 
-        /// <summary>경험치를 얻고, 다 차면 레벨 업 (최대 체력 +1 · 새 기술 하나를 무작위로 배움).</summary>
+        /// <summary>경험치를 얻고, 다 차면 레벨 업 (최대 체력 증가 · 새 기술이나 능력치는 LevelUpSystem에서 고른다).</summary>
         internal void GainXp(Unit u, int xp, string why)
         {
             if (u == null || u.Dead || !u.UsesLevels || u.Level >= Leveling.MaxLevel || xp <= 0) return;
@@ -499,16 +499,12 @@ namespace DungeonDice
                 u.Level++;
                 int hpUp = Leveling.LevelHp(u.Level, u.Def.MaxHp) - Leveling.LevelHp(u.Level - 1, u.Def.MaxHp);
                 u.Hp = Mathf.Min(u.MaxHp, u.Hp + hpUp);
-                var locked = new List<string>();
-                foreach (var id in u.Def.Abilities) if (u.SkillLocked(id)) locked.Add(id);
-                string learned = null;
-                if (locked.Count > 0) { learned = locked[Random.Range(0, locked.Count)]; u.Learned.Add(learned); u.LastAbility = u.StickyAbility = -1; }   // 기술 번호가 바뀐다
-                var ab = Database.Ability(learned);
-                gm.AddPopup(u, $"레벨 업! Lv.{u.Level}" + (ab != null ? $" · {ab.Name}" : ""), new Color(1f, 0.85f, 0.35f), true);
+                gm.AddPopup(u, $"레벨 업! Lv.{u.Level}", new Color(1f, 0.85f, 0.35f), true);
                 gm.AddLog($"<color=#ffd34d>{u.Def.Name} 레벨 업! Lv.{u.Level}</color>" + (why != null ? $" ({why})" : "") +
-                          (ab != null ? $" — 새 기술: <b>{ab.Name}</b>" : "") + (hpUp > 0 ? $" · 최대 체력 +{hpUp}" : "") + (Leveling.LevelAtk(u.Level, u.Def.Atk) > Leveling.LevelAtk(u.Level - 1, u.Def.Atk) ? " · 공격력 +1" : ""));
+                          (hpUp > 0 ? $" · 최대 체력 +{hpUp}" : "") + (Leveling.LevelAtk(u.Level, u.Def.Atk) > Leveling.LevelAtk(u.Level - 1, u.Def.Atk) ? " · 공격력 +1" : ""));
                 Art.Vfx("vfx_buff", u.transform.position, 0.3f, 1.5f, gm.root);
                 AudioManager.SfxAny(Sounds.Heal, 0.6f);
+                gm.LevelUpSystem.Add(u);
             }
             if (u.Level >= Leveling.MaxLevel) u.Xp = 0;
         }

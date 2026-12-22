@@ -334,6 +334,7 @@ namespace DungeonDice
                     var ab = Database.Ability(c.Ref);
                     if (!gm.AbilitySystem.IsValidTarget(ab, null, Team.Player, p)) { gm.AddLog($"{c.Name}: 유효한 대상이 아닙니다."); return; }
                     PayCard(index);
+                    gm.RelicSystem.OnSkillCard(c);
                     gm.InputController.ClearModes();
                     gm.StartCoroutine(gm.InputController.PlayerAction(gm.AbilitySystem.Cast(ab, null, Team.Player, p)));
                     break;

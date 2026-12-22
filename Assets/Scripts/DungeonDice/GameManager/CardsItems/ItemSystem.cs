@@ -71,8 +71,9 @@ namespace DungeonDice
             var it = ItemHand[idx];
             // 물약 같은 소모품: 그냥 놓으면 바로 사용, Ctrl을 누른 채 놓으면 가방에 (던지는 아이템 · 특수 화살은 늘 가방에)
             bool ctrl = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.ctrlKey.isPressed;
-            if (it.Kind == ItemKind.Consumable && it.Grants == null && !ctrl)
+            if (it.Kind == ItemKind.Consumable && it.Grants == null && !it.Revive && !ctrl)
             {
+                if (!Usable(u, it)) return false;
                 ItemHand.RemoveAt(idx);
                 ApplyConsumable(u, it);
                 return true;
@@ -222,10 +223,47 @@ namespace DungeonDice
                 gm.InputController.SelectAbility(ai);
                 return;
             }
+            if (it != null && !Usable(u, it)) return;
             u.Bag.RemoveAt(i);
             if (it == null) return;
             ApplyConsumable(u, it);
         }
+
+        /// <summary>지금 써도 헛되지 않은가 (아니면 이유를 알려 주고 아이템을 지킨다).</summary>
+        bool Usable(Unit u, ItemDef it)
+        {
+            string why = it.Revive ? "가방에 두면 쓰러질 때 저절로 쓰입니다."
+                : it.Reroll && (!u.Rolled || u.SummonSick || u.StunnedThisTurn || ActionSystem.ActedThisTurn(u)) ? "주사위를 굴린 뒤, 행동하기 전에만 쓸 수 있습니다."
+                : it.Recall && RecallSpot(u) == null ? "본진 제단 옆에 빈자리가 없습니다."
+                : it.CleanseAll && !Near(u, 2, x => x.IsPlayer).Exists(x => x.Statuses.Exists(Cleansable)) ? "주변에 해제할 상태가 없습니다."
+                : it.SleepBell && Near(u, 2, Sleepy).Count == 0 ? "주변 2칸에 재울 적이 없습니다." : null;
+            if (why != null) gm.AddLog($"<color=#ff9a7a>{it.Name}: {why}</color>");
+            return why == null;
+        }
+
+        Vector2Int? RecallSpot(Unit u) => gm.PortalUnit == null || gm.PortalUnit.Dead ? null : gm.WorldSystem.FreeSpotNear(gm.PortalUnit.Pos, 3, u.Flying);
+        List<Unit> Near(Unit u, int r, System.Predicate<Unit> ok) => gm.Units.FindAll(x => !x.Dead && !x.IsBuilding && GameManager.Chebyshev(x.Pos, u.Pos) <= r && gm.Map.FloorOf(x.Pos) == gm.Map.FloorOf(u.Pos) && ok(x));
+        static bool Cleansable(Status s) => s.Kind == StatusKind.Dot && s.Label != "소화" && s.Label != "저주";
+        static bool Sleepy(Unit x) => x.Team == Team.Enemy && !x.Def.Boss && !x.Def.RoomBoss && !x.Def.AreaBoss;
+
+        /// <summary>불사조 깃털: 쓰러질 순간 체력 절반으로 버틴다. 발 디딜 곳이 없으면(구멍) 듣지 않는다.</summary>
+        internal bool TryRevive(Unit u)
+        {
+            if (!u.Controllable || !gm.Map.IsGround(u.Pos)) return false;
+            int i = u.Bag.FindIndex(id => ItemDb.Get(id)?.Revive ?? false);
+            if (i < 0) return false;
+            var it = ItemDb.Get(u.Bag[i]);
+            u.Bag.RemoveAt(i);
+            u.Hp = Mathf.Max(1, u.MaxHp / 2);
+            u.Statuses.RemoveAll(s => s.Kind == StatusKind.Dot && s.Label != "소화");
+            Art.Vfx("vfx_holy", u.transform.position + Vector3.up * 0.3f, 0.5f, 2f, gm.root);
+            gm.AddPopup(u, "부활!", it.Color, true);
+            gm.AddLog($"<color=#ffb060>{u.Def.Name}: {it.Name}이(가) 타오르며 되살아났습니다! (체력 {u.Hp})</color>");
+            return true;
+        }
+
+        internal int ItemReflect(Unit u) => HandSum(u, d => d.Reflect);
+        internal int KillGold(Unit u) => HandSum(u, d => d.KillGold);
 
         /// <summary>소모품 효과 (마시기 · 붕대 · 연막).</summary>
         internal void ApplyConsumable(Unit u, ItemDef it)
@@ -239,6 +277,33 @@ namespace DungeonDice
             if (it.AtkBuff > 0) { gm.AbilitySystem.ApplyEffect(new EffectDef { Kind = EffectKind.AtkBuff, Amount = it.AtkBuff, Duration = 2 }, u, u, u.Team); parts.Add($"공격 +{it.AtkBuff}"); }
             if (it.Shield > 0) { gm.AbilitySystem.ApplyEffect(new EffectDef { Kind = EffectKind.Shield, Amount = it.Shield }, u, u, u.Team); parts.Add($"보호막 +{it.Shield}"); }
             if (it.Stealth) { gm.AbilitySystem.ApplyEffect(new EffectDef { Kind = EffectKind.Stealth, Duration = 2 }, u, u, u.Team); parts.Add("은신"); }
+            if (it.Reroll)
+            {
+                gm.SetupDice(u); gm.RollFaces();
+                int before = u.Ap;
+                u.Ap = Mathf.Max(u.Ap, gm.DiceValue + u.BonusApPerTurn);
+                AudioManager.Sfx(Sounds.DiceLand, 0.5f);
+                parts.Add($"AP {before} → {u.Ap}");
+            }
+            if (it.Rally)
+            {
+                foreach (var a in Near(u, 2, x => x.IsPlayer && !x.Def.IsWagon)) { a.Statuses.Add(new Status { Kind = StatusKind.AtkBuff, Amount = 1, Turns = 2, Label = "전투 깃발" }); a.Shield += 1; gm.AddPopup(a, "공격 +1", it.Color); }
+                parts.Add("주변 아군 공격 +1");
+            }
+            if (it.CleanseAll) { foreach (var a in Near(u, 2, x => x.IsPlayer)) if (a.Statuses.RemoveAll(Cleansable) > 0) gm.AddPopup(a, "정화!", it.Color); parts.Add("정화"); }
+            if (it.SleepBell) { foreach (var a in Near(u, 2, Sleepy)) { a.Aggro = true; gm.CombatSystem.TryStun(a, 1, "잠의 종"); } parts.Add("적 기절"); }
+            if (it.Recall && RecallSpot(u) is Vector2Int to)
+            {
+                Art.Vfx("vfx_buff", u.transform.position, 0.35f, 1.5f, gm.root);
+                gm.OrderSystem.CancelOrder(u, OrderKind.Move);
+                u.Pos = to;
+                u.transform.position = GameManager.GridToWorld(to);
+                gm.FloorSystem.JumpCamera(to);
+                gm.InteractSystem.MarkActed(u);
+                gm.FogSystem.fogDirty = true; gm.FogSystem.UpdateFog(); gm.CombatSystem.synDirty = true;
+                gm.InputController.ClearModes();
+                parts.Add("귀환");
+            }
             Art.Vfx(it.Potion ? "vfx_heal" : "vfx_buff", u.transform.position, 0.3f, 1.5f, gm.root);
             gm.StartCoroutine(ShowUsedItem(u, it));
             gm.AddPopup(u, $"{it.Name}! {string.Join(" ", parts)}", it.Color);
@@ -251,7 +316,7 @@ namespace DungeonDice
             var t = new GameObject("UsedItem").transform;
             t.SetParent(gm.root, false);
             t.position = u.transform.position + Vector3.up * (u.VisualHeight + 0.1f);
-            if (Art.SpawnModel("m_" + it.Id, t, 0.3f, 0.3f, Color.white) == null) { UnityEngine.Object.Destroy(t.gameObject); yield break; }
+            if (Art.SpawnModel(it.Model, t, 0.3f, 0.3f, Color.white) == null) { UnityEngine.Object.Destroy(t.gameObject); yield break; }
             var start = t.position;
             for (int f = 0; f < 9 && t != null; f++)
             {

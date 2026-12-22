@@ -382,6 +382,15 @@ namespace DungeonDice
         internal static readonly Color32 MmVent = new Color32(255, 120, 40, 255);
         internal static readonly Color32 MmFountain = new Color32(90, 190, 255, 255);
 
+        /// <summary>가 보지 않은 곳을 '탐험함'으로 밝힌다 (보물 표시).</summary>
+        internal void RevealArea(Vector2Int c, int r)
+        {
+            for (int x = c.x - r; x <= c.x + r; x++)
+            for (int y = c.y - r; y <= c.y + r; y++)
+                if (gm.Map.InBounds(new Vector2Int(x, y)) && fog[x, y] == FogUnknown) { fog[x, y] = FogExplored; everSeen[x, y] = true; }
+            fogDirty = minimapDirty = true;
+        }
+
         internal void RebuildMinimap()
         {
             minimapDirty = false;

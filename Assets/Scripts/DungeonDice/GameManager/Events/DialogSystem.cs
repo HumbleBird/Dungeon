@@ -37,7 +37,7 @@ namespace DungeonDice
             get
             {
                 var l = CurrentLine;
-                return l == null || (Time.unscaledTime - DialogLineAt) * DialogCharsPerSec >= PlainLength(l.Text);
+                return l == null || (Time.unscaledTime - DialogLineAt) * DialogCharsPerSec >= PlainLength(Loc.Josa(l.Text));
             }
         }
 
@@ -173,6 +173,7 @@ namespace DungeonDice
 
         internal string PlayerLineFor(string id, Unit n)
         {
+            if (n.Def.IsPortal) return null;
             if (id.StartsWith("pact") && int.TryParse(id.Substring(4), out int pi) && n.Stock != null && pi < n.Stock.Count)
                 return Pick($"{gm.DarkMerchantSystem.PactInfo(n.Stock[pi], gm.WorldSystem.NpcTalker).name}... 좋소. 그 대가, 치르겠소.", "힘을 얻을 수 있다면... 하겠소.");
             if (id.StartsWith("buy") && int.TryParse(id.Substring(3), out int iidx) && n.Stock != null && iidx < n.Stock.Count && ItemDb.Get(n.Stock[iidx]) != null)
@@ -187,7 +188,7 @@ namespace DungeonDice
                 case "accept":
                 {
                     string kind = n.Stock != null && n.Stock.Count > 0 ? n.Stock[0] : "escort";
-                    return kind == "escort" ? "좋소. 마차는 우리가 지키겠소." : "그 괴물, 우리가 처리하겠소.";
+                    return kind == "escort" ? "좋소. 마차는 우리가 지키겠소." : kind == "slay" ? "좋소. 눈에 띄는 대로 베겠소." : kind == "scout" ? "좋소. 우리가 먼저 가 보겠소." : "그 괴물, 우리가 처리하겠소.";
                 }
                 case "recruit": return "우리와 함께 가세. 자네 같은 검이 필요하네.";
                 case "pray": return "동료들의 상처를 돌봐 주시겠소?";
@@ -212,6 +213,8 @@ namespace DungeonDice
 
         internal string NpcFarewell(Unit n)
         {
+            if (n.Def.IsPortal) return "불꽃이 다시 잔잔해집니다.";
+            if (EncounterSystem.Is(n)) return gm.EncounterSystem.Farewell(n);
             switch (n.Def.Npc)
             {
                 case NpcKind.Merchant: return "살아서 또 보세, 모험가.";

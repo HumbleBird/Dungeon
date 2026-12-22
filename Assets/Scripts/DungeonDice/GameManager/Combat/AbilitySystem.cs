@@ -298,6 +298,7 @@ namespace DungeonDice
                     if (u == null || u.Dead || u == caster) continue;
                     if (u.Team == team && !(ff && !u.Def.IsPortal)) continue;
                     var r = gm.CombatSystem.RollHit(caster, u);
+                    if (r.Hit && gm.RelicSystem.Dodges(caster, u)) r.Hit = r.Crit = false;
                     rolls[u] = r;
                     anyCrit |= r.Crit;
                 }
@@ -599,7 +600,7 @@ namespace DungeonDice
             gm.InteractSystem.MarkActed(t);
             int absorbed = Mathf.Min(t.Shield, dmg);
             t.Shield -= absorbed;
-            dmg -= absorbed;
+            dmg = gm.RelicSystem.CapDamage(t, dmg - absorbed);
             t.Hp -= dmg;
             t.Flash(crit ? new Color(1f, 0.95f, 0.6f) : new Color(1f, 0.3f, 0.25f));
             var hitFrom = from ?? (t.transform.position + gm.Cam.transform.forward * -1f);
@@ -638,6 +639,14 @@ namespace DungeonDice
                 inCounter = true;
                 gm.AddPopup(t, "반격!", new Color(0.6f, 0.8f, 1f));
                 DealDamage(atk, t.Def.GuardCounter, $"{t.Def.Name} 반격", t.transform.position);
+                inCounter = false;
+            }
+            // 가시 우상 · 가시 방패: 붙어서 때린 적에게 되돌려 준다
+            int thorn = inCounter || atk == null || atk.Dead || atk == t || atk.Team == t.Team || GameManager.Chebyshev(atk.Pos, t.Pos) > 1 ? 0 : gm.RelicSystem.Reflect(t, guarded);
+            if (thorn > 0)
+            {
+                inCounter = true;
+                DealDamage(atk, thorn, "가시", t.transform.position);
                 inCounter = false;
             }
         }

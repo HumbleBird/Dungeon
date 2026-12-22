@@ -212,6 +212,13 @@ namespace DungeonDice
                 Fill(new Rect(c.x - s * 0.3f, c.y - s * 0.1f, s * 0.6f, s * 0.2f), it.Color);
                 Fill(new Rect(c.x - s * 0.1f, c.y - s * 0.3f, s * 0.2f, s * 0.6f), it.Color);
             }
+            else if (it.Kind == ItemKind.Consumable)   // 두루마리 · 깃발 같은 도구: 양피지 + 색 도장
+            {
+                Fill(new Rect(c.x - s * 0.24f, c.y - s * 0.34f, s * 0.48f, s * 0.68f), new Color(0.78f, 0.7f, 0.52f));
+                Fill(new Rect(c.x - s * 0.29f, c.y - s * 0.38f, s * 0.58f, s * 0.09f), new Color(0.5f, 0.34f, 0.18f));
+                Fill(new Rect(c.x - s * 0.29f, c.y + s * 0.29f, s * 0.58f, s * 0.09f), new Color(0.5f, 0.34f, 0.18f));
+                UiTex.Tex(new Rect(c.x - s * 0.17f, c.y - s * 0.17f, s * 0.34f, s * 0.34f), UiTex.Circle, it.Color);
+            }
             else if (it.Def > 0)
             {
                 Fill(new Rect(c.x - s * 0.25f, c.y - s * 0.32f, s * 0.5f, s * 0.5f), it.Color);

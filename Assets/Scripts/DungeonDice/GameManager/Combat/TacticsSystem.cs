@@ -305,6 +305,7 @@ namespace DungeonDice
 
         internal void UpdateAutoPass()
         {
+            if (AutoPass && gm.CanControl && gm.LevelUpSystem.Queue.Count > 0) gm.LevelUpSystem.PickAll();   // 자동 진행은 레벨 업 선택에서 멈추지 않는다
             if (!AutoPass || !gm.CanControl || gm.IsOver || gm.WorldSystem.ActiveNpc != null || gm.ui.MenuOpen || gm.ActionSystem.EndTurnConfirmOpen) { autoPassReadyAt = -1f; return; }
             if (PlayerNeedsInput()) { autoPassReadyAt = -1f; return; }
             if (autoPassReadyAt < 0f) { autoPassReadyAt = Time.unscaledTime + 0.7f; return; }

@@ -43,6 +43,16 @@ namespace DungeonDice
         public bool Stealth;          // 은신 (2턴)
         public bool Torch;            // 광원 (든 유닛 칸 100, 1칸 멀어질 때마다 -25)
         public bool Potion;           // 유리병: 유닛이 죽으면 깨지는 연출
+        public bool Recall;           // 본진 제단 옆으로 순간이동
+        public bool Reroll;           // AP 주사위를 한 번 더 굴려 큰 쪽을 쓴다
+        public bool Rally;            // 주변 2칸 아군 공격력 +1 (2턴) · 보호막 1
+        public bool CleanseAll;       // 주변 2칸 아군의 지속 피해 · 기절 해제
+        public bool SleepBell;        // 주변 2칸 적 기절 (보스 제외)
+        public bool Revive;           // 가방에 있으면 쓰러질 때 한 번 되살아난다
+        public int Reflect;           // 붙어서 맞으면 공격자에게 피해
+        public int KillGold;          // 처치하면 골드
+        public string Look;           // 모델을 빌려 쓰는 아이템 Id (없으면 자기 것)
+        public string Model => "m_" + (Look ?? Id);
         public int Price = 6;         // 상인 가격
         public float Weight = 1f;     // 기본 등장 가중치 (캠프에서 아이템마다 따로 조정)
         public Color Color = Color.white;
@@ -122,6 +132,24 @@ namespace DungeonDice
                 Desc = "연기 속에 숨는다: 은신 (2턴, 공격하거나 맞으면 풀림)", Color = new Color(0.55f, 0.55f, 0.6f) });
             I(new ItemDef { Id = "i_ironskin", Name = "강철 피부 물약", Kind = ItemKind.Consumable, Shield = 4, Potion = true, Price = 7, Weight = 0.7f,
                 Desc = "보호막 +4", Color = new Color(0.7f, 0.75f, 0.8f) });
+
+            // 상황을 바꾸는 아이템
+            I(new ItemDef { Id = "i_recall", Name = "귀환 두루마리", Kind = ItemKind.Consumable, Recall = true, Price = 7, Weight = 0.6f,
+                Desc = "본진 제단 옆으로 순간이동", Color = new Color(0.45f, 0.7f, 1f) });
+            I(new ItemDef { Id = "i_rebone", Name = "다시 굴리는 뼈", Kind = ItemKind.Consumable, Reroll = true, Price = 5, Weight = 0.7f,
+                Desc = "굴린 뒤 행동 전: AP를 다시 굴려 큰 쪽을 쓴다", Color = new Color(0.92f, 0.9f, 0.78f) });
+            I(new ItemDef { Id = "i_banner", Name = "전투 깃발", Kind = ItemKind.Consumable, Rally = true, Price = 8, Weight = 0.5f,
+                Desc = "주변 2칸 아군: 공격력 +1 (2턴) · 보호막 1", Color = new Color(0.9f, 0.3f, 0.2f) });
+            I(new ItemDef { Id = "i_incense", Name = "정화의 향", Kind = ItemKind.Consumable, CleanseAll = true, Price = 5, Weight = 0.6f,
+                Desc = "주변 2칸 아군: 독 · 화상 · 출혈 해제", Color = new Color(0.8f, 0.95f, 0.9f) });
+            I(new ItemDef { Id = "i_bell", Name = "잠의 종", Kind = ItemKind.Consumable, SleepBell = true, Price = 9, Weight = 0.4f,
+                Desc = "주변 2칸 적 1턴 기절 (보스 제외)", Color = new Color(0.6f, 0.55f, 0.95f) });
+            I(new ItemDef { Id = "i_phoenix", Name = "불사조 깃털", Kind = ItemKind.Consumable, Revive = true, Price = 12, Weight = 0.3f,
+                Desc = "가방에 두면 쓰러질 때 체력 절반으로 되살아남 (1회)", Color = new Color(1f, 0.5f, 0.15f) });
+            I(new ItemDef { Id = "i_thorn_shield", Name = "가시 방패", Kind = ItemKind.OneHand, ShieldItem = true, Def = 1, Reflect = 1, Look = "i_shield", Price = 9, Weight = 0.5f,
+                Desc = "한손. 방어력 +1, 붙어서 때린 적에게 1 피해", Color = new Color(0.4f, 0.55f, 0.3f) });
+            I(new ItemDef { Id = "i_plunder", Name = "약탈자의 단검", Kind = ItemKind.OneHand, Cat = WeaponCat.Dagger, Atk = 1, KillGold = 1, Look = "i_dagger", Price = 9, Weight = 0.5f,
+                Desc = "한손. 공격력 +1, 처치하면 골드 +1", Color = new Color(1f, 0.8f, 0.3f) });
         }
 
         public static ItemDef Get(string id) => id != null && All.TryGetValue(id, out var d) ? d : null;

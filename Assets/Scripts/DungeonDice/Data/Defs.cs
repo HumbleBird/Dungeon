@@ -37,7 +37,7 @@ namespace DungeonDice
     public enum EffectKind { Damage, Heal, Dot, Stun, AtkBuff, Shield, GainAp, Summon, Knockback, Regen, Pull, PlaceTrap, Stealth, Gems, Cleanse, Oil }
 
     /// <summary>NPC 종류. None이면 일반 유닛.</summary>
-    public enum NpcKind { None, Merchant, QuestGiver, Recruit, Pilgrim, Bandit, Shrine, DarkMerchant }
+    public enum NpcKind { None, Merchant, QuestGiver, Recruit, Pilgrim, Bandit, Shrine, DarkMerchant, Gambler, CursedAltar, Captive, Vault }
     public enum AnimKind { Attack, Special, Cast }
     /// <summary>유닛 태세. 일반이 아니면 이동/공격 불가. 태세 중 능력치 변화(피격/버프/회복)가 생기면 그 턴에는 바꿀 수 없다.</summary>
     public enum Stance { None, Guard, Rest, Ambush }

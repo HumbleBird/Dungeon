@@ -41,6 +41,12 @@ namespace DungeonDice
         // ── 판당 시간 상한 (30분) ─────────────────────────
         internal int timeWarnStage;
         public bool RunCollapsed => timeWarnStage >= 3;
+        /// <summary>이번 판이 진 까닭 (결과 창). 전멸 · 제단 파괴 · 시간 초과마다 다르다.</summary>
+        public string DefeatReason { get; internal set; }
+        public RunStats Stats { get; internal set; } = new RunStats();
+        /// <summary>판이 끝난 뒤 결과 창에: 찾은 유물과 캠프로 가져갔는지 · 새로 열린 난이도.</summary>
+        public readonly List<(string id, bool kept)> EndRelics = new List<(string id, bool kept)>();
+        public string OpenedDifficulty { get; internal set; }
 
         /// <summary>남은 시간 (초). 상한이 지나면 0.</summary>
         public float RunTimeLeft => Mathf.Max(0f, Database.RunLimitMinutes * 60f - playTime);
@@ -69,6 +75,7 @@ namespace DungeonDice
             {
                 timeWarnStage = 3;
                 gm.Phase = GamePhase.Defeat;
+                DefeatReason = "탐험 시간이 다 되어 던전이 무너졌습니다 (타임 어택).";
                 gm.InputController.ClearModes();
                 gm.WorldSystem.CloseNpc();
                 gm.BoardBuilder.Shake(0.8f);
@@ -167,6 +174,7 @@ namespace DungeonDice
                 var rd = Relics.Get(id);
                 if (rd == null || Meta.Data.relics.Contains(id)) continue;
                 bool keep = win || Random.value < 0.5f;
+                EndRelics.Add((id, keep));
                 if (keep) Meta.Data.relics.Add(id);
                 gm.AddLog(keep ? $"<color=#c58cff>유물 {rd.Name}: 캠프로 가져갑니다</color>" : $"<color=#ff9a7a>유물 {rd.Name}: 잃어버렸습니다 (50%)</color>");
             }
@@ -184,6 +192,7 @@ namespace DungeonDice
             int opened = Meta.RecordClear(RunConfig.Current.Difficulty);
             if (opened < 0) return;
             string name = opened < Meta.DifficultyNames.Length ? Meta.DifficultyNames[opened] : "다음";
+            OpenedDifficulty = name;
             gm.WorldSystem.ShowAlert($"새 난이도 해금: {name}", $"{Meta.DifficultyNames[RunConfig.Current.Difficulty]} 난이도를 클리어했습니다! 캠프에서 {name} 난이도로 출정할 수 있습니다.");
             gm.AddLog($"<color=#ffd34d>새 난이도 해금: {name} — 캠프 위쪽 난이도 버튼에서 고를 수 있습니다.</color>");
         }
@@ -202,6 +211,15 @@ namespace DungeonDice
         {
             playTime = 0f;
             timeWarnStage = 0;
+            DefeatReason = OpenedDifficulty = null;
+            Stats = new RunStats();
+            EndRelics.Clear();
+            gm.LevelUpSystem.Reset();
+            gm.RelicSystem.Reset();
+            gm.FloorGoalSystem.Reset();
+            gm.AltarSystem.Reset();
+            gm.BossSystem.WarnedBits = 0;
+            gm.EnemyAI.chargeProgress.Clear();
             RunWood = RunStone = RunCrystal = 0;
             RunRelics.Clear();
             RunBanked = false;
@@ -1391,6 +1409,13 @@ namespace DungeonDice
         internal void CaptureEvents(GameSave s)
         {
             s.playTime = playTime;
+            s.stats = Stats;
+            s.altar = gm.AltarSystem.Capture();
+            s.bossWarn = gm.BossSystem.WarnedBits;
+            gm.LevelUpSystem.Capture(s);
+            s.relicDodge = gm.RelicSystem.dodgeTurn; s.relicCandle = gm.RelicSystem.candleUsed;
+            s.goals = gm.FloorGoalSystem.Goals;
+            s.centipede = gm.BossGimmickSystem.CaptureCentipede();
             s.runId = runId; s.runWood = RunWood; s.runStone = RunStone; s.runCrystal = RunCrystal;
             s.runRelics.AddRange(RunRelics);
             s.leader = RunConfig.Current.LeaderId;
@@ -1413,6 +1438,14 @@ namespace DungeonDice
         internal void RestoreEvents(GameSave s, Dictionary<int, Unit> byUid)
         {
             playTime = s.playTime;
+            Stats = s.stats ?? new RunStats();
+            gm.AltarSystem.Restore(s.altar);
+            gm.BossSystem.WarnedBits = s.bossWarn;
+            gm.LevelUpSystem.Restore(s, byUid);
+            gm.RelicSystem.dodgeTurn = s.relicDodge; gm.RelicSystem.candleUsed = s.relicCandle;
+            if (s.goals != null && s.goals.Count > 0) gm.FloorGoalSystem.Goals = s.goals; else gm.FloorGoalSystem.Setup();   // 예전 저장: 지금 남은 것으로 정한다
+            gm.BossGimmickSystem.RestoreCentipede(s.centipede);
+            if (gm.BossSystem.BossDead) gm.BossSystem.PointToTreasure();
             runId = !string.IsNullOrEmpty(s.runId) ? s.runId : "old " + s.savedAt;
             RunWood = s.runWood; RunStone = s.runStone; RunCrystal = s.runCrystal;
             RunRelics.Clear(); if (s.runRelics != null) RunRelics.AddRange(s.runRelics);

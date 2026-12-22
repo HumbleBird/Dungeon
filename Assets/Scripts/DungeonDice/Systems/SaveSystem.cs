@@ -91,7 +91,7 @@ namespace DungeonDice
         public List<Vector2Int> path = new List<Vector2Int>();
     }
 
-    [Serializable] public class QuestSave { public string id, title; public int kind, giver, target; public Vector2Int dest; }
+    [Serializable] public class QuestSave { public string id, title; public int kind, giver, target, need, count, until; public Vector2Int dest; }
     [Serializable] public class ReservationSave { public int index; public Vector2Int target; public string card; }
 
     [Serializable]
@@ -107,6 +107,14 @@ namespace DungeonDice
         public List<ReservationSave> reservations = new List<ReservationSave>();
         public int gold, turn, kills, bossState, bonusCards, lastEngageTurn, stalkerUid, buildingsBuilt, questSeq;
         public bool treasureTaken;
+        public RunStats stats = new RunStats();
+        public AltarSave altar = new AltarSave();
+        public List<LevelUpSave> levelUps = new List<LevelUpSave>();
+        public int relicDodge = -1; public bool relicCandle;
+        public List<FloorGoal> goals = new List<FloorGoal>();
+        public CentipedeSave centipede = new CentipedeSave();
+        public int bossWarn;               // 이미 띄운 보스 각성 경고 (비트)
+        public string bossId;              // 이번 판 보스 (쓰러진 뒤에도 이름을 쓰려고. 예전 저장에는 없음)
         public string fog;                 // 칸마다 '0' 미탐험 / '1' 탐험
         public List<int> enteredRooms = new List<int>();
         public List<Vector2Int> playerTraps = new List<Vector2Int>();

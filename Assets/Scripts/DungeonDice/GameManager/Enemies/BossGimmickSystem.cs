@@ -13,7 +13,8 @@ namespace DungeonDice
     /// 독거미 여왕: 깨어나면 보스방에 거미줄을 친다 (4턴마다 다시). 적의 턴이 올 때 거미줄 위에 선 아군은 1턴 묶이고 거미줄이 사라진다.
     /// 도살 거인: 적의 턴이 올 때 보스 주변 1칸의 아군은 역병(독 1, 2턴). 체력이 절반 아래면 2칸으로 넓어진다.
     ///            3칸 안의 아군 자리(3×3)를 예고한 뒤 다음 턴에 크게 내려찍는다. 체력이 60% 아래면 붙어 있는 좀비를 먹고 회복한다.
-    /// 해골 지네: 오크 족장과 같은 돌진 · 강타 (기둥에 박으면 기절).
+    /// 해골 지네: 6칸 안의 아군 자리(3×3)를 예고하고 다음 턴에 땅속에서 솟구친다. 붙어 있으면 몸을 말 준비(주변 8칸 예고) 후 다음 턴에 조인다 (피해 + 기절).
+    ///            체력이 66% · 33% 아래로 떨어질 때마다 뼈마디를 떼어 해골 병사 하나와 보호막을 얻는다. (예고는 저장된다)
     /// 전용 기술(기술 목록의 2번째부터)은 EnemyAI.ChargeAct가 PickSkill로 골라 턴당 한 번 쓴다.
     /// shortcut: 예고한 돌진 · 내려찍기 · 독 웅덩이 배치는 저장되지 않음 (불러오면 다시 시작), 필요하면 RunSave에 추가.
     /// </summary>
@@ -41,8 +42,8 @@ namespace DungeonDice
         /// <summary>새 판 · 불러오기: 이전 판의 예고 · 웅덩이 · 거미줄 · 삼킨 유닛 · 재사용 대기를 모두 버린다.</summary>
         internal void ResetState()
         {
-            ClearMarks(); ClearPools(); ClearWebs(); ClearChop();
-            chargeDir = null;
+            ClearMarks(); ClearPools(); ClearWebs(); ClearChop(); ClearCenti();
+            chargeDir = null; centi = new CentipedeSave();
             chopCd = 1; devourCd = 0; plagueWide = false;
             chargeCd = 1; slamCd = 0; swallowCd = 2;
             poolAge = webAge = 0;
@@ -138,7 +139,8 @@ namespace DungeonDice
         /// <summary>보스의 행동 앞부분. AP를 다 쓰면 이번 턴 끝.</summary>
         internal IEnumerator Act(Unit e)
         {
-            if (e.Def.Id == "orc" || e.Def.Id == "boss_centipede") yield return OrcAct(e);
+            if (e.Def.Id == "orc") yield return OrcAct(e);
+            else if (e.Def.Id == "boss_centipede") yield return CentipedeAct(e);
             else if (e.Def.Id == "boss_spider") yield return SpiderAct(e);
             else if (e.Def.Id == "boss_slime") yield return SlimeAct(e);
             else if (e.Def.Id == "boss_zombie") yield return ButcherAct(e);
@@ -167,7 +169,8 @@ namespace DungeonDice
         {
             if (u == swallower) Release("슬라임이 쓰러져");
             if (u.Def.Id == "boss_slime") ClearPools();
-            if (u.Def.Id == "orc" || u.Def.Id == "boss_centipede") { ClearMarks(); chargeDir = null; }
+            if (u.Def.Id == "orc") { ClearMarks(); chargeDir = null; }
+            if (u.Def.Id == "boss_centipede") ClearCenti();
             if (u.Def.Id == "boss_spider") ClearWebs();
             if (u.Def.Id == "boss_zombie") ClearChop();
         }
@@ -302,6 +305,135 @@ namespace DungeonDice
         }
 
         void ClearMarks() { foreach (var m in chargeMarks) if (m != null) Object.Destroy(m); chargeMarks.Clear(); }
+
+        // ── 해골 지네 ─────────────────────────────────────
+        CentipedeSave centi = new CentipedeSave();
+        readonly List<GameObject> centiMarks = new List<GameObject>();
+
+        internal CentipedeSave CaptureCentipede() => centi;
+        internal void RestoreCentipede(CentipedeSave s)
+        {
+            ClearCenti();
+            centi = s ?? new CentipedeSave();
+            centi.tiles ??= new List<Vector2Int>();
+            foreach (var p in centi.tiles) centiMarks.Add(Tile(p, new Color(1f, 0.2f, 0.15f), "CentipedeMark"));
+        }
+
+        void ClearCenti() { foreach (var m in centiMarks) if (m != null) Object.Destroy(m); centiMarks.Clear(); centi.tiles.Clear(); }
+
+        IEnumerator CentipedeAct(Unit e)
+        {
+            if (centi.burrowCd > 0) centi.burrowCd--;
+            if (centi.coilCd > 0) centi.coilCd--;
+            if (centi.tiles.Count > 0) { yield return centi.coil ? DoCoil(e) : DoBurst(e); e.Ap = 0; yield break; }
+
+            // 다치면 뼈마디를 떼어 낸다: 해골 병사 하나 + 보호막 (판마다 두 번)
+            if (centi.shed < 2 && e.Hp < e.MaxHp * (centi.shed == 0 ? ContentTuning.ShedAt1 : ContentTuning.ShedAt2))
+            {
+                centi.shed++;
+                var spot = gm.WorldSystem.FreeSpotNear(e.Pos, 2, false);
+                if (spot.HasValue)
+                {
+                    var s = gm.SpawnUnit(Database.Unit("skeleton"), Team.Enemy, spot.Value);
+                    s.Aggro = true;
+                    Art.Vfx("vfx_dust", s.transform.position, 0.45f, 2f, gm.root);
+                }
+                e.Shield += ContentTuning.ShedShield;
+                gm.AddPopup(e, "뼈마디 분리!", new Color(0.95f, 0.9f, 0.75f), true);
+                gm.AddLog($"<color=#ff8a6a>{e.Def.Name}이(가) 뼈마디를 떼어 냈습니다! 해골 병사가 일어나고 보호막 {ContentTuning.ShedShield}을(를) 얻습니다.</color>");
+                yield return new WaitForSeconds(0.4f);
+            }
+
+            bool Near(Unit u) => u.IsPlayer && !u.Flying && gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(e.Pos);
+            if (centi.coilCd == 0 && NearestFoe(e, 1, Near) != null)
+            {
+                yield return Telegraph(e, e.Pos, true, "몸 말기!", $"<color=#ff8a6a>{e.Def.Name}이(가) 몸을 둥글게 맙니다! 다음 턴에 붙어 있는 칸을 모두 조입니다 — 한 칸 물러나세요.</color>");
+                centi.coilCd = ContentTuning.CoilCooldown;
+                yield break;
+            }
+            var prey = centi.burrowCd == 0 ? NearestFoe(e, ContentTuning.BurrowRange, u => Near(u) && GameManager.Chebyshev(u.Pos, e.Pos) >= 2) : null;
+            if (prey == null) yield break;
+            yield return Telegraph(e, prey.Pos, false, "땅파기!", $"<color=#ff8a6a>{e.Def.Name}이(가) 땅을 파고듭니다! 다음 턴에 붉은 칸에서 솟구칩니다 — 비키세요.</color>");
+            centi.burrowCd = ContentTuning.BurrowCooldown;
+        }
+
+        /// <summary>3×3을 붉게 표시하고 이번 턴을 마친다. 예고 중에도 보스는 제자리에 보이고 맞는다.</summary>
+        IEnumerator Telegraph(Unit e, Vector2Int at, bool coil, string popup, string log)
+        {
+            ClearCenti();
+            centi.coil = coil;
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                {
+                    var p = at + new Vector2Int(x, y);
+                    if (p == e.Pos || !gm.Map.IsGround(p) || gm.Map.FloorOf(p) != gm.Map.FloorOf(e.Pos)) continue;
+                    centi.tiles.Add(p);
+                    centiMarks.Add(Tile(p, new Color(1f, 0.2f, 0.15f), "CentipedeMark"));
+                }
+            if (at != e.Pos) e.FaceTowards(GameManager.GridToWorld(at));
+            e.PlayAction(AnimKind.Special);
+            Art.Vfx("vfx_dust", e.transform.position, 0.6f, 2f, gm.root);
+            gm.AddPopup(e, popup, new Color(1f, 0.35f, 0.25f), true);
+            gm.AddLog(log);
+            yield return new WaitForSeconds(0.5f);
+            e.Ap = 0;
+        }
+
+        IEnumerator DoCoil(Unit e)
+        {
+            var tiles = new List<Vector2Int>(centi.tiles);
+            ClearCenti();
+            yield return new WaitForSeconds(e.PlayAction(AnimKind.Special));
+            int dmg = gm.EffectiveAtk(e);
+            bool any = Strike(e, tiles, dmg, "조이기", true);
+            gm.AddPopup(e, "조이기!", new Color(1f, 0.35f, 0.25f), true);
+            gm.AddLog(any ? $"<color=#ff8a6a>{e.Def.Name}: 조이기 — 붙어 있던 유닛에 피해 {dmg} + 기절</color>" : $"<color=#9fe09a>{e.Def.Name}이(가) 허공을 조였습니다. 이번 턴은 더 움직이지 못합니다.</color>");
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        IEnumerator DoBurst(Unit e)
+        {
+            var tiles = new List<Vector2Int>(centi.tiles);
+            ClearCenti();
+            var center = tiles[tiles.Count / 2];
+            Art.Vfx("vfx_dust", e.transform.position, 0.8f, 2f, gm.root);
+            yield return new WaitForSeconds(0.2f);
+            int dmg = Mathf.RoundToInt(gm.EffectiveAtk(e) * ContentTuning.BurrowMult);
+            bool any = Strike(e, tiles, dmg, "솟구치기", false);
+            if (gm.IsOver || e.Dead) yield break;
+            // 솟을 자리: 붉은 칸 가운데 비어 있고 계단이 아닌 곳. 모두 막혔으면 제자리에서 고개만 내민다
+            tiles.Sort((a, b) => GameManager.Manhattan(a, center).CompareTo(GameManager.Manhattan(b, center)));
+            int i = tiles.FindIndex(p => gm.AbilitySystem.IsFreeTile(p) && !gm.Map.Links.ContainsKey(p) && gm.Map.Get(p) != TileType.Spawn);
+            if (i >= 0)
+            {
+                e.Pos = tiles[i];
+                e.transform.position = GameManager.GridToWorld(tiles[i]);
+                gm.FogSystem.ApplyFogToUnits();
+                Art.Vfx("vfx_dust", e.transform.position, 0.9f, 2f, gm.root);
+            }
+            e.PlayAction(AnimKind.Special);
+            gm.AddPopup(e, "솟구치기!", new Color(1f, 0.35f, 0.25f), true);
+            gm.AddLog(any ? $"<color=#ff8a6a>{e.Def.Name}: 솟구치기 — 붉은 칸에 피해 {dmg}</color>" : $"<color=#9fe09a>{e.Def.Name}이(가) 빈 땅에서 솟구쳤습니다. 이번 턴은 더 움직이지 못합니다.</color>");
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        /// <summary>표시된 칸의 아군을 때린다 (건물 · 삼켜진 유닛 제외). 하나라도 맞았으면 true.</summary>
+        bool Strike(Unit e, List<Vector2Int> tiles, int dmg, string name, bool stun)
+        {
+            AudioManager.Sfx(Sounds.OrcSmash, 1f);
+            gm.FeelSystem.FeelBreak();
+            bool any = false;
+            foreach (var t in tiles)
+            {
+                Art.Vfx("vfx_hit", GameManager.GridToWorld(t), 0.3f, 1.2f, gm.root);
+                var u = gm.UnitAtLayer(t, false);
+                if (u == null || u.Dead || !u.IsPlayer || u.IsBuilding || IsSwallowed(u)) continue;
+                any = true;
+                gm.AbilitySystem.DealDamage(u, dmg, name, e.transform.position);
+                if (stun && !u.Dead) gm.CombatSystem.TryStun(u, ContentTuning.CoilStun, name);
+            }
+            return any;
+        }
 
         // ── 독거미 여왕 ───────────────────────────────────
         IEnumerator SpiderAct(Unit e)

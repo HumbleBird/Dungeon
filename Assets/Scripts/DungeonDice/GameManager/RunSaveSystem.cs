@@ -49,7 +49,7 @@ namespace DungeonDice
             var s = new GameSave
             {
                 map = gm.Map.ToSave(),
-                gold = gm.Gold, turn = gm.Turn, kills = gm.BossSystem.Kills, bossState = (int)gm.BossSystem.BossState, bonusCards = gm.BonusCardsThisTurn,
+                gold = gm.Gold, turn = gm.Turn, kills = gm.BossSystem.Kills, bossState = (int)gm.BossSystem.BossState, bossId = gm.BossSystem.BossId, bonusCards = gm.BonusCardsThisTurn,
                 lastEngageTurn = gm.WorldSystem.lastEngageTurn, stalkerUid = gm.WorldSystem.Stalker != null ? gm.WorldSystem.Stalker.Uid : 0,
                 buildingsBuilt = gm.WorldSystem.buildingsBuilt, questSeq = gm.WorldSystem.questSeq, treasureTaken = gm.TreasureTaken,
                 camTarget = gm.BoardBuilder.camTarget, camYaw = gm.BoardBuilder.camYaw, ortho = gm.BoardBuilder.orthoSize,
@@ -101,7 +101,7 @@ namespace DungeonDice
             foreach (var q in gm.WorldSystem.Quests)
             {
                 if (q.Done || q.Failed) continue;
-                s.quests.Add(new QuestSave { id = q.Id, title = q.Title, kind = (int)q.Kind, dest = q.Dest,
+                s.quests.Add(new QuestSave { id = q.Id, title = q.Title, kind = (int)q.Kind, dest = q.Dest, need = q.Need, count = q.Count, until = q.Until,
                     giver = q.Giver != null ? q.Giver.Uid : 0, target = q.Target != null ? q.Target.Uid : 0 });
             }
             gm.RunEventSystem.CaptureEvents(s);
@@ -211,7 +211,12 @@ namespace DungeonDice
             if (gm.TreasureTaken) gm.BoardBuilder.RemoveBoardObject(gm.Map.Treasure);
             gm.BossSystem.InitBoss();
             gm.BossSystem.Kills = s.kills;
-            if ((BossPhase)s.bossState == BossPhase.Awake && gm.BossSystem.Boss != null) { gm.BossSystem.BossState = BossPhase.Awake; gm.BossSystem.Boss.Aggro = true; }
+            if (!string.IsNullOrEmpty(s.bossId)) gm.BossSystem.BossId = s.bossId;
+            if ((BossPhase)s.bossState == BossPhase.Awake)   // 본체 없이 분열 조각만 남은 저장도 전투 중으로
+            {
+                gm.BossSystem.BossState = BossPhase.Awake;
+                if (gm.BossSystem.Boss != null) gm.BossSystem.Boss.Aggro = true;
+            }
             gm.WorldSystem.lastEngageTurn = s.lastEngageTurn;
             if (s.stalkerUid != 0) byUid.TryGetValue(s.stalkerUid, out gm.WorldSystem.stalker);
             gm.WorldSystem.buildingsBuilt = s.buildingsBuilt;
@@ -220,11 +225,11 @@ namespace DungeonDice
             foreach (var t in s.playerTraps) if (gm.Map.Traps.ContainsKey(t)) gm.InteractSystem.playerTraps.Add(t);
             foreach (var qs in s.quests)
             {
-                var q = new Quest { Id = qs.id, Title = qs.title, Kind = (QuestKind)qs.kind, Dest = qs.dest };
+                var q = new Quest { Id = qs.id, Title = qs.title, Kind = (QuestKind)qs.kind, Dest = qs.dest, Need = qs.need, Count = qs.count, Until = qs.until };
                 if (qs.giver != 0) byUid.TryGetValue(qs.giver, out q.Giver);
                 if (qs.target != 0) byUid.TryGetValue(qs.target, out q.Target);
-                if (q.Target == null) continue;
-                if (q.Kind == QuestKind.Escort) q.Marker = gm.WorldSystem.MakeQuestMarker(q.Dest);
+                if (q.Target == null && (q.Kind is QuestKind.Escort or QuestKind.Bounty)) continue;   // 소탕 · 정찰은 대상 유닛이 없다
+                if (q.Kind is QuestKind.Escort or QuestKind.Scout) q.Marker = gm.WorldSystem.MakeQuestMarker(q.Dest);
                 gm.WorldSystem.Quests.Add(q);
             }
             gm.WorldSystem.InitDistances();

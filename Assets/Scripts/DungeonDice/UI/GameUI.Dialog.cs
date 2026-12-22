@@ -60,7 +60,7 @@ namespace DungeonDice
                 string name = (line.Player ? talker : n)?.Def.Name ?? "";
                 LocGUI.Label(new Rect(bx, by - 30f, bw, 24f), $"<color=#9a9488>{name}</color>", smallC);
                 int shown = Mathf.FloorToInt((Time.unscaledTime - GM.DialogSystem.DialogLineAt) * DialogSystem.DialogCharsPerSec);
-                string txt = DialogSystem.TypeOut(line.Text, Mathf.Max(0, shown));
+                string txt = DialogSystem.TypeOut(Loc.Josa(line.Text), Mathf.Max(0, shown));
                 bool narration = line.Text.StartsWith("(");
                 dlgText.fontStyle = narration ? FontStyle.Italic : FontStyle.Normal;
                 dlgText.fontSize = 22;
@@ -118,7 +118,7 @@ namespace DungeonDice
                 if (cut > 0) { right = left.Substring(cut + 3); left = left.Substring(0, cut); }
                 var col = !o.Enabled ? new Color(0.38f, 0.37f, 0.4f) : sel ? Color.white : new Color(0.7f, 0.68f, 0.66f);
                 dlgRowL.normal.textColor = dlgRowR.normal.textColor = col;
-                LocGUI.Label(new Rect(rr.x + 10f, rr.y, rr.width - (right != null ? 150f : 20f), rr.height), (sel ? "▶ " : "   ") + left, dlgRowL);
+                LocGUI.Label(new Rect(rr.x + 10f, rr.y, rr.width - (right != null ? 150f : 20f), rr.height), (sel ? "▶ " : "   ") + Loc.T(left), dlgRowL);
                 if (right != null) LocGUI.Label(new Rect(rr.xMax - 150f, rr.y, 140f, rr.height), right, dlgRowR);
                 if (LocGUI.Button(rr, GUIContent.none, GUIStyle.none) && o.Enabled) { GM.WorldSystem.ChooseNpcOption(o.Id); return; }
             }

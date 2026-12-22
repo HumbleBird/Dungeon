@@ -792,20 +792,20 @@ namespace DungeonDice
                 GameObject m;
                 if (it.ShieldItem)
                 {
-                    m = Art.SpawnModel("m_" + id, holder, Mathf.Clamp(VisualHeight * (it.Id == "i_tower_shield" ? 0.55f : 0.4f), 0.22f, 0.6f), 0f, Color.white);
+                    m = Art.SpawnModel(it.Model, holder, Mathf.Clamp(VisualHeight * (it.Id == "i_tower_shield" ? 0.55f : 0.4f), 0.22f, 0.6f), 0f, Color.white);
                     holder.rotation = transform.rotation;   // 방패 앞면이 유닛 앞을 향하게
                     holder.position = hand.position + transform.forward * 0.04f - Vector3.up * VisualHeight * 0.15f;
                 }
                 else if (!it.IsWeapon)   // 부적 같은 장신구: 손에 작게 매달기
                 {
-                    m = Art.SpawnModel("m_" + id, holder, Mathf.Clamp(VisualHeight * 0.15f, 0.08f, 0.2f), 0f, Color.white);
+                    m = Art.SpawnModel(it.Model, holder, Mathf.Clamp(VisualHeight * 0.15f, 0.08f, 0.2f), 0f, Color.white);
                     holder.rotation = transform.rotation;
                     holder.position = hand.position - Vector3.up * VisualHeight * 0.15f;
                 }
                 else
                 {
                     float len = it.Kind == ItemKind.TwoHand ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
-                    m = Art.SpawnPointing("m_" + id, holder, len);
+                    m = Art.SpawnPointing(it.Model, holder, len);
                     // 칼날 방향: 오른손은 처음 무기에서 잰 방향, 왼손은 좌우를 뒤집어 쓴다. shortcut: 리그마다 왼손 뼈 축이 다르면 어긋날 수 있음
                     Vector3 dir = nativeWeapon == null ? (transform.forward + Vector3.up).normalized
                         : left ? hand.TransformDirection(Vector3.Scale(bladeLocalDir, new Vector3(-1f, 1f, 1f))).normalized

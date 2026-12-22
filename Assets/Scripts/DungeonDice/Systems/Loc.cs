@@ -74,13 +74,41 @@ namespace DungeonDice
 
         public static string T(string s)
         {
-            if (string.IsNullOrEmpty(s) || Lang == 0 || !HasHangul(s)) return s;
+            if (string.IsNullOrEmpty(s)) return s;
+            if (Lang == 0) return Josa(s);
+            if (!HasHangul(s)) return s;
             if (cache.TryGetValue(s, out var hit)) return hit;
             if (!loaded) Load();
             if (cache.Count > 6000) cache.Clear();   // 매 프레임 바뀌는 문구가 쌓이지 않게
             var ls = s.Split('\n');
             for (int i = 0; i < ls.Length; i++) ls[i] = Line(ls[i]);
             return cache[s] = string.Join("\n", ls);
+        }
+
+        // ── 한국어 조사: "검을(를)"처럼 적어 둔 것을 앞 글자의 받침에 맞게 고른다 (문구 자체는 번역 키라서 그리기 직전에)
+        static readonly Regex josaRe = new Regex(@"([^\s<>])((?:<[^>]+>|[)\]'""’”])*)(을\(를\)|이\(가\)|은\(는\)|와\(과\)|과\(와\)|\(으\)로)", RegexOptions.Compiled);
+
+        public static string Josa(string s)
+        {
+            if (s.IndexOf("(를)", System.StringComparison.Ordinal) < 0 && s.IndexOf("(가)", System.StringComparison.Ordinal) < 0 && s.IndexOf("(는)", System.StringComparison.Ordinal) < 0 &&
+                s.IndexOf("(과)", System.StringComparison.Ordinal) < 0 && s.IndexOf("(와)", System.StringComparison.Ordinal) < 0 && s.IndexOf("(으)", System.StringComparison.Ordinal) < 0) return s;
+            return josaRe.Replace(s, m =>
+            {
+                int f = Final(m.Groups[1].Value[0]);
+                string j = m.Groups[3].Value;
+                bool has = f > 0;
+                string pick = j == "(으)로" ? (has && f != 8 ? "으로" : "로")   // ㄹ 받침은 '로'
+                    : j[0] == '을' ? (has ? "을" : "를") : j[0] == '이' ? (has ? "이" : "가") : j[0] == '은' ? (has ? "은" : "는") : (has ? "과" : "와");
+                return m.Groups[1].Value + m.Groups[2].Value + pick;
+            });
+        }
+
+        /// <summary>글자의 받침 번호 (0 = 없음, 8 = ㄹ). 숫자와 알파벳은 읽는 소리대로.</summary>
+        static int Final(char c)
+        {
+            if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28;
+            if ("178lrLR".IndexOf(c) >= 0) return 8;
+            return "036mnMN".IndexOf(c) >= 0 ? 1 : 0;
         }
 
         static string Line(string line)

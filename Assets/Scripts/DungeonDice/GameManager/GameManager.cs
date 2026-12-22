@@ -210,10 +210,12 @@ namespace DungeonDice
             }
             WorldSystem.InitDistances();
             BalanceSystem.AssignPatrols();
+            if (!TestSceneSetup.TestMode) WorldSystem.EnsureFirstFight();
             RunEventSystem.ApplyCampBonuses();
             TacticsSystem.PlaceGemVeins();
 
             BossSystem.InitBoss();
+            FloorGoalSystem.Setup();
             CombatSystem.synSignature = "";
             CombatSystem.RefreshSynergies(false);
             DayNightSystem.lastNight = false;
@@ -455,11 +457,20 @@ namespace DungeonDice
             if (IsOver || TestSceneSetup.TestMode || Hand.Count > 0) return;
             foreach (var u in Units)
                 if (u.IsPlayer && !u.Dead && !u.Def.IsPortal && !u.Def.IsWagon && !u.IsObstacle) return;   // 망가진 건물은 셈하지 않음
+            if (AltarSystem.CanRescue())   // 제단에서 유닛 카드를 살 골드가 있으면 아직 끝이 아니다
+            {
+                if (AltarSystem.RescueTold) return;
+                AltarSystem.RescueTold = true;
+                WorldSystem.ShowAlert("마지막 기회", "아군이 모두 쓰러졌습니다 — 본진 제단에 골드를 바쳐 유닛 카드를 받으세요.");
+                AddLog("<color=#ffd34d>아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.</color>");
+                return;
+            }
             Phase = GamePhase.Defeat;
             InputController.ClearModes();
             Selected = null;
             AddLog("아군 유닛 · 건물 · 카드가 모두 없습니다... 패배");
-            WorldSystem.ShowAlert("패배", "남은 아군 · 건물 · 카드가 없습니다.");
+            RunEventSystem.DefeatReason = "남은 아군 · 건물 · 카드가 없습니다.";
+            WorldSystem.ShowAlert("패배", RunEventSystem.DefeatReason);
             RunEventSystem.BankRun(false);
         }
 
@@ -527,6 +538,7 @@ namespace DungeonDice
                 u.Ap = value + extra;
                 u.BonusAp = 0;
                 u.Rolled = true;
+                RelicSystem.OnRoll(u, raw);
                 if (!FogSystem.Seen(u)) continue;
                 AddPopup(u, $"AP {u.Ap}", new Color(1f, 0.9f, 0.4f));
                 string capped = raw > value ? $" (최대 {cap})" : "";
@@ -655,7 +667,7 @@ namespace DungeonDice
             if (!TreasureTaken && p == Map.Treasure && u.Controllable) TakeTreasure(u);
             if (p == Map.Escape && u.Controllable && !u.IsBuilding && !IsOver) { TryEscape(u); return; }
             if (Map.Items.TryGetValue(p, out var item) && u.Controllable) PickupItem(u, p, item);
-            if (u.Controllable) WorldSystem.CheckRoomEnter(u, p);
+            if (u.Controllable) { WorldSystem.CheckRoomEnter(u, p); WorldSystem.CheckScout(u); }
             if (u.Controllable) RogueSense(u);
         }
 
@@ -776,6 +788,7 @@ namespace DungeonDice
                 StartCoroutine(MimicAmbush(u, p, !mimicRevealed.Contains(p)));   // 상자가 아니었다: 열려는 순간 기습 (도적이 간파했으면 선공 못 함)
                 return;
             }
+            if (item is ItemType.Chest or ItemType.CursedChest) FloorGoalSystem.Progress(1, p);
             if (item == ItemType.Chest)
             {
                 // 보상 수치는 개발자 창(F1 → 생성 → 함정 · 보물 상자)에서 조정
@@ -888,6 +901,7 @@ namespace DungeonDice
             if (u.Dead) return;
             // 아군 건물(본진 제외)은 바로 사라지지 않고 망가짐 상태가 된다
             if (u.IsBuilding && u.IsPlayer && !u.Def.IsPortal && !u.Broken && !u.Depleted) { ObstacleSystem.BreakBuilding(u); return; }
+            if (ItemSystem.TryRevive(u)) return;   // 불사조 깃털
             ItemSystem.DropItemsOnDeath(u);   // 들고 있던 아이템은 떨어져 사라진다 (물약은 깨짐)
             if (u.Controllable) RunEventSystem.playerLosses++;
             u.Dead = true;
@@ -902,18 +916,23 @@ namespace DungeonDice
             if (u.QuestId != null && u.Team == Team.Enemy) WorldSystem.OnBountyKilled(u);
             if (u.WaveId > 0) RunEventSystem.OnWaveUnitKilled(u);
             BossGimmickSystem.OnUnitKilled(u);
+            RunEventSystem.Stats.OnKill(u, ActionSystem.lastAttacker);
+            RelicSystem.OnKill(u, ActionSystem.lastAttacker);
+            if (u.Team == Team.Enemy && !u.IsBuilding) { WorldSystem.OnEnemySlain(); FloorGoalSystem.Progress(0, u.Pos); }
+            if (u.Team == Team.Enemy && !SlimeSystem.IsSplitFamily(u) && (u.Def.Boss || u.Def.RoomBoss || u.Def.AreaBoss)) RunEventSystem.Stats.bosses.Add(u.Def.Id);
             if (u.Team == Team.Enemy && !u.Def.Boss && (u.Def.RoomBoss || u.Def.AreaBoss) && Random.value * 100f < Relics.RoomBossDropPct) RunEventSystem.GainRelic(u, "룸 보스");
             if (u.Team == Team.Enemy && !u.IsBuilding && ActionSystem.lastAttacker != null && ActionSystem.lastAttacker.IsPlayer)
                 ActionSystem.GainXp(ActionSystem.lastAttacker, Leveling.KillXp(u), "처치");
             if (u.HuntTarget != null) RunEventSystem.OnHunterKilled(u);
 
-            if (u.Def.Boss && !SlimeSystem.IsSplitFamily(u)) AddLog($"<color=#ffd34d>보스 {u.Def.Name} 처치!</color>");
+            if (u.Def.Boss && !SlimeSystem.IsSplitFamily(u)) AddLog($"<color=#ffd34d>{DungeonDice.BossSystem.Titled(u.Def.Name)} 처치!</color>");
             if (u.IsPlayer && !u.Def.IsPortal) CheckNoForces();
             if (u.Def.IsPortal)
             {
                 Phase = GamePhase.Defeat;
                 InputController.ClearModes();
                 AddLog("본진 제단이 파괴되었습니다...");
+                RunEventSystem.DefeatReason = ActionSystem.lastAttacker != null ? $"{ActionSystem.lastAttacker.Def.Name}의 공격으로 본진 제단이 파괴되었습니다." : "본진 제단이 파괴되었습니다.";
                 RunEventSystem.BankRun(false);
             }
             else if (u.Team == Team.Enemy && u.Def.IsSpawner) WorldSystem.OnNestDestroyed(u);
@@ -1082,6 +1101,11 @@ namespace DungeonDice
         BoardBuilder _boardBuilder; public BoardBuilder BoardBuilder => _boardBuilder ??= new BoardBuilder(this);
         BossSystem _bossSystem; public BossSystem BossSystem => _bossSystem ??= new BossSystem(this);
         CardSystem _cardSystem; public CardSystem CardSystem => _cardSystem ??= new CardSystem(this);
+        RelicSystem _relicSystem; public RelicSystem RelicSystem => _relicSystem ??= new RelicSystem(this);
+        EncounterSystem _encounterSystem; public EncounterSystem EncounterSystem => _encounterSystem ??= new EncounterSystem(this);
+        FloorGoalSystem _floorGoalSystem; public FloorGoalSystem FloorGoalSystem => _floorGoalSystem ??= new FloorGoalSystem(this);
+        LevelUpSystem _levelUpSystem; public LevelUpSystem LevelUpSystem => _levelUpSystem ??= new LevelUpSystem(this);
+        AltarSystem _altarSystem; public AltarSystem AltarSystem => _altarSystem ??= new AltarSystem(this);
         CombatSystem _combatSystem; public CombatSystem CombatSystem => _combatSystem ??= new CombatSystem(this);
         CommandSystem _commandSystem; public CommandSystem CommandSystem => _commandSystem ??= new CommandSystem(this);
         DarkMerchantSystem _darkMerchantSystem; public DarkMerchantSystem DarkMerchantSystem => _darkMerchantSystem ??= new DarkMerchantSystem(this);
