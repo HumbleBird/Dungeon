@@ -486,12 +486,12 @@ MonoBehaviour:
     maxHp: 30
     maxMp: 0
     atk: 4
-    defense: 2
+    defense: 1
     accuracy: 85
     evasion: 0
-    critChance: 15
+    critChance: 10
     critDamage: 175
-    stunChance: 25
+    stunChance: 15
     stunResist: 80
     diceCount: 2
     diceSides: 4

@@ -414,7 +414,7 @@ namespace DungeonDice
                 Abilities = new[] { "curse_bolt", "raise_skeleton" }, Model = "m_v_necromancer", AnimSet = "a_v_necro", AnimSpeed = 0.5f,
                 NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
                 FallbackColor = new Color(0.4f, 0.2f, 0.5f) });
-            U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 16, MaxMp = 4, Atk = 3,
+            U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 14, MaxMp = 4, Atk = 3,
                 Abilities = new[] { "slash", "holy_burst", "shield_bash" }, Model = "m_v_paladin", AnimSet = "a_v_paladin", AnimSpeed = 0.5f,
                 MainWeapon = "한손 검 · 방패", StartHands = new[] { "i_kn_sword", "i_kn_shield" }, AltWeapon = "두손 검", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "whirlwind", "holy_burst" },
                 Height = 1.25f, FallbackColor = new Color(1f, 0.85f, 0.4f) });
@@ -722,7 +722,7 @@ namespace DungeonDice
             T("rogue",        4, 2, 0,      30, 0,   2, 0,   3);   // 4~8 안정적, 매복 특화
             T("cleric",       2, 4, 6,      40, 0,   3, 4,   0);
             T("necromancer",  1, 10, 0,     30, 0,   1, 6,   0);
-            T("paladin",      2, 6, 10,     60, 2,   3, 2,   0);
+            T("paladin",      2, 4, 0,      60, 2,   3, 2,   0);
             T("wisp",         3, 3, 0,      30, 0,   1, 4,   0);
             T("skeleton",     2, 4, 0,      40, 0,   1, 0,   0);
             T("ghoul",        2, 3, 0,      20, 0,   2, 0,   2);
@@ -798,7 +798,7 @@ namespace DungeonDice
             K("mimic",        80,   20,  5,    150,      0,       0);
             K("wraith",       90,   25,  5,    150,      0,       30);
             K("skel_mage",    90,   5,   10,   150,      0,       10);
-            K("orc",          85,   0,   15,   175,      25,      80);   // 보스: 묵직한 한 방
+            K("orc",          85,   0,   10,   175,      15,      80);   // 보스: 묵직한 한 방
             K("boss_slime",   85,   0,   10,   150,      0,       80);
             K("boss_spider",  85,   5,   10,   150,      0,       80);
             K("spiderling",   85,   10,  5,    150,      0,       0);
@@ -818,8 +818,8 @@ namespace DungeonDice
 
             // 방어력: 공격 피해를 이만큼 줄인다 (최소 1). 도트/함정/반격은 무시
             foreach (var kv in new (string id, int def)[] {
-                ("warrior", 1), ("knight", 2), ("paladin", 2), ("cleric", 1), ("skeleton", 1), ("ronin", 1),
-                ("zombie", 1), ("vampire", 1), ("orc", 2), ("boss_slime", 1), ("stalker", 2), ("bandit_boss", 1),
+                ("warrior", 1), ("knight", 2), ("paladin", 1), ("cleric", 1), ("skeleton", 1), ("ronin", 1),
+                ("zombie", 1), ("vampire", 1), ("orc", 1), ("boss_slime", 1), ("stalker", 2), ("bandit_boss", 1),
                 ("ghoul_matron", 1), ("bone_knight", 2), ("plague_lord", 1), ("wraith_lord", 1), ("orc_warlord", 2), ("shadow_assassin", 0),
                 ("portal", 1), ("tower", 1), ("forge", 1), ("hall", 1), ("outpost", 1), ("nest", 1), ("wagon", 1) })
                 if (Units.TryGetValue(kv.id, out var du)) du.Defense = kv.def;

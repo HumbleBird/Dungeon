@@ -2170,3 +2170,13 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 던전 저장을 읽을 수 없습니다.	The dungeon save could not be read.	ダンジョンのセーブを読み込めません。	无法读取地牢存档。	無法讀取地城存檔。
 던전 저장이 손상되었습니다. 한 번 더 누르면 캠프에서 계속합니다.	The dungeon save is damaged. Press again to continue from camp.	ダンジョンのセーブが破損しています。もう一度押すとキャンプから続けます。	地牢存档已损坏。再按一次将从营地继续。	地城存檔已損壞。再按一次將從營地繼續。
 더 새로운 버전에서 저장한 던전입니다. 게임을 업데이트하세요.	This dungeon was saved in a newer version. Please update the game.	より新しいバージョンで保存されたダンジョンです。ゲームを更新してください。	此地牢由更新版本保存。请更新游戏。	此地城由較新版本儲存。請更新遊戲。
+대도살 준비!	Great Butchery incoming!	大屠殺の構え！	准备大屠宰！	準備大屠宰！
+대도살!	Great Butchery!	大屠殺！	大屠宰！	大屠宰！
+대도살	Great Butchery	大屠殺	大屠宰	大屠宰
+<color=#ff8a6a>{0}이(가) 식칼을 높이 치켜듭니다! 다음 턴에 붉은 칸을 내려찍습니다.</color>	<color=#ff8a6a>{0} raises its cleaver high! It will slam the red tiles next turn.</color>	<color=#ff8a6a>{0}が包丁を高く振り上げた！次のターンに赤いマスを叩きつけます。</color>	<color=#ff8a6a>{0}高高举起菜刀！下回合将劈砍红色格子。</color>	<color=#ff8a6a>{0}高高舉起菜刀！下回合將劈砍紅色格子。</color>
+<color=#ff8a6a>{0}: 대도살 — 붉은 칸에 피해 {1}</color>	<color=#ff8a6a>{0}: Great Butchery — {1} damage to the red tiles</color>	<color=#ff8a6a>{0}：大屠殺 — 赤いマスに{1}ダメージ</color>	<color=#ff8a6a>{0}：大屠宰 — 红色格子受到{1}伤害</color>	<color=#ff8a6a>{0}：大屠宰 — 紅色格子受到{1}傷害</color>
+<color=#9fe09a>{0}의 식칼이 빈 바닥을 찍었습니다. 이번 턴은 더 움직이지 못합니다.</color>	<color=#9fe09a>{0}'s cleaver hit empty ground. It cannot act further this turn.</color>	<color=#9fe09a>{0}の包丁は空の床を叩いた。このターンはもう動けません。</color>	<color=#9fe09a>{0}的菜刀劈在空地上。本回合无法再行动。</color>	<color=#9fe09a>{0}的菜刀劈在空地上。本回合無法再行動。</color>
+시체 포식!	Corpse Feast!	屍喰らい！	吞食尸体！	吞食屍體！
+<color=#ff8a6a>{0}이(가) 좀비를 먹어 치우고 체력을 회복했습니다! 곁의 좀비를 먼저 처치하면 막을 수 있습니다.</color>	<color=#ff8a6a>{0} devoured a zombie and recovered HP! Kill the zombies near it first to prevent this.</color>	<color=#ff8a6a>{0}がゾンビを喰らい、体力を回復した！そばのゾンビを先に倒せば防げます。</color>	<color=#ff8a6a>{0}吞食了僵尸并恢复了体力！先击败它身旁的僵尸即可阻止。</color>	<color=#ff8a6a>{0}吞食了殭屍並恢復了體力！先擊敗牠身旁的殭屍即可阻止。</color>
+역병이 짙어진다!	The plague thickens!	疫病が濃くなる！	瘟疫变浓了！	瘟疫變濃了！
+<color=#ff8a6a>{0}의 역병이 주변 2칸까지 번집니다!</color>	<color=#ff8a6a>{0}'s plague spreads to 2 tiles around it!</color>	<color=#ff8a6a>{0}の疫病が周囲2マスまで広がる！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周围2格！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周圍2格！</color>

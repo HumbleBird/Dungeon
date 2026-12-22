@@ -11,10 +11,11 @@ namespace DungeonDice
     /// 보스 슬라임: 깨어나면 보스방 바닥 대부분이 독 웅덩이 (3턴마다 다시 퍼짐, 지나간 자리에도 남음). 적의 턴이 올 때 그 위에 선 아군은 독.
     ///            붙어 있는 아군 하나를 5턴 동안 삼킨다 (행동 불가 · 매 턴 피해). 시간이 지나거나 슬라임이 죽으면 뱉어낸다.
     /// 독거미 여왕: 깨어나면 보스방에 거미줄을 친다 (4턴마다 다시). 적의 턴이 올 때 거미줄 위에 선 아군은 1턴 묶이고 거미줄이 사라진다.
-    /// 도살 거인: 적의 턴이 올 때 보스 주변 1칸의 아군은 역병(독 1, 2턴).
+    /// 도살 거인: 적의 턴이 올 때 보스 주변 1칸의 아군은 역병(독 1, 2턴). 체력이 절반 아래면 2칸으로 넓어진다.
+    ///            3칸 안의 아군 자리(3×3)를 예고한 뒤 다음 턴에 크게 내려찍는다. 체력이 60% 아래면 붙어 있는 좀비를 먹고 회복한다.
     /// 해골 지네: 오크 족장과 같은 돌진 · 강타 (기둥에 박으면 기절).
     /// 전용 기술(기술 목록의 2번째부터)은 EnemyAI.ChargeAct가 PickSkill로 골라 턴당 한 번 쓴다.
-    /// shortcut: 예고한 돌진 · 독 웅덩이 배치는 저장되지 않음 (불러오면 다시 시작), 필요하면 RunSave에 추가.
+    /// shortcut: 예고한 돌진 · 내려찍기 · 독 웅덩이 배치는 저장되지 않음 (불러오면 다시 시작), 필요하면 RunSave에 추가.
     /// </summary>
     public class BossGimmickSystem
     {
@@ -40,8 +41,9 @@ namespace DungeonDice
         /// <summary>새 판 · 불러오기: 이전 판의 예고 · 웅덩이 · 거미줄 · 삼킨 유닛 · 재사용 대기를 모두 버린다.</summary>
         internal void ResetState()
         {
-            ClearMarks(); ClearPools(); ClearWebs();
+            ClearMarks(); ClearPools(); ClearWebs(); ClearChop();
             chargeDir = null;
+            chopCd = 1; devourCd = 0; plagueWide = false;
             chargeCd = 1; slamCd = 0; swallowCd = 2;
             poolAge = webAge = 0;
             swallowed = swallower = null;
@@ -139,6 +141,7 @@ namespace DungeonDice
             if (e.Def.Id == "orc" || e.Def.Id == "boss_centipede") yield return OrcAct(e);
             else if (e.Def.Id == "boss_spider") yield return SpiderAct(e);
             else if (e.Def.Id == "boss_slime") yield return SlimeAct(e);
+            else if (e.Def.Id == "boss_zombie") yield return ButcherAct(e);
         }
 
         /// <summary>적의 턴 시작 (보스들이 움직이기 전): 독 웅덩이 피해 · 삼킨 유닛 정리.</summary>
@@ -166,6 +169,7 @@ namespace DungeonDice
             if (u.Def.Id == "boss_slime") ClearPools();
             if (u.Def.Id == "orc" || u.Def.Id == "boss_centipede") { ClearMarks(); chargeDir = null; }
             if (u.Def.Id == "boss_spider") ClearWebs();
+            if (u.Def.Id == "boss_zombie") ClearChop();
         }
 
         // ── 오크 족장 ─────────────────────────────────────
@@ -335,6 +339,87 @@ namespace DungeonDice
         void ClearWebs() { foreach (var g in webs.Values) if (g != null) Object.Destroy(g); webs.Clear(); }
 
         // ── 도살 거인 ─────────────────────────────────────
+        const int ChopCooldown = 4, ChopRange = 3, DevourCooldown = 4, DevourHeal = 6;
+        const float DevourBelow = 0.6f, PlagueWideBelow = 0.5f;
+        int chopCd = 1, devourCd;
+        bool plagueWide;
+        readonly List<Vector2Int> chopTiles = new List<Vector2Int>();
+        readonly List<GameObject> chopMarks = new List<GameObject>();
+
+        IEnumerator ButcherAct(Unit e)
+        {
+            if (chopCd > 0) chopCd--;
+            if (devourCd > 0) devourCd--;
+
+            if (chopTiles.Count > 0) { yield return DoChop(e); e.Ap = 0; yield break; }
+
+            // 다쳤으면 붙어 있는 좀비를 먹고 회복 (좀비를 먼저 처치하면 막을 수 있다)
+            if (devourCd == 0 && e.Ap >= 2 && e.Hp < e.MaxHp * DevourBelow)
+            {
+                var meal = gm.Units.Find(u => u.Def.Id == "zombie" && u.Team == e.Team && !u.Dead && u.QuestId == null && u.WaveId == 0 && u.HuntTarget == null
+                                              && GameManager.Chebyshev(u.Pos, e.Pos) <= 1 && gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(e.Pos));
+                if (meal != null) { yield return Devour(e, meal); e.Ap -= 2; devourCd = DevourCooldown; }
+            }
+
+            // 가까운 아군 자리에 크게 내려찍기 예고: 다음 턴까지 붉은 칸에서 나오면 피할 수 있다
+            var prey = chopCd == 0 ? NearestFoe(e, ChopRange, u => u.IsPlayer && !u.Flying && gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(e.Pos)) : null;
+            if (prey == null) yield break;
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                {
+                    var p = prey.Pos + new Vector2Int(x, y);
+                    if (p == e.Pos || !gm.Map.IsGround(p) || gm.Map.FloorOf(p) != gm.Map.FloorOf(e.Pos)) continue;
+                    chopTiles.Add(p);
+                    chopMarks.Add(Tile(p, new Color(1f, 0.2f, 0.15f), "ChopMark"));
+                }
+            chopCd = ChopCooldown;
+            e.FaceTowards(prey.transform.position);
+            e.PlayAction(AnimKind.Special);
+            gm.AddPopup(e, "대도살 준비!", new Color(1f, 0.35f, 0.25f), true);
+            gm.AddLog($"<color=#ff8a6a>{e.Def.Name}이(가) 식칼을 높이 치켜듭니다! 다음 턴에 붉은 칸을 내려찍습니다.</color>");
+            yield return new WaitForSeconds(0.5f);
+            e.Ap = 0;
+        }
+
+        IEnumerator DoChop(Unit e)
+        {
+            var tiles = new List<Vector2Int>(chopTiles);
+            ClearChop();
+            e.FaceTowards(GameManager.GridToWorld(tiles[tiles.Count / 2]));
+            yield return new WaitForSeconds(e.PlayAction(AnimKind.Special));
+            AudioManager.Sfx(Sounds.OrcSmash, 1f);
+            gm.FeelSystem.FeelBreak();
+            gm.AddPopup(e, "대도살!", new Color(1f, 0.35f, 0.25f), true);
+            int dmg = gm.EffectiveAtk(e) * 2;
+            bool any = false;
+            foreach (var t in tiles)
+            {
+                Art.Vfx("vfx_hit", GameManager.GridToWorld(t), 0.3f, 1.2f, gm.root);
+                var u = gm.UnitAtLayer(t, false);
+                if (u == null || u.Dead || !u.IsPlayer || u.IsBuilding || IsSwallowed(u)) continue;
+                any = true;
+                gm.AbilitySystem.DealDamage(u, dmg, "대도살", e.transform.position);
+            }
+            if (any) gm.AddLog($"<color=#ff8a6a>{e.Def.Name}: 대도살 — 붉은 칸에 피해 {dmg}</color>");
+            else gm.AddLog($"<color=#9fe09a>{e.Def.Name}의 식칼이 빈 바닥을 찍었습니다. 이번 턴은 더 움직이지 못합니다.</color>");
+            yield return new WaitForSeconds(0.4f);
+        }
+
+        IEnumerator Devour(Unit e, Unit meal)
+        {
+            e.FaceTowards(meal.transform.position);
+            yield return new WaitForSeconds(e.PlayAction(AnimKind.Attack));
+            Art.Vfx("vfx_poison_small", meal.transform.position, 0.4f, 2f, gm.root);
+            // Kill을 거치지 않는다: 보스가 먹은 좀비로 보상 · 경험치 · 처치 수가 오르지 않게
+            gm.WorldSystem.RemoveQuietly(meal);
+            gm.AbilitySystem.HealUnit(e, DevourHeal);
+            gm.AddPopup(e, "시체 포식!", new Color(0.6f, 0.8f, 0.3f), true);
+            gm.AddLog($"<color=#ff8a6a>{e.Def.Name}이(가) 좀비를 먹어 치우고 체력을 회복했습니다! 곁의 좀비를 먼저 처치하면 막을 수 있습니다.</color>");
+            yield return new WaitForSeconds(0.3f);
+        }
+
+        void ClearChop() { foreach (var m in chopMarks) if (m != null) Object.Destroy(m); chopMarks.Clear(); chopTiles.Clear(); }
+
         const int EscapeDrainDmg = 3, EscapeDrainRange = 2;
 
         /// <summary>탈출구 근처에서 버티면 턴마다 큰 피해 (들어가면 바로 탈출, 곁에서 눈치만 보는 건 대가가 크다).</summary>
@@ -355,9 +440,16 @@ namespace DungeonDice
             foreach (var b in gm.Units)
             {
                 if (b.Def.Id != "boss_zombie" || b.Dead || !b.Aggro) continue;
+                int range = b.Hp < b.MaxHp * PlagueWideBelow ? 2 : 1;
+                if (range > 1 && !plagueWide)
+                {
+                    plagueWide = true;
+                    gm.AddPopup(b, "역병이 짙어진다!", new Color(0.6f, 0.8f, 0.3f), true);
+                    gm.AddLog($"<color=#ff8a6a>{b.Def.Name}의 역병이 주변 2칸까지 번집니다!</color>");
+                }
                 foreach (var u in gm.Units)
                 {
-                    if (!u.IsPlayer || u.Dead || u.IsBuilding || IsSwallowed(u) || GameManager.Chebyshev(u.Pos, b.Pos) > 1) continue;
+                    if (!u.IsPlayer || u.Dead || u.IsBuilding || IsSwallowed(u) || GameManager.Chebyshev(u.Pos, b.Pos) > range) continue;
                     u.Statuses.RemoveAll(s => s.Label == "역병");
                     u.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = 1, Turns = 2, Label = "역병" });
                     gm.AddPopup(u, "역병!", new Color(0.6f, 0.8f, 0.3f));
