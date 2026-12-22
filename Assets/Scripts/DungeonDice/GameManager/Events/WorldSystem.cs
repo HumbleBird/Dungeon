@@ -68,6 +68,8 @@ namespace DungeonDice
             gm.DayNightSystem.lightRoutine = null;
             gm.InteractSystem.ClearSilhouettes();
             gm.InteractSystem.playerTraps.Clear();
+            gm.BossGimmickSystem.ResetState();
+            gm.mimicRevealed.Clear();
             gm.InteractSystem.PushMode = false;
             gm.InteractSystem.DevSpawnDef = null;
             gm.InteractSystem.turnStarting = false;
@@ -529,7 +531,7 @@ namespace DungeonDice
                             var sit = ItemDb.Get(n.Stock[i]);
                             if (sit != null)
                             {
-                                list.Add(new NpcOption { Id = "buy" + i, Label = $"<color=#ffc070>{sit.Name}</color> 아이템 카드 구매 — {sit.Price} 골드", Enabled = gm.Gold >= sit.Price });
+                                list.Add(new NpcOption { Id = "buy" + i, Label = $"<color=#ffc070>{sit.Name}</color> 아이템 카드 구매 — {sit.Price} 골드", Desc = sit.Desc, Enabled = gm.Gold >= sit.Price });
                                 continue;
                             }
                             if (!Database.TryCard(n.Stock[i], out var c)) continue;
@@ -933,5 +935,6 @@ namespace DungeonDice
         public string Label;
         public bool Enabled;
         public string Id;
+        public string Desc;
     }
 }

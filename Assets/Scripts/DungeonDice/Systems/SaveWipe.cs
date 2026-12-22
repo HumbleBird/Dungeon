@@ -15,7 +15,7 @@ namespace DungeonDice
         static void Run()
         {
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            FreshInstallCheck();
+            CleanUpdates();
 #endif
 #if !UNITY_EDITOR
             var info = Resources.Load<BuildInfo>("DungeonDice/BuildInfo");
@@ -30,36 +30,14 @@ namespace DungeonDice
         }
 
         /// <summary>
-        /// 새로 설치했는지 / 업데이트했는지 구분 (Windows). 설치 폴더(_Data)에 표식 파일을 남겨 둔다.
-        /// - 표식이 있으면: 같은 폴더에서 계속 실행 중이거나 인게임 업데이트(zip을 같은 폴더에 덮어 풂) → 저장 유지.
-        /// - 표식이 없고 받은 업데이트 zip(Updates 폴더)도 없으면: 새로 설치한 것 → 이전 설치가 남긴 저장을 지우고 새로 시작.
-        /// - 표식이 없지만 업데이트 zip이 있으면: 표식이 생기기 전 버전에서 인게임 업데이트로 온 것 → 저장 유지.
-        /// 표식을 쓸 수 없는 폴더(예: Program Files)면 아무것도 지우지 않는다 (매번 지워지는 사고 방지).
+        /// 이미 적용된(또는 받기만 한) 업데이트 zip 정리: 다음 실행에서 다시 받으면 된다.
+        /// 설치 폴더가 바뀌어도 저장은 지우지 않는다. 처음부터 하려면 타이틀의 저장 슬롯에서 지운다.
         /// </summary>
-        static void FreshInstallCheck()
+        static void CleanUpdates()
         {
-            string marker = Path.Combine(Application.dataPath, "install.id");
             string upd = Path.Combine(Application.persistentDataPath, "Updates");
-            if (File.Exists(marker))
-            {
-                // 이미 적용된(또는 받기만 한) 업데이트 zip 정리: 다음 실행에서 다시 받으면 된다
-                try { if (Directory.Exists(upd)) Directory.Delete(upd, true); } catch { }
-                return;
-            }
-            bool fromUpdate = Directory.Exists(upd) && Directory.GetFiles(upd, "*.zip").Length > 0;
-            try { File.WriteAllText(marker, System.DateTime.UtcNow.ToString("o")); }
-            catch (System.Exception e) { Debug.LogWarning("[DungeonDice] 설치 표식을 쓸 수 없어 새 설치 확인을 건너뜁니다: " + e.Message); return; }
-            if (fromUpdate)
-            {
-                // 적용이 끝난 업데이트 zip은 지운다 (남겨 두면 나중에 새로 설치해도 업데이트로 착각함)
-                try { Directory.Delete(upd, true); } catch { }
-                Debug.Log("[DungeonDice] 인게임 업데이트로 실행: 저장을 유지합니다.");
-            }
-            else
-            {
-                DeleteAll();
-                Debug.Log("[DungeonDice] 새로 설치: 이전 저장을 지우고 새로 시작합니다.");
-            }
+            try { if (Directory.Exists(upd)) Directory.Delete(upd, true); }
+            catch (System.Exception e) { Debug.LogWarning("[DungeonDice] 업데이트 파일을 정리하지 못했습니다: " + e.Message); }
         }
 
         /// <summary>이 게임의 저장을 모두 지운다: 세이브 슬롯 · 캠프 진행 · 계정 · 받은 업데이트 · PlayerPrefs(업적 · 설정 · 개발자 수치).</summary>
@@ -70,9 +48,9 @@ namespace DungeonDice
             {
                 if (Directory.Exists(dir))
                 {
-                    foreach (var f in Directory.GetFiles(dir, "dungeondice_*.json")) File.Delete(f);
-                    var acc = Path.Combine(dir, "account.json");
-                    if (File.Exists(acc)) File.Delete(acc);
+                    foreach (var f in Directory.GetFiles(dir, "dungeondice_*")) File.Delete(f);   // 사본(.bak 등)까지
+                    SafeFile.Delete(Path.Combine(dir, "account.json"));
+                    SaveBackup.DeleteAll();
                     var upd = Path.Combine(dir, "Updates");
                     if (Directory.Exists(upd)) Directory.Delete(upd, true);
                 }

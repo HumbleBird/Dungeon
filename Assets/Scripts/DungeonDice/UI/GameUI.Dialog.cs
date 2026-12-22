@@ -26,48 +26,57 @@ namespace DungeonDice
             dlgChoice = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, richText = true };
         }
 
+        GUIStyle dlgRowL, dlgRowR;
+        int dlgSel;
+        Vector2 dlgLastMouse;
+
+        /// <summary>다크 소울 3식 대화: 화면은 그대로 두고, 아래에 자막 / 오른쪽에 메뉴 목록 + 왼쪽에 설명 칸.</summary>
         void DrawNpcDialog()
         {
             var n = GM.WorldSystem.ActiveNpc;
             var talker = GM.WorldSystem.NpcTalker;
             if (n == null) return;
             InitDialogStyles();
+            if (dlgRowL == null)
+            {
+                dlgRowL = new GUIStyle(label) { fontSize = 17, alignment = TextAnchor.MiddleLeft, richText = true, clipping = TextClipping.Clip };
+                dlgRowR = new GUIStyle(dlgRowL) { alignment = TextAnchor.MiddleRight };
+            }
             var e = Event.current;
             var line = GM.DialogSystem.CurrentLine;
             bool choosing = GM.DialogSystem.DialogChoosing;
 
-            // 다키스트 던전식: 검은 화면 + 흰 글씨. 초상화·상자 없이 가운데 정렬 대사만
+            // 화면은 가리지 않고 클릭만 막는다. 아래쪽에만 어두운 띠 (자막이 읽히게)
             var scr = new Rect(0, 38, vw, vh - 38);
-            Fill(scr, Color.black);
             Block(scr);
+            float bandH = 190f;
+            Fill(new Rect(0, vh - bandH, vw, bandH), new Color(0f, 0f, 0f, 0.55f));
+            Fill(new Rect(0, vh - bandH - 40f, vw, 40f), new Color(0f, 0f, 0f, 0.2f));
 
-            var opts = choosing ? GM.WorldSystem.NpcOptions() : null;
-            int nOpt = opts != null ? opts.Count : 0;
-            const float rowH = 34f;
-            float bw = Mathf.Min(vw - 120f, 820f), bx = (vw - bw) / 2f;
-            float blockH = 120f + nOpt * rowH;
-            float by = Mathf.Max(60f, (vh - blockH) / 2f - 20f);
-
+            float bw = Mathf.Min(vw - 120f, 860f), bx = (vw - bw) / 2f;
+            float by = vh - 150f;
             if (line != null)
             {
                 string name = (line.Player ? talker : n)?.Def.Name ?? "";
-                LocGUI.Label(new Rect(bx, by - 34f, bw, 24f), $"<color=#8a8294>{name}</color>", smallC);
+                LocGUI.Label(new Rect(bx, by - 30f, bw, 24f), $"<color=#9a9488>{name}</color>", smallC);
                 int shown = Mathf.FloorToInt((Time.unscaledTime - GM.DialogSystem.DialogLineAt) * DialogSystem.DialogCharsPerSec);
                 string txt = DialogSystem.TypeOut(line.Text, Mathf.Max(0, shown));
                 bool narration = line.Text.StartsWith("(");
                 dlgText.fontStyle = narration ? FontStyle.Italic : FontStyle.Normal;
-                LocGUI.Label(new Rect(bx, by, bw, 120f), txt, dlgText);
+                dlgText.fontSize = 22;
+                LocGUI.Label(new Rect(bx, by, bw, 100f), txt, dlgText);
                 dlgText.fontStyle = FontStyle.Normal;
             }
 
+            // 소지금 (다크 소울의 '소울' 자리)
             LocGUI.Label(new Rect(20f, vh - 30f, 360f, 20f), $"<color=#ffd34d>골드 {GM.Gold}</color>" + (GM.TacticsSystem.GemsOn ? $"   <color=#d9b3ff>다운잼 {GM.TacticsSystem.Gems}</color>" : ""), small);
-            LocGUI.Label(new Rect(vw - 420f, vh - 30f, 400f, 20f),
-                choosing ? "<color=#6a6470>번호 키 / 클릭: 선택 · Esc / 우클릭: 닫기</color>" : "<color=#6a6470>Esc / 우클릭: 닫기</color>", smallR);
+            LocGUI.Label(new Rect(vw - 460f, vh - 30f, 440f, 20f),
+                choosing ? "<color=#6a6470>↑↓ / 마우스: 선택 · Enter / 클릭: 결정 · Esc: 닫기</color>" : "<color=#6a6470>Space / 클릭: 계속 · Esc: 닫기</color>", smallR);
 
             if (!choosing)
             {
                 if (GM.DialogSystem.LineShown && Mathf.Repeat(Time.unscaledTime, 0.9f) < 0.6f)
-                    LocGUI.Label(new Rect(bx, by + 130f, bw, 20f), "<color=#a8a29e>▼ 계속 (Space)</color>", smallC);
+                    LocGUI.Label(new Rect(bx, vh - 40f, bw, 20f), "<color=#a8a29e>▼</color>", smallC);
                 var skip = new Rect(vw - 130f, 50f, 110f, 26f);
                 if (SpecButton(skip, GM.DialogSystem.DialogEnding ? "닫기 ✕" : "건너뛰기 ▶▶", false)) { GM.DialogSystem.SkipDialog(); return; }
                 if (LocGUI.Button(scr, GUIContent.none, GUIStyle.none)) { GM.DialogSystem.AdvanceDialog(); return; }
@@ -79,25 +88,65 @@ namespace DungeonDice
                 return;
             }
 
-            // 선택지: 대사 아래 가운데 줄. 마우스를 올린 것만 밝게 + ▶
-            float cy = by + 130f;
+            // 선택지: 오른쪽 메뉴 목록. 고른 줄은 밝은 띠 + ▶, 값은 오른쪽 정렬
+            var opts = GM.WorldSystem.NpcOptions();
+            int nOpt = opts.Count;
+            if (nOpt == 0) return;
+            const float rowH = 36f;
+            float pw = Mathf.Min(560f, vw * 0.5f), ph = nOpt * rowH + 24f;
+            var panel = new Rect(vw - pw - 40f, Mathf.Max(60f, (vh - bandH - ph) / 2f), pw, ph);
+            Fill(panel, new Color(0.03f, 0.03f, 0.04f, 0.88f));
+            Frame(panel, new Color(0.55f, 0.52f, 0.48f, 0.7f), 1f);
+
+            dlgSel = Mathf.Clamp(dlgSel, 0, nOpt - 1);
+            bool moved = e.mousePosition != dlgLastMouse;
+            if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.DownArrow))
+            {
+                int d = e.keyCode == KeyCode.UpArrow ? -1 : 1;
+                for (int k = 1; k <= nOpt; k++) { int j = (dlgSel + d * k + nOpt * k) % nOpt; if (opts[j].Enabled) { dlgSel = j; break; } }
+                e.Use();
+            }
             for (int i = 0; i < nOpt; i++)
             {
                 var o = opts[i];
-                var rr = new Rect(bx, cy + i * rowH, bw, rowH);
-                bool hover = rr.Contains(e.mousePosition) && o.Enabled;
-                var oc = dlgChoice.normal.textColor;
-                dlgChoice.normal.textColor = !o.Enabled ? new Color(0.35f, 0.34f, 0.36f) : hover ? Color.white : new Color(0.62f, 0.6f, 0.62f);
-                LocGUI.Label(rr, $"{(hover ? "▶ " : "")}{i + 1}. {o.Label}", dlgChoice);
-                dlgChoice.normal.textColor = oc;
+                var rr = new Rect(panel.x + 8f, panel.y + 12f + i * rowH, panel.width - 16f, rowH);
+                if (moved && rr.Contains(e.mousePosition) && o.Enabled) dlgSel = i;
+                bool sel = dlgSel == i;
+                if (sel) { Fill(rr, new Color(1f, 1f, 1f, 0.13f)); Frame(rr, new Color(0.9f, 0.88f, 0.8f, 0.5f), 1f); }
+                string left = o.Label, right = null;
+                int cut = left.IndexOf(" — ");
+                if (cut > 0) { right = left.Substring(cut + 3); left = left.Substring(0, cut); }
+                var col = !o.Enabled ? new Color(0.38f, 0.37f, 0.4f) : sel ? Color.white : new Color(0.7f, 0.68f, 0.66f);
+                dlgRowL.normal.textColor = dlgRowR.normal.textColor = col;
+                LocGUI.Label(new Rect(rr.x + 10f, rr.y, rr.width - (right != null ? 150f : 20f), rr.height), (sel ? "▶ " : "   ") + left, dlgRowL);
+                if (right != null) LocGUI.Label(new Rect(rr.xMax - 150f, rr.y, 140f, rr.height), right, dlgRowR);
                 if (LocGUI.Button(rr, GUIContent.none, GUIStyle.none) && o.Enabled) { GM.WorldSystem.ChooseNpcOption(o.Id); return; }
             }
+            dlgLastMouse = e.mousePosition;
+
+            // 설명 칸 (고른 항목): 목록 왼쪽
+            var cur = opts[dlgSel];
+            if (!string.IsNullOrEmpty(cur.Desc))
+            {
+                var dp = new Rect(panel.x - 330f, panel.y, 316f, 150f);
+                Fill(dp, new Color(0.03f, 0.03f, 0.04f, 0.88f));
+                Frame(dp, new Color(0.55f, 0.52f, 0.48f, 0.7f), 1f);
+                int c2 = cur.Label.IndexOf(" — ");
+                LocGUI.Label(new Rect(dp.x + 14f, dp.y + 10f, dp.width - 28f, 26f), c2 > 0 ? cur.Label.Substring(0, c2) : cur.Label, dlgRowL);
+                LocGUI.Label(new Rect(dp.x + 14f, dp.y + 42f, dp.width - 28f, dp.height - 52f), "<color=#b8b2a8>" + cur.Desc + "</color>", dlgText2());
+            }
+
+            if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Space) && cur.Enabled)
+            { GM.WorldSystem.ChooseNpcOption(cur.Id); e.Use(); return; }
             if (e.type == EventType.KeyDown && e.keyCode >= KeyCode.Alpha1 && e.keyCode <= KeyCode.Alpha9)
             {
                 int k = e.keyCode - KeyCode.Alpha1;
                 if (k < nOpt && opts[k].Enabled) { GM.WorldSystem.ChooseNpcOption(opts[k].Id); e.Use(); }
             }
         }
+
+        GUIStyle dlgDescStyle;
+        GUIStyle dlgText2() => dlgDescStyle ??= new GUIStyle(dlgText) { fontSize = 16, alignment = TextAnchor.UpperLeft };
 
         // ── 초상화 ────────────────────────────────────────
         // 그린 초상화(Resources/Art/Portraits/<유닛 id>)가 있으면 그것을, 없으면 게임 모델을 찍은 그림을 쓴다.

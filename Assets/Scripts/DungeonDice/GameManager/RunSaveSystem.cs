@@ -113,7 +113,7 @@ namespace DungeonDice
         public bool LoadGame(int slot)
         {
             var s = SaveSystem.Read(slot);
-            if (s == null || s.map == null || s.map.tiles == null) { gm.AddLog("불러올 저장이 없습니다."); return false; }
+            if (s == null || s.map == null || s.map.tiles == null) { gm.AddLog(SaveSystem.LastError ?? "불러올 저장이 없습니다."); return false; }
             SaveSystem.CurrentSlot = slot;   // 불러온 슬롯에 이어서 자동 저장
             Meta.Load();                     // 그 슬롯의 캠프
             if (!string.IsNullOrEmpty(s.leader)) RunConfig.Current = RunConfig.Make(s.leader, s.deck);   // 이 판의 지도자/덱
@@ -229,6 +229,7 @@ namespace DungeonDice
             }
             gm.WorldSystem.InitDistances();
             gm.RunEventSystem.RestoreEvents(s, byUid);
+            gm.BossGimmickSystem.RestoreSwallowed();
             gm.CombatSystem.synSignature = "";
             gm.CombatSystem.RefreshSynergies(false);
             gm.Log.AddRange(s.log);

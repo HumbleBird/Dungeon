@@ -96,6 +96,25 @@ namespace DungeonDice
             if (!string.IsNullOrEmpty(accountError)) LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
         }
 
+        // ── 이 기기와 클라우드의 진행이 다를 때 ────────────
+        void DrawConflict(float x, float y, float w, float k)
+        {
+            var c = CloudSave.Pending;
+            LocGUI.Label(new Rect(x, y, w, 44), "이 기기와 클라우드에 서로 다른 진행이 있습니다. 어느 쪽으로 계속할까요?", krSmall); y += 52;
+            float bh = 52f * k;
+            LocGUI.Label(new Rect(x, y, w, 24), "<b>클라우드</b>", krStyle); y += 26;
+            LocGUI.Label(new Rect(x, y, w, 22), c.Cloud, krSmall); y += 26;
+            if (MenuButton(new Rect(x, y, w, bh), "USE CLOUD", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Cloud); }
+            y += bh + 20;
+            LocGUI.Label(new Rect(x, y, w, 24), "<b>이 기기</b>", krStyle); y += 26;
+            LocGUI.Label(new Rect(x, y, w, 22), c.Local, krSmall); y += 26;
+            if (MenuButton(new Rect(x, y, w, bh), "USE THIS DEVICE", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Local); }
+            y += bh + 20;
+            if (MenuButton(new Rect(x, y, w, bh), "LATER", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Later); }
+            y += bh + 8;
+            LocGUI.Label(new Rect(x, y, w, 44), "<color=#a98a7e>고르지 않은 쪽은 이 기기의 backup 폴더에 남습니다. 나중에 고르면 그때까지 클라우드 백업이 멈춥니다.</color>", krSmall);
+        }
+
         bool accountDeleteAsk;   // 계정 삭제를 한 번 눌러 확인을 기다리는 중
 
         // ── 내 계정 ───────────────────────────────────────

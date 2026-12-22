@@ -95,8 +95,18 @@ namespace DungeonDice
                 int slot = SaveSystem.PendingLoadSlot;
                 SaveSystem.PendingLoadSlot = -1;
                 if (RunSaveSystem.LoadGame(slot)) return;
+                StartCoroutine(BackToTitle());   // 새 판을 시작하면 첫 자동 저장이 읽지 못한 저장을 덮어쓴다
+                return;
             }
             NewGame();
+        }
+
+        /// <summary>저장을 읽지 못했을 때: 지금 로딩이 끝나면 타이틀로 돌아간다 (이유는 타이틀에서 보여 준다).</summary>
+        IEnumerator BackToTitle()
+        {
+            SaveSystem.ReturnReason = SaveSystem.LastError ?? "던전 저장을 읽을 수 없습니다.";
+            while (SceneLoader.IsLoading) yield return null;
+            SceneLoader.Load(SceneLoader.TitleScene);
         }
 
         // ── 조명 (어두운 던전: 횃불이 주 광원) ───────────
@@ -679,7 +689,7 @@ namespace DungeonDice
         }
 
         const int MimicPct = 10, MimicSenseRange = 4;   // 일반 상자가 미믹일 확률 % · 도적이 알아채는 거리
-        readonly HashSet<Vector2Int> mimicRevealed = new HashSet<Vector2Int>();
+        internal readonly HashSet<Vector2Int> mimicRevealed = new HashSet<Vector2Int>();
 
         /// <summary>이 상자가 미믹인가: 칸 + 맵 모양으로 정해져 (저장 없이) 같은 판에서는 늘 같다.</summary>
         internal bool IsMimic(Vector2Int p)

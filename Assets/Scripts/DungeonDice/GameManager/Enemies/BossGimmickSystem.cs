@@ -13,6 +13,7 @@ namespace DungeonDice
     /// 독거미 여왕: 깨어나면 보스방에 거미줄을 친다 (4턴마다 다시). 적의 턴이 올 때 거미줄 위에 선 아군은 1턴 묶이고 거미줄이 사라진다.
     /// 도살 거인: 적의 턴이 올 때 보스 주변 1칸의 아군은 역병(독 1, 2턴).
     /// 해골 지네: 오크 족장과 같은 돌진 · 강타 (기둥에 박으면 기절).
+    /// 전용 기술(기술 목록의 2번째부터)은 EnemyAI.ChargeAct가 PickSkill로 골라 턴당 한 번 쓴다.
     /// shortcut: 예고한 돌진 · 독 웅덩이 배치는 저장되지 않음 (불러오면 다시 시작), 필요하면 RunSave에 추가.
     /// </summary>
     public class BossGimmickSystem
@@ -35,6 +36,101 @@ namespace DungeonDice
 
         public bool IsPool(Vector2Int p) => pools.ContainsKey(p);
         public static bool IsSwallowed(Unit u) => u != null && u.Statuses.Exists(s => s.Label == SwallowLabel);
+
+        /// <summary>새 판 · 불러오기: 이전 판의 예고 · 웅덩이 · 거미줄 · 삼킨 유닛 · 재사용 대기를 모두 버린다.</summary>
+        internal void ResetState()
+        {
+            ClearMarks(); ClearPools(); ClearWebs();
+            chargeDir = null;
+            chargeCd = 1; slamCd = 0; swallowCd = 2;
+            poolAge = webAge = 0;
+            swallowed = swallower = null;
+            skillReady.Clear();
+        }
+
+        /// <summary>불러온 뒤: 삼켜진 유닛을 보스 슬라임과 다시 잇는다 (이어 주지 않으면 풀려나도 숨은 채로 남는다).</summary>
+        internal void RestoreSwallowed()
+        {
+            var prey = gm.Units.Find(u => !u.Dead && IsSwallowed(u));
+            if (prey == null) return;
+            swallowed = prey;
+            swallower = gm.Units.Find(u => !u.Dead && u.Def.Id == "boss_slime");
+            swallowCd = SwallowCooldown;
+            CheckRelease();   // 슬라임이 없으면 바로 풀어 준다
+        }
+
+        // ── 보스 전용 기술 ────────────────────────────────
+        const int SkillCooldown = 2, SummonCooldown = 4, MaxBossMinions = 4, MinionRange = 10;
+        const float SummonScore = 5f, FriendlyHitCost = 2f;
+        readonly Dictionary<string, int> skillReady = new Dictionary<string, int>();   // "유닛:기술" → 다시 쓸 수 있는 턴
+        static string SkillKey(Unit e, AbilityDef ab) => e.Uid + ":" + ab.Id;
+
+        /// <summary>
+        /// 지금 쓸 전용 기술과 대상을 고른다. 기본 공격보다 나을 때만 고르고, 없으면 false.
+        /// 점수는 일반 적과 같은 EnemyAI.Score를 쓴다 (소환과 같은 편 피해만 따로 계산).
+        /// </summary>
+        internal bool PickSkill(Unit e, out AbilityDef skill, out Vector2Int target)
+        {
+            skill = null; target = default;
+            var ids = e.Abilities;
+            float best = BestScore(e, Database.Ability(ids[0]), out _);
+            for (int i = 1; i < ids.Length; i++)
+            {
+                var ab = Database.Ability(ids[i]);
+                if (ab == null || e.Mp < ab.MpCost || e.Ap < gm.CombatSystem.ApCostOf(ab, e)) continue;
+                if (skillReady.TryGetValue(SkillKey(e, ab), out int ready) && gm.Turn < ready) continue;
+                float s = BestScore(e, ab, out var t);
+                if (s <= best + 0.01f) continue;
+                best = s; skill = ab; target = t;
+            }
+            return skill != null;
+        }
+
+        internal void SkillUsed(Unit e, AbilityDef ab) => skillReady[SkillKey(e, ab)] = gm.Turn + (SummonOf(ab) != null ? SummonCooldown : SkillCooldown);
+
+        static EffectDef SummonOf(AbilityDef ab) => System.Array.Find(ab.Effects, x => x.Kind == EffectKind.Summon);
+
+        /// <summary>쓸 수 있는 대상 중 가장 높은 점수 (없거나 AP가 모자라면 0).</summary>
+        float BestScore(Unit e, AbilityDef ab, out Vector2Int target)
+        {
+            target = default;
+            float best = 0f;
+            if (ab == null || e.Ap < gm.CombatSystem.ApCostOf(ab, e)) return 0f;
+            var summon = SummonOf(ab);
+            if (summon != null && !NeedsMinions(e, summon.SummonId)) return 0f;
+            foreach (var t in gm.EnemyAI.CandidateTargets(ab, e))
+            {
+                if (!gm.AbilitySystem.IsValidTarget(ab, e, e.Team, t)) continue;
+                float s = summon != null ? SummonScore : AttackScore(ab, e, t);
+                if (s > best) { best = s; target = t; }
+            }
+            return best;
+        }
+
+        /// <summary>곁의 부하가 적을 때만 소환한다 (맵 전체의 적 수와는 상관없음: 큰 맵에서도 소환하도록).</summary>
+        bool NeedsMinions(Unit e, string id)
+        {
+            if (gm.NearestHostileDistance(e) > 7) return false;
+            int n = 0;
+            foreach (var u in gm.Units)
+                if (!u.Dead && u.Team == e.Team && u.Def.Id == id && GameManager.Chebyshev(u.Pos, e.Pos) <= MinionRange && gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(e.Pos)) n++;
+            return n < MaxBossMinions;
+        }
+
+        /// <summary>눈에 보이는 상대 유닛이 맞을 때만 점수가 있다. 같은 편이 함께 맞으면 깎는다.</summary>
+        float AttackScore(AbilityDef ab, Unit e, Vector2Int t)
+        {
+            var victims = gm.AbilitySystem.TargetsOf(ab, e.Team, t, gm.AbilitySystem.AreaTiles(ab, e, e.Team, t), null);
+            bool ff = AbilitySystem.FriendlyFire(ab, e.Team), sees = false;
+            int friends = 0;
+            foreach (var u in victims)
+            {
+                if (u == null || u.Dead || u == e) continue;
+                if (u.Team == e.Team) { if (ff) friends++; }
+                else if (!u.IsBuilding && !u.IsNeutral && !TacticsSystem.HiddenFromFoes(u)) sees = true;
+            }
+            return sees ? gm.EnemyAI.Score(ab, e, t) - friends * FriendlyHitCost : 0f;
+        }
 
         // ── 보스 턴 ───────────────────────────────────────
         /// <summary>보스의 행동 앞부분. AP를 다 쓰면 이번 턴 끝.</summary>

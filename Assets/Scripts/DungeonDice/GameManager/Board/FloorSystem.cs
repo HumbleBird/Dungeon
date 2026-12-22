@@ -204,7 +204,7 @@ namespace DungeonDice
             var to = GameManager.GridToWorld(v.Value);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.2f)
             {
-                u.transform.position = Vector3.Lerp(from, to, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.35f;
+                u.transform.position = Vector3.Lerp(from, to, Stepped(t)) + Vector3.up * Mathf.Sin(Stepped(t) * Mathf.PI) * 0.35f;
                 yield return null;
             }
             u.Pos = v.Value;
@@ -215,6 +215,9 @@ namespace DungeonDice
         /// 뚫린 층으로 떨어짐: 아래층 같은 자리(막혀 있으면 가장 가까운 빈 칸)에 착지, 최대 체력 10% 피해.
         /// 아래층이 없으면(그냥 낭떠러지) false.
         /// </summary>
+        /// <summary>낙하는 부드럽게 흐르지 않고 뚝뚝 끊겨 움직인다 (공격 애니메이션처럼 4단계).</summary>
+        static float Stepped(float t) => Mathf.Floor(Mathf.Clamp01(t) * 4f) / 4f;
+
         internal IEnumerator FallThroughVoid(Unit u, bool voluntary)
         {
             int f = gm.Map.FloorOf(u.Pos);
@@ -236,7 +239,7 @@ namespace DungeonDice
             var start = u.transform.position;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f)
             {
-                u.transform.position = start + Vector3.down * (t * t * 1.6f);
+                u.transform.position = start + Vector3.down * (Stepped(t) * Stepped(t) * 1.6f);
                 yield return null;
             }
             bool follow = u.IsPlayer && (gm.Selected == u || gm.Map.FloorOf(gm.FogSystem.CameraTile) == f);
@@ -245,7 +248,7 @@ namespace DungeonDice
             if (follow) JumpCamera(land);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.18f)
             {
-                u.transform.position = GameManager.GridToWorld(land) + Vector3.up * (1.4f * (1f - t * t));
+                u.transform.position = GameManager.GridToWorld(land) + Vector3.up * (1.4f * (1f - Stepped(t) * Stepped(t)));
                 yield return null;
             }
             u.transform.position = GameManager.GridToWorld(land);

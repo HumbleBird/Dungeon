@@ -75,15 +75,7 @@ namespace DungeonDice
 
         public static void Load()
         {
-            try
-            {
-                data = File.Exists(PathOf) ? JsonUtility.FromJson<MetaSave>(File.ReadAllText(PathOf)) : null;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[DungeonDice] 캠프 저장을 읽지 못했습니다: {e.Message}");
-                data = null;
-            }
+            data = PathOf != null ? SafeFile.Read<MetaSave>(PathOf, x => true, out _) : null;
             if (data == null) data = new MetaSave { wood = 6, stone = 4, crystal = 0 };   // 처음 시작: 금고 하나 지을 만큼
             Normalize();
         }
@@ -91,7 +83,7 @@ namespace DungeonDice
         public static void Save()
         {
             if (PathOf == null) return;
-            try { File.WriteAllText(PathOf, JsonUtility.ToJson(Data)); }
+            try { SafeFile.Write(PathOf, JsonUtility.ToJson(Data)); }
             catch (Exception e) { Debug.LogWarning($"[DungeonDice] 캠프 저장 실패: {e.Message}"); }
         }
 

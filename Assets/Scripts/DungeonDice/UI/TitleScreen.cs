@@ -50,6 +50,8 @@ namespace DungeonDice
             FeelSystem.LoadSettingsPrefs();
             if (logo == null) GoMenu();
             AudioManager.PlayBgm(Sounds.TitleBgm);
+            CloudSave.SyncAtTitle();
+            if (SaveSystem.ReturnReason != null) { Toast(SaveSystem.ReturnReason); SaveSystem.ReturnReason = null; }
         }
 
         void GoMenu()
@@ -62,7 +64,7 @@ namespace DungeonDice
         }
 
         /// <summary>지금 화면을 벗어날 수 없는가 (계정 만들기 / 필수 업데이트).</summary>
-        bool PageLocked => page == Page.Login || (page == Page.Update && Updater.Mandatory) || CloudSave.Deleting;
+        bool PageLocked => page == Page.Login || (page == Page.Update && Updater.Mandatory) || CloudSave.Deleting || CloudSave.Pending != null || Account.Busy;
 
         float StageTime => stageTime;
 
@@ -84,6 +86,7 @@ namespace DungeonDice
             }
 
             if (Updater.Mandatory && page == Page.Main) page = Page.Update;   // 필수 업데이트는 먼저
+            if (CloudSave.Pending != null && page == Page.Main) page = Page.Account;   // 어느 진행을 쓸지 먼저 고른다
             if (kb != null && kb.escapeKey.wasPressedThisFrame && page != Page.Main && !PageLocked) { GoBack(); AudioManager.Sfx(Sounds.Click, 0.5f); }
             if (page == Page.Main && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) && StageTime > 0.3f)
                 if (SaveSystem.MostRecent() > 0) Continue(SaveSystem.MostRecent()); else NewGamePressed();
@@ -100,6 +103,7 @@ namespace DungeonDice
         }
 
         int deleteAsk;     // 삭제 확인을 기다리는 슬롯
+        int brokenAsk;     // 던전 저장이 깨져서, 캠프로 갈지 확인을 기다리는 슬롯
         bool slotsFull;    // 빈 슬롯이 없어서 새 게임을 못 시작하고 슬롯 창을 열었다
 
         void OpenSlots(bool full = false)
@@ -131,8 +135,19 @@ namespace DungeonDice
         void Continue(int slot)
         {
             if (SceneLoader.IsLoading) return;
-            UseSlot(slot);
             bool run = SaveSystem.HasRun(slot);
+            if (run && SaveSystem.Read(slot) == null)
+            {
+                // 읽을 수 없는 던전: 깨진 것이면 한 번 더 눌러 캠프에서 계속한다 (깨진 파일은 .bad로 남는다)
+                if (SaveSystem.NewerVersion || brokenAsk != slot)
+                {
+                    brokenAsk = slot;
+                    Toast(SaveSystem.NewerVersion ? SaveSystem.LastError : "던전 저장이 손상되었습니다. 한 번 더 누르면 캠프에서 계속합니다.");
+                    return;
+                }
+                run = false;
+            }
+            UseSlot(slot);
             if (run) SaveSystem.PendingLoadSlot = slot;
             SceneLoader.Load(run || !SceneLoader.CampEnabled ? SceneLoader.DungeonScene : SceneLoader.CampScene);
         }
@@ -399,11 +414,12 @@ namespace DungeonDice
         {
             UiTex.Fill(r, UiTex.Outline);
             UiTex.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), UiTex.SurfaceLow);
-            string head = page == Page.Slots ? "저장 슬롯" : page == Page.Settings ? "설정" : page == Page.Login ? "계정 만들기"
+            string head = CloudSave.Pending != null ? "진행 상황 고르기" : page == Page.Slots ? "저장 슬롯" : page == Page.Settings ? "설정" : page == Page.Login ? "계정 만들기"
                 : page == Page.Account ? "내 계정" : page == Page.Update ? "업데이트" : page == Page.Credits ? "크레딧" : page == Page.Privacy ? "개인정보처리방침" : $"업적  {Achievements.UnlockedCount}/{Achievements.All.Length}";
             LocGUI.Label(new Rect(r.x, r.y + 10, r.width, 36), head, krTitle);
             float x = r.x + 20, y = r.y + 60, w = r.width - 40;
 
+            if (CloudSave.Pending != null) { DrawConflict(x, y, w, k); return; }
             if (page == Page.Login) { DrawLoginPage(x, y, w, k); PrivacyLink(new Rect(x, r.yMax - 36, w, 24)); return; }
             if (page == Page.Account) DrawAccountPage(x, y, w, k);
             else if (page == Page.Update) { DrawUpdatePage(r, x, y, w, k); if (Updater.Mandatory) return; }

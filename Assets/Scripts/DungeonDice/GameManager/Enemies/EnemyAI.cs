@@ -214,7 +214,7 @@ namespace DungeonDice
                     // 지상 유닛은 다른 지상 유닛을 넘어 지나갈 수 없다 (공중은 공중끼리). 은신 중이면 아군 사이는 빠져나감.
                     // ghostAllies: 예약 경로를 짤 때만 움직일 아군은 비켜 준다고 본다 (실제로 걸을 때는 앞에서 멈춤)
                     // 아군이 못 보는 적(매복 · 안개 속)은 경로에서 빼지 않는다 — 막힌 칸으로 위치가 드러나지 않게. 걷다가 부딪히면 멈춘다.
-                    if (o != null && u.IsPlayer && o.Team != u.Team && !o.IsBuilding && !gm.FogSystem.Seen(o)) o = null;
+                    if (o != null && u.IsPlayer && o.Team != u.Team && !o.IsBuilding && !o.IsNpc && !gm.FogSystem.Seen(o)) o = null;   // NPC는 매복하지 않는다: 안개 속에 있어도 돌아서 간다
                     if (o != null && (o.Team != u.Team || o.IsBuilding || !(TacticsSystem.CanSlipPast(u) || ghostAllies))) continue;
                     dist[n] = d + 1;
                     parent[n] = cur;
@@ -409,6 +409,7 @@ namespace DungeonDice
         {
             if (e.Def.Boss) yield return gm.BossGimmickSystem.Act(e);   // 돌진 예고 · 광역 강타 · 독 웅덩이 · 삼키기
             var smash = Database.Ability(e.Abilities[0]);
+            bool skillUsed = e.Abilities.Length < 2;   // 전용 기술은 턴당 한 번
             int guard = 30;
             while (guard-- > 0 && !e.Dead && !gm.IsOver && e.Ap > 0 && gm.PortalUnit != null && !gm.PortalUnit.Dead)
             {
@@ -418,6 +419,15 @@ namespace DungeonDice
                     if (e.Ap < smash.ApCost) break;
                     AudioManager.Sfx(Sounds.OrcSmash, 0.8f);
                     yield return gm.AbilitySystem.Cast(smash, e, e.Team, gm.PortalUnit.Pos, gm.PortalUnit);
+                    continue;
+                }
+
+                // 전용 기술 (거미줄 발사 · 부화 · 갈고리 · 십자참 …)이 기본 공격보다 나으면 먼저 쓴다
+                if (!skillUsed && gm.BossGimmickSystem.PickSkill(e, out var skill, out var skillAt))
+                {
+                    skillUsed = true;
+                    gm.BossGimmickSystem.SkillUsed(e, skill);
+                    yield return gm.AbilitySystem.Cast(skill, e, e.Team, skillAt);
                     continue;
                 }
 

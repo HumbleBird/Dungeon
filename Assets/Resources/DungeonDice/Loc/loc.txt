@@ -2159,3 +2159,14 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 <color=#ff8a5a>{0}의 관찰: 저 상자는 미믹입니다!</color>	<color=#ff8a5a>{0} observes: that chest is a mimic!</color>	<color=#ff8a5a>{0}の観察:あの宝箱はミミックだ!</color>	<color=#ff8a5a>{0}的观察:那个箱子是宝箱怪!</color>	<color=#ff8a5a>{0}的觀察:那個箱子是寶箱怪!</color>
 <color=#ff8a5a>미믹이 정체를 드러냈다! (간파해서 기습은 당하지 않음)</color>	<color=#ff8a5a>The mimic reveals itself! (spotted in advance, so no ambush)</color>	<color=#ff8a5a>ミミックが正体を現した!(看破していたので奇襲は受けない)</color>	<color=#ff8a5a>宝箱怪现出了原形!(提前识破,没有被偷袭)</color>	<color=#ff8a5a>寶箱怪現出了原形!(提前識破,沒有被偷襲)</color>
 싼 공격과 독. 매복 가능. 관찰: 가까운 미믹 상자를 간파	Cheap attacks and poison. Can ambush. Observation: spots nearby mimic chests.	安い攻撃と毒。待ち伏せ可能。観察:近くのミミック宝箱を看破する。	廉价攻击与毒。可埋伏。观察:识破附近的宝箱怪。	廉價攻擊與毒。可埋伏。觀察:識破附近的寶箱怪。
+진행 상황 고르기	Choose Progress	進行状況を選択	选择进度	選擇進度
+이 기기와 클라우드에 서로 다른 진행이 있습니다. 어느 쪽으로 계속할까요?	This device and the cloud have different progress. Which one do you want to continue?	この端末とクラウドの進行状況が異なります。どちらで続けますか？	此设备与云端的进度不同。要继续哪一个？	此裝置與雲端的進度不同。要繼續哪一個？
+클라우드	Cloud	クラウド	云端	雲端
+이 기기	This device	この端末	此设备	此裝置
+슬롯 {0}개 · 마지막 저장 {1}	{0} slot(s) · Last saved {1}	スロット{0}個 · 最終保存 {1}	{0} 个存档位 · 最后保存 {1}	{0} 個存檔欄位 · 最後儲存 {1}
+고르지 않은 쪽은 이 기기의 backup 폴더에 남습니다. 나중에 고르면 그때까지 클라우드 백업이 멈춥니다.	The other one is kept in the backup folder on this device. If you choose later, cloud backup pauses until then.	選ばなかった方はこの端末のbackupフォルダーに残ります。後で選ぶ場合、それまでクラウドバックアップは停止します。	未选择的进度会保留在此设备的 backup 文件夹中。若稍后再选，云端备份将暂停至那时。	未選擇的進度會保留在此裝置的 backup 資料夾中。若稍後再選，雲端備份將暫停至那時。
+클라우드 진행을 백업하지 못해 그대로 두었습니다.	Could not back up the cloud progress, so nothing was changed.	クラウドの進行状況をバックアップできなかったため、変更しませんでした。	无法备份云端进度，因此未作更改。	無法備份雲端進度，因此未作變更。
+클라우드 백업을 멈췄습니다. 다시 로그인하면 고를 수 있습니다.	Cloud backup is paused. Log in again to choose.	クラウドバックアップを停止しました。再度ログインすると選択できます。	云端备份已暂停。重新登录后可以选择。	雲端備份已暫停。重新登入後可以選擇。
+던전 저장을 읽을 수 없습니다.	The dungeon save could not be read.	ダンジョンのセーブを読み込めません。	无法读取地牢存档。	無法讀取地城存檔。
+던전 저장이 손상되었습니다. 한 번 더 누르면 캠프에서 계속합니다.	The dungeon save is damaged. Press again to continue from camp.	ダンジョンのセーブが破損しています。もう一度押すとキャンプから続けます。	地牢存档已损坏。再按一次将从营地继续。	地城存檔已損壞。再按一次將從營地繼續。
+더 새로운 버전에서 저장한 던전입니다. 게임을 업데이트하세요.	This dungeon was saved in a newer version. Please update the game.	より新しいバージョンで保存されたダンジョンです。ゲームを更新してください。	此地牢由更新版本保存。请更新游戏。	此地城由較新版本儲存。請更新遊戲。

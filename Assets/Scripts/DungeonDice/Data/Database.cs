@@ -229,13 +229,13 @@ namespace DungeonDice
             // 일반 공격
             A(new AbilityDef { Id = "slash", Name = "베기", Desc = "인접한 적 1명에게 공격력만큼 피해", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
-            A(new AbilityDef { Id = "stab", Name = "찌르기", Desc = "인접한 적에게 공격력만큼 피해 (AP 1). 두 손 무기 유닛이 한 손 무기로 쓰면 턴당 1번", ApCost = 1, Range = 1,
+            A(new AbilityDef { Id = "stab", Name = "찌르기", Desc = "인접한 적에게 공격력만큼 피해 (AP 2). 두 손 무기 유닛이 한 손 무기로 쓰면 턴당 1번", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });
             // 원거리 유닛이 바로 옆의 적에게 쓰는 약한 근접 공격 (사격 · 마법탄은 2칸 이상 떨어져야 쓸 수 있다). 자기 근접 스킬이 없을 때 자동으로 쓴다
-            A(new AbilityDef { Id = "dagger", Name = "단검 찌르기", Desc = "바로 옆 적에게 공격력-1 피해 (AP 1). 원거리 유닛은 붙어 있으면 이것밖에 못 쓴다", ApCost = 1, Range = 1,
+            A(new AbilityDef { Id = "dagger", Name = "단검 찌르기", Desc = "바로 옆 적에게 공격력-1 피해 (AP 2). 원거리 유닛은 붙어 있으면 이것밖에 못 쓴다", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg(-1) } });
             // 궁수가 활을 한 손으로 쥐고 휘두르는 공격 (사격 불가)
-            A(new AbilityDef { Id = "bow_bash", Name = "활 휘두르기", Desc = "활을 휘둘러 인접한 적에게 공격력-1 피해 (AP 1). 한 손으로 쥔 활로는 쏠 수 없다", ApCost = 1, Range = 1,
+            A(new AbilityDef { Id = "bow_bash", Name = "활 휘두르기", Desc = "활을 휘둘러 인접한 적에게 공격력-1 피해 (AP 2). 한 손으로 쥔 활로는 쏠 수 없다", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg(-1) } });
             A(new AbilityDef { Id = "staff", Name = "지팡이 휘두르기", Desc = "인접한 적에게 공격력만큼 피해", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg() } });

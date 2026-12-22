@@ -12,6 +12,7 @@ namespace DungeonDice
     public class AudioManager : MonoBehaviour
     {
         const float CrossFade = 1.2f;
+        const float SfxPitch = 0.8f, SfxLowPass = 4500f;
         const string KeyMaster = "vol_master", KeyBgm = "vol_bgm", KeySfx = "vol_sfx";
 
         static AudioManager inst;
@@ -59,7 +60,10 @@ namespace DungeonDice
         void Awake()
         {
             bgm = new[] { NewSource(), NewSource() };
-            sfx = NewSource();
+            // 효과음: 다크 소울처럼 묵직하게 — 음높이를 낮추고(SfxPitch) 고음을 깎는다(SfxLowPass). BGM과 필터가 섞이지 않게 자식 오브젝트에 둔다
+            var sg = new GameObject("Sfx"); sg.transform.SetParent(transform, false);
+            sfx = sg.AddComponent<AudioSource>(); sfx.playOnAwake = false; sfx.spatialBlend = 0f; sfx.pitch = SfxPitch;
+            sg.AddComponent<AudioLowPassFilter>().cutoffFrequency = SfxLowPass;
             AudioListener.volume = MasterVolume;
             SceneManager.sceneLoaded += OnSceneLoaded;
             EnsureListener();

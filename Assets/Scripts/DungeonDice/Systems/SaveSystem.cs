@@ -97,7 +97,8 @@ namespace DungeonDice
     [Serializable]
     public class GameSave
     {
-        public int version = 1;
+        public const int CurrentVersion = 1;   // 저장 형식을 예전 버전이 못 읽게 바꾸면 올린다
+        public int version = CurrentVersion;
         public string savedAt;
         public MapSave map;
         public List<UnitSave> units = new List<UnitSave>();
@@ -145,6 +146,12 @@ namespace DungeonDice
     {
         public const int FirstSlot = 1, LastSlot = 3;
         public const int SlotCount = LastSlot - FirstSlot + 1;
+        /// <summary>마지막 Read가 저장을 돌려주지 못한 이유 (저장이 없을 뿐이면 null).</summary>
+        public static string LastError { get; private set; }
+        /// <summary>저장이 깨져서가 아니라 더 새로운 게임 버전에서 만든 것이라 못 읽었는가.</summary>
+        public static bool NewerVersion { get; private set; }
+        /// <summary>던전을 불러오지 못해 타이틀로 돌아온 이유 (타이틀이 한 번 보여 준다).</summary>
+        public static string ReturnReason;
         /// <summary>타이틀의 CONTINUE → 던전 씬이 시작될 때 이 슬롯을 불러온다.</summary>
         public static int PendingLoadSlot = -1;
         /// <summary>지금 하는 슬롯 (-1 = 없음). 캠프(Meta)와 던전 자동 저장이 모두 이 슬롯을 쓴다.</summary>
@@ -184,7 +191,7 @@ namespace DungeonDice
                 {
                     if (!Exists(i)) continue;
                     any = true;
-                    if (!File.Exists(CampPathOf(i))) File.Copy(old, CampPathOf(i));
+                    if (!SafeFile.Exists(CampPathOf(i))) File.Copy(old, CampPathOf(i));
                 }
                 if (!any) File.Copy(old, CampPathOf(FirstSlot));
                 File.Delete(old);
@@ -195,39 +202,40 @@ namespace DungeonDice
         public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, $"dungeondice_save_{slot}.json");
         public static string CampPathOf(int slot) => Path.Combine(Application.persistentDataPath, $"dungeondice_camp_{slot}.json");
         /// <summary>쓰고 있는 슬롯인가 (캠프나 던전 중 하나라도 있음).</summary>
-        public static bool Exists(int slot) => HasRun(slot) || File.Exists(CampPathOf(slot));
+        public static bool Exists(int slot) => HasRun(slot) || SafeFile.Exists(CampPathOf(slot));
         /// <summary>하던 던전이 있는가.</summary>
-        public static bool HasRun(int slot) => File.Exists(PathOf(slot));
+        public static bool HasRun(int slot) => SafeFile.Exists(PathOf(slot));
 
         public static void Write(int slot, GameSave s)
         {
             s.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-            File.WriteAllText(PathOf(slot), JsonUtility.ToJson(s));
+            SafeFile.Write(PathOf(slot), JsonUtility.ToJson(s));
         }
 
         public static GameSave Read(int slot)
         {
-            try
+            LastError = null;
+            NewerVersion = false;
+            var s = SafeFile.Read<GameSave>(PathOf(slot), x => x.map != null && x.map.tiles != null && x.map.tiles.Length > 0, out bool broken);
+            if (broken) LastError = "던전 저장을 읽을 수 없습니다.";
+            if (s != null && s.version > GameSave.CurrentVersion)
             {
-                if (!HasRun(slot)) return null;
-                return JsonUtility.FromJson<GameSave>(File.ReadAllText(PathOf(slot)));
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning($"[DungeonDice] 저장 파일을 읽지 못했습니다 (슬롯 {slot}): {e.Message}");
+                NewerVersion = true;
+                LastError = "더 새로운 버전에서 저장한 던전입니다. 게임을 업데이트하세요.";
                 return null;
             }
+            return s;
         }
 
         /// <summary>슬롯을 비운다 (캠프 + 던전).</summary>
         public static void Delete(int slot)
         {
-            File.Delete(PathOf(slot));
-            File.Delete(CampPathOf(slot));
+            SafeFile.Delete(PathOf(slot));
+            SafeFile.Delete(CampPathOf(slot));
         }
 
         /// <summary>던전이 끝났거나 포기함: 던전 저장만 지우고 캠프는 남긴다.</summary>
-        public static void DeleteRun(int slot) => File.Delete(PathOf(slot));
+        public static void DeleteRun(int slot) => SafeFile.Delete(PathOf(slot));
 
         /// <summary>슬롯 요약 (메뉴 표시용): "턴 12 · 골드 30 · 2026-12-05 14:00", 던전이 없으면 "캠프 · …". 빈 슬롯이면 null.</summary>
         public static string Summary(int slot)

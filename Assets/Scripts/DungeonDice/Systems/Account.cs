@@ -60,20 +60,15 @@ namespace DungeonDice
         {
             if (loaded) return;
             loaded = true;
-            try
-            {
-                if (File.Exists(FilePath)) current = JsonUtility.FromJson<AccountProfile>(File.ReadAllText(FilePath));
-                if (current != null && string.IsNullOrEmpty(current.id)) current = null;
-            }
-            catch (Exception e) { Debug.LogWarning("[DungeonDice] 계정 파일을 읽지 못했습니다: " + e.Message); current = null; }
+            current = SafeFile.Read<AccountProfile>(FilePath, x => !string.IsNullOrEmpty(x.id), out _);
         }
 
         static void Save()
         {
             try
             {
-                if (current == null) { if (File.Exists(FilePath)) File.Delete(FilePath); return; }
-                File.WriteAllText(FilePath, JsonUtility.ToJson(current, true));
+                if (current == null) { SafeFile.Delete(FilePath); return; }
+                SafeFile.Write(FilePath, JsonUtility.ToJson(current, true));
             }
             catch (Exception e) { Debug.LogWarning("[DungeonDice] 계정 파일을 저장하지 못했습니다: " + e.Message); }
         }
@@ -229,7 +224,7 @@ namespace DungeonDice
             if (fbUid != null) { current.firebaseUid = fbUid; current.firebaseRefresh = fbRefresh; }
             Save();
 
-            // 클라우드 백업: 이 기기에 진행이 없거나 클라우드 쪽이 더 새로우면 받아오고, 아니면 올린다
+            // 클라우드 백업: 한쪽에만 진행이 있으면 그것을 쓰고, 양쪽이 다르면 어느 쪽을 쓸지 묻는다
             if (fbUid != null && cfg.CloudReady)
             {
                 Status = "진행 상황을 확인하는 중…";
