@@ -61,7 +61,8 @@ namespace DungeonDice
         }
 
         // ── 장착 ──────────────────────────────────────────
-        internal bool CanHoldItems(Unit u) => u != null && !u.Dead && u.Controllable && !u.IsNpc;
+        /// <summary>아이템을 들 수 있는 유닛: 조종할 수 있는 아군 (동료가 된 떠돌이 검객 포함).</summary>
+        internal bool CanHoldItems(Unit u) => u != null && !u.Dead && u.Controllable;
 
         /// <summary>아이템 카드를 유닛에게 (끌어다 놓기 · 유닛 선택 후 클릭).</summary>
         public bool EquipFromHand(Unit u, int idx)

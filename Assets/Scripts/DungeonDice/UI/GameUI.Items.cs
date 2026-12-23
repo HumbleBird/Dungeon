@@ -243,7 +243,7 @@ namespace DungeonDice
             if (Event.current.type == EventType.Repaint) itemSlotsRect = default;
             if (u == null || u.Dead) return y;
             const float W = 280f;
-            bool holds = u.Controllable && !u.IsNpc;
+            bool holds = GM.ItemSystem.CanHoldItems(u);
             float h = holds ? 84f : 26f;
             var r = new Rect(10, y + 4, W, h);
             Panel(r);
