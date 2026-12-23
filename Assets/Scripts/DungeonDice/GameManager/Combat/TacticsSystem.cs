@@ -315,12 +315,11 @@ namespace DungeonDice
             gm.EndTurn();
         }
 
-        internal void HandleSpeedKeys(Keyboard kb)
+        internal void HandleSpeedKeys()
         {
-            if (kb == null) return;
-            if (kb.f2Key.wasPressedThisFrame) CycleSpeed();
-            if (kb.f3Key.wasPressedThisFrame) ToggleAutoPass();
-            if (kb.uKey.wasPressedThisFrame && GemsOn) UpkeepOpen = !UpkeepOpen;
+            if (KeyBinds.Pressed(KeyAct.Speed)) CycleSpeed();
+            if (KeyBinds.Pressed(KeyAct.AutoPass)) ToggleAutoPass();
+            if (KeyBinds.Pressed(KeyAct.Upkeep) && GemsOn) UpkeepOpen = !UpkeepOpen;
         }
 
         // ── 몬스터 구성 ───────────────────────────────────

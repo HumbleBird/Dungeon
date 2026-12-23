@@ -1164,15 +1164,16 @@ namespace DungeonDice
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
+            if (ui.TickKeyScreen()) return;   // 조작키 화면이 열려 있으면 키는 그 화면만 받는다
             if (kb != null && kb.escapeKey.wasPressedThisFrame) { InputController.Escape(); return; }
             if (kb != null && kb.f1Key.wasPressedThisFrame && DevAccess.Allowed) ui.DevOpen = !ui.DevOpen;   // 개발자 PC에서만
-            if (kb != null && kb.iKey.wasPressedThisFrame && !ui.TypingText) ui.ToggleItemHand();          // 아이템 카드 ↔ 유닛·스킬·건물 카드
+            if (KeyBinds.Pressed(KeyAct.Items) && !ui.MenuOpen && !ui.TypingText) ui.ToggleItemHand();          // 아이템 카드 ↔ 유닛·스킬·건물 카드
             ItemSystem.SyncHeldTorches();
             if (ui.MenuOpen) { InputController.dragStart = null; InputController.DragScreenRect = null; return; }
-            TacticsSystem.HandleSpeedKeys(kb);
-            // F5 = 지금 슬롯에 저장 · F9 = 지금 슬롯 불러오기
-            if (kb != null && kb.f5Key.wasPressedThisFrame) RunSaveSystem.SaveGame(SaveSystem.CurrentSlot);
-            if (kb != null && kb.f9Key.wasPressedThisFrame) { int q = SaveSystem.CurrentSlot; if (SaveSystem.HasRun(q)) RunSaveSystem.LoadGame(q); else AddLog($"슬롯 {q}에 저장이 없습니다."); return; }
+            if (!ui.TypingText) TacticsSystem.HandleSpeedKeys();
+            // 빠른 저장(F5) · 빠른 불러오기(F9): 지금 슬롯
+            if (!ui.TypingText && KeyBinds.Pressed(KeyAct.QuickSave)) RunSaveSystem.SaveGame(SaveSystem.CurrentSlot);
+            if (!ui.TypingText && KeyBinds.Pressed(KeyAct.QuickLoad)) { int q = SaveSystem.CurrentSlot; if (SaveSystem.HasRun(q)) RunSaveSystem.LoadGame(q); else AddLog($"슬롯 {q}에 저장이 없습니다."); return; }
             if (kb != null && !ui.TypingText) CommandSystem.HandleSquadKeys(kb);   // Ctrl+숫자 지정 · Alt+숫자 = 그 부대로 카메라 즉시 이동 (적 턴 · 연출 중에도)
             if (!CanControl)
             {
@@ -1194,28 +1195,29 @@ namespace DungeonDice
 
             if (kb != null && !ui.TypingText)   // 개발자 창 입력칸에 숫자를 치는 중이면 단축키 무시
             {
-                if (kb.spaceKey.wasPressedThisFrame) InputController.RollSelected();
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) { ActionSystem.RequestEndTurn(); return; }
-                if (kb.xKey.wasPressedThisFrame) ActionSystem.SkipSelected();
-                if (kb.gKey.wasPressedThisFrame) ActionSystem.Defend();
-                if (kb.nKey.wasPressedThisFrame) ActionSystem.NormalStance();
-                if (kb.vKey.wasPressedThisFrame) ActionSystem.Rest();
-                if (kb.bKey.wasPressedThisFrame) ActionSystem.Ambush();
-                if (kb.lKey.wasPressedThisFrame) OrderSystem.ToggleLock();
-                if (kb.tKey.wasPressedThisFrame) OrderSystem.BeginDisarm();
-                if (kb.pKey.wasPressedThisFrame) InteractSystem.BeginPush();
-                if (kb.rKey.wasPressedThisFrame)
+                if (KeyBinds.Pressed(KeyAct.Roll)) InputController.RollSelected();
+                if (KeyBinds.Pressed(KeyAct.EndTurn)) { ActionSystem.RequestEndTurn(); return; }
+                if (KeyBinds.Pressed(KeyAct.Skip)) ActionSystem.SkipSelected();
+                if (KeyBinds.Pressed(KeyAct.Guard)) ActionSystem.Defend();
+                if (KeyBinds.Pressed(KeyAct.Normal)) ActionSystem.NormalStance();
+                if (KeyBinds.Pressed(KeyAct.Rest)) ActionSystem.Rest();
+                if (KeyBinds.Pressed(KeyAct.Ambush)) ActionSystem.Ambush();
+                if (KeyBinds.Pressed(KeyAct.Lock)) OrderSystem.ToggleLock();
+                if (KeyBinds.Pressed(KeyAct.Disarm)) OrderSystem.BeginDisarm();
+                if (KeyBinds.Pressed(KeyAct.Push)) InteractSystem.BeginPush();
+                if (KeyBinds.Pressed(KeyAct.Skill4))
                 {
                     var cd = CardSystem.SelectedCardDef;
                     if ((cd != null && cd.Type != CardType.Skill) || InteractSystem.DevSpawnDef != null) InteractSystem.RotatePlacement();   // 설치 실루엣 회전
                     else InputController.SelectAbility(3);
                 }
-                if (kb.backspaceKey.wasPressedThisFrame) OrderSystem.CancelSelectedOrders();
-                if (kb.tabKey.wasPressedThisFrame) InputController.CycleUnit();
-                if (kb.kKey.wasPressedThisFrame) CommandSystem.ToggleVigil();
+                if (KeyBinds.Pressed(KeyAct.CancelOrder)) OrderSystem.CancelSelectedOrders();
+                if (KeyBinds.Pressed(KeyAct.NextUnit)) InputController.CycleUnit();
+                if (KeyBinds.Pressed(KeyAct.Vigil)) CommandSystem.ToggleVigil();
                 CommandSystem.HandleNumberKeys(kb);   // 숫자: 손패 카드
-                for (int i = 0; i < InputController.AbilityKeys.Length; i++)
-                    if (kb[InputController.AbilityKeys[i]].wasPressedThisFrame) InputController.SelectAbility(i);
+                if (KeyBinds.Pressed(KeyAct.Skill1)) InputController.SelectAbility(0);
+                if (KeyBinds.Pressed(KeyAct.Skill2)) InputController.SelectAbility(1);
+                if (KeyBinds.Pressed(KeyAct.Skill3)) InputController.SelectAbility(2);
             }
 
             // 터치: 탭 = 클릭, 길게 누르기 = 취소, 끌기 = 카메라 이동 (범위 선택 대신)

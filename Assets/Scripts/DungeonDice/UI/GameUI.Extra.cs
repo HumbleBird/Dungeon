@@ -152,12 +152,13 @@ namespace DungeonDice
                     tinyC.normal.textColor = oc;
                 }
                 else Shadow(r, a.Label, tinyC, a.Enabled ? UiTex.TextCol : UiTex.Muted);
-                if (!string.IsNullOrEmpty(a.Key))
+                string akey = KeyBinds.Rename(a.Key);   // 바꾼 조작키로 표시
+                if (!string.IsNullOrEmpty(akey))
                 {
                     // 원 오른쪽에 단축키 (Q, N, G ...)
-                    var kr = new Rect(r.xMax + 3, r.center.y - 8, Mathf.Max(44f, tiny.CalcSize(new GUIContent(a.Key)).x + 8), 16);   // 공격 ▶ 에서는 기술 이름까지
-                    Fill(new Rect(kr.x - 1, kr.y, tiny.CalcSize(new GUIContent(a.Key)).x + 6, 16), new Color(0, 0, 0, 0.6f));
-                    Shadow(new Rect(kr.x + 2, kr.y, kr.width, 16), a.Key, tiny, a.Enabled ? Gold : new Color(0.6f, 0.6f, 0.6f));
+                    var kr = new Rect(r.xMax + 3, r.center.y - 8, Mathf.Max(44f, tiny.CalcSize(new GUIContent(akey)).x + 8), 16);   // 공격 ▶ 에서는 기술 이름까지
+                    Fill(new Rect(kr.x - 1, kr.y, tiny.CalcSize(new GUIContent(akey)).x + 6, 16), new Color(0, 0, 0, 0.6f));
+                    Shadow(new Rect(kr.x + 2, kr.y, kr.width, 16), akey, tiny, a.Enabled ? Gold : new Color(0.6f, 0.6f, 0.6f));
                 }
                 Block(r);
                 if (hover) tip = a.Tip;
@@ -639,7 +640,7 @@ namespace DungeonDice
             GUI.EndScrollView();
         }
         // ── 메뉴 (Esc) ────────────────────────────────────
-        enum MenuPage { Main, Save, Load, Settings, Achievements, ConfirmTitle, ConfirmQuit, ConfirmNew, ConfirmCamp }
+        enum MenuPage { Main, Save, Load, Settings, Keys, Achievements, ConfirmTitle, ConfirmQuit, ConfirmNew, ConfirmCamp }
         MenuPage menuPage;
         int deleteAsk;   // 삭제 확인을 기다리는 슬롯
         Vector2 achScroll;
@@ -679,17 +680,28 @@ namespace DungeonDice
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none) && enabled;
         }
 
+        readonly KeyBindScreen keyScreen = new KeyBindScreen();
+
+        /// <summary>조작키 화면의 키 입력 (열려 있으면 true: 게임은 이번 프레임의 키를 무시).</summary>
+        public bool TickKeyScreen()
+        {
+            if (!MenuOpen || menuPage != MenuPage.Keys) return false;
+            if (keyScreen.Tick()) menuPage = MenuPage.Settings;
+            return true;
+        }
+
         void DrawMenu()
         {
             if (!MenuOpen) { menuPage = MenuPage.Main; return; }
             Fill(new Rect(0, 0, vw, vh), new Color(0, 0, 0, 0.65f));
             Block(new Rect(0, 0, vw, vh));
+            if (menuPage == MenuPage.Keys) { if (keyScreen.Draw(vw, vh)) menuPage = MenuPage.Settings; return; }
             float w = menuPage == MenuPage.Achievements ? 520f : 400f;
             float h = menuPage switch
             {
                 MenuPage.Main => 70f + 9 * 48f + 164f,
                 MenuPage.Save or MenuPage.Load => 130f + SaveSystem.SlotCount * 74f,
-                MenuPage.Settings => 600f,
+                MenuPage.Settings => 646f,
                 MenuPage.Achievements => Mathf.Min(560f, vh - 80f),
                 _ => 190f,
             };
@@ -802,6 +814,7 @@ namespace DungeonDice
                         y += 34;
                     }
                     if (changed) GM.FeelSystem.SaveSettings();
+                    if (MenuItem(new Rect(x, r.yMax - 98, bw, 38), "조작키 설정", "▶")) { menuPage = MenuPage.Keys; keyScreen.Open(); }
                     float hb = (bw - 20) / 3f;
                     if (SpecButton(new Rect(x, r.yMax - 52, hb, 36), "Language: " + Loc.Names[Loc.Lang], false)) Loc.Cycle();
                     if (SpecButton(new Rect(x + hb + 10, r.yMax - 52, hb, 36), "첫 판 안내", false)) ResetTutorial();

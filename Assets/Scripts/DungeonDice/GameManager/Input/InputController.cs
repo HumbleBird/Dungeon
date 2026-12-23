@@ -16,8 +16,6 @@ namespace DungeonDice
         public string HoverInfo { get; internal set; }
         public Unit HoverUnit => hoverUnit;
 
-        internal static readonly Key[] AbilityKeys = { Key.Q, Key.E, Key.F };
-
         internal static readonly Color SpawnBaseCol = new Color(0.3f, 0.55f, 1f, 0.16f);
         internal static readonly Color SummonCol = new Color(0.3f, 0.6f, 1f, 0.5f);
         internal static readonly Color BuildCol = new Color(1f, 0.7f, 0.25f, 0.45f);

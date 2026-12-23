@@ -72,7 +72,10 @@ namespace DungeonDice
             frags.Sort((a, b) => b.Key.Length.CompareTo(a.Key.Length));
         }
 
-        public static string T(string s)
+        /// <summary>번역 + 바꾼 조작키 반영.</summary>
+        public static string T(string s) => KeyBinds.Hint(s, Tr(s));
+
+        static string Tr(string s)
         {
             if (string.IsNullOrEmpty(s)) return s;
             if (Lang == 0) return Josa(s);
@@ -142,7 +145,7 @@ namespace DungeonDice
                 if (!t.Contains(p.Anchor)) continue;
                 p.Re ??= new Regex(p.Pattern, RegexOptions.Singleline);
                 var m = p.Re.Match(t);
-                if (m.Success) return phRe.Replace(p.Tr[Lang - 1], x => { int g = int.Parse(x.Groups[1].Value) + 1; return g < m.Groups.Count ? T(m.Groups[g].Value) : x.Value; });
+                if (m.Success) return phRe.Replace(p.Tr[Lang - 1], x => { int g = int.Parse(x.Groups[1].Value) + 1; return g < m.Groups.Count ? Tr(m.Groups[g].Value) : x.Value; });
             }
             return null;
         }

@@ -933,14 +933,14 @@ namespace DungeonDice
             if (gm.Cam == null || gm.Map == null) return;
             var kb = Keyboard.current;
             var move = Vector3.zero;
-            if (kb != null && !gm.InputController.UiBlocksKeys && !gm.DayNightSystem.cinematic)   // 메뉴가 열려 있거나 연출 중이면 카메라 키 무시
+            if (!gm.InputController.UiBlocksKeys && !gm.DayNightSystem.cinematic)   // 메뉴가 열려 있거나 연출 중이면 카메라 키 무시
             {
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.z += 1;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.z -= 1;
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1;
-                if (kb.zKey.wasPressedThisFrame) RotateCamera(1);    // Z/C 방향 교체
-                if (kb.cKey.wasPressedThisFrame) RotateCamera(-1);
+                if (KeyBinds.Held(KeyAct.CamUp) || (kb != null && kb.upArrowKey.isPressed)) move.z += 1;
+                if (KeyBinds.Held(KeyAct.CamDown) || (kb != null && kb.downArrowKey.isPressed)) move.z -= 1;
+                if (KeyBinds.Held(KeyAct.CamLeft) || (kb != null && kb.leftArrowKey.isPressed)) move.x -= 1;
+                if (KeyBinds.Held(KeyAct.CamRight) || (kb != null && kb.rightArrowKey.isPressed)) move.x += 1;
+                if (KeyBinds.Pressed(KeyAct.RotateLeft)) RotateCamera(1);    // Z/C 방향 교체
+                if (KeyBinds.Pressed(KeyAct.RotateRight)) RotateCamera(-1);
             }
             // 화면 기준 이동 (카메라 회전 반영). 직접 움직이면 자동 이동은 취소
             if (move != Vector3.zero) camPan = camHome = null;

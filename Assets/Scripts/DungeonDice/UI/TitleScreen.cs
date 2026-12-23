@@ -32,8 +32,9 @@ namespace DungeonDice
         float toastAt = -10f;
 
         // 메뉴 하위 화면 (게임 안 메뉴와 같은 저장/설정/업적 데이터를 사용)
-        enum Page { Main, Slots, Settings, Achievements, Login, Account, Update, Credits, Privacy }
+        enum Page { Main, Slots, Settings, Keys, Achievements, Login, Account, Update, Credits, Privacy }
         Page page = Page.Main;
+        readonly KeyBindScreen keyScreen = new KeyBindScreen();
         Vector2 pageScroll;
         GUIStyle krStyle, krSmall, krTitle, krField;
         string nickInput = "", accountError;
@@ -87,6 +88,7 @@ namespace DungeonDice
 
             if (Updater.Mandatory && page == Page.Main) page = Page.Update;   // 필수 업데이트는 먼저
             if (CloudSave.Pending != null && page == Page.Main) page = Page.Account;   // 어느 진행을 쓸지 먼저 고른다
+            if (page == Page.Keys) { if (keyScreen.Tick()) page = Page.Settings; UpdateEmbers(Time.unscaledDeltaTime); return; }
             if (kb != null && kb.escapeKey.wasPressedThisFrame && page != Page.Main && !PageLocked) { GoBack(); AudioManager.Sfx(Sounds.Click, 0.5f); }
             if (page == Page.Main && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) && StageTime > 0.3f)
                 if (SaveSystem.MostRecent() > 0) Continue(SaveSystem.MostRecent()); else NewGamePressed();
@@ -233,6 +235,13 @@ namespace DungeonDice
             float flicker = 0.97f + 0.03f * Mathf.PerlinNoise(Time.unscaledTime * 3f, 0f);
             UiTex.Tex(bgRect, bg, new Color(0.62f * flicker, 0.6f * flicker, 0.62f * flicker));
             DrawEmbers(bgRect);
+
+            if (page == Page.Keys)
+            {
+                if (keyScreen.Draw(vw, vh)) page = Page.Settings;
+                GUI.color = oldColor;
+                return;
+            }
 
             // 위쪽 좌/우 바
             float k = vh / 868f;   // 시안(1577x868) → 가상 해상도
@@ -469,6 +478,8 @@ namespace DungeonDice
                 bool share = CloudSave.ShareStats;
                 if (TitleToggle(new Rect(x, y, w, 34), "플레이 통계 보내기 (밸런스 개선용)", ref share)) CloudSave.ShareStats = share;
                 y += 44;
+                if (MenuButton(new Rect(x, y + 4, w, 44), "KEY SETTING", true)) { page = Page.Keys; keyScreen.Open(); AudioManager.Sfx(Sounds.Click); }
+                y += 58;
                 LocGUI.Label(new Rect(x, y + 10, w, 60), "음량은 메인 화면의 MASTER / BGM / SFX 막대로 조절합니다.\n게임 중에는 Esc 메뉴에서도 바꿀 수 있습니다.", krSmall);
             }
             else

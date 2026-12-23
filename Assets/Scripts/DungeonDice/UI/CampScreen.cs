@@ -84,6 +84,7 @@ namespace DungeonDice
             var kb = Keyboard.current;
             TouchInput.Tick();
             if (SceneLoader.IsLoading || kb == null) return;
+            if (menuOpen && menuPage == CampMenuPage.Keys) { if (keyScreen.Tick()) menuPage = CampMenuPage.Settings; return; }
             // Esc: 메뉴 열기 (열려 있으면 한 단계 뒤로/닫기)
             if (kb.escapeKey.wasPressedThisFrame || escRequested)
             {
@@ -300,20 +301,22 @@ namespace DungeonDice
         }
 
         // ── Esc 메뉴 ──────────────────────────────────────
-        enum CampMenuPage { Main, Settings, Achievements, ConfirmTitle, ConfirmQuit }
+        enum CampMenuPage { Main, Settings, Keys, Achievements, ConfirmTitle, ConfirmQuit }
         bool menuOpen;
         CampMenuPage menuPage;
+        readonly KeyBindScreen keyScreen = new KeyBindScreen();
         Vector2 achScroll;
 
         void DrawMenu()
         {
             Fill(new Rect(0, 0, vw, vh), new Color(0, 0, 0, 0.6f));
             Block(new Rect(0, 0, vw, vh));
+            if (menuPage == CampMenuPage.Keys) { if (keyScreen.Draw(vw, vh)) menuPage = CampMenuPage.Settings; return; }
             float w = menuPage == CampMenuPage.Achievements ? 520f : 400f;
             float h = menuPage switch
             {
                 CampMenuPage.Main => 312f,
-                CampMenuPage.Settings => 330f,
+                CampMenuPage.Settings => 370f,
                 CampMenuPage.Achievements => Mathf.Min(560f, vh - 80f),
                 _ => 190f,
             };
@@ -349,6 +352,8 @@ namespace DungeonDice
                     AudioManager.BgmVolume = MenuSlider(new Rect(x, y, bw, 28), "배경음", AudioManager.BgmVolume); y += 40;
                     AudioManager.SfxVolume = MenuSlider(new Rect(x, y, bw, 28), "효과음", AudioManager.SfxVolume); y += 40;
                     if (Button(new Rect(x, y, bw, 32), "Language: " + Loc.Names[Loc.Lang], mainCol, true, labelC)) Loc.Cycle();
+                    y += 40;
+                    if (Button(new Rect(x, y, bw, 32), "조작키 설정", mainCol, true, labelC)) { menuPage = CampMenuPage.Keys; keyScreen.Open(); }
                     y += 40;
                     LocGUI.Label(new Rect(x, y, bw, 20), "<color=#888888>전투 관련 설정은 던전 안의 Esc 메뉴에 있습니다.</color>", small);
                     if (Button(new Rect(x, r.yMax - 46, bw, 32), "뒤로", back)) { PlayerPrefs.Save(); menuPage = CampMenuPage.Main; }

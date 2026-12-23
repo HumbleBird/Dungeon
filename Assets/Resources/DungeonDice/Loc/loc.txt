@@ -2362,3 +2362,119 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 {0}: {1} 쪽으로 다가갔지만 이번 턴에는 {2}을(를) 쓸 수 없습니다.	{0}: Moved toward {1}, but cannot use {2} this turn.	{0}：{1}に近づいたが、このターンは{2}を使えません。	{0}：已靠近{1}，但本回合无法使用{2}。	{0}：已靠近{1}，但本回合無法使用{2}。
 클릭: 다가가서 {0}	Click: move in and use {0}	クリック：近づいて{0}	点击：靠近并使用{0}	點擊：靠近並使用{0}
 <color=#ffd34d>클릭: 다가가서 {0}</color>	<color=#ffd34d>Click: move in and use {0}</color>	<color=#ffd34d>クリック：近づいて{0}</color>	<color=#ffd34d>点击：靠近并使用{0}</color>	<color=#ffd34d>點擊：靠近並使用{0}</color>
+조작키 설정	Key Bindings	操作キー設定	按键设置	按鍵設定
+색이 있는 키를 누르면 바꿀 수 있습니다	Click a colored key to change it	色の付いたキーを押すと変更できます	点击有颜色的按键即可更改	點擊有顏色的按鍵即可更改
+카메라 조작	Camera	カメラ操作	镜头操作	鏡頭操作
+유닛 행동	Unit actions	ユニット行動	单位行动	單位行動
+태세와 특수 행동	Stances & special	構えと特殊行動	姿态与特殊行动	姿態與特殊行動
+편의 기능	Convenience	便利機能	便捷功能	便利功能
+고정 (바꿀 수 없음)	Fixed (cannot change)	固定（変更不可）	固定（不可更改）	固定（不可更改）
+카메라 위로	Camera up	カメラを上へ	镜头上移	鏡頭上移
+카메라 아래로	Camera down	カメラを下へ	镜头下移	鏡頭下移
+카메라 왼쪽으로	Camera left	カメラを左へ	镜头左移	鏡頭左移
+카메라 오른쪽으로	Camera right	カメラを右へ	镜头右移	鏡頭右移
+위로	Up	上へ	向上	向上
+아래로	Down	下へ	向下	向下
+왼쪽	Left	左	向左	向左
+오른쪽	Right	右	向右	向右
+누르고 있으면 화면이 위쪽으로 움직입니다. 방향키 ↑도 같습니다.	Hold to move the view up. The ↑ arrow key does the same.	押している間、画面が上へ動きます。方向キー↑も同じです。	按住时画面向上移动。方向键↑效果相同。	按住時畫面向上移動。方向鍵↑效果相同。
+누르고 있으면 화면이 아래쪽으로 움직입니다. 방향키 ↓도 같습니다.	Hold to move the view down. The ↓ arrow key does the same.	押している間、画面が下へ動きます。方向キー↓も同じです。	按住时画面向下移动。方向键↓效果相同。	按住時畫面向下移動。方向鍵↓效果相同。
+누르고 있으면 화면이 왼쪽으로 움직입니다. 방향키 ←도 같습니다.	Hold to move the view left. The ← arrow key does the same.	押している間、画面が左へ動きます。方向キー←も同じです。	按住时画面向左移动。方向键←效果相同。	按住時畫面向左移動。方向鍵←效果相同。
+누르고 있으면 화면이 오른쪽으로 움직입니다. 방향키 →도 같습니다.	Hold to move the view right. The → arrow key does the same.	押している間、画面が右へ動きます。方向キー→も同じです。	按住时画面向右移动。方向键→效果相同。	按住時畫面向右移動。方向鍵→效果相同。
+왼쪽으로 돌려 보기	Rotate view left	左に回して見る	向左旋转视角	向左旋轉視角
+오른쪽으로 돌려 보기	Rotate view right	右に回して見る	向右旋转视角	向右旋轉視角
+왼 회전	Turn left	左回転	左转	左轉
+오른 회전	Turn right	右回転	右转	右轉
+던전을 왼쪽으로 90도 돌려 봅니다. 벽 뒤를 볼 때 씁니다.	Turns the dungeon 90° to the left. Useful for looking behind walls.	ダンジョンを左に90度回します。壁の裏を見るときに使います。	将地牢向左旋转90度，用于查看墙后。	將地牢向左旋轉90度，用於查看牆後。
+던전을 오른쪽으로 90도 돌려 봅니다. 벽 뒤를 볼 때 씁니다.	Turns the dungeon 90° to the right. Useful for looking behind walls.	ダンジョンを右に90度回します。壁の裏を見るときに使います。	将地牢向右旋转90度，用于查看墙后。	將地牢向右旋轉90度，用於查看牆後。
+주사위	Dice	ダイス	骰子	骰子
+선택한 유닛의 주사위를 굴립니다. 나온 눈만큼 AP를 얻어 움직이고 공격합니다.	Rolls the selected unit's dice. The result becomes AP for moving and attacking.	選んだユニットのダイスを振ります。出た目の分だけAPを得て、移動や攻撃をします。	掷出所选单位的骰子，按点数获得AP，用于移动和攻击。	擲出所選單位的骰子，按點數獲得AP，用於移動和攻擊。
+기술 1 (일반 공격)	Skill 1 (basic attack)	技1（通常攻撃）	技能1（普通攻击）	技能1（普通攻擊）
+기술 1	Skill 1	技1	技能1	技能1
+기술 2	Skill 2	技2	技能2	技能2
+기술 3	Skill 3	技3	技能3	技能3
+기술 4	Skill 4	技4	技能4	技能4
+기술 4 / 설치 회전	Skill 4 / rotate placement	技4 / 設置回転	技能4 / 旋转放置	技能4 / 旋轉放置
+첫 번째 기술을 고릅니다. 그다음 색이 칠해진 칸이나 적을 클릭합니다.	Selects the first skill. Then click a highlighted tile or enemy.	1番目の技を選びます。次に色の付いたマスか敵をクリックします。	选择第一个技能，然后点击高亮的格子或敌人。	選擇第一個技能，然後點擊高亮的格子或敵人。
+두 번째 기술을 고릅니다. 그다음 색이 칠해진 칸이나 대상을 클릭합니다.	Selects the second skill. Then click a highlighted tile or target.	2番目の技を選びます。次に色の付いたマスか対象をクリックします。	选择第二个技能，然后点击高亮的格子或目标。	選擇第二個技能，然後點擊高亮的格子或目標。
+세 번째 기술을 고릅니다. 그다음 색이 칠해진 칸이나 대상을 클릭합니다.	Selects the third skill. Then click a highlighted tile or target.	3番目の技を選びます。次に色の付いたマスか対象をクリックします。	选择第三个技能，然后点击高亮的格子或目标。	選擇第三個技能，然後點擊高亮的格子或目標。
+네 번째 기술을 고릅니다. 유닛이나 건물 카드를 놓는 중에는 놓을 방향을 돌립니다.	Selects the fourth skill. While placing a unit or building card, rotates its facing.	4番目の技を選びます。ユニットや建物カードを置くときは向きを回します。	选择第四个技能。放置单位或建筑卡牌时，用于旋转朝向。	選擇第四個技能。放置單位或建築卡牌時，用於旋轉朝向。
+다음 유닛	Next unit	次のユニット	下一个单位	下一個單位
+아직 행동할 수 있는 다음 아군을 고릅니다.	Selects the next ally that can still act.	まだ行動できる次の味方を選びます。	选择下一个仍可行动的友军。	選擇下一個仍可行動的友軍。
+선택한 유닛에게 예약해 둔 이동이나 공격을 취소합니다.	Cancels the move or attack queued for the selected unit.	選んだユニットに予約した移動や攻撃を取り消します。	取消为所选单位预约的移动或攻击。	取消為所選單位預約的移動或攻擊。
+내 턴을 끝냅니다. 아직 행동하지 않은 유닛이 있으면 한 번 더 묻습니다.	Ends your turn. Asks again if some units have not acted yet.	自分のターンを終えます。まだ行動していないユニットがいれば確認します。	结束我方回合。若有单位尚未行动，会再次确认。	結束我方回合。若有單位尚未行動，會再次確認。
+막는 자세를 잡아 받는 피해를 줄입니다.	Takes a guarding stance that reduces damage taken.	防御の構えで受けるダメージを減らします。	摆出防御姿态，减少受到的伤害。	擺出防禦姿態，減少受到的傷害。
+이번 턴을 쉬고 HP와 MP를 회복합니다.	Rests this turn to recover HP and MP.	このターンは休んでHPとMPを回復します。	本回合休息，恢复HP和MP。	本回合休息，恢復HP和MP。
+적이 못 보는 곳에 숨어 있다가 다가온 적을 먼저 칩니다. 궁수와 도적 계열만 쓸 수 있습니다.	Hides out of enemy sight and strikes first when one comes near. Archer and rogue types only.	敵から見えない場所に隠れ、近づいた敵を先に攻撃します。弓兵と盗賊系だけが使えます。	躲在敌人看不见的地方，先手攻击靠近的敌人。仅限弓手和盗贼系。	躲在敵人看不見的地方，先手攻擊靠近的敵人。僅限弓手和盜賊系。
+일반 태세	Normal stance	通常の構え	普通姿态	普通姿態
+방어 · 휴식 · 매복을 풀고 보통 자세로 돌아갑니다.	Leaves guard, rest or ambush and returns to normal.	防御・休憩・待ち伏せを解いて通常に戻ります。	解除防御、休息或伏击，恢复普通姿态。	解除防禦、休息或埋伏，恢復普通姿態。
+풀 때까지 그 자리를 지킵니다. 공격을 받으면 다음 내 턴에 스스로 반격합니다.	Holds position until released. If attacked, strikes back on your next turn.	解除するまでその場を守ります。攻撃されると次の自分のターンに反撃します。	坚守原地直到解除。受到攻击时，会在下个我方回合自动反击。	堅守原地直到解除。受到攻擊時，會在下個我方回合自動反擊。
+풀 때까지 이 유닛은 매 턴 행동을 마친 것으로 봅니다. 지금 자세는 그대로 유지합니다.	Until released, this unit counts as done every turn. It keeps its current stance.	解除するまで、このユニットは毎ターン行動済みとして扱います。今の構えは保ちます。	解除前，该单位每回合都视为已行动，并保持当前姿态。	解除前，該單位每回合都視為已行動，並保持目前姿態。
+행동 넘기기	Skip action	行動をスキップ	跳过行动	跳過行動
+넘기기	Skip	スキップ	跳过	跳過
+남은 AP를 버리고 이 유닛의 행동을 끝냅니다.	Discards remaining AP and ends this unit's action.	残りのAPを捨てて、このユニットの行動を終えます。	放弃剩余AP，结束该单位的行动。	放棄剩餘AP，結束該單位的行動。
+옆 칸의 함정을 해제합니다. 실패하면 피해를 두 배로 받습니다.	Disarms a trap on an adjacent tile. Failing deals double damage to you.	隣のマスの罠を解除します。失敗すると2倍のダメージを受けます。	解除相邻格子的陷阱。失败会受到双倍伤害。	解除相鄰格子的陷阱。失敗會受到雙倍傷害。
+옆 칸의 상자를 반대쪽으로 한 칸 밉니다.	Pushes a crate on an adjacent tile one tile away.	隣のマスの箱を反対側へ1マス押します。	将相邻格子的箱子向对面推一格。	將相鄰格子的箱子向對面推一格。
+카드 / 아이템 전환	Cards / items	カード / アイテム切替	切换卡牌 / 道具	切換卡牌 / 道具
+아래 손패를 카드와 아이템으로 번갈아 바꿉니다.	Switches the hand at the bottom between cards and items.	下の手札をカードとアイテムで切り替えます。	在卡牌和道具之间切换下方手牌。	在卡牌和道具之間切換下方手牌。
+유지비 창	Upkeep window	維持費ウィンドウ	维持费窗口	維持費視窗
+유지비	Upkeep	維持費	维持费	維持費
+다운잼을 어느 유닛에게 줄지 정하는 창을 엽니다. 어려움 난이도에서만 나옵니다.	Opens the window for choosing which units get Downjam. Hard difficulty only.	どのユニットにダウンジャムを渡すか決める画面を開きます。難易度「難しい」だけで出ます。	打开窗口，决定把Downjam分给哪些单位。仅限困难难度。	開啟視窗，決定把Downjam分給哪些單位。僅限困難難度。
+배속	Speed	倍速	倍速	加速
+게임 속도를 1배, 2배, 3배로 바꿉니다.	Changes game speed between 1x, 2x and 3x.	ゲーム速度を1倍、2倍、3倍に変えます。	在1倍、2倍、3倍之间切换游戏速度。	在1倍、2倍、3倍之間切換遊戲速度。
+자동 턴 넘기기	Auto end turn	自動ターン送り	自动结束回合	自動結束回合
+자동 턴	Auto	自動	自动	自動
+할 일이 없으면 바로 턴을 넘기고, 적의 턴은 빠르게 진행합니다.	Ends your turn at once when nothing is left to do, and speeds up enemy turns.	することがなければすぐターンを終え、敵のターンは速く進めます。	无事可做时立即结束回合，并加快敌方回合。	無事可做時立即結束回合，並加快敵方回合。
+빠른 저장	Quick save	クイックセーブ	快速保存	快速儲存
+지금 슬롯에 바로 저장합니다.	Saves to the current slot right away.	今のスロットにすぐ保存します。	立即保存到当前存档位。	立即儲存到目前存檔位。
+빠른 불러오기	Quick load	クイックロード	快速加载	快速讀取
+지금 슬롯의 저장을 바로 불러옵니다. 저장한 뒤의 진행은 사라집니다.	Loads the current slot right away. Progress since the save is lost.	今のスロットの保存をすぐ読み込みます。保存後の進行は失われます。	立即加载当前存档位。保存之后的进度会丢失。	立即讀取目前存檔位。儲存之後的進度會遺失。
+닫기 / 메뉴	Close / menu	閉じる / メニュー	关闭 / 菜单	關閉 / 選單
+열린 창을 닫거나 고른 것을 취소합니다. 닫을 것이 없으면 메뉴를 엽니다.	Closes a window or cancels a selection. Opens the menu when there is nothing to close.	開いた画面を閉じるか、選択を取り消します。閉じるものがなければメニューを開きます。	关闭窗口或取消选择。没有可关闭的内容时打开菜单。	關閉視窗或取消選擇。沒有可關閉的內容時開啟選單。
+손패 카드 고르기	Pick a hand card	手札のカードを選ぶ	选择手牌	選擇手牌
+숫자 순서대로 손패의 카드를 고릅니다. 대화 중에는 선택지를 고릅니다.	Picks the hand card at that position. In conversations, picks a choice.	番号の順に手札のカードを選びます。会話中は選択肢を選びます。	按数字顺序选择手牌。对话中用于选择选项。	按數字順序選擇手牌。對話中用於選擇選項。
+10번 부대	Squad 10	部隊10	10号部队	10號部隊
+부대	Squad	部隊	部队	部隊
+Ctrl과 함께 누르면 10번 부대로 지정하고, Alt와 함께 누르면 그 부대를 부릅니다.	With Ctrl, assigns squad 10. With Alt, calls that squad.	Ctrlと一緒に押すと部隊10に指定し、Altと一緒に押すとその部隊を呼びます。	与Ctrl同按编为10号部队，与Alt同按呼叫该部队。	與Ctrl同按編為10號部隊，與Alt同按呼叫該部隊。
+Ctrl + 숫자: 부대 지정	Ctrl + number: assign squad	Ctrl + 数字：部隊指定	Ctrl + 数字：编队	Ctrl + 數字：編隊
+부대 지정	Assign	部隊指定	编队	編隊
+선택한 유닛들을 그 번호의 부대로 묶습니다.	Groups the selected units into the squad with that number.	選んだユニットをその番号の部隊にまとめます。	将所选单位编入该编号的部队。	將所選單位編入該編號的部隊。
+Alt + 숫자: 부대 부르기	Alt + number: call squad	Alt + 数字：部隊を呼ぶ	Alt + 数字：呼叫部队	Alt + 數字：呼叫部隊
+그 번호의 부대를 고르고 카메라를 그곳으로 옮깁니다.	Selects that squad and moves the camera to it.	その番号の部隊を選び、カメラをそこへ移します。	选择该编号的部队，并将镜头移到那里。	選擇該編號的部隊，並將鏡頭移到那裡。
+Shift + 클릭: 함께 고르기	Shift + click: add to group	Shift + クリック：一緒に選ぶ	Shift + 点击：加入编组	Shift + 點擊：加入編組
+함께 선택	Group	一緒に選択	编组	編組
+클릭한 아군을 지금 고른 무리에 넣거나 뺍니다.	Adds the clicked ally to the current group, or removes it.	クリックした味方を今のグループに入れるか外します。	将点击的友军加入或移出当前编组。	將點擊的友軍加入或移出目前編組。
+방향키: 카메라 이동	Arrow keys: move camera	方向キー：カメラ移動	方向键：移动镜头	方向鍵：移動鏡頭
+카메라	Camera	カメラ	镜头	鏡頭
+누르고 있으면 화면이 그쪽으로 움직입니다.	Hold to move the view that way.	押している間、画面がその方向へ動きます。	按住时画面向该方向移动。	按住時畫面向該方向移動。
+왼쪽 클릭	Left click	左クリック	左键点击	左鍵點擊
+선택	Select	選択	选择	選擇
+아군을 누르면 고르고, 바닥을 누르면 이동하고, 적을 누르면 공격합니다.	Click an ally to select, the floor to move, or an enemy to attack.	味方を押すと選択、床を押すと移動、敵を押すと攻撃します。	点击友军选择，点击地面移动，点击敌人攻击。	點擊友軍選擇，點擊地面移動，點擊敵人攻擊。
+오른쪽 클릭	Right click	右クリック	右键点击	右鍵點擊
+고른 카드나 기술을 취소합니다. 유닛의 아이템 칸에서는 아이템을 도로 꺼냅니다.	Cancels the chosen card or skill. On a unit's item slot, takes the item back.	選んだカードや技を取り消します。ユニットのアイテム欄ではアイテムを取り出します。	取消所选卡牌或技能。在单位的道具栏上则取回道具。	取消所選卡牌或技能。在單位的道具欄上則取回道具。
+휠 굴리기	Scroll wheel	ホイール回転	滚动滚轮	捲動滾輪
+확대	Zoom	拡大	缩放	縮放
+화면을 확대하거나 축소합니다.	Zooms the view in or out.	画面を拡大・縮小します。	放大或缩小画面。	放大或縮小畫面。
+왼쪽 누르고 끌기	Hold left and drag	左を押してドラッグ	按住左键拖动	按住左鍵拖曳
+여러 명	Several	複数	多名	多名
+상자를 그려 그 안의 아군을 한꺼번에 고릅니다.	Draws a box and selects every ally inside it.	枠を描いて、その中の味方をまとめて選びます。	画出方框，一次选择其中所有友军。	畫出方框，一次選擇其中所有友軍。
+휠 누르기	Wheel click	ホイール押し	按下滚轮	按下滾輪
+옆 버튼 뒤	Side back	サイド後	侧键后	側鍵後
+옆 버튼 앞	Side front	サイド前	侧键前	側鍵前
+바꿀 수 없는 고정 조작입니다	This control is fixed	変更できない固定操作です	固定操作，无法更改	固定操作，無法更改
+새 키를 누르세요	Press a new key	新しいキーを押してください	请按新按键	請按新按鍵
+누르면 바꿀 수 있습니다	Click to change	押すと変更できます	点击即可更改	點擊即可更改
+키 바꾸기	Change key	キーを変更	更改按键	更改按鍵
+기본 키로	Use default	初期キーに戻す	恢复默认键	恢復預設鍵
+모두 기본 키로	Reset all keys	すべて初期設定に	全部恢复默认	全部恢復預設
+정말 되돌리기	Really reset	本当に戻す	确认恢复	確認恢復
+{0}: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.	{0}: press the new key or a mouse side button. Press Esc to cancel.	{0}：新しいキーかマウスのサイドボタンを押してください。Escで取り消します。	{0}：请按新按键或鼠标侧键。按Esc取消。	{0}：請按新按鍵或滑鼠側鍵。按Esc取消。
+<color=#ffd34d><b>{0}</b></color>: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.	<color=#ffd34d><b>{0}</b></color>: press the new key or a mouse side button. Press Esc to cancel.	<color=#ffd34d><b>{0}</b></color>：新しいキーかマウスのサイドボタンを押してください。Escで取り消します。	<color=#ffd34d><b>{0}</b></color>：请按新按键或鼠标侧键。按Esc取消。	<color=#ffd34d><b>{0}</b></color>：請按新按鍵或滑鼠側鍵。按Esc取消。
+모든 키를 처음 상태로 되돌립니다. 한 번 더 누르세요.	This resets every key. Click once more.	すべてのキーを初期状態に戻します。もう一度押してください。	将恢复所有按键。请再点击一次。	將恢復所有按鍵。請再點擊一次。
+모든 키를 처음 상태로 되돌렸습니다.	All keys were reset.	すべてのキーを初期状態に戻しました。	已恢复所有按键。	已恢復所有按鍵。
+키에 마우스를 올리거나 키보드를 눌러 보면 하는 일이 나옵니다. 이미 쓰는 키를 고르면 두 조작이 서로 바뀝니다.	Hover over a key or press it to see what it does. Choosing a key already in use swaps the two.	キーにマウスを乗せるか、押してみると働きが出ます。使用中のキーを選ぶと2つの操作が入れ替わります。	将鼠标移到按键上或直接按键，即可查看作用。选择已使用的按键时，两个操作会互换。	將滑鼠移到按鍵上或直接按鍵，即可查看作用。選擇已使用的按鍵時，兩個操作會互換。
+이 키는 쓸 수 없습니다. 다른 키를 눌러 주세요.	That key cannot be used. Press another key.	このキーは使えません。別のキーを押してください。	无法使用该按键，请按其他键。	無法使用該按鍵，請按其他鍵。
+서로 바꿨습니다: {0} = {1}, {2} = {3}	Swapped: {0} = {1}, {2} = {3}	入れ替えました：{0} = {1}、{2} = {3}	已互换：{0} = {1}，{2} = {3}	已互換：{0} = {1}，{2} = {3}
+바꿨습니다: {0} = {1}	Changed: {0} = {1}	変更しました：{0} = {1}	已更改：{0} = {1}	已更改：{0} = {1}
+내 턴	Your Turn	自分のターン	我方回合	我方回合
+저장 완료	Saved	保存完了	已保存	已儲存
