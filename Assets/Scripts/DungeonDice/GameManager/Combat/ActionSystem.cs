@@ -399,92 +399,6 @@ namespace DungeonDice
             if (parts.Count > 0) gm.AddLog("<color=#aaaaaa>턴 요약 — " + string.Join(" / ", parts) + "</color>");
         }
 
-        public readonly List<Reservation> Reservations = new List<Reservation>();
-
-        public Reservation ReservationAt(int handIndex)
-        {
-            foreach (var r in Reservations) if (r.Index == handIndex) return r;
-            return null;
-        }
-
-        internal void Reserve(int index, Vector2Int target)
-        {
-            var c = gm.Hand[index];
-            Reservations.RemoveAll(r => r.Index == index);
-            Reservations.Add(new Reservation { Index = index, Target = target, Card = c });
-            gm.InputController.SelectedCard = -1;
-            AudioManager.Sfx(Sounds.Click, 0.6f);
-            gm.AddLog($"<color=#c9a0ff>예약</color>: {c.Name} → 다음 턴 시작 시 자동 사용 (카드를 다시 누르면 취소)");
-        }
-
-        internal void CancelReservation(int index)
-        {
-            var r = ReservationAt(index);
-            if (r == null) return;
-            Reservations.Remove(r);
-            gm.AddLog($"예약 취소: {r.Card.Name}");
-        }
-
-        /// <summary>손패에서 index 카드가 빠졌을 때 예약 위치를 맞춘다.</summary>
-        internal void OnHandRemoved(int index, bool log)
-        {
-            for (int i = Reservations.Count - 1; i >= 0; i--)
-            {
-                var r = Reservations[i];
-                if (r.Index == index)
-                {
-                    Reservations.RemoveAt(i);
-                    if (log) gm.AddLog($"예약된 카드 {r.Card.Name}이(가) 사라져 예약이 취소되었습니다.");
-                }
-                else if (r.Index > index) r.Index--;
-            }
-        }
-
-        /// <summary>턴 시작: 예약 순서대로 카드를 쓴다. 대상이 무효면 취소.</summary>
-        internal IEnumerator RunReservations()
-        {
-            foreach (var r in Reservations.ToArray())
-            {
-                if (gm.IsOver) yield break;
-                if (!Reservations.Contains(r)) continue;
-                if (r.Index < 0 || r.Index >= gm.Hand.Count || gm.Hand[r.Index] != r.Card) { Reservations.Remove(r); continue; }
-                var c = r.Card;
-                if (!CardTargetValid(c, r.Target))
-                {
-                    Reservations.Remove(r);
-                    gm.AddLog($"예약 취소: {c.Name} — 대상 칸을 더 이상 쓸 수 없습니다.");
-                    continue;
-                }
-                Reservations.Remove(r);
-                gm.AddLog($"<color=#c9a0ff>예약 실행</color>: {c.Name}");
-                if (c.Type == CardType.Skill)
-                {
-                    var ab = Database.Ability(c.Ref);
-                    gm.CardSystem.PayCard(r.Index);
-                    yield return gm.AbilitySystem.Cast(ab, null, Team.Player, r.Target);
-                }
-                else
-                {
-                    gm.CardSystem.TryPlayCard(r.Index, r.Target, false);
-                    yield return new WaitForSeconds(0.35f);
-                }
-            }
-        }
-
-        internal bool CardTargetValid(CardDef c, Vector2Int p)
-        {
-            switch (c.Type)
-            {
-                case CardType.Unit: return gm.CardSystem.IsSummonTile(p, CardSystem.CardFlying(c));
-                case CardType.Building: return gm.CardSystem.IsBuildTile(p, Database.Unit(c.Ref));
-                default:
-                {
-                    var ab = Database.Ability(c.Ref);
-                    return ab.Target == TargetKind.None || gm.AbilitySystem.IsValidTarget(ab, null, Team.Player, p);
-                }
-            }
-        }
-
         // ── 처치 보상 (RewardTable) ───────────────────────
         internal Unit lastAttacker;
 
@@ -571,13 +485,5 @@ namespace DungeonDice
             foreach (var u in gm.Units)
                 if (u.Team == side && u.MaxMp > 0 && !u.Dead) u.Mp = Mathf.Min(u.MaxMp, u.Mp + Database.MpRegen + gm.CombatSystem.SynergyOf(u).MpRegen + (side == Team.Player ? RunConfig.Current.MpRegenBonus : 0));
         }
-    }
-
-    // ── 카드 예약 ─────────────────────────────────────
-    public class Reservation
-    {
-        public int Index;            // 손패 위치 (카드가 빠지면 갱신됨)
-        public Vector2Int Target;
-        public CardDef Card;
     }
 }

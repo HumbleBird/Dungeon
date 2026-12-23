@@ -109,7 +109,6 @@ namespace DungeonDice
                     {
                         var old = gm.Hand[k];
                         gm.Hand.RemoveAt(k);
-                        gm.ActionSystem.OnHandRemoved(k, true);   // 예약해 둔 카드도 함께 풀린다
                         gm.ui.OnCardRemoved(k, old, true);
                     }
                     gm.InputController.SelectedCard = -1;

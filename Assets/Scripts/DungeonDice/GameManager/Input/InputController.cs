@@ -27,7 +27,6 @@ namespace DungeonDice
         internal static readonly Color TargetCol = new Color(1f, 0.6f, 0.2f, 0.32f);
         internal static readonly Color AreaHarmCol = new Color(1f, 0.15f, 0.1f, 0.6f);
         internal static readonly Color AreaHelpCol = new Color(0.4f, 1f, 0.5f, 0.55f);
-        internal static readonly Color ReserveCol = new Color(0.75f, 0.45f, 1f, 0.45f);
         internal static readonly Color SelectedCol = new Color(1f, 0.9f, 0.3f, 0.35f);
 
         internal Vector2Int? hoverTile;
@@ -44,7 +43,6 @@ namespace DungeonDice
             gm.OrderSystem.DisarmMode = false;
             gm.DevTools.DevKillMode = false;
             gm.InteractSystem.PushMode = false;
-            gm.ItemSystem.TorchTravelMode = false;
             gm.InteractSystem.DevSpawnDef = null;
             gm.DevTools.DevTeleportMode = false;
             gm.DevTools.DevTeleportUnit = null;
@@ -96,7 +94,7 @@ namespace DungeonDice
             if (gm.ui.DevOpen) { gm.ui.DevOpen = false; return; }
             if (gm.WorldSystem.ActiveNpc != null) { gm.WorldSystem.CloseNpc(); return; }
             if (gm.ActionSystem.EndTurnConfirmOpen) { gm.ActionSystem.CancelEndTurn(); return; }
-            if (SelectedCard >= 0 || SelectedAbility >= 0 || gm.OrderSystem.DisarmMode || gm.DevTools.DevKillMode || gm.InteractSystem.PushMode || gm.ItemSystem.TorchTravelMode || gm.InteractSystem.DevSpawnDef != null || gm.DevTools.DevTeleportMode || gm.DevTools.DevPlace != DevPlaceKind.None) { gm.CommandSystem.ClearSticky(); ClearModes(); return; }
+            if (SelectedCard >= 0 || SelectedAbility >= 0 || gm.OrderSystem.DisarmMode || gm.DevTools.DevKillMode || gm.InteractSystem.PushMode || gm.InteractSystem.DevSpawnDef != null || gm.DevTools.DevTeleportMode || gm.DevTools.DevPlace != DevPlaceKind.None) { gm.CommandSystem.ClearSticky(); ClearModes(); return; }
             // 선택한 유닛에 예약된 행동이 있으면 그 예약부터 취소
             if (gm.CanControl && gm.OrderSystem.CommandTargets().Exists(u => u != null && u.Order != null)) { gm.OrderSystem.CancelSelectedOrders(); return; }
             // 원형 행동 메뉴의 하위 단계(전투▶ · 특수▶) → 첫 단계로
@@ -109,7 +107,7 @@ namespace DungeonDice
         internal void Cancel()
         {
             if (gm.ActionSystem.EndTurnConfirmOpen) { gm.ActionSystem.CancelEndTurn(); return; }
-            if (SelectedCard >= 0 || SelectedAbility >= 0 || gm.OrderSystem.DisarmMode || gm.DevTools.DevKillMode || gm.InteractSystem.PushMode || gm.ItemSystem.TorchTravelMode || gm.InteractSystem.DevSpawnDef != null || gm.DevTools.DevTeleportMode || gm.DevTools.DevPlace != DevPlaceKind.None) { gm.CommandSystem.ClearSticky(); ClearModes(); }
+            if (SelectedCard >= 0 || SelectedAbility >= 0 || gm.OrderSystem.DisarmMode || gm.DevTools.DevKillMode || gm.InteractSystem.PushMode || gm.InteractSystem.DevSpawnDef != null || gm.DevTools.DevTeleportMode || gm.DevTools.DevPlace != DevPlaceKind.None) { gm.CommandSystem.ClearSticky(); ClearModes(); }
             else { gm.Selected = null; gm.OrderSystem.Group.Clear(); }
         }
 
@@ -146,9 +144,17 @@ namespace DungeonDice
                 gm.StartCoroutine(PlayerAction(gm.AbilitySystem.Cast(ab, gm.Selected, Team.Player, gm.Selected.Pos)));
                 return;
             }
-            if (gm.AbilitySystem.ValidTargets(ab, gm.Selected, Team.Player).Count == 0) { gm.AddLog($"{ab.Name}: 사거리 안에 대상이 없습니다."); return; }
+            if (gm.AbilitySystem.ValidTargets(ab, gm.Selected, Team.Player).Count == 0 && !ApproachTargets(ab, gm.Selected).GetEnumerator().MoveNext()) { gm.AddLog($"{ab.Name}: 사거리 안에 대상이 없습니다."); return; }
             SelectedCard = -1;
             SelectedAbility = SelectedAbility == i ? -1 : i;
+        }
+
+        /// <summary>사거리 밖이지만 클릭하면 다가가서 쓸 수 있는 적 (길이 있는지는 클릭할 때 확인).</summary>
+        internal IEnumerable<Unit> ApproachTargets(AbilityDef ab, Unit u)
+        {
+            if (u == null || !CommandSystem.IsApproachSkill(ab) || !gm.CommandSystem.CanMoveNow(u)) yield break;
+            foreach (var o in gm.Units)
+                if (o.Team == Team.Enemy && !o.Dead && gm.FogSystem.Seen(o) && !gm.AbilitySystem.IsValidTarget(ab, u, Team.Player, o.Pos)) yield return o;
         }
 
         internal void CycleUnit()
@@ -181,6 +187,12 @@ namespace DungeonDice
                 var hit = ab == BasicOf(sel) ? gm.OrderSystem.HitWith(sel, target) : ab;
                 if (hit == null || sel.Ap < gm.CombatSystem.ApCostOf(hit, sel) || sel.Mp < hit.MpCost || !gm.ActionSystem.CanAct(sel)) yield break;
                 gm.OrderSystem.CancelOrder(sel, OrderKind.Attack);
+                if (hit == ab && !gm.AbilitySystem.IsValidTarget(hit, sel, Team.Player, target.Pos))
+                {
+                    yield return gm.CommandSystem.ApproachCast(hit, sel, target, sel.LastAbility);
+                    if (sel.Dead || !gm.AbilitySystem.IsValidTarget(hit, sel, Team.Player, target.Pos)) yield break;
+                    continue;
+                }
                 yield return gm.AbilitySystem.Cast(hit, sel, Team.Player, target.Pos, target);
             }
         }
@@ -222,7 +234,6 @@ namespace DungeonDice
             if (gm.DevTools.DevTeleportMode) { gm.DevTools.DevTeleportClick(p, hoverUnit ?? gm.PickAt(p, x => true)); return; }
             if (gm.OrderSystem.DisarmMode) { gm.OrderSystem.TryDisarmAt(p); return; }
             if (gm.InteractSystem.PushMode) { gm.InteractSystem.TryPushAt(p); return; }
-            if (gm.ItemSystem.TorchTravelMode) { gm.ItemSystem.TryTorchTravelAt(p); return; }
             if (gm.InteractSystem.DevSpawnDef != null) { gm.InteractSystem.DevSpawnAt(p); return; }
             if (gm.DevTools.DevPlace != DevPlaceKind.None) { gm.DevTools.DevPlaceAt(p); return; }
 
@@ -256,6 +267,14 @@ namespace DungeonDice
                     SelectedAbility = -1;
                     gm.OrderSystem.CancelOrder(caster);
                     gm.StartCoroutine(PlayerAction(gm.CommandSystem.CastKeep(ab, caster, p, hoverUnit, idx)));
+                }
+                else if (gm.CommandSystem.CanApproach(ab, gm.Selected, u))   // 사거리 밖의 적: 쓸 수 있는 칸으로 다가가서 쓴다
+                {
+                    var caster = gm.Selected;
+                    int idx = SelectedAbility;
+                    SelectedAbility = -1;
+                    gm.OrderSystem.CancelOrder(caster);
+                    gm.StartCoroutine(PlayerAction(gm.CommandSystem.ApproachCast(ab, caster, u, idx)));
                 }
                 else if (u != null && u.IsPlayer && u != gm.Selected && ab.Target != TargetKind.Ally && ab.Target != TargetKind.AllyUnit)
                     Select(u);
@@ -567,10 +586,6 @@ namespace DungeonDice
             {
                 foreach (var p in gm.OrderSystem.DisarmableTraps(gm.Selected)) Hl(p, DisarmCol, true);
             }
-            else if (gm.ItemSystem.TorchTravelMode && gm.Selected != null)
-            {
-                foreach (var p in gm.ItemSystem.TorchTravelTargets(gm.Selected)) Hl(p, new Color(1f, 0.7f, 0.3f, 0.45f), true);
-            }
             else if (gm.InteractSystem.PushMode && gm.Selected != null)
             {
                 foreach (var t in gm.InteractSystem.PushTargets(gm.Selected)) { Hl(t.box.Pos, DisarmCol, true); Hl(t.to, new Color(1f, 1f, 1f, 0.2f)); }
@@ -579,6 +594,7 @@ namespace DungeonDice
             {
                 bool harmful = AbilitySystem.IsHarmful(tab);
                 foreach (var p in validTargets) Hl(p, TargetCol);
+                if (SelectedAbilityDef != null) foreach (var o in ApproachTargets(tab, gm.Selected)) Hl(o.Pos, AttackCol);   // 사거리 밖: 다가가서 쓸 수 있는 적
                 foreach (var p in areaPreview) Hl(p, harmful ? AreaHarmCol : AreaHelpCol);
             }
             else if (showMove)
@@ -624,7 +640,6 @@ namespace DungeonDice
                     hlFrame.Contains(hp));
             }
 
-            foreach (var r in gm.ActionSystem.Reservations) if (gm.CanControl) Hl(r.Target, ReserveCol, true);   // 예약된 카드의 대상
             gm.FogSystem.RebuildHighlightMesh(hlColor, hlFrame);
         }
 
@@ -743,6 +758,7 @@ namespace DungeonDice
             if (!sel.Rolled || sel.SummonSick) return s + "\n<color=#ff9a8a>클릭: 공격 예약</color>";
             var ab = gm.ActionSystem.CanAct(sel) ? gm.CommandSystem.ClickAttackFor(sel, u, out _) : null;
             if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && GameManager.RangeDist(sel.Pos, u.Pos) <= ab.Range) return s + $"\n<color=#ffd34d>클릭: {ab.Name}</color> (명중 {gm.CombatSystem.HitChance(sel, u)}%)";
+            if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && gm.CommandSystem.CanApproach(ab, sel, u)) return s + $"\n<color=#ffd34d>클릭: 다가가서 {ab.Name}</color>";
             return s + "\n<color=#aaaaaa>지금은 공격할 수 없음</color>";
         }
 
@@ -857,7 +873,7 @@ namespace DungeonDice
                         else if (rep != basic) s += $"\n클릭: <color=#ffd34d>{rep.Name}</color> (마지막 공격 반복, AP {gm.CombatSystem.ApCostOf(rep, gm.Selected)})";
                         else if (GameManager.RangeDist(gm.Selected.Pos, u.Pos) < basic.MinRange && OrderSystem.MeleeFallback(gm.Selected, basic) is AbilityDef mf)
                             s += $"\n클릭: 물러서서 {basic.Name} <color=#aaaaaa>(물러설 AP가 없으면 {mf.Name}, AP {gm.CombatSystem.ApCostOf(mf, gm.Selected)})</color>";
-                        else if (GameManager.RangeDist(gm.Selected.Pos, u.Pos) > basic.Range) s += "\n사거리 밖";
+                        else if (GameManager.RangeDist(gm.Selected.Pos, u.Pos) > basic.Range) s += gm.CommandSystem.CanApproach(basic, gm.Selected, u) ? $"\n클릭: 다가가서 {basic.Name}" : "\n사거리 밖";
                         else if (!gm.OrderSystem.InAttackRange(gm.Selected, basic, u)) s += "\n높은 장애물에 가로막힘";
                         else if (gm.Selected.Ap < gm.CombatSystem.ApCostOf(basic, gm.Selected)) s += $"\nAP 부족 ({basic.Name}: AP {gm.CombatSystem.ApCostOf(basic, gm.Selected)})";
                         else s += $"\n클릭: {basic.Name} (AP {gm.CombatSystem.ApCostOf(basic, gm.Selected)}, 피해 {gm.EffectiveAtk(gm.Selected)}, " +

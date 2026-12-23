@@ -1010,7 +1010,6 @@ namespace DungeonDice
                 gm.AddLog($"<color=#ff7a6a>페널티: 카드 한 장을 잃었습니다.</color>");
                 var lc = gm.Hand[lost];
                 gm.Hand.RemoveAt(lost);
-                gm.ActionSystem.OnHandRemoved(lost, true);
                 if (gm.InputController.SelectedCard == lost) gm.InputController.SelectedCard = -1;
                 else if (gm.InputController.SelectedCard > lost) gm.InputController.SelectedCard--;
                 gm.ui.OnCardRemoved(lost, lc, true);

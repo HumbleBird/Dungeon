@@ -18,7 +18,6 @@
 인접한 적에게 공격력만큼 피해 (AP 1). 두 손 무기 유닛이 한 손 무기로 쓰면 턴당 1번	Deal damage equal to ATK to an adjacent enemy (AP 1). Once per turn when a two-handed weapon unit uses a one-handed weapon	隣接する敵に攻撃力分のダメージ（AP 1）。両手武器のユニットが片手武器で使う場合、ターンに1回	对相邻敌人造成等同攻击力的伤害 (AP 1)。双手武器单位以单手武器使用时，每回合 1 次	對相鄰敵人造成等同攻擊力的傷害 (AP 1)。雙手武器單位以單手武器使用時，每回合 1 次
 단검 찌르기	Dagger Thrust	短剣突き	短剑突刺	短劍突刺
 바로 옆 적에게 공격력-1 피해 (AP 1). 원거리 유닛은 붙어 있으면 이것밖에 못 쓴다	Deal ATK -1 damage to an adjacent enemy (AP 1). Ranged units can only use this when adjacent	隣の敵に攻撃力-1ダメージ（AP 1）。遠距離ユニットは隣接中はこれしか使えない	对相邻敌人造成 攻击力 -1 伤害 (AP 1)。远程单位贴身时只能使用此技能	對身旁敵人造成 ATK -1 傷害 (AP 1)。遠程單位貼身時只能使用此技能
-활 휘두르기	Bow Swing	弓振り回し	挥弓	揮弓
 활을 휘둘러 인접한 적에게 공격력-1 피해 (AP 1). 한 손으로 쥔 활로는 쏠 수 없다	Swing the bow to deal ATK -1 damage to adjacent enemies (AP 1). A bow held one-handed cannot shoot	弓を振り回し、隣接する敵に攻撃力-1ダメージ（AP 1）。片手で持った弓では撃てない	挥动弓对相邻敌人造成 攻击力 -1 伤害 (AP 1)。单手持弓无法射击	揮動弓箭對相鄰敵人造成 ATK -1 傷害 (AP 1)。單手持弓無法射擊
 지팡이 휘두르기	Staff Swing	杖振り回し	挥杖	揮杖
 인접한 적에게 공격력만큼 피해	Deal damage equal to ATK to adjacent enemies	隣接する敵に攻撃力分のダメージ	对相邻敌人造成等同攻击力的伤害	對相鄰敵人造成等同攻擊力的傷害
@@ -114,8 +113,6 @@
 강력한 범위 마법, 허약함	Powerful area magic, but frail	強力な範囲魔法、虚弱	强力范围魔法，身体脆弱	強力範圍魔法，身體脆弱
 지팡이	Staff	杖	法杖	法杖
 한손 지팡이	One-Handed Staff	片手杖	单手法杖	單手法杖
-던전 짐꾼	Dungeon Porter	ダンジョンのポーター	地下城搬运工	地城搬運工
-약하지만 소모품을 4개까지 든다. 옆 아군에게 아이템을 건넨다	Weak, but carries up to 4 consumables. Hands items to adjacent allies	弱いが消耗品を最大4つまで持てる。隣の味方にアイテムを渡す	虽弱，但最多携带 4 个消耗品。可将道具交给相邻友军	雖弱，但最多攜帶 4 個消耗品。可將道具交給相鄰友軍
 단검	Dagger	短剣	匕首	匕首
 양손 도끼	Two-Handed Axe	両手斧	双手斧	雙手斧
 도적	Rogue	盗賊	盗贼	盜賊
@@ -279,7 +276,7 @@ HP {0} · 공격 {1}{2}{3}	HP {0} · ATK {1}{2}{3}	HP {0}・攻撃力 {1}{2}{3}	
 한손. 공격력 +2	One-handed. ATK +2	片手。攻撃力+2	单手。攻击力 +2	單手。ATK +2
 방패	Shield	盾	盾牌	盾牌
 한손. 방어력 +1	One-handed. DEF +1	片手。防御力+1	单手。防御力 +1	單手。防禦力 +1
-양손. 공격력 +4	Two-handed. ATK +4	両手。攻撃力+4	双手。攻击力 +4	雙手。ATK +4
+양손. 공격력 +3	Two-handed. ATK +3	両手。攻撃力+3	双手。攻击力 +3	雙手。ATK +3
 던지기 (4칸, 주변 1칸): 불 피해 2 + 화상. 기름 묻은 적은 2배	Throw (4 tiles, area around target): 2 fire damage + Burn. Doubled against oiled enemies	投擲（4マス、周囲1マス）：火ダメージ2 + 火傷。油まみれの敵には2倍	投掷（4 格，周围 1 格）：火焰伤害 2 + 燃烧。对沾油敌人伤害翻倍	投擲（4 格，周圍 1 格）：火焰傷害 2 + 燃燒。對沾油敵人傷害翻倍
 던지기 (4칸, 주변 1칸): 기름을 뒤집어씌운다 (3턴, 불 피해 2배)	Throw (4 tiles, area around target): coat the area with oil (3 turns, fire damage doubled)	投擲（4マス、周囲1マス）：油をかける（3ターン、火ダメージ2倍）	投掷（4 格，周围 1 格）：泼油 (3 回合，火焰伤害翻倍)	投擲（4 格，周圍 1 格）：潑油（3 回合，火焰傷害翻倍）
 던지기 (4칸, 주변 1칸): 얼음 피해 1, 25% 빙결	Throw (4 tiles, area around target): 1 frost damage, 25% chance to freeze	投擲（4マス、周囲1マス）：氷ダメージ1、25%で凍結	投掷（4 格，周围 1 格）：冰霜伤害 1，25% 几率冰冻	投擲（4 格，周圍 1 格）：冰霜傷害 1，25% 機率冰凍
@@ -317,8 +314,8 @@ HP {0} · 공격 {1}{2}{3}	HP {0} · ATK {1}{2}{3}	HP {0}・攻撃力 {1}{2}{3}	
 소모품	Consumable	消耗品	消耗品	消耗品
 한손	One-handed	片手	单手	單手
 양손	Two-handed	両手	双手	雙手
-<color=#aaaaaa>가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 우클릭). 쓰면 사라짐</color>	<color=#aaaaaa>Put in a bag to become that unit's skill (Action ▶ Item, or right-click the bag slot). Disappears after use</color>	<color=#aaaaaa>かばんに入れるとそのユニットのスキルになる（行動 ▶ アイテム、またはかばん欄の右クリック）。使うと消える</color>	<color=#aaaaaa>放入背包后成为该单位的技能（行动 ▶ 道具，或右键背包格）。使用后消失</color>	<color=#aaaaaa>放入背包後成為該單位的技能（行動 ▶ 道具，或右鍵背包格）。使用後消失</color>
-<color=#aaaaaa>유닛에게 놓으면 바로 사용 · Ctrl을 누른 채 놓으면 가방에 넣기</color>	<color=#aaaaaa>Drop onto a unit to use immediately · hold Ctrl while dropping to put in bag</color>	<color=#aaaaaa>ユニットにドロップすると即使用 · Ctrlを押したままドロップでかばんへ</color>	<color=#aaaaaa>拖到单位上立即使用 · 按住 Ctrl 拖放则放入背包</color>	<color=#aaaaaa>拖到單位上立即使用 · 按住 Ctrl 拖放則放入背包</color>
+<color=#aaaaaa>가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 클릭). 쓰면 사라짐</color>	<color=#aaaaaa>Put in a bag to become that unit's skill (Action ▶ Item, or click the bag slot). Disappears after use</color>	<color=#aaaaaa>かばんに入れるとそのユニットのスキルになる（行動 ▶ アイテム、またはかばん欄のクリック）。使うと消える</color>	<color=#aaaaaa>放入背包后成为该单位的技能（行动 ▶ 道具，或点击背包格）。使用后消失</color>	<color=#aaaaaa>放入背包後成為該單位的技能（行動 ▶ 道具，或點擊背包格）。使用後消失</color>
+<color=#aaaaaa>유닛에게 놓으면 바로 사용</color>	<color=#aaaaaa>Drop onto a unit to use immediately</color>	<color=#aaaaaa>ユニットにドロップすると即使用</color>	<color=#aaaaaa>拖到单位上立即使用</color>	<color=#aaaaaa>拖到單位上立即使用</color>
 <color=#aaaaaa>유닛에게 끌어다 놓아 장착 · 직업에 따라 못 들거나 성능이 떨어질 수 있음</color>	<color=#aaaaaa>Drag onto a unit to equip · may be unusable or less effective depending on class</color>	<color=#aaaaaa>ユニットにドラッグして装備 · 職業によっては持てない、または性能が落ちることも</color>	<color=#aaaaaa>拖到单位上装备 · 视职业而定，可能无法装备或效果降低</color>	<color=#aaaaaa>拖到單位上裝備 · 視職業而定，可能無法裝備或效果降低</color>
 피해: 공격력에 더하는 값 (공격력 더하기를 끄면 고정 피해) · 회복/보호막/도트: 양	Damage: added to Attack (if Attack add is off, fixed damage) · Heal/Shield/DoT: amount	ダメージ：攻撃力に加算する値（攻撃力加算をオフにすると固定ダメージ）· 回復/シールド/ドット：量	伤害：加到攻击力上的值（关闭攻击力加成则为固定伤害）· 恢复/护盾/持续伤害：数值	傷害：加到攻擊力上的值（關閉「加上攻擊力」則為固定傷害）· 恢復/護盾/持續傷害：數值
 지속 턴 (도트 · 기절 · 버프 · 재생 · 은신)	Duration in turns (DoT · Stun · Buff · Regen · Stealth)	持続ターン（ドット・スタン・バフ・再生・潜伏）	持续回合（持续伤害 · 眩晕 · 增益 · 再生 · 隐身）	持續回合（持續傷害 · 暈眩 · 增益 · 再生 · 隱身）
@@ -457,7 +454,6 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 손패가 가득 차 가장 오래된 카드 {0}이(가) 파괴되었습니다.	Hand full — the oldest card {0} was destroyed.	手札がいっぱいのため、最も古いカード{0}が破壊されました。	手牌已满，最早的卡牌{0}已被摧毁。	手牌已滿，最早的卡牌{0}已被摧毀。
 카드 획득 ({0} {1}/{2}): {3}	Card gained ({0} {1}/{2}): {3}	カード獲得（{0} {1}/{2}）：{3}	获得卡牌（{0} {1}/{2}）：{3}	獲得卡牌（{0} {1}/{2}）：{3}
 {0}: 카드를 한 번 더 누르면 사용합니다.	{0}: Tap the card again to use.	{0}：もう一度カードを押すと使用します。	{0}：再次点击卡牌即可使用。	{0}：再按一次卡牌即可使用。
-{0}: 예약할 수 없는 칸입니다.	{0}: This tile cannot be reserved.	{0}：予約できないマスです。	{0}：该格无法预约。	{0}：該格無法預約。
 소환 구역(파란 칸 또는 본진 주변)의 빈 칸에만 소환할 수 있습니다.	Can only summon on empty tiles in the summon zone (blue tiles or around the base).	召喚エリア（青いマスまたは本陣周辺）の空きマスにのみ召喚できます。	只能在召唤区域（蓝色格子或本阵周围）的空格上召唤。	只能在召喚區域（藍色格或本陣周圍）的空格上召喚。
 소환! [{0}]	Summon! [{0}]	召喚！[{0}]	召唤！[{0}]	召喚！[{0}]
 소환!	Summoned!	召喚！	召唤！	召喚！
@@ -478,7 +474,7 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 <color=#ff9a7a>{0}은(는) {1}을(를) 다룰 수 없습니다.</color>	<color=#ff9a7a>{0} cannot use {1}.</color>	<color=#ff9a7a>{0}は{1}を扱えません。</color>	<color=#ff9a7a>{0}无法使用{1}。</color>	<color=#ff9a7a>{0}無法使用{1}。</color>
 (전투 ▶ 무기 ▶ 한 손 무기로 바꾸면 손이 빕니다)	(Battle ▶ Weapon ▶ Switch to one-handed weapon to free a hand)	（戦闘 ▶ 武器 ▶ 片手武器に替えると手が空く）	（战斗 ▶ 武器 ▶ 切换为单手武器即可空出一只手）	（戰鬥 ▶ 武器 ▶ 切換為單手武器即可空出一隻手）
 <color=#ff9a7a>{0}은(는) {1}을(를) 두 손에 들고 있어 {2}을(를) 들 수 없습니다.{3}</color>	<color=#ff9a7a>{0} is holding {1} with both hands, so cannot hold {2}.{3}</color>	<color=#ff9a7a>{0}は{1}を両手で持っているため、{2}を持てません。{3}</color>	<color=#ff9a7a>{0}双手持有{1}，无法持{2}。{3}</color>	<color=#ff9a7a>{0}雙手持有{1}，無法持{2}。{3}</color>
-<color=#ff9a7a>{0}은(는) 한 손에 {1}을(를) 들고 있어 양손 장비 {2}을(를) 들 수 없습니다.</color>	<color=#ff9a7a>{0} is holding {1} in one hand, so cannot equip two-handed {2}.</color>	<color=#ff9a7a>{0}は片手に{1}を持っているため、両手装備の{2}を持てません。</color>	<color=#ff9a7a>{0}一只手持有{1}，无法装备双手武器{2}。</color>	<color=#ff9a7a>{0}一隻手持有{1}，無法裝備需雙手持握的{2}。</color>
+<color=#ff9a7a>{0}은(는) 한 손에 {1}을(를) 들고 있어 양손 장비 {2}을(를) 들 수 없습니다.{3}</color>	<color=#ff9a7a>{0} is holding {1} in one hand, so cannot equip two-handed {2}.{3}</color>	<color=#ff9a7a>{0}は片手に{1}を持っているため、両手装備の{2}を持てません。{3}</color>	<color=#ff9a7a>{0}一只手持有{1}，无法装备双手武器{2}。{3}</color>	<color=#ff9a7a>{0}一隻手持有{1}，無法裝備需雙手持握的{2}。{3}</color>
 <color=#ff9a7a>{0}은(는) 궁수 · 도적 계열만 가방에 넣을 수 있습니다.</color>	<color=#ff9a7a>Only Archer/Rogue types can put {0} into their bag.</color>	<color=#ff9a7a>{0}はアーチャー・盗賊系のみかばんに入れられます。</color>	<color=#ff9a7a>只有弓箭手·盗贼系列可以把{0}放入背包。</color>	<color=#ff9a7a>只有弓箭手、盜賊系職業可以把{0}放入背包。</color>
 {0}의 가방이 가득 찼습니다 ({1}칸).	{0}'s bag is full ({1} slots).	{0}のかばんがいっぱいです（{1}マス）。	{0}的背包已满（{1}格）。	{0}的背包已滿（{1}格）。
 {0}: {1}을(를) 가방에 넣음 ({2}/{3})	{0}: Put {1} in bag ({2}/{3})	{0}：{1}をかばんに入れた（{2}/{3}）	{0}：已将{1}放入背包（{2}/{3}）	{0}：已將{1}放入背包（{2}/{3}）
@@ -493,7 +489,7 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 {0}: {1} 해제 → 아이템 카드	{0}: Unequip {1} → item card	{0}：{1}を外す → アイテムカード	{0}：卸下{1} → 道具卡	{0}：卸下{1} → 道具卡
 장착 해제	Unequip	装備解除	卸下装备	卸下裝備
 장착	Equip	装備	装备	裝備
-{0}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 우클릭).	{0}: Arrow is set to not equipped (right-click bag slot in unit panel).	{0}：装備をオフにした矢です（ユニット画面でかばんのマスを右クリック）。	{0}：已取消装备的箭矢（在单位窗口中右键点击背包格）。	{0}：已取消裝備的箭矢（在單位視窗中右鍵點擊背包格）。
+{0}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 클릭).	{0}: Arrow is set to not equipped (click bag slot in unit panel).	{0}：装備をオフにした矢です（ユニット画面でかばんのマスをクリック）。	{0}：已取消装备的箭矢（在单位窗口中点击背包格）。	{0}：已取消裝備的箭矢（在單位視窗中點擊背包格）。
 {0}: 활을 든 유닛만 쏠 수 있습니다.	{0}: Only units holding a bow can shoot.	{0}：弓を持ったユニットだけが撃てます。	{0}：只有持弓的单位才能射击。	{0}：只有持弓的單位才能射擊。
 {0}: 지금은 쓸 수 없습니다.	{0}: Cannot be used right now.	{0}：今は使用できません。	{0}：现在无法使用。	{0}：現在無法使用。
 체력 +{0}	HP +{0}	HP +{0}	生命值 +{0}	生命值 +{0}
@@ -507,12 +503,7 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 지금은 명령할 수 없음	Cannot give orders right now	今は命令できません	现在无法下达命令	現在無法下達命令
 AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 갈 수 있는 횃불이 없음 (벽 횃불을 걸거나 탐험한 곳의 횃불 옆이 비어 있어야 함)	No reachable torch (hang a wall torch, or the spot beside an explored torch must be empty)	移動できる松明がない（壁の松明を掛けるか、探索済みの松明の横が空いている必要あり）	没有可前往的火把（需要墙上有火把，或已探索过的火把旁边的空格是空的）	沒有可前往的火把（需牆上掛有火把，或已探索火把旁的格子為空）
-횃불길 불가: {0}	Torch path unavailable: {0}	松明ルート不可：{0}	无法使用火把路：{0}	無法使用火把路：{0}
-횃불길: 밝게 표시된 횃불 옆 칸을 클릭하세요. (우클릭 취소)	Torch path: click a highlighted tile next to a torch. (Right-click to cancel)	松明ルート：明るく表示された松明の横のマスをクリックしてください。（右クリックでキャンセル）	火把路：点击高亮显示的火把旁格子。（右键取消）	火把路：點擊高亮顯示的火把旁格子。（右鍵取消）
 횃불 옆의 표시된 칸을 클릭하세요. (우클릭 취소)	Click a marked tile next to the torch. (Right-click to cancel)	松明の横の表示されたマスをクリックしてください。（右クリックでキャンセル）	请点击火把旁的标示格。（右键取消）	請點擊火把旁的標示格。（右鍵取消）
-횃불길	Torch Path	松明ルート	火把路	火把路
-횃불길!	Torch Path!	松明ルート！	火把路！	火把路！
-{0}: 횃불길로 이동	{0}: Move via torch path	{0}：松明ルートで移動	{0}：沿火把路移动	{0}：沿火把路移動
 {0}이(가) 들고 있던 {1}을(를) 아이템 카드로 회수했습니다.	{0} retrieved {1} they were holding as an item card.	{0}が持っていた{1}をアイテムカードとして回収しました。	{0}将手中的{1}收回为道具卡。	{0}將手中的{1}收回為道具卡。
 <color=#aaaaaa>{0}이(가) 들고 있던 {1}이(가) 떨어져 사라졌습니다.</color>	<color=#aaaaaa>{0} dropped {1} they were holding and it disappeared.</color>	<color=#aaaaaa>{0}が持っていた{1}が落ちて消えた。</color>	<color=#aaaaaa>{0}手中的{1}掉落后消失了。</color>	<color=#aaaaaa>{0}手中的{1}掉落後消失了。</color>
 몬스터 보통	Monster: Normal	モンスター 通常	怪物 普通	怪物 普通
@@ -610,11 +601,6 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 <color=#ff8a5a>매복해 있던 {0}의 기습!</color>	<color=#ff8a5a>Ambush by the hidden {0}!</color>	<color=#ff8a5a>待ち伏せしていた{0}の奇襲！</color>	<color=#ff8a5a>埋伏的{0}发动了伏击！</color>	<color=#ff8a5a>埋伏的{0}發動了伏擊！</color>
 기습	Ambush	奇襲	伏击	伏擊
 <color=#aaaaaa>턴 요약 —	<color=#aaaaaa>Turn summary —	<color=#aaaaaa>ターン要約 —	<color=#aaaaaa>回合摘要 —	<color=#aaaaaa>回合摘要 —
-<color=#c9a0ff>예약</color>: {0} → 다음 턴 시작 시 자동 사용 (카드를 다시 누르면 취소)	<color=#c9a0ff>Reserved</color>: {0} → auto-used at next turn start (tap the card again to cancel)	<color=#c9a0ff>予約</color>：{0} → 次のターン開始時に自動使用（カードをもう一度押すと取り消し）	<color=#c9a0ff>预约</color>：{0} → 下回合开始时自动使用（再次点击卡牌即可取消）	<color=#c9a0ff>預約</color>：{0} → 下回合開始時自動使用（再次點擊卡牌即可取消）
-예약 취소: {0}	Reservation cancelled: {0}	予約取り消し：{0}	取消预约：{0}	取消預約：{0}
-예약된 카드 {0}이(가) 사라져 예약이 취소되었습니다.	Reserved card {0} disappeared, so the reservation was cancelled.	予約されたカード{0}が消えたため、予約は取り消されました。	已预约的卡牌{0}消失，预约已取消。	已預約的卡牌{0}消失，預約已取消。
-예약 취소: {0} — 대상 칸을 더 이상 쓸 수 없습니다.	Reservation cancelled: {0} — target tile can no longer be used.	予約取り消し：{0} — 対象のマスがもう使えません。	取消预约：{0} — 目标格已无法使用。	取消預約：{0} — 目標格已無法使用。
-<color=#c9a0ff>예약 실행</color>: {0}	<color=#c9a0ff>Reservation executed</color>: {0}	<color=#c9a0ff>予約実行</color>：{0}	<color=#c9a0ff>执行预约</color>：{0}	<color=#c9a0ff>執行預約</color>：{0}
 레벨 업! Lv.{0}	Level up! Lv.{0}	レベルアップ！ Lv.{0}	升级！Lv.{0}	升級！Lv.{0}
 <color=#ffd34d>{0} 레벨 업! Lv.{1}</color>	<color=#ffd34d>{0} leveled up! Lv.{1}</color>	<color=#ffd34d>{0}がレベルアップ！ Lv.{1}</color>	<color=#ffd34d>{0}升级！Lv.{1}</color>	<color=#ffd34d>{0}升級！Lv.{1}</color>
 — 새 기술: <b>{0}</b>	— New skill: <b>{0}</b>	— 新スキル：<b>{0}</b>	— 新技能：<b>{0}</b>	— 新技能：<b>{0}</b>
@@ -1100,8 +1086,8 @@ MP 부족 ({0}: MP {1}, 보유 {2})	Not enough MP ({0}: MP {1}, have {2})	MP不�
 반격 목표: {0}	Counter target: {0}	反撃対象：{0}	反击目标：{0}	反擊目標：{0}
 <color=#ffc080>경계 반격</color> ({0}명)	<color=#ffc080>Guard counter</color> ({0})	<color=#ffc080>警戒反撃</color>（{0}人）	<color=#ffc080>警戒反击</color>（{0} 名）	<color=#ffc080>警戒反擊</color>（{0} 名）
 단축키를 지정할 아군 유닛을 먼저 선택하세요 (Shift+클릭 · 드래그로 여러 명).	Select allied Units first to assign a hotkey (Shift+click · drag for several).	ホットキーを割り当てる味方ユニットを先に選択してください（Shift+クリック・ドラッグで複数）。	请先选择要指定快捷键的友军单位（Shift+点击 · 拖拽可选多个）。	請先選擇要指定快捷鍵的友軍單位（Shift+點擊 · 拖曳可選多個）。
-{0}: 단축키 {1} — {2}키를 누르면 선택하고 카메라를 옮김	{0}: hotkey {1} — press {2} to select and move the camera	{0}：ホットキー {1} — {2}キーで選択してカメラを移動	{0}：快捷键 {1}——按 {2} 键即可选中并移动镜头	{0}：快捷鍵 {1}——按 {2} 鍵即可選取並移動鏡頭
-부대 {0}: {1}명 지정 — {2}키를 누르면 한 번에 선택 (턴이 지나도 유지)	Squad {0}: {1} assigned — press {2} to select all at once (kept across turns)	部隊 {0}：{1}人を指定 — {2}キーで一括選択（ターンが過ぎても維持）	小队 {0}：已指定 {1} 名——按 {2} 键一次选中（跨回合保持）	小隊 {0}：已指定 {1} 名——按 {2} 鍵一次選取（跨回合保持）
+{0}: 단축키 {1} — Alt+{2}를 누르면 선택하고 카메라를 옮김	{0}: hotkey {1} — press Alt+{2} to select and move the camera	{0}：ホットキー {1} — Alt+{2}で選択してカメラを移動	{0}：快捷键 {1}——按 Alt+{2}即可选中并移动镜头	{0}：快捷鍵 {1}——按 Alt+{2}即可選取並移動鏡頭
+부대 {0}: {1}명 지정 — Alt+{2}를 누르면 한 번에 선택 (턴이 지나도 유지)	Squad {0}: {1} assigned — press Alt+{2} to select all at once (kept across turns)	部隊 {0}：{1}人を指定 — Alt+{2}で一括選択（ターンが過ぎても維持）	小队 {0}：已指定 {1} 名——按 Alt+{2} 一次选中（跨回合保持）	小隊 {0}：已指定 {1} 名——按 Alt+{2} 一次選取（跨回合保持）
 <color=#ff9a8a>공격 예약</color>: {0}명 → {1}	<color=#ff9a8a>Attack queued</color>: {0} → {1}	<color=#ff9a8a>攻撃予約</color>：{0}人 → {1}	<color=#ff9a8a>攻击预约</color>：{0} 名 → {1}	<color=#ff9a8a>攻擊預約</color>：{0} 名 → {1}
 <color=#aaaaaa>(적을 한 번 더 클릭하면 바로 굴려서 공격)</color>	<color=#aaaaaa>(Click the enemy once more to roll and attack immediately)</color>	<color=#aaaaaa>（敵をもう一度クリックすると、すぐにダイスを振って攻撃）</color>	<color=#aaaaaa>（再次点击敌人即可立即掷骰攻击）</color>	<color=#aaaaaa>（再次點擊敵人即可立即擲骰攻擊）</color>
 <color=#c9a0ff>이동 예약</color>: {0}명 — 행동을 마쳤으면 다음 턴을 끝낼 때 자동 실행	<color=#c9a0ff>Move queued</color>: {0} — if already acted, runs automatically when you end the next turn	<color=#c9a0ff>移動予約</color>：{0}人 — 行動済みなら次のターンを終えるときに自動実行	<color=#c9a0ff>移动预约</color>：{0} 名——若已行动，则在结束下一回合时自动执行	<color=#c9a0ff>移動預約</color>：{0} 名——若已行動，則在結束下一回合時自動執行
@@ -1302,7 +1288,6 @@ AP {0} · 대상을 고른다	AP {0} · pick a target	AP {0} · 対象を選ぶ	
 낙하	Fall	落下	坠落	墜落
 뛰어내리기 — 뚫린 구멍으로 아래층({0})에 착지. AP {1}, 떨어지는 층마다 최대 체력 {2}% 피해	Jump down — land on the floor below ({0}) through the hole. AP {1}, up to {2}% max HP damage per floor fallen	飛び降りる — 空いた穴から下の階層（{0}）に着地。AP {1}、落ちる階層ごとに最大HPの{2}%までダメージ	跳下——经由开口落到下层（{0}）。AP {1}，每下落一层最多造成最大生命值 {2}% 伤害	跳下——經由貫穿的洞口落到下層（{0}）。AP {1}，每下墜一層最多造成最大生命值 {2}% 傷害
 벽에 횃불 설치 — 들고 있는 횃불을 주변 8칸의 벽에 건다 (그 자리에서 계속 주변을 밝힘)	Place torch on wall — hangs the held torch on a wall within 8 tiles (keeps lighting the area from there)	壁に松明を設置 — 持っている松明を周囲8マスの壁にかける（その場で周囲を照らし続ける）	在墙上设置火把——将手中的火把挂在周围 8 格内的墙上（从该处持续照亮周围）	在牆上設定火把——將手中的火把掛在周圍 8 格內的牆上（從該處持續照亮周圍）
-횃불길 — AP {0}: 벽 횃불 · 본진 제단이 밝힌 곳(탐험한 곳)으로 순간이동. 어두운 곳에서도 쓸 수 있다	Torch path — AP {0}: teleport to a wall torch or to places lit by the base altar (explored areas). Usable even in darkness	松明の道 — AP {0}：壁の松明・本陣の祭壇が照らした場所（探索済み）へ瞬間移動。暗闇の中でも使える	火把路——AP {0}：瞬移到墙上的火把处，或本阵祭坛照亮过的地方（已探索区域）。黑暗中也可使用	火把路——AP {0}：瞬移到牆上火把 · 據點祭壇照亮過的地方（已探索區域）。黑暗中也能使用
 회수	Retrieve	回収	回收	回收
 벽 횃불 회수 — 주변 8칸의 벽에 걸린 횃불을 떼어 아이템 카드로	Retrieve wall torch — take down torches on walls within 8 tiles as item cards	壁の松明を回収 — 周囲8マスの壁にかかった松明を外してアイテムカードとして入手	回收墙上火把——将周围 8 格内墙上的火把取下，变为道具卡	回收牆上火把——將周圍 8 格內牆上的火把取下，變為道具卡
 굴림	Roll	ダイス	掷骰	擲骰
@@ -1711,26 +1696,6 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 {0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 클릭해서 이동</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— click to move</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— クリックで移動</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 点击移动</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 點擊移動</color>
 <b>턴 종료</b> <size=10>[Enter]</size>	<b>End Turn</b> <size=10>[Enter]</size>	<b>ターン終了</b> <size=10>[Enter]</size>	<b>结束回合</b> <size=10>[Enter]</size>	<b>結束回合</b> <size=10>[Enter]</size>
 취소 <size=10>[Esc]</size>	Cancel <size=10>[Esc]</size>	キャンセル <size=10>[Esc]</size>	取消 <size=10>[Esc]</size>	取消 <size=10>[Esc]</size>
-<b>조작법</b>  <color=#888888>(H: 숨기기)</color>	<b>Controls</b>  <color=#888888>(H: hide)</color>	<b>操作方法</b>  <color=#888888>（H： 非表示）</color>	<b>操作说明</b>  <color=#888888>（H：隐藏）</color>	<b>操作說明</b>  <color=#888888>(H：隱藏)</color>
-• 카드 클릭/숫자키 → 대상 칸 클릭 (무료)	• Click Card / number key → click target tile (free)	• カードクリック/数字キー → 対象マスをクリック（無料）	• 点击卡牌/数字键 → 点击目标格（免费）	• 點擊卡牌/數字鍵 → 點擊目標格（免費）
-• 유닛 선택 → Space: 삼각 주사위 2개 → 합만큼 AP	• Select Unit → Space: roll 2 triangle dice → AP equal to sum	• ユニット選択 → Space： 三角ダイス2個 → 合計分のAP	• 选择单位 → Space：掷2颗三角骰 → 获得等同点数之和的 AP	• 選擇單位 → Space：擲2顆三角骰 → 獲得等同點數之和的 AP
-• <color=#cccccc>회색 칸</color> 이동(칸당 AP 1, <b>턴당 1번</b>) · <color=#ff6a5a>빨간 적</color> 일반 공격	• <color=#cccccc>Gray tile</color> move (1 AP per tile, <b>once per turn</b>) · <color=#ff6a5a>Red enemy</color> basic attack	• <color=#cccccc>灰色マス</color>へ移動（1マスにつきAP 1、<b>ターンに1回</b>） ・ <color=#ff6a5a>赤い敵</color>に通常攻撃	• <color=#cccccc>灰色格</color>移动（每格 AP 1，<b>每回合 1 次</b>） · <color=#ff6a5a>红色敌人</color>普通攻击	• <color=#cccccc>灰色格</color>移動（每格 AP 1，<b>每回合 1 次</b>） · <color=#ff6a5a>紅色敵人</color>普通攻擊
-• 굴리기 전 바닥/적 클릭: <color=#c9a0ff>이동/공격 예약</color> (턴 종료 시 자동)	• Before rolling, click Floor/enemy: <color=#c9a0ff>reserve move/attack</color> (auto at turn end)	• ダイスを振る前に床/敵をクリック： <color=#c9a0ff>移動/攻撃を予約</color>（ターン終了時に自動）	• 掷骰前点击地面/敌人：<color=#c9a0ff>预约移动/攻击</color>（回合结束时自动执行）	• 擲骰前點擊地面/敵人：<color=#c9a0ff>預約移動/攻擊</color>（回合結束時自動執行）
-• 유닛 오른쪽 원형 메뉴: 굴림 · 전투▶ · 넘김 · 특수▶ · 잠금 · 경계 · 취소	• Unit's right-side radial menu: Roll · Combat▶ · Skip · Special▶ · Lock · Alert · Cancel	• ユニット右の円形メニュー： 振る ・ 戦闘▶ ・ 見送り ・ 特殊▶ ・ 施錠 ・ 警戒 ・ キャンセル	• 单位右侧圆形菜单：掷骰 · 战斗▶ · 跳过 · 特殊▶ · 锁定 · 警戒 · 取消	• 單位右側圓形選單：擲骰 · 戰鬥▶ · 跳過 · 特殊▶ · 鎖定 · 警戒 · 取消
-(전투: 공격/스킬/방어/휴식/매복, 특수: 함정/대화)	(Combat: Attack/Skill/Defend/Rest/Ambush, Special: Trap/Talk)	（戦闘： 攻撃/スキル/防御/休息/待ち伏せ、特殊： 罠/会話）	（战斗：攻击/技能/防御/休整/埋伏，特殊：陷阱/对话）	（戰鬥：攻擊/技能/防禦/休息/埋伏，特殊：陷阱/對話）
-• 예약 후 Space: 굴리고 AP만큼 목적지로 이동 · ☀낮/☾밤은 위 표시에 마우스	• After reserving, Space: roll and move to destination by AP · ☀Day/☾Night: hover over the indicator above	• 予約後 Space： 振ってAP分だけ目的地へ移動 ・ ☀昼/☾夜は上の表示にマウスを合わせる	• 预约后按 Space：掷骰并按 AP 移动到目的地 · ☀白天/☾夜晚请将鼠标悬停在上方标识上	• 預約後按 Space：擲骰並依 AP 移動到目的地 · ☀白天/☾夜晚請將滑鼠移至上方標示
-• Shift+클릭/드래그: 여러 유닛 선택 → 함께 굴리기·이동·공격	• Shift+click/drag: select multiple Units → roll, move, attack together	• Shift+クリック/ドラッグ： 複数ユニット選択 → 一緒に振る・移動・攻撃	• Shift+点击/拖拽：多选单位 → 共同掷骰·移动·攻击	• Shift+點擊/拖曳：多選單位 → 共同擲骰·移動·攻擊
-• L 잠금 · T 함정 해제 · P 상자 밀기 · Backspace/Esc 예약 취소 · Esc 메뉴 · F1 개발자	• L Lock · T Disarm trap · P Push crate · Backspace/Esc cancel reservation · Esc menu · F1 developer	• L 施錠 ・ T 罠解除 ・ P 箱を押す ・ Backspace/Esc 予約取消 ・ Esc メニュー ・ F1 開発者	• L 锁定 · T 解除陷阱 · P 推箱 · Backspace/Esc 取消预约 · Esc 菜单 · F1 开发者	• L 鎖定 · T 解除陷阱 · P 推箱 · Backspace/Esc 取消預約 · Esc 選單 · F1 開發者
-• F2 배속 · F3 자동 턴 넘기기 · U 다운잼(유지비) 설정 · 행동을 마친 유닛도 바닥/적 클릭으로 다음 턴 예약	• F2 speed · F3 auto-skip turn · U Downjam (upkeep) settings · Units that already acted can still reserve next-turn moves via Floor/enemy click	• F2 倍速 ・ F3 自動ターン送り ・ U ダウンジャム（維持費）設定 ・ 行動済みのユニットも床/敵クリックで次ターンを予約	• F2 倍速 · F3 自动跳过回合 · U Downjam（维持费）设置 · 已行动的单位也可点击地面/敌人预约下回合	• F2 加速 · F3 自動跳過回合 · U Downjam（維持費）設定 · 已行動的單位也可點擊地面/敵人預約下回合
-• 방어/휴식: 이동 후에도 가능 (공격·스킬을 쓰지 않았을 때), 회복은 다음 내 턴 시작에	• Defend/Rest: possible after moving too (if no attack/skill used); healing happens at the start of your next turn	• 防御/休息： 移動後も可能（攻撃・スキルを使っていない場合）、回復は次の自分のターン開始時	• 防御/休整：移动后也可使用（未使用攻击/技能时），恢复在你的下一回合开始时生效	• 防禦/休息：移動後也可使用（未使用攻擊/技能時），恢復於你的下一回合開始時生效
-매복: 적의 시야 밖에서만 · 카드 설치 중 R: 회전	Ambush: only outside enemy sight · While placing a Card, R: rotate	待ち伏せ： 敵の視界外でのみ ・ カード設置中 R： 回転	埋伏：仅限敌人视野之外 · 放置卡牌时 R：旋转	埋伏：僅限敵人視野之外 · 放置卡牌時 R：旋轉
-• Q/E/F: 스킬 선택 → 주황 칸 클릭	• Q/E/F: select skill → click orange tile	• Q/E/F： スキル選択 → オレンジのマスをクリック	• Q/E/F：选择技能 → 点击橙色格	• Q/E/F：選擇技能 → 點擊橙色格
-• Enter: 턴 종료 · Tab: 다음 유닛 · X: 행동 넘기기	• Enter: end turn · Tab: next Unit · X: skip action	• Enter： ターン終了 ・ Tab： 次のユニット ・ X： 行動を見送り	• Enter：结束回合 · Tab：下一个单位 · X：跳过行动	• Enter：結束回合 · Tab：下一個單位 · X：跳過行動
-• 태세 N 일반 · G 방어 · V 휴식 · B 매복 (언제든 전환)	• Stance N Normal · G Defend · V Rest · B Ambush (switch anytime)	• 構え N 通常 ・ G 防御 ・ V 休息 ・ B 待ち伏せ（いつでも切替）	• 姿态 N 普通 · G 防御 · V 休整 · B 埋伏（随时切换）	• 姿態 N 一般 · G 防禦 · V 休息 · B 埋伏（隨時切換）
-• 유닛마다 주사위(예: 1d12 도박, 2d3 안정)와 태세 수치가 다름	• Each Unit has different dice (e.g. 1d12 gamble, 2d3 steady) and stance values	• ユニットごとにダイス（例： 1d12 ギャンブル、2d3 安定）と構えの数値が異なる	• 每个单位的骰子（如 1d12 赌博、2d3 稳定）和姿态数值各不相同	• 每個單位的骰子（如 1d12 賭博、2d3 穩定）與姿態數值各不相同
-• 카드 Shift+클릭: 카드 예약 · F5 저장 · F9 불러오기	• Card Shift+click: reserve Card · F5 save · F9 load	• カードShift+クリック： カード予約 ・ F5 保存 ・ F9 読み込み	• 卡牌 Shift+点击：预约卡牌 · F5 保存 · F9 读取	• 卡牌 Shift+點擊：預約卡牌 · F5 儲存 · F9 讀取
-• 우클릭/Esc: 취소 · WASD/휠: 카메라	• Right-click/Esc: cancel · WASD/wheel: camera	• 右クリック/Esc： キャンセル ・ WASD/ホイール： カメラ	• 右键/Esc：取消 · WASD/滚轮：镜头	• 右鍵/Esc：取消 · WASD/滾輪：鏡頭
-• Z/C: 화면 중앙 기준 90° 회전 · 미니맵 클릭: 이동	• Z/C: rotate 90° around screen center · click minimap: move	• Z/C： 画面中央基準で90°回転 ・ ミニマップクリック： 移動	• Z/C：以屏幕中心旋转 90° · 点击小地图：移动	• Z/C：以螢幕中心旋轉 90° · 點擊小地圖：移動
 <b>카드</b>: 시작은 전위 1장 + 후위 1장 · 이후 적 처치(턴당 최대 2장) · 퀘스트 · 거래 · 상자로만	<b>Cards</b>: start with 1 front + 1 back · later only from enemy kills (max 2 per turn) · quests · trades · chests	<b>カード</b>： 開始時は前衛1枚＋後衛1枚 ・ 以降は敵撃破（ターンに最大2枚）・クエスト・取引・宝箱のみ	<b>卡牌</b>：开局前排1张 + 后排1张 · 之后仅通过击杀敌人（每回合最多2张）· 任务 · 交易 · 宝箱获得	<b>卡牌</b>：開局前排1張 + 後排1張 · 之後僅透過擊殺敵人（每回合最多2張）· 任務 · 交易 · 寶箱取得
 손패 최대 {0}장, 넘치면 가장 왼쪽 카드 파괴	Hand max {0} Cards; overflow destroys the leftmost Card	手札は最大{0}枚、超過時は一番左のカードを破壊	手牌上限 {0} 张，超出时销毁最左侧的卡牌	手牌上限 {0} 張，超出時銷毀最左側的卡牌
 <b>상자</b>: 일반 = 골드+카드 · <color=#c080ff>저주</color> = 시련을 버티면 영구 강화	<b>Chests</b>: normal = Gold + Card · <color=#c080ff>Cursed</color> = survive the trial to permanently upgrade	<b>宝箱</b>： 通常 = ゴールド＋カード ・ <color=#c080ff>呪い</color> = 試練に耐えると永続強化	<b>宝箱</b>：普通 = 金币+卡牌 · <color=#c080ff>诅咒</color> = 撑过考验即可永久强化	<b>寶箱</b>：普通 = 金幣+卡牌 · <color=#c080ff>詛咒</color> = 撐過試煉即可永久強化
@@ -1781,7 +1746,6 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 {0} (AP {1}): 대상을 클릭	{0} (AP {1}): click a target	{0} （AP {1}）： 対象をクリック	{0}（AP {1}）：点击目标	{0}（AP {1}）：點擊目標
 함정 해제: 옆 칸의 노란 함정을 클릭	Disarm trap: click the yellow trap on an adjacent tile	罠解除： 隣のマスの黄色い罠をクリック	解除陷阱：点击相邻格的黄色陷阱	解除陷阱：點擊相鄰格的黃色陷阱
 상자 밀기: 옆 칸의 노란 상자를 클릭	Push crate: click the yellow crate on an adjacent tile	箱を押す： 隣のマスの黄色い箱をクリック	推箱：点击相邻格的黄色箱子	推箱：點擊相鄰格的黃色箱子
-횃불길 (AP {0}): 횃불 옆의 주황 칸을 클릭	Torch path (AP {0}): click an orange tile next to the Torch	松明の道 （AP {0}）： 松明の横のオレンジのマスをクリック	火把路径（AP {0}）：点击火把旁的橙色格	火把路徑（AP {0}）：點擊火把旁的橙色格
 [개발자] {0} 소환: 빈 칸 클릭 (계속 소환 가능) · R 회전	[Dev] {0} summon: click an empty tile (can keep summoning) · R rotate	[開発] {0} 召喚： 空きマスをクリック（連続召喚可）・ R 回転	[开发] {0} 召唤：点击空格（可连续召唤）· R 旋转	[開發者] {0} 召喚：點擊空格（可連續召喚）· R 旋轉
 [개발자] 처치할 유닛을 클릭	[Dev] Click the Unit to kill	[開発] 倒すユニットをクリック	[开发] 点击要击杀的单位	[開發者] 點擊要擊殺的單位
 [개발자] {0}: 칸 클릭 (계속 가능 · 우클릭 취소)	[Dev] {0}: click a tile (repeatable · right-click to cancel)	[開発] {0}： マスをクリック（続行可・右クリックで取消）	[开发] {0}：点击格子（可重复 · 右键取消）	[開發者] {0}：點擊格子（可重複 · 右鍵取消）
@@ -1802,7 +1766,7 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 <b><color=#e0503c>캠프로 가져감 (50%)</color></b>	<b><color=#e0503c>Taken to Camp (50%)</color></b>	<b><color=#e0503c>キャンプへ持ち帰り (50%)</color></b>	<b><color=#e0503c>带回营地 (50%)</color></b>	<b><color=#e0503c>帶回營地 (50%)</color></b>
 캠프로 돌아가기	Return to Camp	キャンプに戻る	返回营地	返回營地
 타이틀로	Back to Title	タイトルへ	标题画面	標題畫面
-같은 덱으로 다시 [R]	Retry with same deck [R]	同じデッキでもう一度 [R]	用同一牌组再来一次 [R]	用同一牌組再來一次 [R]
+같은 덱으로 다시	Retry with same deck	同じデッキでもう一度	用同一牌组再来一次	用同一牌組再來一次
 몬스터	Monsters	モンスター	怪物	怪物
 <color=#ffd34d>골드 {0}</color>	<color=#ffd34d>Gold {0}</color>	<color=#ffd34d>ゴールド {0}</color>	<color=#ffd34d>金币 {0}</color>	<color=#ffd34d>金幣 {0}</color>
 <color=#d9b3ff>다운잼 {0}</color>	<color=#d9b3ff>Downjam {0}</color>	<color=#d9b3ff>ダウンジャム {0}</color>	<color=#d9b3ff>Downjam {0}</color>	<color=#d9b3ff>Downjam {0}</color>
@@ -1946,7 +1910,7 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 <b><color=#161311>아이템 {0}/{1}</color></b>	<b><color=#161311>Items {0}/{1}</color></b>	<b><color=#161311>アイテム {0}/{1}</color></b>	<b><color=#161311>道具 {0}/{1}</color></b>	<b><color=#161311>道具 {0}/{1}</color></b>
 <color=#c8ccd8>아이템 {0}/{1}</color>	<color=#c8ccd8>Items {0}/{1}</color>	<color=#c8ccd8>アイテム {0}/{1}</color>	<color=#c8ccd8>道具 {0}/{1}</color>	<color=#c8ccd8>道具 {0}/{1}</color>
 카드 / 아이템 손패 전환 [I]	Switch Card / Item Hand [I]	カード / アイテム手札切替 [I]	切换卡牌 / 道具手牌 [I]	切換卡牌 / 道具手牌 [I]
-아이템 카드 {0}/{1}  <color=#aaaaaa>— 유닛에게 끌어다 놓아 장착 (소모품은 가방으로) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도</color>	Item card {0}/{1}  <color=#aaaaaa>— drag onto a unit to equip (consumables go to the bag) · you can also press a card then a unit · torches can also go on walls within 8 tiles around allies</color>	アイテムカード {0}/{1}  <color=#aaaaaa>— ユニットへドラッグして装備（消耗品はカバンへ） · カードを押してからユニットを押しても可 · 松明は味方周辺8マスの壁にも置ける</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到单位上装备（消耗品放入背包） · 也可先点卡牌再点单位 · 火把也可放在友军周围 8 格内的墙上</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到單位上裝備（消耗品放入背包） · 也可先點卡牌再點單位 · 火把也可放在友軍周圍 8 格內的牆上</color>
+아이템 카드 {0}/{1}  <color=#aaaaaa>— 유닛에게 끌어다 놓아 장착 (소모품은 바로 사용) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도</color>	Item card {0}/{1}  <color=#aaaaaa>— drag onto a unit to equip (consumables are used at once) · you can also press a card then a unit · torches can also go on walls within 8 tiles around allies</color>	アイテムカード {0}/{1}  <color=#aaaaaa>— ユニットへドラッグして装備（消耗品は即使用） · カードを押してからユニットを押しても可 · 松明は味方周辺8マスの壁にも置ける</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到单位上装备（消耗品立即使用） · 也可先点卡牌再点单位 · 火把也可放在友军周围 8 格内的墙上</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到單位上裝備（消耗品立即使用） · 也可先點卡牌再點單位 · 火把也可放在友軍周圍 8 格內的牆上</color>
 <color=#9fffb0>{0}에게 {1}</color>	<color=#9fffb0>{1} to {0}</color>	<color=#9fffb0>{0}を{1}へ</color>	<color=#9fffb0>{1} 给 {0}</color>	<color=#9fffb0>{1} 給 {0}</color>
 · 옆 벽	· Adjacent wall	· 隣の壁	· 相邻的墙	· 相鄰的牆
 <color=#ffc070>{0}</color> → 아군 유닛{1} 클릭	<color=#ffc070>{0}</color> → click ally unit{1}	<color=#ffc070>{0}</color> → 味方ユニット{1}をクリック	<color=#ffc070>{0}</color> → 点击友军单位{1}	<color=#ffc070>{0}</color> → 點擊友軍單位{1}
@@ -1962,21 +1926,20 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 <b>{0}</b> — {1}의 두 손 무기	<b>{0}</b> — {1}'s two-handed weapon	<b>{0}</b> — {1}の両手武器	<b>{0}</b> — {1}的双手武器	<b>{0}</b> — {1}的雙手武器
 <color=#aaaaaa>두 손을 쓰므로 횃불 · 손 장비를 들 수 없고, 뺄 수 없습니다.{0}</color>	<color=#aaaaaa>Uses both hands, so no torch or hand gear can be held, and it cannot be removed.{0}</color>	<color=#aaaaaa>両手を使うため、松明・手装備は持てず、外すこともできません。{0}</color>	<color=#aaaaaa>占用双手，因此无法持握火把或手部装备，也无法卸下。{0}</color>	<color=#aaaaaa>佔用雙手，因此無法持握火把或手部裝備，也無法卸下。{0}</color>
 <b>{0}</b> — {1}의 한 손 무기	<b>{0}</b> — {1}'s one-handed weapon	<b>{0}</b> — {1}の片手武器	<b>{0}</b> — {1}的单手武器	<b>{0}</b> — {1}的單手武器
-<color=#aaaaaa>오른쪽 클릭 · 전투 ▶ 무기: 양 손 무기({0})로 바꾸기</color>	<color=#aaaaaa>Right-click · Combat ▶ Weapon: switch to two-handed weapon ({0})</color>	<color=#aaaaaa>右クリック · 戦闘 ▶ 武器: 両手武器（{0}）に変更</color>	<color=#aaaaaa>右键 · 战斗 ▶ 武器：切换为双手武器（{0}）</color>	<color=#aaaaaa>右鍵 · 戰鬥 ▶ 武器：切換為雙手武器（{0}）</color>
+<color=#aaaaaa>클릭 · 전투 ▶ 무기: 양 손 무기({0})로 바꾸기</color>	<color=#aaaaaa>Click · Combat ▶ Weapon: switch to two-handed weapon ({0})</color>	<color=#aaaaaa>クリック · 戦闘 ▶ 武器: 両手武器（{0}）に変更</color>	<color=#aaaaaa>点击 · 战斗 ▶ 武器：切换为双手武器（{0}）</color>	<color=#aaaaaa>點擊 · 戰鬥 ▶ 武器：切換為雙手武器（{0}）</color>
 (양손)	(two-handed)	(両手)	（双手）	（雙手）
-왼쪽 클릭: 빼기 → 아이템 카드	Left-click: remove → item card	左クリック: 外す → アイテムカード	左键：卸下 → 道具卡	左鍵：卸下 → 道具卡
+오른쪽 클릭: 빼기 → 아이템 카드	Right-click: remove → item card	右クリック: 外す → アイテムカード	右键：卸下 → 道具卡	右鍵：卸下 → 道具卡
 양손 무기({0})	Two-handed weapon ({0})	両手武器（{0}）	双手武器（{0}）	雙手武器（{0}）
 한 손 무기({0})	One-handed weapon ({0})	片手武器（{0}）	单手武器（{0}）	單手武器（{0}）
-오른쪽 클릭: {0}로 바꾸기	Right-click: switch to {0}	右クリック: {0}に変更	右键：切换为{0}	右鍵：切換為{0}
+왼쪽 클릭: {0}로 바꾸기	Left-click: switch to {0}	左クリック: {0}に変更	左键：切换为{0}	左鍵：切換為{0}
 <color=#aaaaaa>근접 무기 → 무기 기술 · 활 → 사격 · 지팡이 → 지팡이 공격 · 방패 → 방어 · 방패 기술</color>	<color=#aaaaaa>Melee weapon → weapon skill · Bow → shoot · Staff → staff attack · Shield → defend · shield skill</color>	<color=#aaaaaa>近接武器 → 武器スキル · 弓 → 射撃 · 杖 → 杖攻撃 · 盾 → 防御 · 盾スキル</color>	<color=#aaaaaa>近战武器 → 武器技能 · 弓 → 射击 · 法杖 → 法杖攻击 · 盾 → 防御 · 盾技能</color>	<color=#aaaaaa>近戰武器 → 武器技能 · 弓 → 射擊 · 法杖 → 法杖攻擊 · 盾 → 防禦 · 盾技能</color>
 가방	Bag	カバン	背包	背包
 빈 칸	Empty Slot	空きスロット	空槽位	空槽位
 장착 — 사격 기술로 쏠 수 있음	Equipped — can fire with shooting skills	装着 — 射撃スキルで撃てる	已装备 — 可用射击技能发射	已裝備 — 可用射擊技能發射
 해제 — 들고만 다님	Unequipped — carried only	解除 — 持っているだけ	已卸下 — 仅携带	已卸下 — 僅攜帶
-오른쪽 클릭: {0} (지금: {1})	Right-click: {0} (now: {1})	右クリック: {0}（現在: {1}）	右键：{0}（当前：{1}）	右鍵：{0}（目前：{1}）
-오른쪽 클릭: 던지기 / 쏘기 (대상을 고른다)	Right-click: Throw / Shoot (choose target)	右クリック: 投げる / 撃つ（対象を選ぶ）	右键：投掷 / 射击（选择目标）	右鍵：投擲 / 射擊（選擇目標）
-오른쪽 클릭: 사용 (1회)	Right-click: Use (single use)	右クリック: 使用（1回）	右键：使用（1次）	右鍵：使用（1次）
-던전 짐꾼: 옆(대각 포함) 아군에게 건네기	Dungeon Porter: Hand to adjacent ally (incl. diagonal)	ダンジョンのポーター: 隣接（斜め含む）の味方に渡す	地下城搬运工：交给相邻（含斜向）的友军	地城搬運工：交給相鄰（含斜向）的友軍
+왼쪽 클릭: {0} (지금: {1})	Left-click: {0} (now: {1})	左クリック: {0}（現在: {1}）	左键：{0}（当前：{1}）	左鍵：{0}（目前：{1}）
+왼쪽 클릭: 던지기 / 쏘기 (대상을 고른다)	Left-click: Throw / Shoot (choose target)	左クリック: 投げる / 撃つ（対象を選ぶ）	左键：投掷 / 射击（选择目标）	左鍵：投擲 / 射擊（選擇目標）
+왼쪽 클릭: 사용 (1회)	Left-click: Use (single use)	左クリック: 使用（1回）	左键：使用（1次）	左鍵：使用（1次）
 던전에 오신 것을 환영합니다	Welcome to the dungeon	ダンジョンへようこそ	欢迎来到地下城	歡迎來到地城
 <b>목표</b>: 던전 깊은 곳의 <color=#ff8a6a>보스</color>를 쓰러뜨리고 보물을 손에 넣으세요.	<b>Goal</b>: Defeat the <color=#ff8a6a>Boss</color> in the depths of the dungeon and claim the treasure.	<b>目標</b>: ダンジョンの奥にいる<color=#ff8a6a>ボス</color>を倒し、宝を手に入れてください。	<b>目标</b>：击败地下城深处的<color=#ff8a6a>首领</color>，夺取宝藏。	<b>目標</b>：擊敗地城深處的<color=#ff8a6a>首領</color>，奪取寶藏。
 <b>패배</b>: 아군 본진(소환 제단)이 부서지면 끝납니다.	<b>Defeat</b>: The game ends when your base (summoning altar) is destroyed.	<b>敗北</b>: 味方の本陣（召喚の祭壇）が壊されると終わりです。	<b>失败</b>：友方本阵（召唤祭坛）被摧毁即结束。	<b>失敗</b>：友軍本陣（召喚祭壇）被摧毀即結束。
@@ -2391,3 +2354,11 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 손패를 모두 바꾼다 ({0}장)	Swap your whole hand ({0} cards)	手札をすべて交換（{0}枚）	更换全部手牌（{0}张）	更換全部手牌（{0}張）
 치유의 빛 (제단 {0}칸 안 아군 체력 +{1})	Healing light (allies within {0} tiles of the altar, HP +{1})	癒やしの光（祭壇から{0}マス以内の味方HP +{1}）	治愈之光（祭坛{0}格内友军生命 +{1}）	治癒之光（祭壇{0}格內友軍生命 +{1}）
 제단 강화 {0}/{1} (제단 최대 체력과 체력 +{2})	Strengthen the altar {0}/{1} (altar max HP and HP +{2})	祭壇強化 {0}/{1}（祭壇の最大HPとHP +{2}）	强化祭坛 {0}/{1}（祭坛最大生命与生命 +{2}）	強化祭壇 {0}/{1}（祭壇最大生命與生命 +{2}）
+휘두르기	Swing	振り回し	挥击	揮擊
+지팡이를 휘둘러 인접한 적에게 공격력-1 피해	Swing the staff to deal ATK -1 damage to an adjacent enemy	杖を振り回し、隣接する敵に攻撃力-1ダメージ	挥动法杖，对相邻敌人造成 攻击力 -1 伤害	揮動法杖，對相鄰敵人造成 ATK -1 傷害
+<color=#aaaaaa>일반 공격 AP +{0}</color>	<color=#aaaaaa>Basic attack AP +{0}</color>	<color=#aaaaaa>通常攻撃のAP +{0}</color>	<color=#aaaaaa>普通攻击 AP +{0}</color>	<color=#aaaaaa>普通攻擊 AP +{0}</color>
+(전투 ▶ 무기 ▶ 양 손 무기로 바꾸면 들 수 있습니다)	(Switch to the two-handed weapon in Combat ▶ Weapon to hold it)	（戦闘 ▶ 武器 ▶ 両手武器に変えると持てます）	（在 战斗 ▶ 武器 中切换为双手武器后即可持有）	（在 戰鬥 ▶ 武器 中切換為雙手武器後即可持有）
+양손 장비(도끼 · 망치 …)는 이 무기 대신 들 수 있습니다.	Two-handed gear (axe, hammer …) can be held in place of this weapon.	両手装備（斧・ハンマー…）はこの武器の代わりに持てます。	双手装备（斧、锤……）可以代替此武器持有。	雙手裝備（斧、錘……）可以代替此武器持有。
+{0}: {1} 쪽으로 다가갔지만 이번 턴에는 {2}을(를) 쓸 수 없습니다.	{0}: Moved toward {1}, but cannot use {2} this turn.	{0}：{1}に近づいたが、このターンは{2}を使えません。	{0}：已靠近{1}，但本回合无法使用{2}。	{0}：已靠近{1}，但本回合無法使用{2}。
+클릭: 다가가서 {0}	Click: move in and use {0}	クリック：近づいて{0}	点击：靠近并使用{0}	點擊：靠近並使用{0}
+<color=#ffd34d>클릭: 다가가서 {0}</color>	<color=#ffd34d>Click: move in and use {0}</color>	<color=#ffd34d>クリック：近づいて{0}</color>	<color=#ffd34d>点击：靠近并使用{0}</color>	<color=#ffd34d>點擊：靠近並使用{0}</color>

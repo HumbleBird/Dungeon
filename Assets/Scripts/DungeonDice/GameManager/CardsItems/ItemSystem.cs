@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DungeonDice
 {
     /// <summary>
-    /// 아이템: 아이템 카드 손패(유닛·스킬·건물 카드와 따로) · 장착 · 소모품 사용 · 짐꾼 건네기 · 죽을 때 떨어뜨림.
+    /// 아이템: 아이템 카드 손패(유닛·스킬·건물 카드와 따로) · 장착 · 소모품 사용 · 죽을 때 떨어뜨림.
     /// 광원: 횃불(유닛이 든 것 · 벽에 건 것 · 본진 제단)이 칸을 밝히고, 어두울수록 몬스터가 강해진다.
     /// </summary>
     public class ItemSystem
@@ -69,16 +69,15 @@ namespace DungeonDice
             if (!gm.CanControl || idx < 0 || idx >= ItemHand.Count) return false;
             if (!CanHoldItems(u)) { gm.AddLog("아이템은 조종할 수 있는 아군 유닛에게만 줄 수 있습니다."); return false; }
             var it = ItemHand[idx];
-            // 물약 같은 소모품: 그냥 놓으면 바로 사용, Ctrl을 누른 채 놓으면 가방에 (던지는 아이템 · 특수 화살은 늘 가방에)
-            bool ctrl = UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.ctrlKey.isPressed;
-            if (it.Kind == ItemKind.Consumable && it.Grants == null && !it.Revive && !ctrl)
+            // 물약 같은 소모품은 놓으면 바로 사용 (던지는 아이템 · 특수 화살 · 불사조 깃털은 가방에)
+            if (it.Kind == ItemKind.Consumable && it.Grants == null && !it.Revive)
             {
                 if (!Usable(u, it)) return false;
                 ItemHand.RemoveAt(idx);
                 ApplyConsumable(u, it);
                 return true;
             }
-            if (!PutOn(u, it, true)) return false;
+            if (!PutOn(u, it)) return false;
             ItemHand.RemoveAt(idx);
             AudioManager.Sfx(Sounds.Click, 0.7f);
             return true;
@@ -97,33 +96,30 @@ namespace DungeonDice
             gm.AddLog($"{u.Def.Name}: {it.Name}을(를) 가방에서 꺼냄 → 아이템 카드");
         }
 
-        /// <summary>유닛에게 아이템을 넣는다. 장비 칸이 차 있으면 기존 장비는 아이템 카드로 돌아온다 (toHand) / 거절.</summary>
-        internal bool PutOn(Unit u, ItemDef it, bool fromCard)
+        /// <summary>유닛에게 아이템을 넣는다. 장비 칸이 차 있으면 기존 장비는 아이템 카드로 돌아온다. 못 넣으면 false (카드는 손에 그대로).</summary>
+        internal bool PutOn(Unit u, ItemDef it)
         {
             if (ActionSystem.ActedThisTurn(u))   // 장착은 행동 전에만 (주사위 굴리기까지는 가능)
             {
                 gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) 이번 턴에 이미 행동해서 {it.Name}을(를) 장착할 수 없습니다. (행동 전에만 가능)</color>");
-                if (!fromCard) ItemHand.Add(it);
                 return false;
             }
             if (it.IsEquip && Database.WeaponProf(u.Def.Id, it.Category) <= 0f)
             {
                 gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) {it.Name}을(를) 다룰 수 없습니다.</color>");
-                if (!fromCard) ItemHand.Add(it);
                 return false;
             }
-            if (it.Kind != ItemKind.Consumable && (u.FreeHands == 0 || (u.FreeHands == 1 && it.Kind == ItemKind.TwoHand)))
+            bool swapNative = it.Kind == ItemKind.TwoHand && u.CanHoldTwoHandGear;   // 고유 두손 검 대신 양손 장비
+            if (it.Kind != ItemKind.Consumable && !swapNative && (u.FreeHands == 0 || (u.FreeHands == 1 && it.Kind == ItemKind.TwoHand)))
             {
                 gm.AddLog(u.FreeHands == 0
                     ? $"<color=#ff9a7a>{u.Def.Name}은(는) {u.WeaponName}을(를) 두 손에 들고 있어 {it.Name}을(를) 들 수 없습니다.{(u.Def.CanSwitchWeapon ? " (전투 ▶ 무기 ▶ 한 손 무기로 바꾸면 손이 빕니다)" : "")}</color>"
-                    : $"<color=#ff9a7a>{u.Def.Name}은(는) 한 손에 {u.WeaponName}을(를) 들고 있어 양손 장비 {it.Name}을(를) 들 수 없습니다.</color>");
-                if (!fromCard) ItemHand.Add(it);   // 건네받다 실패하면 카드로 돌아옴
+                    : $"<color=#ff9a7a>{u.Def.Name}은(는) 한 손에 {u.WeaponName}을(를) 들고 있어 양손 장비 {it.Name}을(를) 들 수 없습니다.{(u.Def.TwoHandGear ? " (전투 ▶ 무기 ▶ 양 손 무기로 바꾸면 들 수 있습니다)" : "")}</color>");
                 return false;
             }
             if (it.NeedsBow && !Unit.ArrowUser(u.Def.Id))
             {
                 gm.AddLog($"<color=#ff9a7a>{it.Name}은(는) 궁수 · 도적 계열만 가방에 넣을 수 있습니다.</color>");
-                if (!fromCard) ItemHand.Add(it);
                 return false;
             }
             if (it.Kind == ItemKind.Consumable)
@@ -214,7 +210,7 @@ namespace DungeonDice
         {
             if (!gm.CanControl || !CanHoldItems(u) || i < 0 || i >= u.Bag.Count) return;
             var it = ItemDb.Get(u.Bag[i]);
-            if (it != null && it.NeedsBow && u.UnloadedArrows.Contains(it.Id)) { gm.AddLog($"{it.Name}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 우클릭)."); return; }
+            if (it != null && it.NeedsBow && u.UnloadedArrows.Contains(it.Id)) { gm.AddLog($"{it.Name}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 클릭)."); return; }
             if (it != null && it.Grants != null)   // 던지는 아이템 · 특수 화살: 그 기술을 고른다 (대상을 찍으면 사용)
             {
                 int ai = System.Array.IndexOf(u.Abilities, it.Grants);
@@ -327,118 +323,6 @@ namespace DungeonDice
             if (t != null) UnityEngine.Object.Destroy(t.gameObject);
         }
 
-        // ── 던전 짐꾼: 옆 아군에게 건네기 ─────────────────
-        public bool CanHandOff(Unit u) => u != null && u.Def.Id == "porter" && CanHoldItems(u);
-
-        /// <summary>짐꾼이 아이템 하나를 옆(대각 포함) 아군에게 건넨다. 받을 자리가 있는 아군 중 짐이 가장 적은 쪽.</summary>
-        public void HandOff(Unit u, bool fromBag, int i)
-        {
-            if (!gm.CanControl || !CanHandOff(u)) return;
-            string id = fromBag ? (i < u.Bag.Count ? u.Bag[i] : null) : (i == 0 ? u.Hand1 : u.Hand2);
-            var it = ItemDb.Get(id);
-            if (it == null) return;
-            Unit best = null; int bestLoad = int.MaxValue;
-            foreach (var o in gm.Units)
-            {
-                if (o == u || !CanHoldItems(o) || GameManager.Chebyshev(o.Pos, u.Pos) > 1 || gm.Map.FloorOf(o.Pos) != gm.Map.FloorOf(u.Pos)) continue;
-                if (it.Kind != ItemKind.Consumable && (o.FreeHands == 0 || (o.FreeHands == 1 && it.Kind == ItemKind.TwoHand))) continue;
-                bool room = it.Kind == ItemKind.Consumable ? o.Bag.Count < o.BagCap
-                    : o.FreeHands == 1 ? o.Hand1 == null   // 한 손 무기 상태: 빈 손 하나
-                    : it.Kind == ItemKind.TwoHand ? o.Hand1 == null && o.Hand2 == null
-                    : o.Hand1 == null || (o.Hand2 == null && ItemDb.Get(o.Hand1)?.Kind == ItemKind.OneHand);
-                if (!room) continue;
-                int load = o.Bag.Count + (o.Hand1 != null ? 1 : 0) + (o.Hand2 != null ? 1 : 0);
-                if (load < bestLoad) { best = o; bestLoad = load; }
-            }
-            if (best == null) { gm.AddLog("옆에 받을 자리가 있는 아군이 없습니다 (대각선 포함 1칸)."); return; }
-            if (fromBag) u.Bag.RemoveAt(i);
-            else if (i == 0) u.Hand1 = null;
-            else u.Hand2 = null;
-            OnItemsChanged(u);
-            PutOn(best, it, false);
-            gm.AddLog($"{u.Def.Name} → {best.Def.Name}: {it.Name} 건넴");
-        }
-
-        // ── 횃불길: 횃불(벽 횃불 · 본진 제단)이 밝힌 곳으로 순간이동 ──
-        public const int TorchTravelAp = 2;
-        public bool TorchTravelMode { get; internal set; }
-
-        /// <summary>갈 수 있는 칸: 횃불 바로 옆(밝기 75 이상)의 탐험한 빈 바닥. 지금 자리 근처(2칸)는 뺀다.</summary>
-        internal List<Vector2Int> TorchTravelTargets(Unit u)
-        {
-            var res = new List<Vector2Int>();
-            if (u == null || gm.Map == null) return res;
-            var srcs = new List<Vector2Int>(gm.Map.WallTorches.Keys);
-            if (gm.PortalUnit != null && !gm.PortalUnit.Dead) srcs.Add(gm.PortalUnit.Pos);
-            var seen = new HashSet<Vector2Int>();
-            int uf = gm.Map.FloorOf(u.Pos);
-            foreach (var s in srcs)
-                for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                {
-                    var p = new Vector2Int(s.x + dx, s.y + dy);
-                    if (!seen.Add(p) || !gm.Map.InBounds(p) || gm.Map.FloorOf(p) != gm.Map.FloorOf(s)) continue;
-                    if (gm.Map.FloorOf(p) == uf && GameManager.Chebyshev(p, u.Pos) <= 2) continue;
-                    if (!gm.Map.IsGround(p) || !gm.FogSystem.IsExplored(p) || !gm.AbilitySystem.IsFreeTile(p) || gm.UnitAtLayer(p, false) != null) continue;
-                    res.Add(p);
-                }
-            return res;
-        }
-
-        public bool CanTorchTravel(Unit u, out string why)
-        {
-            why = null;
-            if (u == null || !u.Controllable || u.IsBuilding) { why = "유닛을 고르세요"; return false; }
-            if (!gm.ActionSystem.CanCommand(u)) { why = "지금은 명령할 수 없음"; return false; }
-            if (u.Ap < TorchTravelAp) { why = $"AP {TorchTravelAp} 필요"; return false; }
-            if (TorchTravelTargets(u).Count == 0) { why = "갈 수 있는 횃불이 없음 (벽 횃불을 걸거나 탐험한 곳의 횃불 옆이 비어 있어야 함)"; return false; }
-            return true;
-        }
-
-        public void BeginTorchTravel()
-        {
-            var u = gm.Selected;
-            if (!CanTorchTravel(u, out var why)) { gm.AddLog($"횃불길 불가: {why}"); return; }
-            gm.InputController.ClearModes();
-            TorchTravelMode = true;
-            gm.AddLog("횃불길: 밝게 표시된 횃불 옆 칸을 클릭하세요. (우클릭 취소)");
-        }
-
-        internal void TryTorchTravelAt(Vector2Int p)
-        {
-            var u = gm.Selected;
-            if (u != null && TorchTravelTargets(u).Contains(p))
-            {
-                TorchTravelMode = false;
-                gm.StartCoroutine(gm.InputController.PlayerAction(TorchTravel(u, p)));
-                return;
-            }
-            gm.AddLog("횃불 옆의 표시된 칸을 클릭하세요. (우클릭 취소)");
-        }
-
-        internal IEnumerator TorchTravel(Unit u, Vector2Int to)
-        {
-            TorchTravelMode = false;
-            u.Ap -= TorchTravelAp;
-            u.ActionsThisTurn.Add("횃불길");
-            gm.InteractSystem.MarkActed(u);
-            gm.OrderSystem.CancelOrder(u, OrderKind.Move);
-            Art.Vfx("vfx_buff", u.transform.position, 0.35f, 1.5f, gm.root);
-            AudioManager.Sfx(Sounds.Click, 0.6f);
-            var start = u.transform.position;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f) { u.transform.position = start + Vector3.up * (t * 0.6f); yield return null; }
-            int fromFloor = gm.Map.FloorOf(u.Pos);
-            u.Pos = to;
-            u.transform.position = GameManager.GridToWorld(to);
-            gm.FloorSystem.JumpCamera(to);
-            Art.Vfx("vfx_buff", u.transform.position, 0.35f, 1.5f, gm.root);
-            gm.AddPopup(u, "횃불길!", new Color(1f, 0.75f, 0.35f));
-            gm.AddLog($"{u.Def.Name}: 횃불길로 이동" + (gm.Map.FloorOf(to) != fromFloor ? $" ({gm.Map.FloorName(gm.Map.FloorOf(to))})" : "") + $" (AP {TorchTravelAp})");
-            gm.FogSystem.fogDirty = true; gm.FogSystem.UpdateFog(); gm.CombatSystem.synDirty = true;
-            gm.OnEnterTile(u, to);
-            yield return new WaitForSeconds(0.15f);
-        }
-
         internal bool HoldsBlunt(Unit u) => (ItemDb.Get(u.Hand1)?.Blunt ?? false) || (ItemDb.Get(u.Hand2)?.Blunt ?? false);
 
         /// <summary>든 무기의 직업 숙련 배율 (가장 낮은 것). 0.5면 공격력 절반, 1.25(전문)면 공격력 +1.</summary>
@@ -470,9 +354,9 @@ namespace DungeonDice
             if (steal > 0 && caster.Hp < caster.MaxHp) gm.AbilitySystem.HealUnit(caster, steal);
             if (poison > 0 && !target.Dead) target.Statuses.Add(new Status { Kind = StatusKind.Dot, Amount = poison, Turns = 2, Label = "독" });
         }
-        public int ItemDef(Unit u) => (ItemDb.Get(u.Hand1)?.Def ?? 0) + (ItemDb.Get(u.Hand2)?.Def ?? 0) + (u.Def.Id == "knight" && u.HoldsShield && u.HandGear ? 1 : 0);   // 기사는 방패를 들면 방어 +1 더
+        public int ItemDef(Unit u) => (ItemDb.Get(u.Hand1)?.Def ?? 0) + (ItemDb.Get(u.Hand2)?.Def ?? 0);
 
-        internal void OnItemsChanged(Unit u) { SyncHeldTorch(u); if (u.Def.StartHands != null) u.ApplyWeaponVisual(); }
+        internal void OnItemsChanged(Unit u) { SyncHeldTorch(u); if (u.Def.StartHands != null || u.Def.TwoHandGear) u.ApplyWeaponVisual(); }
 
         // ── 죽으면 떨어뜨림 ───────────────────────────────
         internal void DropItemsOnDeath(Unit u)

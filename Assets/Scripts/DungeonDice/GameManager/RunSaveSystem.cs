@@ -91,7 +91,6 @@ namespace DungeonDice
             }
             foreach (var c in gm.Hand) s.hand.Add(c.Id);
             foreach (var it in gm.ItemSystem.ItemHand) s.itemHand.Add(it.Id);
-            foreach (var r in gm.ActionSystem.Reservations) s.reservations.Add(new ReservationSave { index = r.Index, target = r.Target, card = r.Card.Id });
             var sb = new StringBuilder(gm.Map.Width * gm.Map.Height);
             for (int y = 0; y < gm.Map.Height; y++)
             for (int x = 0; x < gm.Map.Width; x++) sb.Append(gm.FogSystem.fog[x, y] != FogSystem.FogUnknown ? '1' : '0');
@@ -127,7 +126,7 @@ namespace DungeonDice
             if (gm.root != null) { gm.root.gameObject.SetActive(false); UnityEngine.Object.Destroy(gm.root.gameObject); }
             gm.BoardBuilder.ClearBoardState();
             gm.root = new GameObject("Board").transform;
-            gm.Units.Clear(); gm.Hand.Clear(); gm.Log.Clear(); gm.Popups.Clear(); gm.ActionSystem.Reservations.Clear(); gm.ActionSystem.EndTurnConfirmOpen = false;
+            gm.Units.Clear(); gm.Hand.Clear(); gm.Log.Clear(); gm.Popups.Clear(); gm.ActionSystem.EndTurnConfirmOpen = false;
             gm.WorldSystem.ResetWorldState();
             gm.RunEventSystem.ResetEventState();
             gm.ui.ResetHand();
@@ -165,13 +164,14 @@ namespace DungeonDice
                 { if (us.altWeapon) u.StashedHands = (string[])u.Def.StartHands.Clone(); else { u.Hand1 = u.Def.StartHands[0]; u.Hand2 = u.Def.StartHands[1]; } }
                 if (us.stash1 != null || us.stash2 != null) u.StashedHands = new[] { ItemDb.Get(us.stash1) != null ? us.stash1 : null, ItemDb.Get(us.stash2) != null ? us.stash2 : null };
                 u.UsingAlt = us.altWeapon && u.Def.CanSwitchWeapon;
-                if (u.UsingAlt || u.Def.StartHands != null) u.ApplyWeaponVisual();
+                if (u.UsingAlt || u.Def.StartHands != null || u.Def.TwoHandGear) u.ApplyWeaponVisual();
                 u.Level = Mathf.Max(1, us.level); u.Xp = us.xp;
                 if (us.level == 0) { foreach (var id in u.Def.Abilities) if (u.SkillLocked(id)) u.Learned.Add(id); }   // 예전 저장: 기술을 잃지 않게
                 else if (us.learned != null) u.Learned.AddRange(us.learned);
                 if (us.patrol && us.patrolPts != null && us.patrolPts.Count >= 2) { u.PatrolPoints = new List<Vector2Int>(us.patrolPts); u.PatrolIdx = us.patrolIdx; }
                 u.Hp = us.hp; u.Mp = us.mp; u.Shield = us.shield; u.Stance = (Stance)us.stance; u.Ap = us.ap; u.BonusAp = us.bonusAp;
                 u.BonusAtk = us.bonusAtk; u.BonusMaxHp = us.bonusMaxHp; u.BonusApPerTurn = us.bonusApPerTurn; u.BonusDef = us.bonusDef; u.BonusEvasion = us.bonusEvasion;
+                if (u.Controllable) u.Hp = Mathf.Min(u.Hp, u.MaxHp);   // 최대 체력 수치가 줄어든 뒤의 예전 저장
                 u.DistScaled = us.distScaled; u.Rolled = us.rolled; u.Aggro = us.aggro; u.StunnedThisTurn = us.stunned;
                 if (us.broken) u.SetBroken(true);
                 u.Locked = us.locked; u.LockedFresh = us.lockedFresh; u.VigilAp = us.vigilAp; u.MoveSpent = us.hasMoved; u.SummonSick = us.summonSick;
@@ -203,9 +203,6 @@ namespace DungeonDice
             if (s.itemHand != null) foreach (var id in s.itemHand) { var it = ItemDb.Get(id); if (it != null) gm.ItemSystem.ItemHand.Add(it); }
             foreach (var id in s.hand)
                 if (Database.TryCard(id, out var c)) { gm.Hand.Add(c); gm.ui.OnCardAdded(gm.Hand.Count - 1); }
-            foreach (var r in s.reservations)
-                if (Database.TryCard(r.card, out var c) && r.index < gm.Hand.Count)
-                    gm.ActionSystem.Reservations.Add(new Reservation { Index = r.index, Target = r.target, Card = c });
 
             gm.Gold = s.gold; gm.Turn = s.turn; gm.BonusCardsThisTurn = s.bonusCards; gm.TreasureTaken = s.treasureTaken;
             if (gm.TreasureTaken) gm.BoardBuilder.RemoveBoardObject(gm.Map.Treasure);

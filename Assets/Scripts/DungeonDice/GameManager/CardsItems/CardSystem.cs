@@ -140,7 +140,6 @@ namespace DungeonDice
                 var c = gm.Hand[i];
                 if (c.Type != CardType.Building || c.Ref != unitId) continue;
                 gm.Hand.RemoveAt(i);
-                gm.ActionSystem.OnHandRemoved(i, true);
                 if (gm.InputController.SelectedCard == i) gm.InputController.SelectedCard = -1;
                 else if (gm.InputController.SelectedCard > i) gm.InputController.SelectedCard--;
                 gm.ui.OnCardRemoved(i, c, true);
@@ -169,7 +168,6 @@ namespace DungeonDice
             {
                 var old = gm.Hand[0];
                 gm.Hand.RemoveAt(0);
-                gm.ActionSystem.OnHandRemoved(0, true);
                 if (gm.InputController.SelectedCard == 0) gm.InputController.SelectedCard = -1;
                 else if (gm.InputController.SelectedCard > 0) gm.InputController.SelectedCard--;
                 gm.ui.OnCardRemoved(0, old, true);
@@ -240,7 +238,6 @@ namespace DungeonDice
         {
             if (!gm.CanControl || index < 0 || index >= gm.Hand.Count) return;
             var c = gm.Hand[index];
-            if (gm.ActionSystem.ReservationAt(index) != null) { gm.ActionSystem.CancelReservation(index); return; }
             if (gm.InputController.SelectedCard == index)
             {
                 // 대상이 필요 없는 스킬은 같은 카드를 다시 누르면 사용
@@ -258,26 +255,15 @@ namespace DungeonDice
         /// <summary>손패에서 끌어다 놓은 카드: 마우스 아래 칸을 대상으로 클릭한 것과 같다.</summary>
         public void DropCard(int index)
         {
-            if (!gm.CanControl || index < 0 || index >= gm.Hand.Count || gm.ActionSystem.ReservationAt(index) != null) return;
+            if (!gm.CanControl || index < 0 || index >= gm.Hand.Count) return;
             if (gm.InputController.SelectedCard != index) SelectCard(index);
             if (gm.InputController.SelectedCard == index && gm.InputController.hoverTile.HasValue) gm.InputController.HandleClick();
         }
 
-        /// <summary>Shift를 누른 채 클릭하면 바로 쓰지 않고 다음 턴으로 예약한다.</summary>
-        internal void TryPlayCard(int index, Vector2Int p, bool allowReserve = true)
+        internal void TryPlayCard(int index, Vector2Int p)
         {
             if (index < 0 || index >= gm.Hand.Count) return;
             var c = gm.Hand[index];
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            bool shift = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
-            if (allowReserve && shift)
-            {
-                bool instantSkill = c.Type == CardType.Skill && Database.Ability(c.Ref).Target == TargetKind.None;
-                if (!instantSkill && !gm.ActionSystem.CardTargetValid(c, p)) { gm.AddLog($"{c.Name}: 예약할 수 없는 칸입니다."); return; }
-                gm.ActionSystem.Reserve(index, p);
-                return;
-            }
-
             switch (c.Type)
             {
                 case CardType.Unit:
@@ -346,7 +332,6 @@ namespace DungeonDice
         {
             var c = gm.Hand[index];
             gm.Hand.RemoveAt(index);
-            gm.ActionSystem.OnHandRemoved(index, false);
             gm.InputController.SelectedCard = -1;
             gm.ui.OnCardRemoved(index, c, false);
             AudioManager.Sfx(Sounds.CardUse, 0.8f);

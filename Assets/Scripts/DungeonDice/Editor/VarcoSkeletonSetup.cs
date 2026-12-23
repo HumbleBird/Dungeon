@@ -72,7 +72,6 @@ namespace DungeonDice.EditorTools
             (CharRoot, "QuestGiver", new Weapon[0]),
             (CharRoot, "Bandit", new[] { new Weapon("Bandit_Dagger", Slot.RightBlade, 0.16f, 0.8f) }),
             (CharRoot, "Berserker", new[] { new Weapon("Berserker_Greatsword", Slot.RightBlade, 0.6f, 0.86f) }),
-            (CharRoot, "Porter", new[] { new Weapon("Bandit_Dagger", Slot.RightBlade, 0.16f, 0.8f) }),
             (CharRoot, "Rogue", new[] { new Weapon("Bandit_Dagger", Slot.RightBlade, 0.16f, 0.8f), new Weapon("Bandit_Dagger", Slot.LeftBlade, 0.16f, 0.8f) }),
             (CharRoot, "Shadow_Assassin", new[] { new Weapon("Bandit_Dagger", Slot.RightBlade, 0.2f, 0.8f) }),
             (CharRoot, "Bandit_Boss", new[] { new Weapon("Bandit_Boss_Cleaver", Slot.RightBlade, 0.45f, 0.86f) }),

@@ -50,7 +50,6 @@ namespace DungeonDice
         const string VQuest = Chr + "QuestGiver/QuestGiver@";
         const string VBandit = Chr + "Bandit/Bandit@";
         const string VBerserker = Chr + "Berserker/Berserker@";
-        const string VPorter = Chr + "Porter/Porter@";
         const string VRogue = Chr + "Rogue/Rogue@";
         const string VAssassin = Chr + "Shadow_Assassin/Shadow_Assassin@";
         const string VBanditBoss = Chr + "Bandit_Boss/Bandit_Boss@";
@@ -115,7 +114,6 @@ namespace DungeonDice
             M("m_v_bandit", Chr + "Bandit/Bandit.prefab"),
             M("m_v_crate", Chr + "Props/Crate.fbx"),
             M("m_v_berserker", Chr + "Berserker/Berserker.prefab"),
-            M("m_v_porter", Chr + "Porter/Porter.prefab"),
             M("m_v_rogue", Chr + "Rogue/Rogue.prefab"),
             M("m_v_shadow_assassin", Chr + "Shadow_Assassin/Shadow_Assassin.prefab"),
             M("m_v_bandit_boss", Chr + "Bandit_Boss/Bandit_Boss.prefab"),
@@ -193,7 +191,7 @@ namespace DungeonDice
             M("m_torch_item", SF + "Props/Torch/torch.glb"),
             M("m_sword_1h", "Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons and Shields/Swords/Sword.001.prefab"),   // 전사 무기 전환: 한 손 검
             M("m_sword_2h", "Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons and Shields/Broadswords/Broadsword.001.prefab"),   // 기사 · 성기사 무기 전환: 두 손 검
-            M("m_axe_2h", "Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons and Shields/Axes/Axe2.001.prefab"),   // 도적 · 짐꾼 무기 전환: 양손 도끼
+            M("m_axe_2h", "Assets/Plugins/Model/Daniel Mistage/Stylized Fantasy Armory/Prefabs/Weapons and Shields/Axes/Axe2.001.prefab"),   // 도적 무기 전환: 양손 도끼
             M("m_arrow", "Assets/Plugins/Model/Floreswa/Prefabs/Arrow_Broadhead.prefab"),   // 궁수 화살 (발사체)
             M("m_interior", SF + "Props/Fantasy Interior/fantasy_interior_items.glb"),   // 방 장식 (Art.SpawnPart로 부분만)
             M("m_portal", SF + "Structures/Portal/Potal.glb"),
@@ -248,7 +246,6 @@ namespace DungeonDice
             V(VQuest + "Idle"), V(VQuest + "Walk"), V(VQuest + "Hit"), V(VQuest + "Death"),
             V(VBandit + "Idle"), V(VBandit + "Walk"), V(VBandit + "Stab"), V(VBandit + "Shoot"), V(VBandit + "Hit"), V(VBandit + "Death"),
             V(VBerserker + "Idle"), V(VBerserker + "Walk"), V(VBerserker + "Attack"), V(VBerserker + "Whirlwind"), V(VBerserker + "Hit"), V(VBerserker + "Death"),
-            V(VPorter + "Idle"), V(VPorter + "Walk"), V(VPorter + "Stab"), V(VPorter + "Hit"), V(VPorter + "Death"),
             V(VRogue + "Idle"), V(VRogue + "Walk"), V(VRogue + "Stab"), V(VRogue + "Slash"), V(VRogue + "Hit"), V(VRogue + "Death"),
             V(VAssassin + "Idle"), V(VAssassin + "Walk"), V(VAssassin + "Stab"), V(VAssassin + "Combo"), V(VAssassin + "Hit"), V(VAssassin + "Death"),
             V(VBanditBoss + "Idle"), V(VBanditBoss + "Walk"), V(VBanditBoss + "Attack"), V(VBanditBoss + "Smash"), V(VBanditBoss + "Hit"), V(VBanditBoss + "Death"),
@@ -366,7 +363,6 @@ namespace DungeonDice
             ["a_v_bandit:stab"] = VBandit + "Stab",
             ["a_v_bandit:shoot"] = VBandit + "Shoot",
             // 단검류 VARCO 케릭터: 아래 공용 DoubleL 단검 동작 대신 자기 동작 (갈고리 · 함정 · 은신은 공용 그대로)
-            ["a_v_porter:stab"] = VPorter + "Stab",
             ["a_v_rogue:stab"] = VRogue + "Stab",
             ["a_v_rogue:poison_blade"] = VRogue + "Slash",
             ["a_v_assassin:stab"] = VAssassin + "Stab",
@@ -386,6 +382,17 @@ namespace DungeonDice
             // 크게 내려찍기 (오크 족장 · 전쟁군주 · 추적자)
             ["orc_smash"] = DlSmash,
             ["abyss_smash"] = DlSmash,
+        };
+
+        /// <summary>주워 든 무기의 일반 공격 동작: (무기 종류, 양손 장비인가) → 동작 키. 직업 기본 무기는 쓰지 않는다 (세트의 자기 동작).</summary>
+        public static readonly Dictionary<(WeaponCat cat, bool two), string> WeaponAnims = new Dictionary<(WeaponCat, bool), string>
+        {
+            [(WeaponCat.Blade, false)] = DlKey(DlSlashA),
+            [(WeaponCat.Dagger, false)] = DlKey(DlStab),
+            [(WeaponCat.Blunt, false)] = DlKey(DlSlashB),
+            [(WeaponCat.Greatsword, true)] = "Great Warior/Battle/Attack/great sword attack 1.fbx",
+            [(WeaponCat.Axe, true)] = "Great Warior/Battle/Attack/great sword attack 2.fbx",
+            [(WeaponCat.Blunt, true)] = DlKey(DlSmash),
         };
 
         /// <summary>에디터가 Humanoid로 바꿔야 하는 DoubleL 파일 (상대 경로).</summary>
@@ -425,7 +432,6 @@ namespace DungeonDice
             ["a_v_quest"] = new[] { DodgeClip, VQuest + "Hit" },
             ["a_v_bandit"] = new[] { DodgeClip, VBandit + "Hit" },
             ["a_v_berserker"] = new[] { DodgeClip, VBerserker + "Hit" },
-            ["a_v_porter"] = new[] { DodgeClip, VPorter + "Hit" },
             ["a_v_rogue"] = new[] { DodgeClip, VRogue + "Hit" },
             ["a_v_assassin"] = new[] { DodgeClip, VAssassin + "Hit" },
             ["a_v_bandit_boss"] = new[] { DodgeClip, VBanditBoss + "Hit" },
@@ -519,7 +525,6 @@ namespace DungeonDice
             ["a_v_quest"] = new[] { VQuest + "Idle", VQuest + "Walk", null, null, null, VQuest + "Hit", VQuest + "Death" },
             ["a_v_bandit"] = new[] { VBandit + "Idle", VBandit + "Walk", VBandit + "Stab", VBandit + "Shoot", VBandit + "Shoot", VBandit + "Hit", VBandit + "Death" },
             ["a_v_berserker"] = new[] { VBerserker + "Idle", VBerserker + "Walk", VBerserker + "Attack", VBerserker + "Whirlwind", VBerserker + "Whirlwind", VBerserker + "Hit", VBerserker + "Death" },
-            ["a_v_porter"] = new[] { VPorter + "Idle", VPorter + "Walk", VPorter + "Stab", VPorter + "Stab", VPorter + "Stab", VPorter + "Hit", VPorter + "Death" },
             ["a_v_rogue"] = new[] { VRogue + "Idle", VRogue + "Walk", VRogue + "Stab", VRogue + "Slash", VRogue + "Slash", VRogue + "Hit", VRogue + "Death" },
             ["a_v_assassin"] = new[] { VAssassin + "Idle", VAssassin + "Walk", VAssassin + "Stab", VAssassin + "Combo", VAssassin + "Combo", VAssassin + "Hit", VAssassin + "Death" },
             ["a_v_bandit_boss"] = new[] { VBanditBoss + "Idle", VBanditBoss + "Walk", VBanditBoss + "Attack", VBanditBoss + "Smash", VBanditBoss + "Smash", VBanditBoss + "Hit", VBanditBoss + "Death" },

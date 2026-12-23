@@ -621,8 +621,7 @@ namespace DungeonDice
             bool canRope = ropeSpot && gm.WormSystem.CanRope(u, out _);
             bool torchSpot = !group && gm.ItemSystem.HeldTorchSpot(u, out _);
             bool torchTake = !group && gm.ItemSystem.TorchInReach(u).HasValue;
-            bool torchGo = !group && gm.ItemSystem.CanTorchTravel(u, out _);
-            bool anySpecial = !group && (canDisarm || canPush || canTalk || onLink || nearVoid || ropeSpot || torchSpot || torchTake || torchGo);
+            bool anySpecial = !group && (canDisarm || canPush || canTalk || onLink || nearVoid || ropeSpot || torchSpot || torchTake);
             if (RadialPage == "special" && !anySpecial) RadialPage = "root";
             if (RadialPage == "special")
             {
@@ -653,8 +652,6 @@ namespace DungeonDice
                 }
                 if (torchSpot)
                     list.Add(RA("torchwall", "횃불", "", "벽에 횃불 설치 — 들고 있는 횃불을 주변 8칸의 벽에 건다 (그 자리에서 계속 주변을 밝힘)", gm.CanControl, false, new Color(0.75f, 0.45f, 0.15f)));
-                if (torchGo)
-                    list.Add(RA("torchgo", "횃불길", "", $"횃불길 — AP {ItemSystem.TorchTravelAp}: 벽 횃불 · 본진 제단이 밝힌 곳(탐험한 곳)으로 순간이동. 어두운 곳에서도 쓸 수 있다", true, gm.ItemSystem.TorchTravelMode, new Color(0.75f, 0.5f, 0.2f)));
                 if (torchTake)
                     list.Add(RA("torchtake", "회수", "", "벽 횃불 회수 — 주변 8칸의 벽에 걸린 횃불을 떼어 아이템 카드로", gm.CanControl, false, new Color(0.6f, 0.38f, 0.2f)));
                 list.Add(RA("back", "뒤로", "", "처음으로", true, false, ColBack));
@@ -679,7 +676,6 @@ namespace DungeonDice
                 if (ropeSpot) names.Add("밧줄");
                 if (torchSpot) names.Add("횃불 설치");
                 if (torchTake) names.Add("횃불 회수");
-                if (torchGo) names.Add("횃불길");
                 list.Add(RA("special", "특수", "▶", string.Join(" · ", names), true, false, ColSpecial));
             }
             list.Add(RA("vigil", "경계", "K", "경계 — 풀기 전까지 매 턴 대기. 공격받으면 그 적을 노려 다음 내 턴 시작에 자동 반격\n(사거리 밖이면 다가가고, 사이에 다른 적이 있으면 앞의 적을 공격)", true, false, CommandSystem.VigilColor * 0.55f));
@@ -715,7 +711,6 @@ namespace DungeonDice
                 case "items": RadialPage = "items"; AudioManager.Sfx(Sounds.Click, 0.4f); return;
                 case "rope": gm.WormSystem.RopeSelected(); return;
                 case "torchwall": if (gm.Selected != null) gm.ItemSystem.PlaceWallTorch(gm.Selected); return;
-                case "torchgo": gm.ItemSystem.BeginTorchTravel(); return;
                 case "torchtake": if (gm.ItemSystem.TorchInReach(gm.Selected) is Vector2Int tf) gm.ItemSystem.TakeWallTorch(tf); return;
                 case "back": RadialPage = "root"; AudioManager.Sfx(Sounds.Click, 0.4f); return;
                 case "roll": gm.InputController.RollSelected(); break;

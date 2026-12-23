@@ -133,7 +133,7 @@ namespace DungeonDice
         int TutCard()
         {
             for (int i = 0; i < GM.Hand.Count; i++)
-                if (GM.Hand[i].Type == CardType.Unit && GM.ActionSystem.ReservationAt(i) == null) return i;
+                if (GM.Hand[i].Type == CardType.Unit) return i;
             return -1;
         }
 

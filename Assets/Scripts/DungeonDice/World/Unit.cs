@@ -77,8 +77,8 @@ namespace DungeonDice
         public List<string> Bag = new List<string>();   // 소모품 가방 (아이템 Id)
         // shortcut: 저장하지 않음 — 이어하기 하면 다시 장착 상태, 남겨야 하면 RunSaveSystem에 추가
         public readonly HashSet<string> UnloadedArrows = new HashSet<string>();   // 가방에 있지만 장착을 끈 특수 화살 (아이템 Id)
-        /// <summary>특수 화살을 가방에 넣을 수 있는 계열 (궁수 · 도적 · 짐꾼).</summary>
-        public static bool ArrowUser(string unitId) => unitId is "archer" or "rogue" or "porter";
+        /// <summary>특수 화살을 가방에 넣을 수 있는 계열 (궁수 · 도적).</summary>
+        public static bool ArrowUser(string unitId) => unitId is "archer" or "rogue";
         public string Hand1, Hand2;       // 장비 (한손 두 개, 또는 양손 하나 = Hand1)
         public bool UsingAlt;             // 무기 전환: 보조 무기를 들었다 (UnitDef.AltWeapon)
 
@@ -134,6 +134,19 @@ namespace DungeonDice
                 return abCache;
             }
         }
+        /// <summary>이 기술이 든 무기로 하는 일반 공격인가 (베기 · 찌르기 · 지팡이 휘두르기).</summary>
+        public static bool IsWeaponAttack(string abilityId) => AbilityDef.BaseId(abilityId) is "slash" or "stab" or "staff";
+
+        /// <summary>이 공격을 하는 주워 든 무기 (처음부터 든 직업 무기는 제외). 없으면 null.</summary>
+        ItemDef PickedWeaponFor(string abilityId)
+        {
+            if (!IsWeaponAttack(abilityId)) return null;
+            foreach (var h in new[] { Hand1, Hand2 })
+                if (ItemDb.Get(h) is ItemDef d && (Def.StartHands == null || System.Array.IndexOf(Def.StartHands, h) < 0) &&
+                    WeaponAttack(d.Category) == AbilityDef.BaseId(abilityId)) return d;
+            return null;
+        }
+
         static string WeaponAttack(WeaponCat c) => c switch
         {
             WeaponCat.Dagger => "stab",
@@ -142,7 +155,13 @@ namespace DungeonDice
             _ => null,
         };
         public string AnimSet => UsingAlt && Def.AltAnimSet != null ? Def.AltAnimSet : Def.AnimSet;
-        public string WeaponName => UsingAlt ? Def.AltWeapon : Def.BaseWeapon;
+        /// <summary>고유 두 손 무기 대신 양손 장비를 들 수 있는 상태 (전사 · 광전사 · 검객이 두손 검을 쓰는 중).</summary>
+        public bool CanHoldTwoHandGear => Def.TwoHandGear && !UsingAlt;
+        /// <summary>지금 든 양손 장비 아이템 (직업 기본 무기는 아님). 없으면 null.</summary>
+        public ItemDef TwoHandItem => ItemDb.Get(Hand1) is ItemDef d && d.Kind == ItemKind.TwoHand && d.IsWeapon ? d : null;
+        /// <summary>양손 장비를 들어 고유 무기를 내려놓았다.</summary>
+        bool NativeSwapped => CanHoldTwoHandGear && TwoHandItem != null;
+        public string WeaponName => UsingAlt ? Def.AltWeapon : NativeSwapped ? TwoHandItem.Name : Def.BaseWeapon;
         /// <summary>지금 무기가 한 손 무기인가 (무기 전환 메뉴의 한 손 / 양 손).</summary>
         public bool OneHanded => UsingAlt ? !Def.AltTwoHand : Def.NativeWeapon == null;
         /// <summary>두 손 무기를 들고 있어 손이 다 찼다 (횃불 · 손 장비 불가).</summary>
@@ -150,7 +169,7 @@ namespace DungeonDice
         /// <summary>장비를 들 수 있는 손 칸 수: 손 칸 장비(StartHands) 2 · 두 손 보조 무기 0 · 한 손 보조 무기 1 · 그 밖 2.</summary>
         public int FreeHands => HandGear ? 2 : HandsLocked ? 0 : UsingAlt ? 1 : 2;
         public GameObject HeldTorchFx;    // 든 횃불 외형/빛
-        public int BagCap => Def.Id == "porter" ? 3 : 2;
+        public int BagCap => 2;
         public bool HasTorch => (Hand1 != null && ItemDb.Get(Hand1)?.Torch == true) || (Hand2 != null && ItemDb.Get(Hand2)?.Torch == true);
         public int Uid;                   // 저장용 고유 번호
         public int IncomePaid;            // 수입 건물(금광)이 골드를 낸 횟수 → 한도에 닿으면 고갈되어 무너짐
@@ -591,7 +610,8 @@ namespace DungeonDice
                 return kind == AnimKind.Special ? 0.3f : 0.26f;   // 타격 순간까지
             }
             // 스킬 전용 동작 (DoubleL): 휴머노이드 모델만 (제네릭 모델은 세트 기본 동작)
-            var special = HumanRig ? Art.AbilityClip(AnimSet, abilityId) : null;
+            // 주워 든 무기의 일반 공격은 무기 종류별 동작, 직업 기본 무기는 자기 동작
+            var special = HumanRig ? (PickedWeaponFor(abilityId) is ItemDef held ? Art.WeaponClip(held) : null) ?? Art.AbilityClip(AnimSet, abilityId) : null;
             var clip = special != null ? special : animator.Clips.For(kind);
             if (clip == null) return 0.15f;
             // 타격 자세(클립의 45%)가 0.7초 안에 나오도록 긴 동작은 원래 속도까지 빠르게. 활은 시위를 다 당긴 순간에 화살이 나가게 맞춘다
@@ -738,7 +758,7 @@ namespace DungeonDice
             }
             if (UsingAlt && oneHandProp == null && nativeWeapon != null && !Def.AltWeapon.StartsWith("활"))   // 궁수는 활을 그대로 쥠
             {
-                bool two = Def.AltTwoHand;   // 기본이 한 손(기사 · 성기사 · 도적 · 짐꾼)이면 보조는 두 손 무기
+                bool two = Def.AltTwoHand;   // 기본이 한 손(기사 · 성기사 · 도적)이면 보조는 두 손 무기
                 float len = two ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
                 oneHandProp = Art.SpawnPointing(!two ? "m_sword_1h" : Def.AltWeapon.Contains("도끼") ? "m_axe_2h" : "m_sword_2h", rightHand, len);
                 if (oneHandProp != null)
@@ -754,7 +774,7 @@ namespace DungeonDice
             for (int i = 0; i < baseProps.Count; i++)
             {
                 if (baseProps[i] == null) continue;
-                bool show = !(UsingAlt && oneHandProp != null);
+                bool show = !(UsingAlt && oneHandProp != null) && !NativeSwapped;   // 양손 장비를 들면 고유 무기는 숨김
                 // 기사 · 성기사: 처음 든 검 · 방패를 내려놓으면 모델에서도 숨김
                 if (show && Def.StartHands != null)
                 {
@@ -775,13 +795,13 @@ namespace DungeonDice
         {
             foreach (var g in handProps) if (g != null) Destroy(g);
             handProps.Clear();
-            if (!HandGear || rightHand == null) return;
+            if (!(HandGear || NativeSwapped) || rightHand == null) return;
             // 모델에 붙은 처음 무기를 보이고 있으면 오른손은 찬 것
             bool rightUsed = nativeWeapon != null && nativeWeapon.gameObject.activeSelf;
             foreach (var id in new[] { Hand1, Hand2 })
             {
                 var it = ItemDb.Get(id);
-                if (it == null || it.Torch || (baseProps.Count > 0 && System.Array.IndexOf(Def.StartHands, id) >= 0)) continue;
+                if (it == null || it.Torch || (baseProps.Count > 0 && Def.StartHands != null && System.Array.IndexOf(Def.StartHands, id) >= 0)) continue;
                 bool left = it.ShieldItem || rightUsed;
                 if (!left) rightUsed = true;
                 var hand = left ? leftHand : rightHand;

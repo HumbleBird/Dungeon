@@ -35,9 +35,10 @@ namespace DungeonDice
             // 두 손 무기 유닛이 한 손 무기로 찌르기를 쓰면 턴당 1번 (AP 1짜리를 반복하는 편법 방지). shortcut: AP를 99로 올려 막음, 전용 사유 메시지가 필요하면 CanUse를 따로 둘 것
             if (u != null && u.UsingAlt && u.Def.NativeWeapon != null && AbilityDef.BaseId(ab.Id) == "stab" && u.ActionsThisTurn.Contains(ab.Name)) return 99;
             int stealth = u != null && u.Stealthed && AbilityDef.BaseId(ab.Id) != "vanish" ? 1 : 0;   // 은신: 스킬 AP +1
-            if (u == null || u.Grade <= 0 || ab.ApCost <= 1) return ab.ApCost + stealth;
+            int cost = ab.ApCost + (u != null && u.TwoHandItem != null && Unit.IsWeaponAttack(ab.Id) ? Database.TwoHandGearAp : 0);   // 양손 장비로 하는 일반 공격은 무겁다
+            if (u == null || u.Grade <= 0 || cost <= 1) return cost + stealth;
             bool basic = u.Abilities.Length > 0 && u.Abilities[0] == ab.Id;
-            return Mathf.Max(1, ab.ApCost - Grades.ApCut(u.Grade, basic)) + stealth;
+            return Mathf.Max(1, cost - Grades.ApCut(u.Grade, basic)) + stealth;
         }
         public int StunChance(Unit u) => u == null ? 0 : Mathf.Clamp(u.Def.StunChance + SynergyOf(u).StunChance + gm.ItemSystem.ItemStun(u), 0, 100);
         public int StunResist(Unit u) => u == null ? 0 : u.IsBuilding ? 100 : Mathf.Clamp(u.Def.StunResist + SynergyOf(u).StunResist, 0, 100);

@@ -14,7 +14,7 @@ namespace DungeonDice
 
     /// <summary>
     /// 유닛이 드는 아이템. 아이템 카드로 손에 들어오고(유닛·스킬·건물 카드와 따로), 유닛에게 끌어다 놓아 장착한다.
-    /// - 소모품: 가방 칸 (기본 2, 던전 짐꾼 4). 한 번 쓰면 사라진다.
+    /// - 소모품: 가방 칸 2개. 한 번 쓰면 사라진다.
     /// - 장비: 손 2개. 양손 장비는 두 손을 다 쓰고, 한손 장비만 들었다면 다른 손에 한손 장비를 하나 더 든다.
     /// </summary>
     public class ItemDef
@@ -87,8 +87,8 @@ namespace DungeonDice
                 Desc = "한손. 공격력 +2", Color = new Color(0.82f, 0.85f, 0.95f) });
             I(new ItemDef { Id = "i_shield", Name = "방패", Kind = ItemKind.OneHand, ShieldItem = true, Def = 1, Price = 7, Weight = 0.7f,
                 Desc = "한손. 방어력 +1", Color = new Color(0.6f, 0.5f, 0.35f) });
-            I(new ItemDef { Id = "i_axe", Name = "양손 도끼", Kind = ItemKind.TwoHand, Cat = WeaponCat.Axe, Atk = 4, Price = 10, Weight = 0.5f,
-                Desc = "양손. 공격력 +4", Color = new Color(0.7f, 0.45f, 0.35f) });
+            I(new ItemDef { Id = "i_axe", Name = "양손 도끼", Kind = ItemKind.TwoHand, Cat = WeaponCat.Axe, Atk = 3, Price = 10, Weight = 0.5f,
+                Desc = "양손. 공격력 +3", Color = new Color(0.7f, 0.45f, 0.35f) });
 
             // 던지는 무기 · 특수 화살 (가방에 넣으면 그 유닛의 기술이 된다. 쓰면 사라짐)
             I(new ItemDef { Id = "i_firebomb", Name = "화염 폭탄", Kind = ItemKind.Consumable, Grants = "throw_firebomb", Price = 7, Weight = 0.7f,
@@ -182,8 +182,9 @@ namespace DungeonDice
         public static string FullDesc(ItemDef d)
         {
             var s = $"<b>{d.Name}</b>  <color=#aaaaaa>{KindName(d.Kind)}</color>\n{d.Desc}";
-            if (d.Grants != null) s += "\n<color=#aaaaaa>가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 우클릭). 쓰면 사라짐</color>";
-            else if (d.Kind == ItemKind.Consumable) s += "\n<color=#aaaaaa>유닛에게 놓으면 바로 사용 · Ctrl을 누른 채 놓으면 가방에 넣기</color>";
+            if (d.Kind == ItemKind.TwoHand && d.IsWeapon) s += $"\n<color=#aaaaaa>일반 공격 AP +{Database.TwoHandGearAp}</color>";
+            if (d.Grants != null) s += "\n<color=#aaaaaa>가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 클릭). 쓰면 사라짐</color>";
+            else if (d.Kind == ItemKind.Consumable) s += "\n<color=#aaaaaa>유닛에게 놓으면 바로 사용</color>";
             else s += "\n<color=#aaaaaa>유닛에게 끌어다 놓아 장착 · 직업에 따라 못 들거나 성능이 떨어질 수 있음</color>";
             return s;
         }

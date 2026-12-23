@@ -8,7 +8,6 @@ namespace DungeonDice
     public partial class GameUI : MonoBehaviour
     {
         public GameManager GM;
-        public bool ShowHelp = true;
 
         const float RefHeight = 900f;
         const float CardW = 128f, CardH = 196f, CardGap = 8f;   // 높이는 카드 틀 이미지 비율(약 0.65)에 맞춤
@@ -121,7 +120,6 @@ namespace DungeonDice
             float y = DrawUnitPanel();
             y = DrawItemSlots(y);
             if (GM.TacticsSystem.GemsOn) y = DrawUpkeepStrip(y);
-            if (ShowHelp && !DevOpen) DrawHelp(y + 8);
             DrawLog();
             DrawDevPanel();
             if (GM.TacticsSystem.GemsOn) DrawUpkeepPanel();
@@ -918,48 +916,6 @@ namespace DungeonDice
             if (SpecButton(new Rect(r.xMax - 18 - 90 - 10 - 72, r.yMax - 46, 72, 32), "취소 <size=10>[Esc]</size>", false)) GM.ActionSystem.CancelEndTurn();
         }
 
-        void DrawHelp(float top)
-        {
-            var r = new Rect(10, top, 280, 600);
-            if (r.yMax > vh - CardH - 64) return;   // 공간이 없으면 생략 (손패 + 손패 개수 줄 위)
-            Panel(r);
-            LocGUI.Label(new Rect(r.x + 12, r.y + 8, r.width - 24, r.height - 16),
-                "<b>조작법</b>  <color=#888888>(H: 숨기기)</color>\n" +
-                "• 카드 클릭/숫자키 → 대상 칸 클릭 (무료)\n" +
-                "• 유닛 선택 → Space: 삼각 주사위 2개 → 합만큼 AP\n" +
-                "• <color=#cccccc>회색 칸</color> 이동(칸당 AP 1, <b>턴당 1번</b>) · <color=#ff6a5a>빨간 적</color> 일반 공격\n" +
-                "• 굴리기 전 바닥/적 클릭: <color=#c9a0ff>이동/공격 예약</color> (턴 종료 시 자동)\n" +
-                "• 유닛 오른쪽 원형 메뉴: 굴림 · 전투▶ · 넘김 · 특수▶ · 잠금 · 경계 · 취소\n  (전투: 공격/스킬/방어/휴식/매복, 특수: 함정/대화)\n" +
-                "• 예약 후 Space: 굴리고 AP만큼 목적지로 이동 · ☀낮/☾밤은 위 표시에 마우스\n" +
-                "• Shift+클릭/드래그: 여러 유닛 선택 → 함께 굴리기·이동·공격\n" +
-                "• L 잠금 · T 함정 해제 · P 상자 밀기 · Backspace/Esc 예약 취소 · Esc 메뉴 · F1 개발자\n" +
-                "• F2 배속 · F3 자동 턴 넘기기 · U 다운잼(유지비) 설정 · 행동을 마친 유닛도 바닥/적 클릭으로 다음 턴 예약\n" +
-                "• 방어/휴식: 이동 후에도 가능 (공격·스킬을 쓰지 않았을 때), 회복은 다음 내 턴 시작에\n  매복: 적의 시야 밖에서만 · 카드 설치 중 R: 회전\n" +
-                "• Q/E/F: 스킬 선택 → 주황 칸 클릭\n" +
-                "• Enter: 턴 종료 · Tab: 다음 유닛 · X: 행동 넘기기\n" +
-                "• 태세 N 일반 · G 방어 · V 휴식 · B 매복 (언제든 전환)\n" +
-                "• 유닛마다 주사위(예: 1d12 도박, 2d3 안정)와 태세 수치가 다름\n" +
-                "• 카드 Shift+클릭: 카드 예약 · F5 저장 · F9 불러오기\n" +
-                "• 우클릭/Esc: 취소 · WASD/휠: 카메라\n" +
-                "• Z/C: 화면 중앙 기준 90° 회전 · 미니맵 클릭: 이동\n\n" +
-                "<b>카드</b>: 시작은 전위 1장 + 후위 1장 · 이후 적 처치(턴당 최대 2장) · 퀘스트 · 거래 · 상자로만\n" +
-                $"손패 최대 {Database.MaxHand}장, 넘치면 가장 왼쪽 카드 파괴\n" +
-                "<b>상자</b>: 일반 = 골드+카드 · <color=#c080ff>저주</color> = 시련을 버티면 영구 강화\n" +
-                "<b>함정</b>: 가시/독 — 지상 유닛만 발동\n" +
-                "<b>공중 유닛</b>: 낭떠러지 위를 날고, 지상 유닛과 한 칸에 겹칠 수 있음\n" +
-                "<b>전투</b>: 명중-회피 확률로 맞힘 · 치명타는 피해 배율 · 기절은 저항으로 막음\n" +
-                "<b>버프</b>: 보호막 · 공격력 버프는 각각 최대 체력의 절반까지\n" +
-                "<b>건물</b>: 체력 0 → <color=#ff9a6a>망가짐</color> (선택해서 재건/철거, 공격해서 파괴)\n" +
-                "<b>방해물</b>: 엉성한 나무 벽/낡은 상자가 길을 막음 — 공격해서 부수기\n" +
-                "<b>시너지</b>: 같은 태그 유닛이 서로 3칸 안에 모여 있어야 발동\n" +
-                "<b>NPC</b>: 아군을 옆에 두고 클릭 — 상인/의뢰인/검객/순례자/도적\n" +
-                "<b>둥지</b>: 가까이 가면 깨어나 몬스터를 낳음 · 오래 안 싸우면 추적자 출현\n" +
-                "<b>시야</b>: 아군 주변만 보임. 어둠 속 적은 보이지 않음\n" +
-                "<b>보스</b>: 보스룸 진입/적 처치/턴 경과 시 깨어나 벽을 부수며 본진으로!\n" +
-                $"<b>목표</b>: {GM.BossSystem.BossName} 처치 + 보물 획득 · <b>패배</b>: 본진 파괴",
-                wrap);
-        }
-
         int logScroll;   // 위로 올린 줄 수 (휠)
 
         /// <summary>오른쪽 위 로그. 긴 줄은 줄바꿈되고, 마우스 휠로 지난 기록을 볼 수 있다.</summary>
@@ -1223,7 +1179,7 @@ namespace DungeonDice
             if (!dragging && (e.mousePosition - dragFrom).sqrMagnitude > 144f)
             {
                 dragging = true;
-                if (GM.InputController.SelectedCard != dragCard && GM.ActionSystem.ReservationAt(dragCard) == null) GM.CardSystem.SelectCard(dragCard);
+                if (GM.InputController.SelectedCard != dragCard) GM.CardSystem.SelectCard(dragCard);
             }
             if (dragging && e.type == EventType.Repaint)
             {
@@ -1309,13 +1265,6 @@ namespace DungeonDice
                     float pulse = 0.5f + 0.5f * Mathf.Sin(now * 6f);
                     Frame(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(1f, 0.3f, 0.2f, 0.5f + 0.5f * pulse), 3f);
                     Fill(r, new Color(1f, 0.15f, 0.1f, 0.12f * pulse));
-                }
-                if (GM.ActionSystem.ReservationAt(i) != null)
-                {
-                    Fill(r, new Color(0.45f, 0.2f, 0.7f, 0.35f));
-                    Frame(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(0.8f, 0.55f, 1f), 3f);
-                    Fill(new Rect(r.x, r.y + r.height / 2f - 13, r.width, 26), new Color(0.25f, 0.08f, 0.4f, 0.9f));
-                    Shadow(new Rect(r.x, r.y + r.height / 2f - 13, r.width, 26), "예약됨", labelC, new Color(0.9f, 0.75f, 1f));
                 }
                 GUI.color = oldColor;
                 GUI.matrix = fanMatrix;
@@ -1677,7 +1626,6 @@ namespace DungeonDice
             else if (GM.InputController.SelectedAbilityDef != null) text = $"{GM.InputController.SelectedAbilityDef.Name} (AP {GM.CombatSystem.ApCostOf(GM.InputController.SelectedAbilityDef, GM.Selected)}): 대상을 클릭";
             else if (GM.OrderSystem.DisarmMode) text = "함정 해제: 옆 칸의 노란 함정을 클릭";
             else if (GM.InteractSystem.PushMode) text = "상자 밀기: 옆 칸의 노란 상자를 클릭";
-            else if (GM.ItemSystem.TorchTravelMode) text = $"횃불길 (AP {ItemSystem.TorchTravelAp}): 횃불 옆의 주황 칸을 클릭";
             else if (GM.InteractSystem.DevSpawnDef != null) text = $"[개발자] {GM.InteractSystem.DevSpawnDef.Name} 소환: 빈 칸 클릭 (계속 소환 가능) · R 회전";
             else if (GM.DevTools.DevKillMode) text = "[개발자] 처치할 유닛을 클릭";
             else if (GM.DevTools.DevPlace != DevPlaceKind.None) text = $"[개발자] {DevTools.DevPlaceNames[(int)GM.DevTools.DevPlace]}: 칸 클릭 (계속 가능 · 우클릭 취소)";
@@ -1896,7 +1844,7 @@ namespace DungeonDice
             float bw2 = (w - 14) / 2f;
             if (ResultButton(new Rect(x, by, bw2, 44), SceneLoader.CampEnabled ? "캠프로 돌아가기" : "타이틀로", win ? new Color(0.2f, 0.42f, 0.22f) : (Color?)null))
                 GM.RunEventSystem.ReturnToCamp();
-            if (ResultButton(new Rect(x + bw2 + 14, by, bw2, 44), "같은 덱으로 다시 [R]", win ? new Color(0.17f, 0.3f, 0.5f) : (Color?)null))
+            if (ResultButton(new Rect(x + bw2 + 14, by, bw2, 44), "같은 덱으로 다시", win ? new Color(0.17f, 0.3f, 0.5f) : (Color?)null))
                 GM.NewGame();
         }
 

@@ -150,6 +150,7 @@ namespace DungeonDice
         public string[] StartHands;       // 처음 손 칸 (왼손, 오른손): 기사 검 · 방패, 전사 두손 검, 궁수 활 … 빼거나 바꿔 낄 수 있다
         public string NativeWeapon;       // 고유 두 손 무기 ("두손 검", "활"): 손 두 칸을 차지하고 뺄 수 없다 → 횃불 · 손 장비 불가
         public bool TwoHanded => NativeWeapon != null;
+        public bool TwoHandGear;          // 고유 두 손 무기를 내려놓고 양손 장비(도끼 · 망치 …)로 바꿔 들 수 있다 (전사 · 광전사 · 검객)
         public int AltAtkPct = 100;       // 보조 무기(한 손)로 바꾸면 공격력이 이 %로 (광전사 50)
         // 무기 전환: 기본 무기 ↔ 보조 무기. 기본이 두 손(NativeWeapon)이면 보조는 한 손, 기본이 한 손(MainWeapon)이면 보조는 두 손
         public string MainWeapon;         // 기본 한 손 무기 이름 (NativeWeapon이 없을 때, 표시용)

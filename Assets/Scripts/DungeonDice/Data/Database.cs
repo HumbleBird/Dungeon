@@ -237,10 +237,10 @@ namespace DungeonDice
             A(new AbilityDef { Id = "dagger", Name = "단검 찌르기", Desc = "바로 옆 적에게 공격력-1 피해 (AP 2). 원거리 유닛은 붙어 있으면 이것밖에 못 쓴다", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg(-1) } });
             // 궁수가 활을 한 손으로 쥐고 휘두르는 공격 (사격 불가)
-            A(new AbilityDef { Id = "bow_bash", Name = "활 휘두르기", Desc = "활을 휘둘러 인접한 적에게 공격력-1 피해 (AP 2). 한 손으로 쥔 활로는 쏠 수 없다", ApCost = 2, Range = 1,
+            A(new AbilityDef { Id = "bow_bash", Name = "휘두르기", Desc = "활을 휘둘러 인접한 적에게 공격력-1 피해 (AP 2). 한 손으로 쥔 활로는 쏠 수 없다", ApCost = 2, Range = 1,
                 Effects = new[] { EffectDef.Dmg(-1) } });
-            A(new AbilityDef { Id = "staff", Name = "지팡이 휘두르기", Desc = "인접한 적에게 공격력만큼 피해", ApCost = 2, Range = 1,
-                Effects = new[] { EffectDef.Dmg() } });
+            A(new AbilityDef { Id = "staff", Name = "휘두르기", Desc = "지팡이를 휘둘러 인접한 적에게 공격력-1 피해", ApCost = 2, Range = 1,
+                Effects = new[] { EffectDef.Dmg(-1) } });
             A(new AbilityDef { Id = "shoot", Name = "사격", Desc = "2~3칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 3, MinRange = 2,
                 Effects = new[] { EffectDef.Dmg() }, Projectile = true, ProjectileColor = Arrow, ProjectileModel = "m_arrow" });
             A(new AbilityDef { Id = "magic_bolt", Name = "마력탄", Desc = "2칸 거리의 적 1명에게 공격력만큼 피해 (바로 옆은 못 쏨)", ApCost = 2, Range = 2, MinRange = 2,
@@ -381,11 +381,11 @@ namespace DungeonDice
 
             // ── 유닛 ───────────────────────────────────────────
             U(new UnitDef { Id = "warrior", Name = "전사", Desc = "균형 잡힌 근접 전투원", MaxHp = 11, Atk = 3,
-                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword", NativeWeapon = "두손 검",
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_warrior", AnimSet = "a_greatsword", NativeWeapon = "두손 검", TwoHandGear = true,
                 AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash" },
                 FallbackColor = new Color(0.8f, 0.28f, 0.22f) });
             U(new UnitDef { Id = "berserker", Name = "광전사", Desc = "주사위 1d12 — 한 방을 노리는 도박", MaxHp = 9, Atk = 3,
-                Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_berserker", AnimSet = "a_v_berserker", AnimSpeed = 0.5f, NativeWeapon = "두손 검",
+                Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_berserker", AnimSet = "a_v_berserker", AnimSpeed = 0.5f, NativeWeapon = "두손 검", TwoHandGear = true,
                 AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
                 FallbackColor = new Color(0.9f, 0.2f, 0.15f) });
             U(new UnitDef { Id = "knight", Name = "기사", Desc = "단단한 방패. 적을 기절시킨다", MaxHp = 15, Atk = 2,
@@ -400,10 +400,6 @@ namespace DungeonDice
                 Abilities = new[] { "magic_bolt", "fireball", "flamethrower" }, Model = "m_mage", AnimSet = "a_mage",
                 NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
                 FallbackColor = new Color(0.45f, 0.3f, 0.85f) });
-            U(new UnitDef { Id = "porter", BackRow = true, Name = "던전 짐꾼", Desc = "약하지만 소모품을 4개까지 든다. 옆 아군에게 아이템을 건넨다", MaxHp = 6, Atk = 1,
-                Abilities = new[] { "stab" }, Model = "m_v_porter", AnimSet = "a_v_porter", AnimSpeed = 0.5f,
-                MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash" },
-                Height = 0.9f, FallbackColor = new Color(0.55f, 0.42f, 0.28f) });
             U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능. 관찰: 가까운 미믹 상자를 간파", MaxHp = 8, Atk = 2,
                 Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_v_rogue", AnimSet = "a_v_rogue", AnimSpeed = 0.5f,
                 MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "hook", "set_trap", "vanish" },
@@ -416,14 +412,14 @@ namespace DungeonDice
                 Abilities = new[] { "curse_bolt", "raise_skeleton" }, Model = "m_v_necromancer", AnimSet = "a_v_necro", AnimSpeed = 0.5f,
                 NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
                 FallbackColor = new Color(0.4f, 0.2f, 0.5f) });
-            U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 14, MaxMp = 4, Atk = 3,
+            U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 12, MaxMp = 4, Atk = 3,
                 Abilities = new[] { "slash", "holy_burst", "shield_bash" }, Model = "m_v_paladin", AnimSet = "a_v_paladin", AnimSpeed = 0.5f,
                 MainWeapon = "한손 검 · 방패", StartHands = new[] { "i_kn_sword", "i_kn_shield" }, AltWeapon = "두손 검", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "whirlwind", "holy_burst" },
                 Height = 1.25f, FallbackColor = new Color(1f, 0.85f, 0.4f) });
             U(new UnitDef { Id = "wisp", BackRow = true, Name = "바람 정령", Desc = "공중 유닛. 낭떠러지 위를 날고 함정을 무시한다", MaxHp = 6, MaxMp = 4, Atk = 2,
                 Abilities = new[] { "wind_blade", "gust" }, Procedural = "wisp", Flying = true, Height = 0.6f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.5f, 0.95f, 1f) });
-            U(new UnitDef { Id = "skeleton", Name = "해골 병사", Desc = "소환된 해골", MaxHp = 5, Atk = 2,
+            U(new UnitDef { Id = "skeleton", Name = "해골 병사", Desc = "소환된 해골", MaxHp = 4, Atk = 2,
                 Abilities = new[] { "slash" }, Model = "m_skel_soldier", AnimSet = "a_skel_soldier", AnimSpeed = 0.5f,
                 FallbackColor = new Color(0.85f, 0.85f, 0.78f) });
 
@@ -588,7 +584,7 @@ namespace DungeonDice
                 Model = "m_v_questgiver", AnimSet = "a_v_quest", AnimSpeed = 0.5f, FallbackColor = new Color(0.6f, 0.65f, 0.9f) });
             U(new UnitDef { Id = "ronin", Name = "떠돌이 검객", Desc = "말을 걸면 동료가 된다", MaxHp = 10, Atk = 3, Npc = NpcKind.Recruit,
                 Abilities = new[] { "slash", "whirlwind" }, Model = "m_v_ronin", AnimSet = "a_v_ronin", AnimSpeed = 0.5f,
-                NativeWeapon = "두손 검", AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
+                NativeWeapon = "두손 검", TwoHandGear = true, AltWeapon = "한손 검", AltAnimSet = "a_swordshield", AltAbilities = new[] { "slash", "stab" },
                 FallbackColor = new Color(0.4f, 0.7f, 0.5f) });
             U(new UnitDef { Id = "pilgrim", Name = "순례자", Desc = "말을 걸면 주변 아군을 치유한다 (3턴마다)", MaxHp = 8, Npc = NpcKind.Pilgrim,
                 Model = "m_v_pilgrim", AnimSet = "a_v_pilgrim", AnimSpeed = 0.5f, FallbackColor = new Color(0.8f, 0.95f, 0.8f) });
@@ -621,7 +617,6 @@ namespace DungeonDice
             C("c_archer", CardType.Unit, 3, "archer");
             C("c_mage", CardType.Unit, 4, "mage");
             C("c_rogue", CardType.Unit, 2, "rogue");
-            C("c_porter", CardType.Unit, 2, "porter");
             C("c_cleric", CardType.Unit, 3, "cleric");
             C("c_wisp", CardType.Unit, 3, "wisp", null, 0.8f);
             C("c_paladin", CardType.Unit, 6, "paladin", "hall", 0.6f);
@@ -664,6 +659,7 @@ namespace DungeonDice
             var front = new HashSet<string>();
             foreach (var c in Cards.Values) if (c.Type == CardType.Unit && Units.TryGetValue(c.Ref, out var fu) && !fu.BackRow && !fu.IsBuilding) front.Add(c.Ref);
             foreach (var id in front) Units[id].MaxHp = Mathf.RoundToInt(Units[id].MaxHp * FrontHpMult);
+            Units["knight"].MaxHp = 17;   // 직접 정한 값 (x1.5로는 나오지 않는 수)
 
             // 공격 속성 · 둔기
             foreach (var id in new[] { "fireball", "flamethrower", "card_fireball", "card_meteor" }) if (Abilities.TryGetValue(id, out var fa)) fa.Element = Element.Fire;
@@ -702,7 +698,7 @@ namespace DungeonDice
                     return c == WeaponCat.Staff ? 0f : c == WeaponCat.Bow ? 0.5f : c == WeaponCat.Greatsword || c == WeaponCat.Axe ? 1.25f : 1f;
                 case "archer":
                     return c == WeaponCat.Staff ? 0f : c == WeaponCat.Bow ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Blunt ? 0.5f : 1f;
-                case "rogue": case "porter":
+                case "rogue":
                     return c == WeaponCat.Staff ? 0f : c == WeaponCat.Dagger ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Blunt ? 0.5f : 1f;
                 case "mage": case "necromancer":
                     return c == WeaponCat.Staff ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Shield ? 0f : 0.5f;
@@ -713,9 +709,14 @@ namespace DungeonDice
         }
 
         public const float FrontHpMult = 1.5f;
+        /// <summary>양손 장비 아이템을 들면 일반 무기 공격에 더 드는 AP (2 → 3). 직업 기본 무기는 그대로.</summary>
+        public const int TwoHandGearAp = 1;
 
         static void A(AbilityDef a) => Abilities[a.Id] = a;
         static void U(UnitDef u) => Units[u.Id] = u;
+
+        /// <summary>매복할 수 있는 직업군과 기습 추가 피해. 직업을 늘리려면 여기에 넣고 TuneUnits의 매복 칸에서 가리킨다 (몬스터는 표의 값을 따로 쓴다).</summary>
+        public static readonly Dictionary<string, int> AmbushClasses = new Dictionary<string, int> { ["archer"] = 2, ["rogue"] = 3 };
 
         /// <summary>
         /// 유닛별 주사위와 태세 수치. 여기 한 줄씩 고치면 된다.
@@ -728,9 +729,9 @@ namespace DungeonDice
             T("warrior",      2, 4, 0,      50, 0,   2, 0,   0);
             T("berserker",    1, 12, 0,     0,  3,   4, 0,   0);   // 도박: 1~12, 방어 대신 반격
             T("knight",       2, 3, 0,      70, 1,   2, 0,   0);   // 느리지만 단단함
-            T("archer",       2, 4, 0,      30, 0,   2, 0,   2);
+            T("archer",       2, 4, 0,      30, 0,   2, 0,   AmbushClasses["archer"]);
             T("mage",         1, 8, 0,      20, 0,   1, 6,   0);   // 휴식하면 MP 가득
-            T("rogue",        4, 2, 0,      30, 0,   2, 0,   3);   // 4~8 안정적, 매복 특화
+            T("rogue",        4, 2, 0,      30, 0,   2, 0,   AmbushClasses["rogue"]);   // 4~8 안정적, 매복 특화
             T("cleric",       2, 4, 6,      40, 0,   3, 4,   0);
             T("necromancer",  1, 10, 0,     30, 0,   1, 6,   0);
             T("paladin",      2, 4, 0,      60, 2,   3, 2,   0);
@@ -795,11 +796,11 @@ namespace DungeonDice
             K("knight",       90,   0,   5,    150,      15,      40);   // 방패로 기절, 단단함
             K("archer",       95,   10,  15,   150,      0,       0);
             K("mage",         95,   5,   5,    150,      0,       0);
-            K("rogue",        95,   25,  20,   175,      0,       0);    // 회피·치명 특화
+            K("rogue",        95,   17,  20,   175,      0,       0);    // 회피·치명 특화
             K("cleric",       90,   5,   0,    150,      0,       10);
             K("necromancer",  90,   5,   5,    150,      0,       10);
             K("paladin",      90,   5,   10,   150,      10,      50);
-            K("wisp",         90,   30,  5,    150,      0,       0);    // 날렵한 공중 유닛
+            K("wisp",         90,   18,  5,    150,      0,       0);    // 날렵한 공중 유닛
             K("skeleton",     85,   5,   5,    150,      0,       30);
             K("ghoul",        85,   10,  5,    150,      0,       0);
             K("zombie",       80,   0,   5,    150,      10,      30);

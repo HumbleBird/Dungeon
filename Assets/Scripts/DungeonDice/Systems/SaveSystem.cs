@@ -92,7 +92,6 @@ namespace DungeonDice
     }
 
     [Serializable] public class QuestSave { public string id, title; public int kind, giver, target, need, count, until; public Vector2Int dest; }
-    [Serializable] public class ReservationSave { public int index; public Vector2Int target; public string card; }
 
     [Serializable]
     public class GameSave
@@ -104,7 +103,6 @@ namespace DungeonDice
         public List<UnitSave> units = new List<UnitSave>();
         public List<string> hand = new List<string>();
         public List<string> itemHand = new List<string>();
-        public List<ReservationSave> reservations = new List<ReservationSave>();
         public int gold, turn, kills, bossState, bonusCards, lastEngageTurn, stalkerUid, buildingsBuilt, questSeq;
         public bool treasureTaken;
         public RunStats stats = new RunStats();

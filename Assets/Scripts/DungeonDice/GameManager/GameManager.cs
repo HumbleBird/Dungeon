@@ -173,7 +173,7 @@ namespace DungeonDice
             BoardBuilder.ClearBoardState();
             root = new GameObject("Board").transform;
 
-            Units.Clear(); Hand.Clear(); ItemSystem.ItemHand.Clear(); Log.Clear(); Popups.Clear(); ActionSystem.Reservations.Clear(); ActionSystem.EndTurnConfirmOpen = false;
+            Units.Clear(); Hand.Clear(); ItemSystem.ItemHand.Clear(); Log.Clear(); Popups.Clear(); ActionSystem.EndTurnConfirmOpen = false;
             WorldSystem.ResetWorldState();
             RunEventSystem.ResetEventState();
             RunEventSystem.runId = System.Guid.NewGuid().ToString("N");
@@ -312,8 +312,6 @@ namespace DungeonDice
             yield return RunEventSystem.WorldEventsTurnStart();
             if (IsOver) { Busy = false; yield break; }
             BossSystem.CheckBossWake();
-            if (ActionSystem.Reservations.Count > 0) yield return ActionSystem.RunReservations();
-            if (IsOver) { Busy = false; yield break; }
             yield return CommandSystem.RunVigils();
             if (IsOver) { Busy = false; yield break; }
 
@@ -1172,12 +1170,10 @@ namespace DungeonDice
             ItemSystem.SyncHeldTorches();
             if (ui.MenuOpen) { InputController.dragStart = null; InputController.DragScreenRect = null; return; }
             TacticsSystem.HandleSpeedKeys(kb);
-            if (kb != null && kb.hKey.wasPressedThisFrame) ui.ShowHelp = !ui.ShowHelp;
-            if (kb != null && kb.rKey.wasPressedThisFrame && IsOver) { NewGame(); return; }
             // F5 = 지금 슬롯에 저장 · F9 = 지금 슬롯 불러오기
             if (kb != null && kb.f5Key.wasPressedThisFrame) RunSaveSystem.SaveGame(SaveSystem.CurrentSlot);
             if (kb != null && kb.f9Key.wasPressedThisFrame) { int q = SaveSystem.CurrentSlot; if (SaveSystem.HasRun(q)) RunSaveSystem.LoadGame(q); else AddLog($"슬롯 {q}에 저장이 없습니다."); return; }
-            if (kb != null && !ui.TypingText) CommandSystem.HandleSquadKeys(kb);   // Ctrl+숫자 지정 · 숫자 = 그 부대로 카메라 즉시 이동 (적 턴 · 연출 중에도)
+            if (kb != null && !ui.TypingText) CommandSystem.HandleSquadKeys(kb);   // Ctrl+숫자 지정 · Alt+숫자 = 그 부대로 카메라 즉시 이동 (적 턴 · 연출 중에도)
             if (!CanControl)
             {
                 InputController.dragStart = null; InputController.DragScreenRect = null;
@@ -1217,7 +1213,7 @@ namespace DungeonDice
                 if (kb.backspaceKey.wasPressedThisFrame) OrderSystem.CancelSelectedOrders();
                 if (kb.tabKey.wasPressedThisFrame) InputController.CycleUnit();
                 if (kb.kKey.wasPressedThisFrame) CommandSystem.ToggleVigil();
-                CommandSystem.HandleNumberKeys(kb);   // Ctrl+숫자: 유닛 지정 · 숫자: 지정 유닛으로 (없으면 카드)
+                CommandSystem.HandleNumberKeys(kb);   // 숫자: 손패 카드
                 for (int i = 0; i < InputController.AbilityKeys.Length; i++)
                     if (kb[InputController.AbilityKeys[i]].wasPressedThisFrame) InputController.SelectAbility(i);
             }
@@ -1233,7 +1229,7 @@ namespace DungeonDice
             }
             else if (mouse != null)
             {
-                if (mouse.rightButton.wasPressedThisFrame) { InputController.dragStart = null; InputController.DragScreenRect = null; InputController.Cancel(); }
+                if (mouse.rightButton.wasPressedThisFrame && !ui.PointerOverItemSlots()) { InputController.dragStart = null; InputController.DragScreenRect = null; InputController.Cancel(); }   // 아이템 칸 위에서는 꺼내기
                 var mp = mouse.position.ReadValue();
                 if (mouse.leftButton.wasPressedThisFrame && !ui.IsPointerOverUI()) InputController.dragStart = mp;
                 if (InputController.dragStart.HasValue && mouse.leftButton.isPressed)

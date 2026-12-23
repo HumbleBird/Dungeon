@@ -15,7 +15,7 @@ MonoBehaviour:
   entries:
   - monster: skeleton
     use: 1
-    maxHp: 5
+    maxHp: 4
     maxMp: 0
     atk: 2
     defense: 1

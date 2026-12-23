@@ -480,7 +480,16 @@ namespace DungeonDice
             if (animSet != null && ArtCatalog.AbilityAnims.TryGetValue(animSet + ":" + abilityId, out var a)) rel = a;
             else if (ArtCatalog.AbilityAnims.TryGetValue(abilityId, out var b)) rel = b;
             if (rel == null) return null;
-            var clip = Get<AnimationClip>(rel.StartsWith("Assets/") ? rel : ArtCatalog.DlKey(rel));   // VARCO 동작은 키 그대로
+            return HumanClip(rel.StartsWith("Assets/") ? rel : ArtCatalog.DlKey(rel));   // VARCO 동작은 키 그대로
+        }
+
+        /// <summary>주워 든 무기의 공격 동작 (무기 종류별, ArtCatalog.WeaponAnims). 없으면 null.</summary>
+        public static AnimationClip WeaponClip(ItemDef it) =>
+            ArtCatalog.WeaponAnims.TryGetValue((it.Category, it.Kind == ItemKind.TwoHand), out var key) ? HumanClip(key) : null;
+
+        static AnimationClip HumanClip(string key)
+        {
+            var clip = Get<AnimationClip>(key);
             return clip != null && clip.humanMotion ? clip : null;
         }
 

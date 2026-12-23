@@ -140,9 +140,6 @@ MonoBehaviour:
   - key: m_v_berserker
     path: Assets/VARCO3DImports/Characters/Berserker/Berserker.prefab
     asset: {fileID: 1089147945412195342, guid: 4f8898cf4ed3935468ec70e062209fbf, type: 3}
-  - key: m_v_porter
-    path: Assets/VARCO3DImports/Characters/Porter/Porter.prefab
-    asset: {fileID: 6652485126830118604, guid: e9dcbd4b06adad44dbb260d5ef4e5d0e, type: 3}
   - key: m_v_rogue
     path: Assets/VARCO3DImports/Characters/Rogue/Rogue.prefab
     asset: {fileID: 8574724549137587397, guid: d228a039af0eb004f8a39c1c6a5bd040, type: 3}
@@ -829,21 +826,6 @@ MonoBehaviour:
   - key: Assets/VARCO3DImports/Characters/Berserker/Berserker@Death
     path: Assets/VARCO3DImports/Characters/Berserker/Berserker@Death.fbx
     asset: {fileID: 1827226128182048838, guid: 31cb7241ceb3cf348b4bd19a94096323, type: 3}
-  - key: Assets/VARCO3DImports/Characters/Porter/Porter@Idle
-    path: Assets/VARCO3DImports/Characters/Porter/Porter@Idle.fbx
-    asset: {fileID: 1827226128182048838, guid: f22ba2abc7efdca4aaf0e05d8d5eb72a, type: 3}
-  - key: Assets/VARCO3DImports/Characters/Porter/Porter@Walk
-    path: Assets/VARCO3DImports/Characters/Porter/Porter@Walk.fbx
-    asset: {fileID: 1827226128182048838, guid: b6974529821b69746bbbc75fe22afa6b, type: 3}
-  - key: Assets/VARCO3DImports/Characters/Porter/Porter@Stab
-    path: Assets/VARCO3DImports/Characters/Porter/Porter@Stab.fbx
-    asset: {fileID: 1827226128182048838, guid: 8693316bf510762469398dc84000dc8f, type: 3}
-  - key: Assets/VARCO3DImports/Characters/Porter/Porter@Hit
-    path: Assets/VARCO3DImports/Characters/Porter/Porter@Hit.fbx
-    asset: {fileID: 1827226128182048838, guid: ffec1483999237f4a8369e921f5ddada, type: 3}
-  - key: Assets/VARCO3DImports/Characters/Porter/Porter@Death
-    path: Assets/VARCO3DImports/Characters/Porter/Porter@Death.fbx
-    asset: {fileID: 1827226128182048838, guid: 84b9e23157271624a81248595f540118, type: 3}
   - key: Assets/VARCO3DImports/Characters/Rogue/Rogue@Idle
     path: Assets/VARCO3DImports/Characters/Rogue/Rogue@Idle.fbx
     asset: {fileID: 1827226128182048838, guid: c61ce0352d626f3439762f2a5e3eb8b5, type: 3}
