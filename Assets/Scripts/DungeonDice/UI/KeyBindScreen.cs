@@ -29,7 +29,7 @@ namespace DungeonDice
         string status;
         Color statusCol;
 
-        GUIStyle text, textC, textR, wrapped, capName, capAct, head;
+        GUIStyle text, textC, textR, wrapped, capName, capAct, head, boldL, boldC, rowStyle;
         int styleLang = -1;
 
         public void Open()
@@ -106,6 +106,9 @@ namespace DungeonDice
             capName = new GUIStyle(text) { fontSize = 13, alignment = TextAnchor.UpperLeft };
             capAct = new GUIStyle(text) { fontSize = 11, wordWrap = true, alignment = TextAnchor.LowerCenter };
             head = new GUIStyle(text) { fontSize = 20 };
+            boldL = new GUIStyle(text) { fontStyle = FontStyle.Bold, fontSize = 15 };
+            boldC = new GUIStyle(textC) { fontStyle = FontStyle.Bold };
+            rowStyle = new GUIStyle(text) { wordWrap = true, fontSize = 12 };
         }
 
         // ── 입력 (Update) ─────────────────────────────────
@@ -299,7 +302,7 @@ namespace DungeonDice
             var col = info != null ? CatColor(info.Cat) : UiTex.Divider;
             UiTex.Bevel(r, info != null ? Color.Lerp(UiTex.Chip, col, Focus == info ? 0.55f : 0.3f) : new Color(0.1f, 0.09f, 0.1f), over ? UiTex.Yellow : info == null && capturing != null ? UiTex.Muted : col);
             LocGUI.Label(new Rect(r.x + 6, r.y + 3, 60, 16), new GUIContent(KeyBinds.Label(c)), Tint(capName, info != null ? UiTex.TextHi : UiTex.Muted));
-            FitLabel(new Rect(r.x + 3, r.y + 18, r.width - 6, r.height - 21), info != null ? info.Short : b == 3 ? "휠 누르기" : b == 4 ? "옆 버튼 뒤" : "옆 버튼 앞", capAct, info != null ? UiTex.TextHi : UiTex.Muted);
+            FitLabel(new Rect(r.x + 3, r.y + 17, r.width - 6, r.height - 23), info != null ? info.Short : b == 3 ? "휠 누르기" : b == 4 ? "옆 버튼 뒤" : "옆 버튼 앞", capAct, info != null ? UiTex.TextHi : UiTex.Muted);
             if (!LocGUI.Button(r, GUIContent.none, GUIStyle.none) || Event.current.button != 0) return;
             if (capturing != null) Take(c);
             else if (info != null) StartCapture(info);
@@ -309,7 +312,7 @@ namespace DungeonDice
         void DrawColumn(Rect r, KeyCat cat)
         {
             UiTex.Fill(new Rect(r.x, r.y + 22, r.width, 2), CatColor(cat));
-            FitLabel(new Rect(r.x, r.y, r.width, 20), CatName(cat), Bold(textC), CatColor(cat));
+            FitLabel(new Rect(r.x, r.y, r.width, 20), CatName(cat), boldC, CatColor(cat));
             float y = r.y + 30;
             foreach (var i in KeyBinds.All)
             {
@@ -319,9 +322,6 @@ namespace DungeonDice
                 y += 33;
             }
         }
-
-        GUIStyle bold;
-        GUIStyle Bold(GUIStyle s) => bold == null || bold.font != s.font ? bold = new GUIStyle(s) { fontStyle = FontStyle.Bold } : bold;
 
         /// <summary>목록 한 줄: 이름 + 오른쪽 키. 누르면 true.</summary>
         bool Row(Rect r, KeyInfo i, string name, string key)
@@ -341,15 +341,12 @@ namespace DungeonDice
             bool changed = !fixedKey && !KeyBinds.IsDefault(i.Act.Value);
             if (!fixedKey) UiTex.Bevel(chip, Color.Lerp(UiTex.Chip, CatColor(i.Cat), 0.4f), changed ? UiTex.Yellow : CatColor(i.Cat));
             LocGUI.Label(chip, kr, Tint(textC, changed ? UiTex.Yellow : fixedKey ? UiTex.Muted : UiTex.TextHi));
-            FitLabel(new Rect(r.x + 8, r.y + 2, r.width - kw - 16, r.height - 4), name, RowStyle, lit ? UiTex.TextHi : UiTex.TextCol);
+            FitLabel(new Rect(r.x + 8, r.y + 2, r.width - kw - 16, r.height - 4), name, rowStyle, lit ? UiTex.TextHi : UiTex.TextCol);
 
             if (!LocGUI.Button(r, GUIContent.none, GUIStyle.none) || e.button != 0) return false;
             if (fixedKey) { if (capturing != null) StopCapture(); selected = i; return false; }
             return true;
         }
-
-        GUIStyle rowStyle;
-        GUIStyle RowStyle => rowStyle == null || rowStyle.font != text.font ? rowStyle = new GUIStyle(text) { wordWrap = true, fontSize = 12 } : rowStyle;
 
         // ── 설명 + 시범 ───────────────────────────────────
         void DrawDetail(Rect r)
@@ -360,7 +357,7 @@ namespace DungeonDice
             string key = i.Act.HasValue ? KeyBinds.Label(i.Act.Value) : null;
             KeyDemo.Draw(new Rect(r.x + 10, r.y + 10, r.width - 20, 150), i, key, Time.unscaledTime - demoAt, textC);
 
-            FitLabel(new Rect(r.x + 14, r.y + 168, r.width - 28, 24), i.Name, Bold(text2 ??= new GUIStyle(text)), CatColor(i.Cat));
+            FitLabel(new Rect(r.x + 14, r.y + 168, r.width - 28, 24), i.Name, boldL, CatColor(i.Cat));
             LocGUI.Label(new Rect(r.x + 14, r.y + 194, r.width - 28, 78), i.Desc, Tint(wrapped, UiTex.TextCol));
 
             float by = r.yMax - 46f, bw = r.width - 28f;
@@ -374,8 +371,6 @@ namespace DungeonDice
             if (Btn(new Rect(r.x + 14, by, half, 34), "키 바꾸기", true)) StartCapture(i);
             if (!def && Btn(new Rect(r.x + 22 + half, by, half, 34), "기본 키로", false)) { capturing = i; Take(i.Default); }
         }
-
-        GUIStyle text2;
 
         bool DrawFooter()
         {

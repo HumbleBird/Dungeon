@@ -95,6 +95,17 @@ namespace DungeonDice
             UiTex.Fill(new Rect(m.xMax - 11, m.y + 3, 8, 11), button == 2 ? UiTex.Yellow : UiTex.Line);
         }
 
+        /// <summary>오른쪽 아래 마우스의 휠이 구르는 모습. dir: 1 = 위로, -1 = 아래로.</summary>
+        static void WheelMouse(float dir)
+        {
+            var m = new Rect(w - 44, h - 54, 34, 46);
+            UiTex.Notch(m, UiTex.Chip, UiTex.Muted);
+            var g = new Rect(m.center.x - 4, m.y + 6, 8, 18);
+            UiTex.Fill(g, Dark);
+            UiTex.Fill(new Rect(g.x + 1, g.y + 7 - dir * 5f, 6, 4), UiTex.Yellow);
+            for (int i = 0; i < 4; i++) Box(m.x - 12, m.center.y + (dir > 0 ? i - 5 : 5 - i) * 2f, 2 + i * 3, 2, UiTex.Yellow);
+        }
+
         static void Card(float x, float y, Color c, float z = 1f)
         {
             Box(x, y, 34 * z, 48 * z, c);
@@ -303,6 +314,7 @@ namespace DungeonDice
                 {
                     float z = 1f + 0.45f * Mathf.Sin(t / Loop * Mathf.PI * 2f);
                     Ground(0, 0, z); Man(-1, 0, Blue, 1, z); Man(1, 0, Red, 1, z);
+                    WheelMouse(Mathf.Cos(t / Loop * Mathf.PI * 2f) >= 0f ? 1f : -1f);
                     break;
                 }
                 case "drag":

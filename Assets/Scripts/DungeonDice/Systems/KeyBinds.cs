@@ -215,6 +215,7 @@ namespace DungeonDice
             renamed.Clear();
             hintCache.Clear();
             foreach (var i in All) if (code[(int)i.Act.Value] != i.Default) renamed[Label(i.Default)] = Label(code[(int)i.Act.Value]);
+            if (renamed.TryGetValue("Enter", out var enter)) renamed["ENTER"] = enter.ToUpperInvariant();
         }
 
         /// <summary>기본 키 이름 하나를 지금 키 이름으로 ("Q" 또는 "Q 베기"처럼 뒤에 글이 붙은 것).</summary>
@@ -230,13 +231,21 @@ namespace DungeonDice
         public static string Hint(string source, string text)
         {
             if (string.IsNullOrEmpty(text) || Codes == null || renamed.Count == 0) return text;
-            if (text.IndexOfAny(HintMarks) < 0) return text;
-            if (source.Contains("▼ 계속") || source.Contains("<b>출정</b>(Space)")) return text;   // 대화 넘기기 · 캠프 출정의 Space는 고정
             if (hintCache.TryGetValue(text, out var hit)) return hit;
+            if (source.Contains("▼ 계속") || source.Contains("<b>출정</b>(Space)")) return text;   // 대화 넘기기 · 캠프 출정의 Space는 고정
             if (hintCache.Count > 4000) hintCache.Clear();
-            return hintCache[text] = hintRe.Replace(text, m => wordRe.Replace(m.Value, w => renamed.TryGetValue(w.Value, out var n) ? n : w.Value));
+            var re = hintRe;
+            string keys = null;
+            foreach (var (phrase, key) in Phrases) if (source.Contains(phrase)) keys = keys == null ? key : keys + "|" + key;
+            if (keys != null) re = new Regex(hintRe + "|(?<![A-Za-z0-9])(?:" + keys + ")(?![A-Za-z0-9])");   // 한 번에 바꿔야 서로 바꾼 키가 두 번 바뀌지 않는다
+            return hintCache[text] = re.Replace(text, m => wordRe.Replace(m.Value, w => renamed.TryGetValue(w.Value, out var n) ? n : w.Value));
         }
 
-        static readonly char[] HintMarks = { '(', '[', '（', '/' };
+        /// <summary>괄호 없이 키가 적힌 문구: (원문에 들어 있는 말, 그 안의 기본 키).</summary>
+        static readonly (string, string)[] Phrases =
+        {
+            ("— Space", "Space"), ("[ENTER]", "ENTER"), ("K로 해제", "K"), ("공격은 Q", "Q"), ("<b>T</b>로", "T"), ("· R 회전", "R"), ("· R: 회전", "R"),
+            ("F2 배속", "F2"), ("F3 자동", "F3"), ("◀ C", "C"), ("Z ▶", "Z"),
+        };
     }
 }
