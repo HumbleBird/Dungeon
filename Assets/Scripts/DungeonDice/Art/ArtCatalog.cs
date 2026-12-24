@@ -321,6 +321,31 @@ namespace DungeonDice
             C("Warior(Paladin)/React/sword and shield impact Critical Damaged.fbx"),
             C("Magician/React/Standing React Critical Damaged From Front.fbx"),
             C("Zombi/React/zombie reaction Critical Damaged.fbx"),
+
+            // 방어 · 경계 태세 (Stances)
+            C(GuardShield), C(GuardGreat), C(GuardBow), C(GuardStaff), C(GuardDagger),
+            C(AlertShield), C(AlertGreat), C(AlertBow), C(AlertStaff),
+        };
+
+        const string GuardShield = "Warior(Paladin)/Battle/Block/sword and shield block idle.fbx";
+        const string GuardGreat = "Great Warior/Battle/Block/great sword blocking (3).fbx";
+        const string GuardBow = "Archer/Order/standing block.fbx";
+        const string GuardStaff = "Magician/Battle/Block/Standing Block Idle.fbx";
+        const string GuardDagger = "Warior(Paladin)/Crouch/sword and shield crouch block idle.fbx";
+        const string AlertShield = "Warior(Paladin)/Move/sword and shield idle (4).fbx";
+        const string AlertGreat = "Great Warior/Move/great sword idle (2).fbx";
+        const string AlertBow = "Archer/Move/standing idle 02 looking.fbx";
+        const string AlertStaff = "Magician/Move/Standing Idle 03.fbx";
+
+        /// <summary>든 무기별 태세 동작: 방어 (hold = 막은 채 멈춰 있을 지점, 음수면 반복 재생), 경계, 앉아 쉬는 자세.</summary>
+        public static readonly Dictionary<GearKind, (string guard, float hold, string alert, RestPose rest)> Stances = new Dictionary<GearKind, (string, float, string, RestPose)>
+        {
+            [GearKind.Shield] = (GuardShield, -1f, AlertShield, RestPose.Blade),
+            [GearKind.Great] = (GuardGreat, 0.05f, AlertGreat, RestPose.Blade),
+            [GearKind.Bow] = (GuardBow, 0.5f, AlertBow, RestPose.Bow),
+            [GearKind.Staff] = (GuardStaff, -1f, AlertStaff, RestPose.Staff),
+            [GearKind.Holy] = (GuardStaff, -1f, AlertStaff, RestPose.Pray),
+            [GearKind.Dagger] = (GuardDagger, -1f, DlKey(DlCrouch), RestPose.Crouch),
         };
 
         const string DodgeClip = "Archer/Archive/standing dodge backward.fbx";

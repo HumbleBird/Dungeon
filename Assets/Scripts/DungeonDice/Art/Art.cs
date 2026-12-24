@@ -269,7 +269,7 @@ namespace DungeonDice
         {
             if (m == null || m.shader == null) return false;
             var n = m.shader.name;
-            // ProPixelizer 셰이더는 이제 프로젝트에서 동작하므로 그대로 쓴다 (지원 안 되면 아래 isSupported로 변환)
+            // ProPixelizer 재질은 셰이더가 깨지면 텍스처까지 잃어 흰색으로 변환된다 → 모델 재질은 URP Lit으로 저장해 둘 것
             return n == "Standard" || n == "Standard (Specular setup)" || IsGltf(m) ||
                    n.StartsWith("Legacy Shaders/") || n == "Hidden/InternalErrorShader" || !m.shader.isSupported;
         }
@@ -486,6 +486,9 @@ namespace DungeonDice
         /// <summary>주워 든 무기의 공격 동작 (무기 종류별, ArtCatalog.WeaponAnims). 없으면 null.</summary>
         public static AnimationClip WeaponClip(ItemDef it) =>
             ArtCatalog.WeaponAnims.TryGetValue((it.Category, it.Kind == ItemKind.TwoHand), out var key) ? HumanClip(key) : null;
+
+        /// <summary>태세 대기 동작 (ArtCatalog.Stances의 값).</summary>
+        public static AnimationClip StanceClip(string key) => HumanClip(key);
 
         static AnimationClip HumanClip(string key)
         {

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c1db9b88f343d429dda8488ce7e7e3, type: 3}
   m_Name: ArtRegistry
   m_EditorClassIdentifier: Assembly-CSharp::DungeonDice.ArtRegistry
-  catalogHash: F8777FBE_386
+  catalogHash: BE618DFF_389
   entries:
   - key: m_warrior
     path: Assets/VARCO3DImports/Characters/Warrior/Warrior.prefab
@@ -1191,3 +1191,34 @@ MonoBehaviour:
   - key: Zombi/React/zombie reaction Critical Damaged.fbx
     path: Assets/ArtLib/Animation/Humonoid/Zombi/React/zombie reaction Critical Damaged.fbx
     asset: {fileID: 3060610079319413300, guid: 6524bd3581443374687966f0de3305bd, type: 3}
+  - key: Warior(Paladin)/Battle/Block/sword and shield block idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Battle/Block/sword and
+      shield block idle.fbx
+    asset: {fileID: 3060610079319413300, guid: cc3ff51a3ce912c4981c6bd1f6560b05, type: 3}
+  - key: Great Warior/Battle/Block/great sword blocking (3).fbx
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Battle/Block/great sword
+      blocking (3).fbx
+    asset: {fileID: 3060610079319413300, guid: 59b5e2f94fe69d6478da9c8832c6672d, type: 3}
+  - key: Archer/Order/standing block.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Order/standing block.fbx
+    asset: {fileID: 3060610079319413300, guid: 803c951ebf308ee458d427cba2187977, type: 3}
+  - key: Magician/Battle/Block/Standing Block Idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Battle/Block/Standing Block Idle.fbx
+    asset: {fileID: 3060610079319413300, guid: 1bcdbb3df474631499cc6fe38e7a1f43, type: 3}
+  - key: Warior(Paladin)/Crouch/sword and shield crouch block idle.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Crouch/sword and shield
+      crouch block idle.fbx
+    asset: {fileID: 3060610079319413300, guid: eb08604bb4d06dd46a87bb7896153dd7, type: 3}
+  - key: Warior(Paladin)/Move/sword and shield idle (4).fbx
+    path: Assets/ArtLib/Animation/Humonoid/Warior(Paladin)/Move/sword and shield
+      idle (4).fbx
+    asset: {fileID: 3060610079319413300, guid: 53515c29bfa786c40a1aec2a9e78892a, type: 3}
+  - key: Great Warior/Move/great sword idle (2).fbx
+    path: Assets/ArtLib/Animation/Humonoid/Great Warior/Move/great sword idle (2).fbx
+    asset: {fileID: 3060610079319413300, guid: a3fd5d72eae60c542a986ba1b0dadbd2, type: 3}
+  - key: Archer/Move/standing idle 02 looking.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Archer/Move/standing idle 02 looking.fbx
+    asset: {fileID: 3060610079319413300, guid: 08c3d5edfba748d42b77043c6a032c75, type: 3}
+  - key: Magician/Move/Standing Idle 03.fbx
+    path: Assets/ArtLib/Animation/Humonoid/Magician/Move/Standing Idle 03.fbx
+    asset: {fileID: 3060610079319413300, guid: c519f78f032958646a7da3e5ea75883c, type: 3}

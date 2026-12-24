@@ -189,6 +189,99 @@ namespace DungeonDice
             foreach (var p in parts) if (p.t != null) UnityEngine.Object.Destroy(p.t.gameObject);
         }
 
+        internal static readonly Color SummonAlly = new Color(0.35f, 0.6f, 1f), SummonDark = new Color(0.6f, 0.2f, 0.85f);
+
+        /// <summary>
+        /// 소환: 바닥에 룬 마법진이 그려지고, 가는 빛줄기들과 함께 유닛이 떠오른 뒤 재처럼 흩어진다. 폭발 파티클 대신 큐브로 (픽셀 화면에 맞춤).
+        /// u를 주면 그 유닛이 마법진에서 솟아오른다.
+        /// </summary>
+        internal void Summon(Vector3 at, Color c, Unit u = null) => gm.StartCoroutine(SummonCircle(at, c, u));
+
+        internal IEnumerator SummonCircle(Vector3 at, Color c, Unit u)
+        {
+            const float Draw = 0.3f, Rise = 0.45f, Fade = 0.5f, R = 0.44f;
+            const int Seg = 16, Motes = 12, Rays = 14;
+            var root = new GameObject("SummonFx").transform;
+            root.SetParent(gm.root, false);
+            root.position = at + Vector3.up * 0.03f;
+            var line = Gfx.SharedMat(c, 0.7f);
+            var core = Gfx.SharedMat(Color.Lerp(c, Color.white, 0.4f), 1.2f);
+
+            // 바깥 고리 + 겹친 삼각형 둘 (룬)
+            var ring = new List<Transform>();
+            Transform Bar(Vector3 a, Vector3 b, float w)
+            {
+                var t = Gfx.PrimShared(PrimitiveType.Cube, root, line, "Rune").transform;
+                t.localPosition = (a + b) * 0.5f;
+                t.localRotation = Quaternion.LookRotation(b - a);
+                t.localScale = new Vector3(w, 0.012f, (b - a).magnitude);
+                ring.Add(t);
+                return t;
+            }
+            Vector3 P(float deg, float r) => new Vector3(Mathf.Sin(deg * Mathf.Deg2Rad) * r, 0f, Mathf.Cos(deg * Mathf.Deg2Rad) * r);
+            for (int i = 0; i < Seg; i++) Bar(P(i * 360f / Seg, R), P((i + 1) * 360f / Seg, R), 0.035f);
+            for (int i = 0; i < 6; i++) Bar(P(i * 60f, R * 0.92f), P(i * 60f + 120f, R * 0.92f), 0.022f);
+            foreach (var t in ring) t.gameObject.SetActive(false);
+
+            var rays = new List<(Transform t, float height)>();
+            for (int i = 0; i < Rays; i++)
+            {
+                var t = Gfx.PrimShared(PrimitiveType.Cube, root, i % 3 == 0 ? core : line, "Ray").transform;
+                t.localPosition = P(i * 360f / Rays, R * (i % 2 == 0 ? 1f : 0.78f));
+                t.gameObject.SetActive(false);
+                rays.Add((t, Random.Range(0.45f, 1.25f)));
+            }
+            var light = Gfx.PointLight(root, Vector3.up * 0.5f, c, 2.6f, 0f);
+            var motes = new List<(Transform t, float deg, float r, float speed)>();
+            for (int i = 0; i < Motes; i++)
+            {
+                var t = Gfx.PrimShared(PrimitiveType.Cube, root, i % 3 == 0 ? core : line, "Mote").transform;
+                t.gameObject.SetActive(false);
+                motes.Add((t, i * 360f / Motes, Random.Range(0.2f, R), Random.Range(0.9f, 1.9f)));
+            }
+            if (u != null) u.transform.localScale = Vector3.one * 0.01f;
+
+            float step = 1f / (ModelAnimator.Fps * 2f), start = Time.time;
+            for (float t = 0f; t < Draw + Rise + Fade; t = Time.time - start)
+            {
+                if (root == null) { if (u != null) u.transform.localScale = Vector3.one; yield break; }
+                float draw = Mathf.Clamp01(t / Draw), rise = Mathf.Clamp01((t - Draw) / Rise), fade = Mathf.Clamp01((t - Draw - Rise) / Fade);
+                root.localRotation = Quaternion.Euler(0f, t * 40f, 0f);
+                for (int i = 0; i < ring.Count; i++)
+                {
+                    ring[i].gameObject.SetActive(i < draw * ring.Count);
+                    var s = ring[i].localScale;
+                    ring[i].localScale = new Vector3((i < Seg ? 0.035f : 0.022f) * (1f - fade), s.y, s.z);
+                }
+                // 빛줄기: 마법진 둘레에서 솟았다가 위로 빠지며 가늘어진다
+                float wide = Mathf.Sin(Mathf.Clamp01((t - Draw) / (Rise + Fade * 0.5f)) * Mathf.PI);
+                foreach (var (ray, height) in rays)
+                {
+                    float h = height * wide;
+                    ray.gameObject.SetActive(h > 0.03f);
+                    ray.localScale = new Vector3(0.022f * wide, h, 0.022f * wide);
+                    ray.localPosition = new Vector3(ray.localPosition.x, h * 0.5f + fade * height, ray.localPosition.z);
+                }
+                light.intensity = 2.4f * Mathf.Max(draw * 0.5f, wide) * (1f - fade);
+                foreach (var (m, deg, r, speed) in motes)
+                {
+                    float k = t - Draw * 0.6f, y = k * speed;
+                    m.gameObject.SetActive(k > 0f);
+                    m.localPosition = P(deg + t * 90f, r) + Vector3.up * y;
+                    m.localScale = Vector3.one * 0.055f * Mathf.Clamp01(1f - k / (Rise + Fade));
+                }
+                // 납작한 그림자에서 제 키로 자라며 나타난다 (통통 튀지 않게)
+                if (u != null && rise > 0f)
+                {
+                    float e = Mathf.SmoothStep(0f, 1f, rise);
+                    u.transform.localScale = new Vector3(Mathf.Lerp(0.55f, 1f, e), Mathf.Max(0.01f, e), Mathf.Lerp(0.55f, 1f, e));
+                }
+                yield return new WaitForSeconds(step);
+            }
+            if (u != null) u.transform.localScale = Vector3.one;
+            if (root != null) UnityEngine.Object.Destroy(root.gameObject);
+        }
+
         internal IEnumerator Chips(Vector3 at, Vector3 dir, int count, Color? tint = null)
         {
             var mat = Gfx.SharedMat(tint ?? StoneColor, 0.1f);

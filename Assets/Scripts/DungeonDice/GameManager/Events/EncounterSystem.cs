@@ -154,7 +154,7 @@ namespace DungeonDice
             if (!spot.HasValue) return false;
             var u = gm.SpawnUnit(Database.Unit(new[] { "warrior", "archer", "mage", "cleric" }[Random.Range(0, 4)]), Team.Player, spot.Value);
             u.Rolled = true; u.Ap = 0; u.SummonSick = true;
-            Art.Vfx("vfx_summon", u.transform.position, 0.45f, 2f, gm.root);
+            gm.FxSystem.Summon(u.transform.position, FxSystem.SummonAlly, u);
             gm.AddPopup(u, "동료 합류!", new Color(0.5f, 0.85f, 1f));
             gm.AddLog($"<color=#9fd0ff>{u.Def.Name}이(가) 동료가 되었습니다! (다음 턴부터 행동)</color>");
             return true;

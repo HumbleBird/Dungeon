@@ -183,11 +183,11 @@ namespace DungeonDice
             bool seen = gm.FogSystem.Seen(m);
             if (seen)
             {
-                // 소환: 마법 폭발 / 벽에서 튀어나옴: 둥근 먼지 구름 대신 돌 파편 + 흙먼지 분사 (Debris에서 돌 파편 이펙트)
-                if (from != null) Art.Vfx("vfx_summon", GameManager.GridToWorld(p), 0.5f, 2f, gm.root);
+                // 소환: 마법진 / 벽에서 튀어나옴: 둥근 먼지 구름 대신 돌 파편 + 흙먼지 분사 (Debris에서 돌 파편 이펙트)
+                if (from != null) gm.FxSystem.Summon(GameManager.GridToWorld(p), FxSystem.SummonDark, m);
                 else Art.VfxDir("vfx_sand", GameManager.GridToWorld(p) + Vector3.up * 0.2f, Vector3.up, 0.7f, 1.5f, gm.root);
                 gm.AddPopup(m, from != null ? "출현!" : "튀어나왔다!", new Color(1f, 0.55f, 0.4f));
-                gm.StartCoroutine(gm.AbilitySystem.PopIn(m));
+                if (from == null) gm.StartCoroutine(gm.AbilitySystem.PopIn(m));
                 if (from == null) { gm.BoardBuilder.Shake(0.2f); AudioManager.Sfx(Sounds.WallBreak, 0.5f); gm.StartCoroutine(gm.BoardBuilder.Debris(GameManager.GridToWorld(p))); }
             }
             gm.AddLog($"<color=#ff8a5a>{why} {def.Name}이(가) 나타났습니다!</color>" + (seen ? "" : " (어둠 속)"));
@@ -715,7 +715,7 @@ namespace DungeonDice
                     n.Ap = 0;
                     n.SummonSick = true;
                     n.SetHidden(false);
-                    Art.Vfx("vfx_summon", n.transform.position, 0.45f, 2f, gm.root);
+                    gm.FxSystem.Summon(n.transform.position, FxSystem.SummonAlly);
                     gm.AddPopup(n, "동료 합류!", new Color(0.5f, 0.85f, 1f));
                     gm.AddLog($"<color=#9fd0ff>{n.Def.Name}이(가) 동료가 되었습니다! (다음 턴부터 행동)</color>");
                     gm.CombatSystem.RefreshSynergies();

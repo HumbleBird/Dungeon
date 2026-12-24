@@ -273,7 +273,7 @@ namespace DungeonDice
                     var u = gm.SpawnUnit(Database.Unit(c.Ref), Team.Player, p);
                     u.SetGrade(c.Grade);
                     gm.InteractSystem.ApplyPlaceYaw(u);
-                    Art.Vfx("vfx_summon", GameManager.GridToWorld(p), 0.5f, 2f, gm.root);
+                    gm.FxSystem.Summon(GameManager.GridToWorld(p), c.Grade > 0 ? Grades.Color(c.Grade) : FxSystem.SummonAlly, u);
                     gm.AddPopup(u, c.Grade > 0 ? $"소환! [{Grades.Name(c.Grade)}]" : "소환!", c.Grade > 0 ? Grades.Color(c.Grade) : new Color(0.5f, 0.75f, 1f));
                     gm.AddLog($"{(c.Grade > 0 ? $"[{Grades.Tag(c.Grade)}] " : "")}{c.Name} 소환!");
                     if (gm.Turn > 1)
@@ -284,7 +284,6 @@ namespace DungeonDice
                         u.SummonSick = true;
                         gm.AddLog($"<color=#aaaaaa>{u.Def.Name}: 소환된 턴에는 행동할 수 없습니다 (다음 턴부터).</color>");
                     }
-                    gm.StartCoroutine(gm.AbilitySystem.PopIn(u));
                     gm.InputController.ClearModes();   // 소환한 유닛을 자동 선택하지 않음 (원형 메뉴가 바로 뜨지 않게)
                     break;
                 }

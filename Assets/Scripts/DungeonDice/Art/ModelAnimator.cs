@@ -32,6 +32,7 @@ namespace DungeonDice
             Clips = clips;
             InitGrounding(animator);
             InitStepFeet(animator);
+            InitBones(animator);
             spine = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Spine) : null;
             animator.runtimeAnimatorController = null;
             animator.applyRootMotion = true;           // RootMotionSink가 루트 모션을 버려 제자리 재생
@@ -58,7 +59,20 @@ namespace DungeonDice
             PlayIdle();
         }
 
-        public void PlayIdle() => Play(Clips?.Idle, true);
+        public void PlayIdle() => Play(idleClip != null ? idleClip : Clips?.Idle, true);
+
+        AnimationClip idleClip;
+        float holdAt = -1f;
+
+        /// <summary>태세에 맞는 대기 동작: clip = 경계 · 방어 동작 (null = 기본 대기), pose = 앉아 쉬는 자세 (null = 서 있음), at = 막았다가 푸는 동작이면 멈춰 있을 지점 (0~1, 음수 = 반복 재생). 공격 · 이동 중이면 그 동작이 끝난 뒤 적용된다.</summary>
+        public void SetStance(AnimationClip clip, RestPose pose, float at = -1f)
+        {
+            bool idling = curLoop && cur.IsValid() && cur.GetAnimationClip() == (idleClip != null ? idleClip : Clips?.Idle);
+            idleClip = clip;
+            holdAt = clip != null ? at : -1f;
+            restPose = pose;
+            if (idling) PlayIdle();
+        }
         public void PlayMove() => Play(Clips?.Move != null ? Clips.Move : Clips?.Idle, true);
 
         /// <summary>한 번 재생하고 길이를 돌려준다. 끝나면 대기 동작으로 복귀 (holdLast면 마지막 프레임 고정).</summary>
@@ -94,6 +108,7 @@ namespace DungeonDice
             curLoop = loop;
             hold = grounded = false;
             rate = 0f;
+            if (Held) { cur.SetSpeed(0); cur.SetTime(clip.length * holdAt); }
             if (footUp != null) System.Array.Clear(footUp, 0, footUp.Length);
             fadeT = prev.IsValid() ? 0f : 1f;
             ApplyWeights();
@@ -101,8 +116,134 @@ namespace DungeonDice
             acc = 0f;
             graph.Evaluate(0f);
             Ground();
+            ApplyRest(0f);
             ApplyLean();
             ApplyHold();
+        }
+
+        bool Held => holdAt >= 0f && curLoop && cur.GetAnimationClip() == idleClip;
+
+        // ── 앉아 쉬기 ─────────────────────────────────
+        // 앉는 클립이 없어서 대기 동작 위에 뼈 방향을 덮어쓴다. 뼈 회전은 처음 세운 자세를 기준으로 계산하므로 대기 동작이 틀어져 있어도 똑같이 앉는다.
+        const float RestBlend = 0.35f;
+        static readonly HumanBodyBones[] RestBones =
+        {
+            HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head,
+            HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot,
+            HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+            HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+        };
+        Transform[] bones;         // RestBones 순서 (부모가 먼저), 없는 뼈는 null
+        Quaternion[] bindRot;      // 처음 세운 자세의 회전 (유닛 기준)
+        float bodyHeight;          // 바닥에서 머리뼈까지
+        RestPose restPose, shownPose;
+        float restW;
+
+        void InitBones(Animator animator)
+        {
+            if (!animator.isHuman || feet == null) return;
+            var inv = Quaternion.Inverse(BodyRot);
+            bones = new Transform[RestBones.Length];
+            bindRot = new Quaternion[RestBones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                bones[i] = animator.GetBoneTransform(RestBones[i]);
+                if (bones[i] != null) bindRot[i] = inv * bones[i].rotation;
+            }
+            bodyHeight = bones[5].position.y - GroundY;   // 머리 · 엉덩이 · 팔다리는 휴머노이드 필수 뼈
+        }
+
+        Quaternion BodyRot => transform.parent != null ? transform.parent.rotation : Quaternion.identity;
+        float GroundY => transform.parent != null ? transform.parent.position.y : 0f;
+
+        void ApplyRest(float dt)
+        {
+            if (bones == null) return;
+            bool want = restPose != null && curLoop && cur.GetAnimationClip() == (idleClip != null ? idleClip : Clips.Idle);
+            if (want) shownPose = restPose;
+            // 앉는 건 부드럽게, 맞거나 움직이면 바로 일어난다
+            if (!want && restW > 0f) model.localPosition = baseLocal;
+            restW = want ? Mathf.MoveTowards(restW, 1f, dt / RestBlend) : 0f;
+            if (restW <= 0f || shownPose == null) return;
+            var p = shownPose;
+            float w = Mathf.SmoothStep(0f, 1f, restW), t = (float)cur.GetTime();
+            float len = Mathf.Max(0.1f, cur.GetAnimationClip().length), breath = Mathf.Sin(t / len * Mathf.PI * 2f);
+            var root = BodyRot;
+            Bone(0, root * Quaternion.Euler(p.HipPitch, 0, 0), w);
+            for (int i = 1; i <= 3; i++) Bone(i, root * Quaternion.Euler(Mathf.Lerp(p.HipPitch, p.ChestPitch, i / 3f) + 1.5f * breath, 0, 0), w);
+            Bone(4, root * Quaternion.Euler(Mathf.Lerp(p.ChestPitch, p.HeadPitch, 0.5f), 0, 0), w);
+            Bone(5, root * Quaternion.Euler(p.HeadPitch + 2f * breath, 0, 0), w);
+            Limb(6, 7, 8, p.ThighL, p.ShinL, w);
+            Limb(9, 10, 11, p.ThighR, p.ShinR, w);
+            Foot(8, 7, p.FlatL, w);
+            Foot(11, 10, p.FlatR, w);
+            Bone(12, root * Quaternion.Euler(p.ChestPitch, 0, 0), w);
+            Bone(16, root * Quaternion.Euler(p.ChestPitch, 0, 0), w);
+            Limb(13, 14, 15, p.ArmL, p.ForeL, w);
+            Limb(17, 18, 19, p.ArmR, p.ForeR, w);
+            Hand(15, 14, p.WeaponL, w);
+            Hand(19, 18, p.WeaponR, w);
+
+            // 엉덩이 · 무릎 · 발 중 가장 낮은 곳이 바닥에 닿게
+            float low = Mathf.Min(LowestFoot(feet) - footHeight,
+                Mathf.Min(bones[0].position.y - bodyHeight * 0.1f, Mathf.Min(bones[7].position.y, bones[10].position.y) - bodyHeight * 0.045f));
+            var pos = model.position;
+            pos.y += (GroundY - low) * w;
+            model.position = pos;
+        }
+
+        void Bone(int i, Quaternion turn, float w)
+        {
+            if (bones[i] != null) bones[i].rotation = Quaternion.Slerp(bones[i].rotation, turn * bindRot[i], w);
+        }
+
+        /// <summary>위 · 아래 두 뼈를 dir 방향으로 뻗는다 (유닛 기준).</summary>
+        void Limb(int up, int lowBone, int end, Vector3 dirUp, Vector3 dirLow, float w)
+        {
+            AimBone(up, lowBone, dirUp, w);
+            AimBone(lowBone, end, dirLow, w);
+        }
+
+        void AimBone(int i, int child, Vector3 dir, float w)
+        {
+            var from = bones[i].rotation;
+            bones[i].rotation = BodyRot * bindRot[i];
+            Aim(bones[i], bones[child], BodyRot * dir);
+            bones[i].rotation = Quaternion.Slerp(from, bones[i].rotation, w);
+        }
+
+        void Foot(int foot, int shin, bool flat, float w) =>
+            Bone(foot, flat ? BodyRot : bones[shin].rotation * Quaternion.Inverse(bindRot[shin]), w);
+
+        /// <summary>손은 아래팔을 따라가고, 든 무기의 긴 축을 dir로 돌린다.</summary>
+        void Hand(int hand, int fore, Vector3 dir, float w)
+        {
+            Bone(hand, bones[fore].rotation * Quaternion.Inverse(bindRot[fore]), w);
+            if (dir == Vector3.zero || !WeaponAxis(bones[hand], out var axis)) return;
+            bones[hand].rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(axis, BodyRot * dir), w) * bones[hand].rotation;
+        }
+
+        /// <summary>손에 든 물건 메시의 가장 긴 축 (손에서 무기 가운데 쪽, 월드 방향). 방패나 맨손이면 false.</summary>
+        static bool WeaponAxis(Transform hand, out Vector3 axis)
+        {
+            axis = Vector3.zero;
+            float best = 0f;
+            foreach (var r in hand.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.name.Contains("Shield") || r.name == "OutlineShell") continue;
+                var s = r.localBounds.size;
+                var t = r.transform;
+                for (int k = 0; k < 3; k++)
+                {
+                    var a = Vector3.zero;
+                    a[k] = s[k];
+                    a = t.TransformVector(a);
+                    if (a.sqrMagnitude <= best) continue;
+                    best = a.sqrMagnitude;
+                    axis = Vector3.Dot(a, r.bounds.center - hand.position) < 0f ? -a : a;
+                }
+            }
+            return best > 0f;
         }
 
         // ── 휘청임 ────────────────────────────────────
@@ -277,8 +418,10 @@ namespace DungeonDice
                 fadeT = Mathf.Min(1f, fadeT + dt / Fade);
                 ApplyWeights();
             }
+            if (Held) cur.SetTime(idleClip.length * Mathf.Clamp01(holdAt + 0.012f * Mathf.Sin(Time.time * 2.5f)));   // 멈춘 자세도 숨 쉬듯 조금 움직인다
             graph.Evaluate(dt * (rate > 0f ? rate : Speed));
             Ground();
+            ApplyRest(dt);
             ApplyLean();
             ApplyHold();
 

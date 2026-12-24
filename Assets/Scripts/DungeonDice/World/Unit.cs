@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace DungeonDice
 {
+    /// <summary>든 무기 종류: 태세 동작을 고른다 (ArtCatalog.Stances).</summary>
+    public enum GearKind { Great, Shield, Bow, Staff, Holy, Dagger }
+
     public enum OrderKind { None, Move, Attack }
 
     /// <summary>예약된 행동 (주사위를 굴리지 않은 채 턴을 넘기면 자동으로 굴려 실행).</summary>
@@ -643,11 +646,11 @@ namespace DungeonDice
 
         /// <summary>회피 동작에서 몸이 다 빠지는 데 걸리는 시간. 공격이 닿기 이만큼 전에 PlayDodge를 부른다.</summary>
         public const float DodgeLead = 0.12f;
-        const float DodgeHold = 0.16f, DodgeBack = 0.32f;
+        const float DodgeHold = 0.14f, DodgeBack = 0.24f;
 
         /// <summary>
-        /// 회피: 공격해 온 쪽으로 몸을 돌리고, 몸을 숙이며 그 반대쪽(뒤 · 살짝 옆)으로 물러섰다가 돌아온다.
-        /// 옆이나 뒤에서 맞아도 공격 방향과 어긋나지 않는다. (회피 클립은 뒤로 걷는 이동이 구워져 있어 쓰지 않는다)
+        /// 회피: 공격해 온 쪽을 보며 그 자리에서 몸을 살짝 들어 옆으로 슬쩍 비킨다. 칸 밖으로 물러나지 않는다.
+        /// (회피 클립은 뒤로 걷는 이동이 구워져 있어 쓰지 않는다)
         /// </summary>
         public void PlayDodge(Vector3 fromWorld)
         {
@@ -657,7 +660,7 @@ namespace DungeonDice
             if (d.sqrMagnitude > 0.0001f) FaceTowards(fromWorld);
             var back = d.sqrMagnitude > 0.0001f ? d.normalized : -Visual.forward;
             var side = Vector3.Cross(Vector3.up, back) * (Random.value < 0.5f ? -1f : 1f);
-            dodgeDir = (back + side * 0.45f).normalized;
+            dodgeDir = (side + back * 0.35f).normalized;
             dodgeStart = Time.time;
         }
 
@@ -838,9 +841,40 @@ namespace DungeonDice
             }
         }
 
+        // ── 태세 동작 ─────────────────────────────────────
+        (int, bool, string, string, bool) shownStance;
+
+        /// <summary>태세(방어 · 휴식)와 경계에 맞는 대기 동작. 태세는 여러 곳에서 바뀌므로 바뀐 것을 여기서 알아챈다.</summary>
+        void SyncStance()
+        {
+            if (animator == null) return;
+            int mode = Dead ? 0 : Stance == Stance.Rest ? 1 : Stance == Stance.Guard ? 2 : Vigil && Stance == Stance.None ? 3 : 0;
+            var now = mode == 0 ? default : (mode, UsingAlt, Hand1, Hand2, HasTorch);
+            if (now.Equals(shownStance)) return;
+            shownStance = now;
+            if (mode == 0 || !HumanRig) { animator.SetStance(null, null); return; }
+            var s = ArtCatalog.Stances[Gear];
+            animator.SetStance(mode == 1 ? null : Art.StanceClip(mode == 2 ? s.guard : s.alert), mode == 1 ? s.rest : null, mode == 2 ? s.hold : -1f);
+        }
+
+        GearKind Gear
+        {
+            get
+            {
+                bool Has(string id) => System.Array.IndexOf(Def.Abilities, id) >= 0;
+                if (Def.Id == "cleric" || Def.Npc != NpcKind.None && Has("heal")) return GearKind.Holy;
+                if (Def.NativeWeapon == "지팡이" || Has("magic_bolt") || Has("curse_bolt")) return GearKind.Staff;
+                if (!UsingAlt && Has("stab")) return GearKind.Dagger;
+                if (HoldsBow || Has("shoot")) return GearKind.Bow;
+                if (UsingAlt ? !Def.AltTwoHand : Def.StartHands != null || Has("shield_bash")) return GearKind.Shield;
+                return GearKind.Great;
+            }
+        }
+
         void Update()
         {
             if (Def == null) return;
+            SyncStance();
             if (Flying && !Dead) UpdateFlight();
             UpdateBody();
             flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 3.5f);
@@ -952,17 +986,15 @@ namespace DungeonDice
                 if (hitPower > 1f) lean *= Quaternion.Euler(-14f * f, 0, ((int)(h * 12f) % 2 == 0 ? 8f : -8f) * f);
             }
 
-            // 회피: 휙 빠져서 잠깐 버티고 부드럽게 돌아옴 (짧은 동작이라 8fps로 끊지 않는다)
+            // 회피: 뒤꿈치를 들듯 살짝 떠서 상체만 옆으로 흘린다 (짧은 동작이라 8fps로 끊지 않는다)
             float dg = Time.time - dodgeStart;
             if (dg < DodgeLead + DodgeHold + DodgeBack && !Dead)
             {
                 float f = dg < DodgeLead ? Mathf.Sin(dg / DodgeLead * Mathf.PI * 0.5f)
                     : 1f - Mathf.SmoothStep(0f, 1f, (dg - DodgeLead - DodgeHold) / DodgeBack);
                 var local = Visual.InverseTransformDirection(dodgeDir);
-                pos += local * (0.42f * f);
-                // 몸을 뒤로 젖히고 빠지는 쪽으로 살짝 기울이며 낮춘다 (위에서 내려오는 칼을 피하는 자세)
-                lean *= Quaternion.Euler(-14f * f, 0, -Mathf.Sign(local.x) * 9f * f);
-                scl = Vector3.Scale(scl, new Vector3(1f, 1f - 0.08f * f, 1f));
+                pos += local * (0.1f * f) + Vector3.up * (0.05f * f);
+                lean *= Quaternion.Euler(-8f * f, 0, -Mathf.Sign(local.x) * 20f * f);
             }
 
             // 치명타 돌진: 앞으로 짧게 파고듦 (0.25초)

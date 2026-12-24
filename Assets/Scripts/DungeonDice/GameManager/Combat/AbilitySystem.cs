@@ -421,7 +421,7 @@ namespace DungeonDice
 
         internal void PlayImpact(AbilityDef ab, Unit caster, Vector2Int target, List<Vector2Int> tiles)
         {
-            if (string.IsNullOrEmpty(ab.ImpactVfx)) return;
+            if (string.IsNullOrEmpty(ab.ImpactVfx) || ab.ImpactVfx == "vfx_summon") return;   // 소환은 DoSummon이 마법진을 그린다
             if (ab.Area == AreaKind.AllAllies || ab.Area == AreaKind.AllEnemies)
             {
                 foreach (var t in tiles) Art.Vfx(ab.ImpactVfx, GameManager.GridToWorld(t) + Vector3.up * 0.3f, 0.35f * ab.ImpactScale, 2f, gm.root);
@@ -780,7 +780,7 @@ namespace DungeonDice
                 if (team == Team.Player) s.SummonSick = true;
                 gm.AddPopup(s, "소환!", new Color(0.7f, 0.6f, 1f));
                 gm.AddLog($"{def.Name} 소환");
-                gm.StartCoroutine(PopIn(s));
+                if (gm.FogSystem.Seen(s)) gm.FxSystem.Summon(GameManager.GridToWorld(spots[i]), team == Team.Player ? FxSystem.SummonAlly : FxSystem.SummonDark, s);
             }
         }
 
