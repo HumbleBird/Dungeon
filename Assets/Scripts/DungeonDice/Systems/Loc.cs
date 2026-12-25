@@ -60,8 +60,10 @@ namespace DungeonDice
                 {
                     // 가장 긴 고정 문구를 닻으로 삼아, 그 문구가 들어 있는 줄만 정규식을 시험한다
                     string anchor = ""; foreach (var seg in phRe.Split(p[0])) if (seg.Length > anchor.Length && HasHangul(seg)) anchor = seg;
+                    // "{0}장"처럼 한 글자짜리 닻은 "등장" 같은 낱말에 걸리지 않게 숫자만 받는다
+                    string slot = anchor.Trim().Length == 1 && p[0].IndexOf(' ') < 0 ? "([^가-힣]*?)" : "(.*?)";
                     var sb = new StringBuilder("^"); int last = 0;
-                    foreach (Match m in phRe.Matches(p[0])) { sb.Append(Regex.Escape(p[0].Substring(last, m.Index - last))).Append("(.*?)"); last = m.Index + m.Length; }
+                    foreach (Match m in phRe.Matches(p[0])) { sb.Append(Regex.Escape(p[0].Substring(last, m.Index - last))).Append(slot); last = m.Index + m.Length; }
                     sb.Append(Regex.Escape(p[0].Substring(last))).Append('$');
                     tpls.Add(new Tpl { Anchor = anchor, Pattern = sb.ToString(), Tr = tr });
                 }
@@ -154,13 +156,13 @@ namespace DungeonDice
     /// <summary>GUI.Label / GUI.Button 대신 쓰면 문구가 현재 언어로 번역된다.</summary>
     public static class LocGUI
     {
-        public static void Label(Rect r, string s) => GUI.Label(r, Loc.T(s));
-        public static void Label(Rect r, string s, GUIStyle st) => GUI.Label(r, Loc.T(s), st);
+        public static void Label(Rect r, string s) => GUI.Label(r, UiSkin.Tone(Loc.T(s)));
+        public static void Label(Rect r, string s, GUIStyle st) => GUI.Label(r, UiSkin.Tone(Loc.T(s)), st);
 
         /// <summary>칸을 넘치면 글자 크기를 줄여서 그린다. wordWrap 스타일은 높이, 아니면 폭에 맞춘다.</summary>
         public static void Fit(Rect r, string s, GUIStyle st, int min = 8)
         {
-            fit.text = Loc.T(s);
+            fit.text = UiSkin.Tone(Loc.T(s));
             int fs = st.fontSize;
             while (st.fontSize > min && (st.wordWrap ? st.CalcHeight(fit, r.width) > r.height + 0.5f : st.CalcSize(fit).x > r.width)) st.fontSize--;
             GUI.Label(r, fit, st);
@@ -171,8 +173,8 @@ namespace DungeonDice
         public static void Label(Rect r, GUIContent c, GUIStyle st) => GUI.Label(r, c, st);
         public static void Label(Rect r, GUIContent c) => GUI.Label(r, c);
         public static void Label(Rect r, Texture t) => GUI.Label(r, t);
-        public static bool Button(Rect r, string s) => GUI.Button(r, Loc.T(s));
-        public static bool Button(Rect r, string s, GUIStyle st) => GUI.Button(r, Loc.T(s), st);
+        public static bool Button(Rect r, string s) => GUI.Button(r, UiSkin.Tone(Loc.T(s)));
+        public static bool Button(Rect r, string s, GUIStyle st) => GUI.Button(r, UiSkin.Tone(Loc.T(s)), st);
         public static bool Button(Rect r, GUIContent c, GUIStyle st) => GUI.Button(r, c, st);
         public static bool Button(Rect r, GUIContent c) => GUI.Button(r, c);
         public static bool Button(Rect r, Texture t, GUIStyle st) => GUI.Button(r, t, st);

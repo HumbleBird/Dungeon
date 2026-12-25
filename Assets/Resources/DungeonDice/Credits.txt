@@ -65,6 +65,12 @@ sketchfab.com/3d-models/angel-17d22525b4124088a8827d9c45a2627f
 ■ 글꼴
 Kobliznik — SIL Open Font License 1.1 (FontStruct)
 메이플스토리 서체 — NEXON Korea
+고운바탕 — The Gowun Batang Project Authors, SIL Open Font License 1.1
+송명 — The SongMyung Project Authors, SIL Open Font License 1.1
+
+
+■ 거대 웜 알림 그림
+Worm Monster — CR!STALLL (Sketchfab), CC Attribution 4.0. 모델을 렌더링해 그림으로 만듦
 
 
 ■ 엔진

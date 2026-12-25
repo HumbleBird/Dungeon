@@ -7,27 +7,24 @@ namespace DungeonDice
     /// </summary>
     public partial class TitleScreen
     {
-        /// <summary>오른쪽 위 버전 막대 아래: 계정 이름(누르면 내 계정)과 새 버전 알림(누르면 업데이트).</summary>
-        void DrawAccountAndUpdate(Rect verBar, float k)
+        /// <summary>오른쪽 위: 계정 이름(누르면 내 계정)과 새 버전 알림(누르면 업데이트).</summary>
+        void DrawAccountAndUpdate()
         {
-            if (page == Page.Login) return;
-            float y = verBar.yMax + 12f * k;
+            float y = 40f;
             if (Account.HasAccount)
             {
-                var r = new Rect(verBar.x, y, verBar.width, 30f * k);
+                var r = new Rect(vw - 440, y, 400, 30);
                 bool hover = r.Contains(Event.current.mousePosition);
-                UiTex.Fill(r, new Color(0f, 0f, 0f, hover ? 0.65f : 0.45f));
-                var st = new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 15 };
-                LocGUI.Label(r, $"<color=#ffffff>{Account.DisplayName}</color>  <color=#bbbbbb>({Account.Current.ProviderName})</color>", st);
+                UiTex.Shadow(r, $"{Account.DisplayName}  <color=#a4968a>({Account.Current.ProviderName})</color>", menuNote, hover ? UiTex.TextHi : UiTex.TextCol);
                 if (LocGUI.Button(r, GUIContent.none, GUIStyle.none)) { nickInput = Account.DisplayName; accountError = null; accountDeleteAsk = false; page = Page.Account; AudioManager.Sfx(Sounds.Click); }
-                y += 38f * k;
+                y += 40f;
             }
             var us = Updater.Current;
             if (us == Updater.State.Available || us == Updater.State.Downloading || us == Updater.State.Ready)
             {
-                var r = new Rect(verBar.x, y, verBar.width, 44f * k);
-                string label = us == Updater.State.Downloading ? $"DOWNLOAD {Mathf.RoundToInt(Updater.Progress * 100)}%" : us == Updater.State.Ready ? "INSTALL UPDATE" : $"UPDATE {Updater.Latest?.version}";
-                if (MenuButton(r, label, true)) { page = Page.Update; AudioManager.Sfx(Sounds.Click); }
+                var r = new Rect(vw - 290, y, 250, 44);
+                string label = us == Updater.State.Downloading ? $"내려받는 중 {Mathf.RoundToInt(Updater.Progress * 100)}%" : us == Updater.State.Ready ? "업데이트 설치" : $"새 버전 {Updater.Latest?.version}";
+                if (MenuButton(r, label, true, us != Updater.State.Downloading)) { page = Page.Update; AudioManager.Sfx(Sounds.Click); }
             }
         }
 
@@ -49,11 +46,11 @@ namespace DungeonDice
             {
                 LocGUI.Label(new Rect(x, y, w, 50), $"<color=#8fd8ff>{Account.Status}</color>", krSmall);
                 y += 56;
-                if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
+                if (MenuButton(new Rect(x, y, bw, bh), "취소", true)) Account.Cancel();
                 return;
             }
 
-            if (MenuButton(new Rect(x, y, bw, bh), "GOOGLE LOGIN", cfg.GoogleReady))
+            if (MenuButton(new Rect(x, y, bw, bh), "Google로 로그인", cfg.GoogleReady))
             {
                 accountError = null;
                 StartCoroutine(Account.GoogleSignIn((ok, err) =>
@@ -79,7 +76,7 @@ namespace DungeonDice
             if (cfg.allowGuest)
             {
                 y += 6;
-                if (MenuButton(new Rect(x, y, bw, bh), "PLAY AS GUEST", true))
+                if (MenuButton(new Rect(x, y, bw, bh), "게스트로 시작", true))
                 {
                     if (string.IsNullOrWhiteSpace(nickInput)) accountError = "게스트로 시작하려면 닉네임을 입력하세요.";
                     else
@@ -104,13 +101,13 @@ namespace DungeonDice
             float bh = 52f * k;
             LocGUI.Label(new Rect(x, y, w, 24), "<b>클라우드</b>", krStyle); y += 26;
             LocGUI.Label(new Rect(x, y, w, 22), c.Cloud, krSmall); y += 26;
-            if (MenuButton(new Rect(x, y, w, bh), "USE CLOUD", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Cloud); }
+            if (MenuButton(new Rect(x, y, w, bh), "클라우드 진행으로", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Cloud); }
             y += bh + 20;
             LocGUI.Label(new Rect(x, y, w, 24), "<b>이 기기</b>", krStyle); y += 26;
             LocGUI.Label(new Rect(x, y, w, 22), c.Local, krSmall); y += 26;
-            if (MenuButton(new Rect(x, y, w, bh), "USE THIS DEVICE", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Local); }
+            if (MenuButton(new Rect(x, y, w, bh), "이 기기 진행으로", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Local); }
             y += bh + 20;
-            if (MenuButton(new Rect(x, y, w, bh), "LATER", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Later); }
+            if (MenuButton(new Rect(x, y, w, bh), "나중에", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Later); }
             y += bh + 8;
             LocGUI.Label(new Rect(x, y, w, 44), "<color=#a4968a>고르지 않은 쪽은 이 기기의 backup 폴더에 남습니다. 나중에 고르면 그때까지 클라우드 백업이 멈춥니다.</color>", krSmall);
         }
@@ -129,7 +126,7 @@ namespace DungeonDice
             LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임 바꾸기</b>", krStyle); y += 28;
             nickInput = GUI.TextField(new Rect(x, y, w - 90, 36), nickInput ?? "", 16, krField);
             var save = new Rect(x + w - 82, y, 82, 36);
-            UiTex.Bevel(save, UiTex.Ember, UiTex.GoldHi);
+            UiTex.ButtonFace(save, true, save.Contains(Event.current.mousePosition));
             LocGUI.Label(save, "<color=#ffffff>저장</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter });
             if (LocGUI.Button(save, GUIContent.none, GUIStyle.none)) { Account.SetNickname(nickInput); Toast("닉네임을 바꿨습니다"); }
             y += 52;
@@ -141,12 +138,12 @@ namespace DungeonDice
                 if (Account.Busy)
                 {
                     LocGUI.Label(new Rect(x, y, w, 40), $"<color=#8fd8ff>{Account.Status}</color>", krSmall); y += 44;
-                    if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Account.Cancel();
+                    if (MenuButton(new Rect(x, y, bw, bh), "취소", true)) Account.Cancel();
                     y += bh + 8;
                 }
                 else
                 {
-                    if (MenuButton(new Rect(x, y, bw, bh), "LINK GOOGLE", !CloudSave.Deleting))
+                    if (MenuButton(new Rect(x, y, bw, bh), "Google 계정 연결", !CloudSave.Deleting))
                     {
                         string keep = Account.DisplayName;
                         StartCoroutine(Account.GoogleSignIn((ok, err) =>
@@ -158,7 +155,7 @@ namespace DungeonDice
                     y += bh + 8;
                 }
             }
-            if (MenuButton(new Rect(x, y, bw, bh), "LOGOUT", !Account.Busy && !CloudSave.Deleting))
+            if (MenuButton(new Rect(x, y, bw, bh), "로그아웃", !Account.Busy && !CloudSave.Deleting))
             {
                 Account.Logout();
                 nickInput = "";
@@ -166,7 +163,7 @@ namespace DungeonDice
                 Toast("로그아웃했습니다");
             }
             y += bh + 8;
-            if (MenuButton(new Rect(x, y, bw, bh), CloudSave.Deleting ? "DELETING..." : accountDeleteAsk ? "DELETE FOREVER" : "DELETE ACCOUNT", !Account.Busy && !CloudSave.Deleting, danger: true))
+            if (MenuButton(new Rect(x, y, bw, bh), CloudSave.Deleting ? "삭제하는 중..." : accountDeleteAsk ? "영구 삭제" : "계정 삭제", !Account.Busy && !CloudSave.Deleting, danger: true))
             {
                 AudioManager.Sfx(Sounds.Click);
                 accountError = null;
@@ -210,7 +207,7 @@ namespace DungeonDice
                     {
                         if (y > r.yMax - 220) { LocGUI.Label(new Rect(x, y, w, 22), "…", krSmall); y += 22; break; }
                         LocGUI.Label(new Rect(x + 8, y, w - 8, 40), "• " + n, krSmall);
-                        y += 22;
+                        y += 26;
                     }
                 }
             }
@@ -224,28 +221,26 @@ namespace DungeonDice
                 case Updater.State.UpToDate:
                 case Updater.State.Idle:
                     LocGUI.Label(new Rect(x, y, w, 30), "최신 버전입니다.", krStyle); y += 36;
-                    if (MenuButton(new Rect(x, y, bw, bh), "CHECK AGAIN", true)) StartCoroutine(Updater.Check());
+                    if (MenuButton(new Rect(x, y, bw, bh), "다시 확인", true)) StartCoroutine(Updater.Check());
                     break;
                 case Updater.State.Disabled:
                     LocGUI.Label(new Rect(x, y, w, 44), "<color=#a4968a>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
                     break;
                 case Updater.State.Available:
-                    if (MenuButton(new Rect(x, y, bw, bh), "DOWNLOAD", true)) StartCoroutine(Updater.Download());
+                    if (MenuButton(new Rect(x, y, bw, bh), "내려받기", true)) StartCoroutine(Updater.Download());
                     break;
                 case Updater.State.Downloading:
                 {
                     var bar = new Rect(x, y, w, 22);
-                    UiTex.Fill(bar, UiTex.Outline);
-                    UiTex.Fill(new Rect(bar.x + 2, bar.y + 2, bar.width - 4, bar.height - 4), UiTex.SurfaceLow);
-                    UiTex.Fill(new Rect(bar.x + 2, bar.y + 2, (bar.width - 4) * Updater.Progress, bar.height - 4), UiTex.Ember);
+                    UiTex.Gauge(bar, Updater.Progress, "fl_gold", false, UiTex.Amber);
                     LocGUI.Label(bar, $"<color=#ffffff>{Mathf.RoundToInt(Updater.Progress * 100)}%</color>", new GUIStyle(krSmall) { alignment = TextAnchor.MiddleCenter });
                     y += 32;
-                    if (MenuButton(new Rect(x, y, bw, bh), "CANCEL", true)) Updater.CancelDownload();
+                    if (MenuButton(new Rect(x, y, bw, bh), "취소", true)) Updater.CancelDownload();
                     break;
                 }
                 case Updater.State.Ready:
                     LocGUI.Label(new Rect(x, y, w, 26), "받기 완료 — 설치하면 게임이 다시 시작됩니다.", krSmall); y += 28;
-                    if (MenuButton(new Rect(x, y, bw, bh), "INSTALL", true))
+                    if (MenuButton(new Rect(x, y, bw, bh), "설치", true))
                     {
                         var err = Updater.ApplyAndRestart();
                         if (err != null) Toast(err);
@@ -253,13 +248,13 @@ namespace DungeonDice
                     break;
                 case Updater.State.Failed:
                     LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{Updater.Error}</color>", krSmall); y += 46;
-                    if (MenuButton(new Rect(x, y, bw, bh), "RETRY", true)) StartCoroutine(Updater.Latest != null ? Updater.Download() : Updater.Check());
+                    if (MenuButton(new Rect(x, y, bw, bh), "다시 시도", true)) StartCoroutine(Updater.Latest != null ? Updater.Download() : Updater.Check());
                     break;
             }
             if (Updater.Mandatory)
             {
                 float qb = 220f * k;
-                if (MenuButton(new Rect(r.center.x - qb / 2f, r.yMax - bh - 18, qb, bh), "QUIT", true)) Quit();
+                if (MenuButton(new Rect(r.center.x - qb / 2f, r.yMax - bh - 18, qb, bh), "게임 종료", true)) Quit();
             }
         }
     }

@@ -14,28 +14,31 @@ namespace DungeonDice
             if (c == null || GM.ItemSystem.PendingSwap != null || tutShow != null) return;
             if (lv.Later)
             {
-                if (Button(new Rect(vw / 2f - 90, 112, 180, 28), $"<b>레벨 업 선택 {lv.Queue.Count}</b>", new Color(0.5f, 0.38f, 0.1f), true, smallC)) lv.Later = false;
+                if (Button(new Rect(vw / 2f - 100, 138, 200, 36), $"<b>레벨 업 선택 {lv.Queue.Count}</b>", new Color(0.5f, 0.38f, 0.1f), true, smallC)) lv.Later = false;
                 return;
             }
-            const float cw = 190f, gap = 10f;
+            // 셋 중 하나: 카드 세 장을 펼친다
+            const float cw = 216f, ch = 250f, gap = 18f;
             int n = c.Options.Count;
-            float w = n * cw + (n - 1) * gap + 28;
-            var r = new Rect((vw - w) / 2f, vh * 0.27f, w, 206);
-            Panel(r);
-            Fill(new Rect(r.x + 8, r.y + 36, r.width - 16, 2), UiTex.Amber);
-            Shadow(new Rect(r.x, r.y + 10, r.width, 24), $"<b><color=#ffb855>{c.Unit.Def.Name} 레벨 업!</color></b> Lv.{c.Level}", labelC, Color.white);
+            float w = n * cw + (n - 1) * gap, x0 = (vw - w) / 2f, y0 = vh * 0.27f;
+            UiSkin.Glow(new Rect(x0 - 260, y0 - 200, w + 520, ch + 400), new Color(0f, 0f, 0f, 0.85f));
+            Block(new Rect(x0 - 10, y0 - 70, w + 20, ch + 130));
+            Shadow(new Rect(x0 - 100, y0 - 70, w + 200, 50), $"{c.Unit.Def.Name} 레벨 업!  <size=24>Lv.{c.Level}</size>", bigC, UiTex.Yellow);
             for (int i = 0; i < n; i++)
             {
                 var (kind, name, desc) = LevelUpSystem.Info(c.Options[i]);
-                var b = new Rect(r.x + 14 + i * (cw + gap), r.y + 40, cw, 118);
                 bool perk = LevelUpSystem.IsPerk(c.Options[i]);
-                bool hit = Button(b, "", perk ? new Color(0.17f, 0.24f, 0.2f) : new Color(0.24f, 0.18f, 0.32f));
-                LocGUI.Label(new Rect(b.x, b.y + 8, b.width, 18), $"<color={(perk ? "#a3e635" : "#c9a0ff")}>{kind}</color>", tinyC);
-                LocGUI.Label(new Rect(b.x, b.y + 26, b.width, 24), $"<b>{name}</b>", labelC);
-                LocGUI.Label(new Rect(b.x + 10, b.y + 52, b.width - 20, 62), desc, tinyWrap);
-                if (hit) { lv.Choose(i); return; }
+                var b = new Rect(x0 + i * (cw + gap), y0, cw, ch);
+                bool over = b.Contains(Event.current.mousePosition);
+                if (over) { b.y -= 6f; UiSkin.Glow(new Rect(b.x - 50, b.y - 50, b.width + 100, b.height + 100), new Color(0.9f, 0.42f, 0.14f, 0.35f)); }
+                UiSkin.Draw(b, over ? UiSkin.Plate.CardOn : UiSkin.Plate.Card);
+                UiSkin.Icon(new Vector2(b.center.x, b.y + 56), perk ? "g_star_l" : "g_sword_l");
+                Shadow(new Rect(b.x, b.y + 88, b.width, 22), kind, smallC, perk ? UiTex.Yellow : UiTex.Muted);
+                LocGUI.Fit(new Rect(b.x + 14, b.y + 110, b.width - 28, 32), name, cardName, 13);
+                LocGUI.Label(new Rect(b.x + 20, b.y + 152, b.width - 40, b.height - 164), desc, cardText);
+                if (LocGUI.Button(b, GUIContent.none, GUIStyle.none)) { AudioManager.Sfx(Sounds.Click); lv.Choose(i); return; }
             }
-            if (Button(new Rect(r.center.x - 60, r.yMax - 40, 120, 30), "나중에", UiTex.Chip, true, smallC)) lv.Later = true;
+            if (Button(new Rect(vw / 2f - 75, y0 + ch + 16, 150, 38), "나중에", UiTex.Chip, true, smallC)) lv.Later = true;
         }
 
         // ── 본진 제단에 골드 바치기 ───────────────────────

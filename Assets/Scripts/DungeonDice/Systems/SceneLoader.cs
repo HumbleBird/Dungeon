@@ -116,8 +116,9 @@ namespace DungeonDice
         {
             titleStyle = new GUIStyle(GUI.skin.label)
             {
-                font = UiTex.PixelFont, fontSize = 40, alignment = TextAnchor.MiddleLeft
+                font = UiTex.KoreanFont, fontSize = 40, alignment = TextAnchor.MiddleLeft
             };
+            UiTex.Carved(titleStyle);
             titleStyle.normal.textColor = Color.white;
             pctStyle = new GUIStyle(titleStyle) { fontSize = 22, alignment = TextAnchor.MiddleRight };
             tipStyle = new GUIStyle(GUI.skin.label)
@@ -141,37 +142,29 @@ namespace DungeonDice
 
             var full = new Rect(0, 0, vw, vh);
             UiTex.Fill(full, Color.black);
-            if (bg != null)
-            {
-                // 천천히 확대되는 어두운 배경
-                float z = 1.04f + 0.03f * Mathf.Sin(Time.unscaledTime * 0.2f);
-                var r = new Rect(vw * (1 - z) / 2f, vh * (1 - z) / 2f, vw * z, vh * z);
-                UiTex.Tex(r, bg, new Color(0.35f, 0.33f, 0.38f), ScaleMode.ScaleAndCrop);
-            }
-            UiTex.Fill(new Rect(0, vh - 190, vw, 190), new Color(0, 0, 0, 0.55f));
+            UiSkin.Begin();
+            var scene = UiSkin.Tex("bg_title");
+            if (scene != null) { UiSkin.Cover(full, scene, 0.5f, 1f); UiTex.Fill(full, new Color(0, 0, 0, 0.45f)); }
+            else UiTex.Tex(full, bg, new Color(0.35f, 0.33f, 0.38f), ScaleMode.ScaleAndCrop);
+            UiSkin.FadeV(new Rect(0, vh - 330, vw, 330), new Color(0, 0, 0, 0.95f));
 
             // 회전하는 삼각 주사위 아이콘 (8fps로 끊어서)
             float step = Mathf.Floor(Time.unscaledTime * 8f) / 8f;
-            var icon = new Rect(60, vh - 150, 56, 56);
+            var icon = new Rect(62, vh - 156, 48, 48);
             var m = GUI.matrix;
             GUIUtility.RotateAroundPivot(step * 120f, icon.center * scale);
-            UiTex.Tex(icon, UiTex.Die(new Color(0.3f, 0.55f, 1f)), Color.white);
+            UiTex.Tex(icon, UiTex.Die(UiTex.Amber), Color.white);
             GUI.matrix = m;
 
             int dots = (int)(Time.unscaledTime * 3f) % 4;
-            UiTex.Shadow(new Rect(136, vh - 152, 400, 60), "LOADING" + new string('.', dots), titleStyle, Color.white, 3f);
+            UiTex.Shadow(new Rect(128, vh - 162, 500, 60), Loc.T("불러오는 중") + new string('.', dots), titleStyle, UiTex.TextHi, 2f);
 
-            // 진행 바 (픽셀 블록)
-            var bar = new Rect(60, vh - 78, vw - 120, 22);
-            UiTex.Fill(new Rect(bar.x - 3, bar.y - 3, bar.width + 6, bar.height + 6), new Color(0.85f, 0.85f, 0.85f));
-            UiTex.Fill(bar, new Color(0.08f, 0.07f, 0.1f));
-            const float block = 14f;
-            int blocks = Mathf.FloorToInt((bar.width - 4) * progress / block);
-            for (int i = 0; i < blocks; i++)
-                UiTex.Fill(new Rect(bar.x + 3 + i * block, bar.y + 3, block - 3, bar.height - 6), new Color(1f, 0.62f, 0.25f));
-            UiTex.Shadow(new Rect(bar.xMax - 200, vh - 152, 200, 60), $"{Mathf.RoundToInt(progress * 100)}%", pctStyle, new Color(1f, 0.85f, 0.6f), 2f);
+            // 진행 게이지
+            var bar = new Rect(60, vh - 88, vw - 120, 24);
+            UiTex.Gauge(bar, progress, "fl_boss", true, UiTex.Amber);
+            UiTex.Shadow(new Rect(bar.xMax - 200, vh - 150, 200, 50), $"{Mathf.RoundToInt(progress * 100)}%", pctStyle, UiTex.Yellow, 2f);
 
-            UiTex.Shadow(new Rect(60, vh - 44, vw - 120, 34), "TIP  " + tip, tipStyle, new Color(0.85f, 0.85f, 0.85f));
+            UiTex.Shadow(new Rect(60, vh - 50, vw - 120, 34), tip, tipStyle, UiTex.TextCol);
 
             GUI.color = oldColor;
         }

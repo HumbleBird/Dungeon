@@ -322,7 +322,7 @@ namespace DungeonDice
             float w = Mathf.Min(target.HasValue ? 440f : 560f, vw - 40f);
             var body = new GUIContent(t.Body.Replace("{dice:knight}", Database.Unit("knight")?.DiceText ?? "")
                                             .Replace("{dice:berserker}", Database.Unit("berserker")?.DiceText ?? ""));
-            float bh = wrap.CalcHeight(body, w - 28f);
+            float bh = wrap.CalcHeight(body, w - 36f);
             float todoH = todo != null ? 34f : 0f;
             float h = bh + todoH + 104f;
             var r = new Rect((vw - w) / 2f, vh * 0.16f, w, h);
@@ -356,13 +356,10 @@ namespace DungeonDice
             UiTex.SpecPanel(r, UiTex.Amber, new Color(0.086f, 0.075f, 0.067f, 0.97f));
             Block(r);
             int step = System.Array.IndexOf(TutOrder, tutShow);
-            var chip = new Rect(r.x + 14, r.y + 12, 70, 17);
-            Fill(chip, new Color(UiTex.Amber.r, UiTex.Amber.g, UiTex.Amber.b, 0.5f));
-            Fill(new Rect(chip.x + 1, chip.y + 1, chip.width - 2, chip.height - 2), new Color(0.24f, 0.16f, 0.08f));
-            LocGUI.Label(chip, "<b><color=#ff8a3a>TUTORIAL</color></b>", tinyC);
-            if (step >= 0) LocGUI.Label(new Rect(r.x, r.y + 12, w - 14, 18), $"<color=#ffb855>{step + 1}/{TutOrder.Length}</color>", smallR);
-            Shadow(new Rect(r.x + 14, r.y + 34, w - 28, 26), $"<b>{t.Title}</b>", label, UiTex.TextHi);
-            LocGUI.Label(new Rect(r.x + 14, r.y + 62, w - 28, bh), body, wrap);
+            Shadow(new Rect(r.x + 18, r.y + 12, 200, 20), "안내", small, UiTex.Muted);
+            if (step >= 0) LocGUI.Label(new Rect(r.x, r.y + 12, w - 18, 20), $"<color=#ffb855>{step + 1}/{TutOrder.Length}</color>", smallR);
+            Shadow(new Rect(r.x + 18, r.y + 32, w - 36, 30), t.Title, cardNameL ??= new GUIStyle(cardName) { alignment = TextAnchor.MiddleLeft }, UiTex.TextHi);
+            LocGUI.Label(new Rect(r.x + 18, r.y + 64, w - 36, bh), body, wrap);
             if (todo != null)
             {
                 var tr = new Rect(r.x + 14, r.y + 66 + bh, w - 28, 26);
@@ -381,5 +378,7 @@ namespace DungeonDice
                 tutShow = null;
             }
         }
+
+        GUIStyle cardNameL;
     }
 }

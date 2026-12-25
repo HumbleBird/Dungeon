@@ -78,6 +78,98 @@ namespace DungeonDice
             return null;
         }
 
+        // ── 장비 화면 전신 (배경 없음) ────────────────────
+        const int FigureW = 600, FigureH = 840;
+        readonly Dictionary<string, Texture2D> figures = new Dictionary<string, Texture2D>();
+        (string key, Unit unit)? figureAsk;
+
+        /// <summary>유닛 전신 그림 (든 무기까지, 바탕은 투명). 아직 없으면 null.</summary>
+        public static Texture2D Figure(Unit u)
+        {
+            if (u == null || inst == null || inst.failed) return null;
+            string key = $"{u.Def.Id}/{(int)u.Team}/{u.Grade}/{u.Hand1}/{u.Hand2}/{u.UsingAlt}";
+            if (inst.figures.TryGetValue(key, out var t)) return t;
+            inst.figureAsk = (key, u);
+            return null;
+        }
+
+        /// <summary>검은 바탕과 흰 바탕으로 두 번 찍어 그 차이로 투명도를 얻는다 (셰이더가 알파를 쓰지 않아도 된다).</summary>
+        Texture2D ShootFigure(Unit src)
+        {
+            EnsureStudio();
+            var target = RenderTexture.GetTemporary(FigureW, FigureH, 24, RenderTextureFormat.ARGB32);
+            var prevTarget = cam.targetTexture;
+            var active = RenderTexture.active;
+            var u = new GameObject("FigureSubject").AddComponent<Unit>();
+            try
+            {
+                u.Init(src.Def, src.Team, Vector2Int.zero, studio);
+                if (src.Grade > 0) u.SetGrade(src.Grade);
+                u.Hand1 = src.Hand1; u.Hand2 = src.Hand2; u.UsingAlt = src.UsingAlt;
+                u.ApplyWeaponVisual();
+                u.transform.position = StudioPos;
+                var disc = u.transform.Find("TeamDisc");
+                if (disc != null) DestroyImmediate(disc.gameObject);
+                var col = u.GetComponent<Collider>();
+                if (col != null) DestroyImmediate(col);
+                u.RefreshVisualNow();
+                if (!Art.TryBounds(u.gameObject, out var b)) b = new Bounds(StudioPos + Vector3.up * 0.5f, Vector3.one);
+
+                float aspect = (float)FigureW / FigureH, h = Mathf.Max(0.3f, b.size.y);
+                float ortho = Mathf.Max(h * 0.53f, Mathf.Max(b.size.x, b.size.z) * 0.5f / aspect * 0.95f);
+                cam.targetTexture = target;
+                cam.aspect = aspect;
+                cam.orthographicSize = ortho;
+                // 발이 그림 아래쪽에 닿게
+                var center = new Vector3(b.center.x, b.min.y + ortho * 0.95f, b.center.z);
+                var rot = Quaternion.Euler(4f, 180f + 22f, 0f);
+                cam.transform.SetPositionAndRotation(center - rot * Vector3.forward * 10f, rot);
+                float s = Mathf.Max(1f, h);
+                key.color = new Color(1f, 0.78f, 0.52f);
+                fill.color = new Color(0.42f, 0.46f, 0.6f);
+                rim.color = new Color(1f, 0.66f, 0.36f);
+                key.transform.position = center + new Vector3(1.3f, 1.0f, 1.5f) * s;
+                fill.transform.position = center + new Vector3(-1.8f, 0.1f, 1.2f) * s;
+                rim.transform.position = center + new Vector3(-0.7f, 0.9f, -1.6f) * s;
+                key.range = fill.range = rim.range = 6f * s;
+
+                Color32[] Snap(Color bg)
+                {
+                    cam.backgroundColor = bg;
+                    cam.Render();
+                    RenderTexture.active = target;
+                    var t = new Texture2D(FigureW, FigureH, TextureFormat.RGBA32, false);
+                    t.ReadPixels(new Rect(0, 0, FigureW, FigureH), 0, 0);
+                    var p = t.GetPixels32();
+                    DestroyImmediate(t);
+                    return p;
+                }
+                var dark = Snap(Color.black);
+                var lit = Snap(Color.white);
+                for (int i = 0; i < dark.Length; i++)
+                {
+                    var d = dark[i]; var w = lit[i];
+                    int diff = Mathf.Max(w.r - d.r, Mathf.Max(w.g - d.g, w.b - d.b));
+                    dark[i] = diff > 127 ? new Color32(0, 0, 0, 0) : new Color32(d.r, d.g, d.b, 255);
+                }
+                var tex = new Texture2D(FigureW, FigureH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                tex.SetPixels32(dark);
+                tex.Apply(false);
+                return tex;
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                cam.targetTexture = prevTarget;
+                cam.ResetAspect();
+                RenderTexture.ReleaseTemporary(target);
+                key.color = new Color(1f, 0.9f, 0.78f);
+                fill.color = new Color(0.55f, 0.65f, 1f);
+                rim.color = new Color(1f, 0.75f, 0.5f);
+                if (u != null) DestroyImmediate(u.gameObject);
+            }
+        }
+
         public static CardPortraits Ensure(GameObject host)
         {
             if (inst == null) inst = host.AddComponent<CardPortraits>();
@@ -93,6 +185,20 @@ namespace DungeonDice
         void LateUpdate()
         {
             if (failed) return;
+            if (figureAsk.HasValue)
+            {
+                var (key, unit) = figureAsk.Value;
+                figureAsk = null;
+                if (unit == null || unit.Def == null) return;
+                if (figures.Count > 12) { foreach (var o in figures.Values) if (o != null) Destroy(o); figures.Clear(); }
+                try { figures[key] = ShootFigure(unit); }
+                catch (System.Exception ex)
+                {
+                    Debug.LogWarning($"[DungeonDice] 전신 그림 생성 실패 ({unit.Def.Id}): {ex.Message}");
+                    figures[key] = null;
+                }
+                return;
+            }
             if (portraitQueue.Count > 0)
             {
                 var (def, team, grade) = portraitQueue.Dequeue();
@@ -123,6 +229,7 @@ namespace DungeonDice
             if (portraitRt != null) portraitRt.Release();
             foreach (var t in cache.Values) if (t != null) Destroy(t);
             foreach (var t in portraitCache.Values) if (t != null) Destroy(t);
+            foreach (var t in figures.Values) if (t != null) Destroy(t);
             if (inst == this) inst = null;
         }
 

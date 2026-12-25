@@ -364,23 +364,23 @@ namespace DungeonDice
             }
         }
 
-        // ── 미니맵 ────────────────────────────────────────
-        internal static readonly Color32 MmUnknown = new Color32(0, 0, 0, 255);
-        internal static readonly Color32 MmWall = new Color32(58, 50, 46, 255);
-        internal static readonly Color32 MmFloor = new Color32(120, 114, 108, 255);
-        internal static readonly Color32 MmPit = new Color32(10, 8, 18, 255);
-        internal static readonly Color32 MmSpawn = new Color32(70, 110, 200, 255);
-        internal static readonly Color32 MmBoss = new Color32(150, 60, 45, 255);
-        internal static readonly Color32 MmChest = new Color32(240, 200, 80, 255);
-        internal static readonly Color32 MmCursed = new Color32(190, 100, 255, 255);
-        internal static readonly Color32 MmTrap = new Color32(200, 80, 60, 255);
-        internal static readonly Color32 MmHerb = new Color32(90, 230, 90, 255);
-        internal static readonly Color32 MmGem = new Color32(200, 140, 255, 255);
-        internal static readonly Color32 MmStairs = new Color32(120, 220, 255, 255);
-        internal static readonly Color32 MmTeleport = new Color32(190, 120, 255, 255);
-        internal static readonly Color32 MmTorch = new Color32(255, 150, 60, 255);
-        internal static readonly Color32 MmVent = new Color32(255, 120, 40, 255);
-        internal static readonly Color32 MmFountain = new Color32(90, 190, 255, 255);
+        // ── 미니맵 (양피지 위에 먹으로 그린 색) ───────────
+        internal static readonly Color32 MmUnknown = new Color32(0, 0, 0, 0);
+        internal static readonly Color32 MmWall = new Color32(43, 29, 16, 235);
+        internal static readonly Color32 MmFloor = new Color32(150, 128, 92, 150);
+        internal static readonly Color32 MmPit = new Color32(16, 10, 6, 255);
+        internal static readonly Color32 MmSpawn = new Color32(74, 96, 112, 235);
+        internal static readonly Color32 MmBoss = new Color32(128, 48, 30, 225);
+        internal static readonly Color32 MmChest = new Color32(214, 152, 46, 255);
+        internal static readonly Color32 MmCursed = new Color32(116, 70, 122, 255);
+        internal static readonly Color32 MmTrap = new Color32(158, 50, 30, 255);
+        internal static readonly Color32 MmHerb = new Color32(92, 116, 44, 255);
+        internal static readonly Color32 MmGem = new Color32(112, 84, 140, 255);
+        internal static readonly Color32 MmStairs = new Color32(58, 92, 108, 255);
+        internal static readonly Color32 MmTeleport = new Color32(104, 70, 130, 255);
+        internal static readonly Color32 MmTorch = new Color32(206, 104, 32, 255);
+        internal static readonly Color32 MmVent = new Color32(196, 84, 24, 255);
+        internal static readonly Color32 MmFountain = new Color32(58, 104, 128, 255);
 
         /// <summary>가 보지 않은 곳을 '탐험함'으로 밝힌다 (보물 표시).</summary>
         internal void RevealArea(Vector2Int c, int r)
@@ -417,7 +417,7 @@ namespace DungeonDice
                     else if (gm.Map.Traps.ContainsKey(p)) c = MmTrap;
                     else if (gm.Map.LinkKinds.TryGetValue(p, out var lk)) c = lk == LinkKind.Teleport ? MmTeleport : MmStairs;
                     else if (gm.Map.Gimmicks.TryGetValue(p, out var gk) && gk != GimmickType.Crumble) c = gk == GimmickType.FireVent ? MmVent : MmFountain;
-                    if (st == FogExplored) c = new Color32((byte)(c.r * 0.5f), (byte)(c.g * 0.5f), (byte)(c.b * 0.5f), 255);
+                    if (st == FogExplored) c = new Color32((byte)(c.r * 0.72f), (byte)(c.g * 0.72f), (byte)(c.b * 0.72f), c.a);
                 }
                 minimapPixels[(h - 1 - y) * w + x] = c;   // 텍스처는 아래가 0행
             }

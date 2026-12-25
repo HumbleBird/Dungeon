@@ -90,6 +90,8 @@ namespace DungeonDice
             if (gm.ui.armedItem >= 0) { gm.ui.armedItem = -1; return; }              // 집어 든 아이템 카드 내려놓기
             if (gm.ui.MenuOpen) { gm.ui.MenuOpen = false; return; }
             if (gm.ui.DevOpen) { gm.ui.DevOpen = false; return; }
+            if (gm.ItemSystem.PendingSwap != null) { gm.ItemSystem.ResolveSwap(-1); return; }
+            if (gm.ui.GearOpen) { gm.ui.GearOpen = false; return; }                 // 장비 화면
             if (gm.WorldSystem.ActiveNpc != null) { gm.WorldSystem.CloseNpc(); return; }
             if (gm.ActionSystem.EndTurnConfirmOpen) { gm.ActionSystem.CancelEndTurn(); return; }
             if (SelectedCard >= 0 || SelectedAbility >= 0 || gm.OrderSystem.DisarmMode || gm.DevTools.DevKillMode || gm.InteractSystem.PushMode || gm.InteractSystem.DevSpawnDef != null || gm.DevTools.DevTeleportMode || gm.DevTools.DevPlace != DevPlaceKind.None) { gm.CommandSystem.ClearSticky(); ClearModes(); return; }

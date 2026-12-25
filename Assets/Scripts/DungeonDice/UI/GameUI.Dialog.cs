@@ -21,8 +21,8 @@ namespace DungeonDice
         {
             if (dlgText != null) return;
             dlgText = new GUIStyle(label) { fontSize = 24, wordWrap = true, richText = true, alignment = TextAnchor.UpperCenter };
-            dlgText.normal.textColor = Color.white;
-            dlgName = UiTex.Heavy(new GUIStyle(labelC) { fontSize = 17 });
+            dlgText.normal.textColor = UiTex.TextHi;
+            dlgName = UiTex.Carved(new GUIStyle(labelC) { fontSize = 27 });
             dlgChoice = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, richText = true };
         }
 
@@ -39,7 +39,7 @@ namespace DungeonDice
             InitDialogStyles();
             if (dlgRowL == null)
             {
-                dlgRowL = new GUIStyle(label) { fontSize = 17, alignment = TextAnchor.MiddleLeft, richText = true, clipping = TextClipping.Clip };
+                dlgRowL = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleLeft, richText = true, clipping = TextClipping.Clip };
                 dlgRowR = new GUIStyle(dlgRowL) { alignment = TextAnchor.MiddleRight };
             }
             var e = Event.current;
@@ -50,15 +50,18 @@ namespace DungeonDice
             var scr = new Rect(0, 38, vw, vh - 38);
             Block(scr);
             float bandH = 190f;
-            Fill(new Rect(0, vh - bandH, vw, bandH), new Color(0f, 0f, 0f, 0.55f));
-            Fill(new Rect(0, vh - bandH - 40f, vw, 40f), new Color(0f, 0f, 0f, 0.2f));
+            var ink = new Color(0.02f, 0.016f, 0.014f, 0.72f);
+            Fill(new Rect(0, vh - bandH, vw, bandH), ink);
+            UiSkin.FadeV(new Rect(0, vh - bandH - 130f, vw, 130f), ink);
 
             float bw = Mathf.Min(vw - 120f, 860f), bx = (vw - bw) / 2f;
             float by = vh - 150f;
             if (line != null)
             {
                 string name = (line.Player ? talker : n)?.Def.Name ?? "";
-                LocGUI.Label(new Rect(bx, by - 30f, bw, 24f), $"<color=#9a9488>{name}</color>", smallC);
+                Shadow(new Rect(bx, by - 52f, bw, 38f), name, dlgName, UiTex.Yellow);
+                float lw = Mathf.Min(420f, bw * 0.5f);
+                UiSkin.Rule(vw / 2f - lw / 2f, by - 11f, lw, new Color(0.72f, 0.58f, 0.34f, 0.8f), true);
                 int shown = Mathf.FloorToInt((Time.unscaledTime - GM.DialogSystem.DialogLineAt) * DialogSystem.DialogCharsPerSec);
                 string txt = DialogSystem.TypeOut(Loc.Josa(line.Text), Mathf.Max(0, shown));
                 bool narration = line.Text.StartsWith("(");
@@ -77,7 +80,7 @@ namespace DungeonDice
             {
                 if (GM.DialogSystem.LineShown && Mathf.Repeat(Time.unscaledTime, 0.9f) < 0.6f)
                     LocGUI.Label(new Rect(bx, vh - 40f, bw, 20f), "<color=#a8a29e>▼</color>", smallC);
-                var skip = new Rect(vw - 130f, 50f, 110f, 26f);
+                var skip = new Rect(vw - 164f, 50f, 140f, 36f);
                 if (SpecButton(skip, GM.DialogSystem.DialogEnding ? "닫기 ✕" : "건너뛰기 ▶▶", false)) { GM.DialogSystem.SkipDialog(); return; }
                 if (LocGUI.Button(scr, GUIContent.none, GUIStyle.none)) { GM.DialogSystem.AdvanceDialog(); return; }
                 if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Space || e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
@@ -92,8 +95,8 @@ namespace DungeonDice
             var opts = GM.WorldSystem.NpcOptions();
             int nOpt = opts.Count;
             if (nOpt == 0) return;
-            const float rowH = 36f;
-            float pw = Mathf.Min(560f, vw * 0.5f), ph = nOpt * rowH + 24f;
+            const float rowH = 42f;
+            float pw = Mathf.Min(560f, vw * 0.5f), ph = nOpt * rowH + 36f;
             var panel = new Rect(vw - pw - 40f, Mathf.Max(60f, (vh - bandH - ph) / 2f), pw, ph);
             UiTex.PanelFace(panel);
 
@@ -108,19 +111,19 @@ namespace DungeonDice
             for (int i = 0; i < nOpt; i++)
             {
                 var o = opts[i];
-                var rr = new Rect(panel.x + 8f, panel.y + 12f + i * rowH, panel.width - 16f, rowH);
+                var rr = new Rect(panel.x + 16f, panel.y + 18f + i * rowH, panel.width - 32f, rowH - 4f);
                 if (moved && rr.Contains(e.mousePosition) && o.Enabled) dlgSel = i;
                 bool sel = dlgSel == i;
-                if (sel) UiTex.RowFace(rr, true);
+                if (sel) UiTex.ButtonFace(rr, true, false);
                 string left = o.Label, right = null;
                 int cut = left.IndexOf(" — ");
                 if (cut > 0) { right = left.Substring(cut + 3); left = left.Substring(0, cut); }
-                var col = !o.Enabled ? new Color(0.38f, 0.37f, 0.4f) : sel ? Color.white : new Color(0.7f, 0.68f, 0.66f);
+                var col = !o.Enabled ? UiTex.Line : sel ? UiSkin.OnAmber : UiTex.TextCol;
                 dlgRowL.normal.textColor = dlgRowR.normal.textColor = col;
                 // 오른쪽 값 칸은 글자 길이만큼 (최대 절반 남짓)
                 float rw = right != null ? Mathf.Clamp(dlgRowR.CalcSize(new GUIContent(Loc.T(right))).x + 4f, 60f, rr.width * 0.58f) : 0f;
-                LocGUI.Fit(new Rect(rr.x + 10f, rr.y, rr.width - 24f - rw, rr.height), (sel ? "▶ " : "   ") + Loc.T(left), dlgRowL, 10);
-                if (right != null) LocGUI.Fit(new Rect(rr.xMax - 10f - rw, rr.y, rw, rr.height), right, dlgRowR, 10);
+                LocGUI.Fit(new Rect(rr.x + 16f, rr.y, rr.width - 36f - rw, rr.height), Loc.T(left), dlgRowL, 10);
+                if (right != null) LocGUI.Fit(new Rect(rr.xMax - 16f - rw, rr.y, rw, rr.height), right, dlgRowR, 10);
                 if (LocGUI.Button(rr, GUIContent.none, GUIStyle.none) && o.Enabled) { GM.WorldSystem.ChooseNpcOption(o.Id); return; }
             }
             dlgLastMouse = e.mousePosition;
@@ -129,11 +132,11 @@ namespace DungeonDice
             var cur = opts[dlgSel];
             if (!string.IsNullOrEmpty(cur.Desc))
             {
-                var dp = new Rect(panel.x - 330f, panel.y, 316f, 150f);
+                var dp = new Rect(panel.x - 340f, panel.y, 326f, 176f);
                 UiTex.PanelFace(dp);
                 int c2 = cur.Label.IndexOf(" — ");
-                LocGUI.Label(new Rect(dp.x + 14f, dp.y + 10f, dp.width - 28f, 26f), c2 > 0 ? cur.Label.Substring(0, c2) : cur.Label, dlgRowL);
-                LocGUI.Label(new Rect(dp.x + 14f, dp.y + 42f, dp.width - 28f, dp.height - 52f), "<color=#b8b2a8>" + cur.Desc + "</color>", dlgText2());
+                LocGUI.Label(new Rect(dp.x + 22f, dp.y + 14f, dp.width - 44f, 30f), c2 > 0 ? cur.Label.Substring(0, c2) : cur.Label, dlgRowL);
+                LocGUI.Label(new Rect(dp.x + 22f, dp.y + 50f, dp.width - 44f, dp.height - 64f), "<color=#b8b2a8>" + cur.Desc + "</color>", dlgText2());
             }
 
             if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Space) && cur.Enabled)

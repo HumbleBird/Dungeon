@@ -2479,3 +2479,133 @@ Shift + 클릭: 함께 고르기	Shift + click: add to group	Shift + クリッ�
 내 턴	Your Turn	自分のターン	我方回合	我方回合
 저장 완료	Saved	保存完了	已保存	已儲存
 첫 판 안내	Tutorial	チュートリアル	新手引导	新手引導
+시너지: {0}	Synergy: {0}	シナジー: {0}	羁绊: {0}	羈絆: {0}
+유닛 종류 수 {0}	Unit types {0}	ユニット種類数 {0}	单位种类数 {0}	單位種類數 {0}
+아직 찾지 못한 유물	Relic not found yet	まだ見つけていない遺物	尚未找到的遗物	尚未找到的遺物
+Space / 클릭: 계속 · Esc: 닫기	Space / Click: continue · Esc: close	Space / クリック: 続ける · Esc: 閉じる	Space / 点击: 继续 · Esc: 关闭	Space / 點擊: 繼續 · Esc: 關閉
+↑↓ / 마우스: 선택 · Enter / 클릭: 결정 · Esc: 닫기	↑↓ / Mouse: select · Enter / Click: confirm · Esc: close	↑↓ / マウス: 選択 · Enter / クリック: 決定 · Esc: 閉じる	↑↓ / 鼠标: 选择 · Enter / 点击: 确定 · Esc: 关闭	↑↓ / 滑鼠: 選擇 · Enter / 點擊: 確定 · Esc: 關閉
+던전 지원 건물	Dungeon support building	ダンジョン支援の建物	地下城支援建筑	地下城支援建築
+유닛 · 가치 {0}	Unit · Value {0}	ユニット · 価値 {0}	单位 · 价值 {0}	單位 · 價值 {0}
+건물 · 가치 {0}	Building · Value {0}	建物 · 価値 {0}	建筑 · 价值 {0}	建築 · 價值 {0}
+스킬 · 가치 {0}	Skill · Value {0}	スキル · 価値 {0}	技能 · 价值 {0}	技能 · 價值 {0}
+− / + 로 장수를 바꿉니다. 카드에 마우스를 올리면 설명이 나옵니다.	Use − / + to change the number of copies. Hover a card for its description.	− / + で枚数を変えます。カードにマウスを乗せると説明が出ます。	用 − / + 更改张数。将鼠标移到卡牌上可查看说明。	用 − / + 更改張數。將滑鼠移到卡牌上可查看說明。
+덱 {0}장으로 시작	Starts with a {0}-card deck	{0}枚のデッキで開始	以{0}张卡组开始	以{0}張牌組開始
+유닛: {0}	Units: {0}	ユニット: {0}	单位: {0}	單位: {0}
+유물: 보스 · 클리어 확정, 룸 보스 15%, 상자 · 오브젝트 1%. 클리어하면 모두, 포기 · 패배하면 50% 확률로 가져옵니다.	Relics: guaranteed from bosses and clears, 15% from room bosses, 1% from chests and objects. Keep all on a clear, 50% each if you give up or lose.	遺物: ボス・クリアで確定、部屋ボス15%、箱・オブジェクト1%。クリアすれば全部、断念・敗北では50%の確率で持ち帰ります。	遗物: 首领与通关必得，房间首领15%，箱子与物件1%。通关全部带回，放弃或失败各50%概率带回。	遺物: 首領與通關必得，房間首領15%，箱子與物件1%。通關全部帶回，放棄或失敗各50%機率帶回。
+출정 {0}회 · 클리어 {1}회	{0} runs · {1} clears	出撃 {0}回 · クリア {1}回	出征 {0}次 · 通关 {1}次	出征 {0}次 · 通關 {1}次
+밤 {0}	Night {0}	夜 {0}	夜晚 {0}	夜晚 {0}
+낮 {0}	Day {0}	昼 {0}	白天 {0}	白天 {0}
+보너스 {0}/{1}	Bonus {0}/{1}	ボーナス {0}/{1}	奖励 {0}/{1}	獎勵 {0}/{1}
+유닛에게 끌어다 놓아 장착 (소모품은 바로 사용) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도	Drag onto a unit to equip (consumables are used at once) · Or click the card, then the unit · Torches also go on walls within 8 tiles around an ally	ユニットにドラッグして装備（消耗品はすぐ使用） · カードを押してからユニットを押してもよい · 松明は味方の周囲8マスの壁にも	拖到单位上装备（消耗品立即使用） · 也可先点卡牌再点单位 · 火把也可放在我方周围8格的墙上	拖到單位上裝備（消耗品立即使用） · 也可先點卡牌再點單位 · 火把也可放在我方周圍8格的牆上
+다운잼 {0}	Downjam {0}	ダウンジャム {0}	Downjam {0}	Downjam {0}
+-{0}/턴	-{0}/turn	-{0}/ターン	-{0}/回合	-{0}/回合
+남은 {0}	{0} left	残り {0}	剩余 {0}	剩餘 {0}
+삭제	Delete	削除	删除	刪除
+망가짐	Broken	故障	已损坏	已損壞
+— 효과가 모두 꺼진 방해물	— an obstacle with all effects off	— 効果がすべて切れた障害物	— 所有效果失效的障碍物	— 所有效果失效的障礙物
+지휘 막사 Lv{0} 필요	Requires Command Barracks Lv{0}	指揮兵舎 Lv{0} が必要	需要指挥营房 Lv{0}	需要指揮營房 Lv{0}
+모닥불 Lv{0} 필요	Requires Campfire Lv{0}	焚き火 Lv{0} が必要	需要篝火 Lv{0}	需要篝火 Lv{0}
+업적 달성	Achievement unlocked	実績達成	达成成就	達成成就
+층 목표 달성! {0} — {1}	Floor goal complete! {0} — {1}	階の目標達成！{0} — {1}	楼层目标达成！{0} — {1}	樓層目標達成！{0} — {1}
+클릭: 장비 화면	Click: gear screen	クリック: 装備画面	点击: 装备画面	點擊: 裝備畫面
+한 번 더 누르면 일반 태세로	Press again for the normal stance	もう一度押すと通常態勢へ	再按一次恢复普通姿态	再按一次恢復普通姿態
+확인?	Sure?	確認？	确认？	確認？
+확인	OK	確認	确认	確認
+Google 계정 연결	Link Google account	Googleアカウント連携	关联 Google 账号	連結 Google 帳號
+Google로 로그인	Sign in with Google	Googleでログイン	使用 Google 登录	使用 Google 登入
+게스트로 시작	Play as guest	ゲストで開始	以访客开始	以訪客開始
+클라우드 진행으로	Use cloud save	クラウドの進行を使う	使用云端进度	使用雲端進度
+이 기기 진행으로	Use this device's save	この端末の進行を使う	使用本机进度	使用本機進度
+로그아웃	Sign out	ログアウト	退出登录	登出
+계정 삭제	Delete account	アカウント削除	删除账号	刪除帳號
+영구 삭제	Delete forever	完全に削除	永久删除	永久刪除
+삭제하는 중...	Deleting...	削除中...	正在删除...	正在刪除...
+다시 확인	Check again	再確認	重新检查	重新檢查
+다시 시도	Try again	再試行	重试	重試
+내려받기	Download	ダウンロード	下载	下載
+내려받는 중 {0}%	Downloading {0}%	ダウンロード中 {0}%	下载中 {0}%	下載中 {0}%
+업데이트 설치	Install update	アップデートをインストール	安装更新	安裝更新
+버전 {0}	Version {0}	バージョン {0}	版本 {0}	版本 {0}
+새 버전 {0}	New version {0}	新バージョン {0}	新版本 {0}	新版本 {0}
+{0} {1}의 덱({2}장)으로 새 던전에 들어갑니다. [Space]	Enter a new dungeon with {0} {1}'s deck ({2} cards). [Space]	{0} {1}のデッキ（{2}枚）で新しいダンジョンに入ります。[Space]	以{0} {1}的卡组（{2}张）进入新的地下城。[Space]	以{0} {1}的牌組（{2}張）進入新的地下城。[Space]
+{0} → 카드	{0} → card	{0} → カード	{0} → 卡牌	{0} → 卡牌
+을(를) 어느 손에 들까요?	: which hand should hold it?	をどちらの手に持ちますか？	要用哪只手拿？	要用哪隻手拿？
+{0}가지	{0} kinds	{0}種	{0}种	{0}種
+{0}개	{0}	{0}個	{0}个	{0}個
+{0}장	{0} cards	{0}枚	{0}张	{0}張
+{0}층	Floor {0}	{0}階	{0}层	{0}層
+지하 {0}층	Basement {0}	地下{0}階	地下{0}层	地下{0}層
+{0}번째 출정을 준비합니다	Preparing expedition no. {0}	{0}回目の出撃を準備中	正在准备第{0}次出征	正在準備第{0}次出征
+클리어!	cleared!	クリア！	通关！	通關！
+전당 필요	Requires Hall	殿堂が必要	需要殿堂	需要殿堂
+마법탑 필요	Requires Mage Tower	魔法塔が必要	需要法师塔	需要法師塔
+가득 차거나 보스룸에 들어가면 {0}이(가) 깨어남	{0} wakes when this fills or you enter the boss room	満ちるかボス部屋に入ると{0}が目覚める	充满或进入首领房间时{0}会苏醒	充滿或進入首領房間時{0}會甦醒
+가득 참 — 다음 카드를 얻으면 가장 왼쪽 카드가 파괴됩니다	Full — the leftmost card is destroyed when you gain another	満杯 — 次のカードを得ると一番左のカードが破壊されます	已满 — 再获得卡牌时最左边的卡牌会被摧毁	已滿 — 再獲得卡牌時最左邊的卡牌會被摧毀
+가방에 넣기	Put in bag	かばんに入れる	放入背包	放入背包
+장착하기	Equip	装備する	装备	裝備
+사용하기	Use	使う	使用	使用
+강화	Upgrade	強化	强化	強化
+격퇴	Repelled	撃退	击退	擊退
+구출	Rescued	救出	救出	救出
+계속하기	Resume	続ける	继续	繼續
+이어하기	Continue	続きから	继续游戏	繼續遊戲
+새 게임	New game	新しいゲーム	新游戏	新遊戲
+골드 {0}	Gold {0}	ゴールド {0}	金币 {0}	金幣 {0}
+{0} 골드	{0} Gold	{0} ゴールド	{0} 金币	{0} 金幣
+공격력	Attack	攻撃力	攻击力	攻擊力
+방어력	Defense	防御力	防御力	防禦力
+체력	HP	体力	生命值	生命值
+명중	Accuracy	命中	命中	命中
+회피	Evasion	回避	闪避	閃避
+치명타	Critical	クリティカル	暴击	暴擊
+공격력 {0}   방어 {1}   주사위 {2}	Attack {0}   Defense {1}   Dice {2}	攻撃力 {0}   防御 {1}   ダイス {2}	攻击力 {0}   防御 {1}   骰子 {2}	攻擊力 {0}   防禦 {1}   骰子 {2}
+공격력 {0}  방어 {1}  주사위 {2}	Attack {0}  Defense {1}  Dice {2}	攻撃力 {0}  防御 {1}  ダイス {2}	攻击力 {0}  防御 {1}  骰子 {2}	攻擊力 {0}  防禦 {1}  骰子 {2}
+체력 {0}/{1}	HP {0}/{1}	体力 {0}/{1}	生命值 {0}/{1}	生命值 {0}/{1}
+행동력 {0}	AP {0}	行動力 {0}	行动力 {0}	行動力 {0}
+난이도	Difficulty	難易度	难度	難度
+다른 건물은 모닥불 레벨까지만 강화할 수 있습니다	Other buildings can only be upgraded up to the Campfire's level	他の建物は焚き火のレベルまでしか強化できません	其他建筑最多只能强化到篝火的等级	其他建築最多只能強化到篝火的等級
+다음 던전 {0}개 층	Next dungeon: {0} floors	次のダンジョン {0}階層	下一座地下城 {0}层	下一座地下城 {0}層
+닫기  Esc	Close  Esc	閉じる  Esc	关闭  Esc	關閉  Esc
+던전	Dungeon	ダンジョン	地下城	地下城
+도적단 습격	Bandit raid	盗賊団の襲撃	盗贼团袭击	盜賊團襲擊
+마지막	Last	最後	最后	最後
+목재 · 석재 · 마정석 — 던전에서 모아 건물을 짓고 강화합니다.	Wood · Stone · Mana Crystal — gather them in dungeons to build and upgrade.	木材 · 石材 · マナ結晶 — ダンジョンで集めて建物を建て、強化します。	木材 · 石材 · 魔力石 — 在地下城收集，用于建造和强化建筑。	木材 · 石材 · 魔力石 — 在地下城收集，用於建造和強化建築。
+보스 각성	Boss awakening	ボス覚醒	首领苏醒	首領甦醒
+본진 {0} · 적 {1}	Base {0} · Enemy {1}	本拠地 {0} · 敵 {1}	据点 {0} · 敌人 {1}	據點 {0} · 敵人 {1}
+불러오는 중	Loading	読み込み中	加载中	載入中
+빠르게 ×{0}	Fast ×{0}	早送り ×{0}	快进 ×{0}	快進 ×{0}
+소리	Sound	サウンド	声音	聲音
+아이템 {0}/{1}	Items {0}/{1}	アイテム {0}/{1}	道具 {0}/{1}	道具 {0}/{1}
+아이템 카드 확률	Item card chance	アイテムカード確率	道具卡概率	道具卡機率
+아이템 카드가 없습니다	No item cards	アイテムカードがありません	没有道具卡	沒有道具卡
+아직 유물이 없습니다	No relics yet	まだ遺物がありません	还没有遗物	還沒有遺物
+안내	Guide	ガイド	指引	指引
+알겠습니다	Got it	わかりました	知道了	知道了
+웨이브	Wave	ウェーブ	波次	波次
+이번 턴: {0}	This turn: {0}	このターン: {0}	本回合: {0}	本回合: {0}
+이번 판에서 찾음	Found this run	今回の冒険で発見	本局找到	本局找到
+이번 판의 덱 · {0}장	This run's deck · {0} cards	今回のデッキ · {0}枚	本局卡组 · {0}张	本局牌組 · {0}張
+이전 유닛	Previous unit	前のユニット	上一个单位	上一個單位
+자동	Auto	自動	自动	自動
+자원이 부족합니다	Not enough resources	資源が足りません	资源不足	資源不足
+잠김	Locked	ロック中	未解锁	未解鎖
+장비	Gear	装備	装备	裝備
+적 체력 -30%	Enemy HP -30%	敵の体力 -30%	敌人生命值 -30%	敵人生命值 -30%
+전투 기록	Battle log	戦闘記録	战斗记录	戰鬥記錄
+조작키	Controls	操作キー	按键	按鍵
+준비가 끝나면	When you are ready, press	準備ができたら	准备好后按	準備好後按
+출정	Set out	出撃	出征	出征
+(Space)을 누르세요.	(Space).	（Space）を押してください。	（Space）。	（Space）。
+지도	Map	地図	地图	地圖
+지도자마다 고유 효과와 덱이 다릅니다. 지휘 막사를 지어 새 지도자를 맞이하세요.	Each leader has a unique effect and deck. Build the Command Barracks to welcome new leaders.	指導者ごとに固有効果とデッキが異なります。指揮兵舎を建てて新しい指導者を迎えましょう。	每位领袖都有独特效果和卡组。建造指挥营房迎接新领袖。	每位領袖都有獨特效果和牌組。建造指揮營房迎接新領袖。
+최대 레벨입니다	Max level	最大レベルです	已达最高等级	已達最高等級
+출정 가능	Ready	出撃可能	可以出征	可以出征
+출정할 지도자	Leading this run	出撃する指導者	出征的领袖	出征的領袖
+카드 {0}/{1}	Cards {0}/{1}	カード {0}/{1}	卡牌 {0}/{1}	卡牌 {0}/{1}
+카드 {0}/{1}장 · 가치 {2} ({3}~{4})	Cards {0}/{1} · Value {2} ({3}–{4})	カード {0}/{1}枚 · 価値 {2}（{3}～{4}）	卡牌 {0}/{1}张 · 价值 {2}（{3}~{4}）	卡牌 {0}/{1}張 · 價值 {2}（{3}~{4}）
+카드를 얻을 때 이 확률로 아이템 카드가 대신 나옵니다. 아이템마다 나오는 정도를 고르세요 (0 = 안 나옴).	When you gain a card, this is the chance it is an item card. Set how often each item appears (0 = never).	カードを得るとき、この確率でアイテムカードが代わりに出ます。アイテムごとの出やすさを選んでください（0 = 出ない）。	获得卡牌时按此概率改为道具卡。请设定每种道具的出现程度（0 = 不出现）。	獲得卡牌時按此機率改為道具卡。請設定每種道具的出現程度（0 = 不出現）。
+캠프	Camp	キャンプ	营地	營地
+턴 뒤	turns left	ターン後	回合后	回合後
+턴 종료 (Enter)	End turn (Enter)	ターン終了 (Enter)	结束回合 (Enter)	結束回合 (Enter)
+처치: {0}/{1}	Defeated: {0}/{1}	撃破: {0}/{1}	击败: {0}/{1}	擊敗: {0}/{1}
+턴: {0}/{1}	Turn: {0}/{1}	ターン: {0}/{1}	回合: {0}/{1}	回合: {0}/{1}

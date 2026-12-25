@@ -18,7 +18,7 @@ namespace DungeonDice
         }
         public bool DevOpen;
         /// <summary>메뉴가 열려 있으면 카메라 키(WASD 등)를 막는다.</summary>
-        public bool UiBlocksKeys => MenuOpen || TypingText;
+        public bool UiBlocksKeys => MenuOpen || GearOpen || TypingText;
         /// <summary>입력칸(개발자 창 수치)에 글자를 치는 중.</summary>
         public bool TypingText => GUIUtility.keyboardControl != 0;
 
@@ -68,7 +68,7 @@ namespace DungeonDice
             var c = ScreenOf(u.transform.position + Vector3.up * (u.VisualHeight * 0.5f));
             if (!c.HasValue) return;
             var center = c.Value;
-            const float D = 32f;                       // 버튼 지름
+            const float D = 38f;                       // 버튼 지름
             // 배치: 전투 · 경계 · 특수 등은 오른쪽 위(12시 → 3시, 시계 방향),
             //       잠금 · 넘김 · 취소 · 뒤로는 왼쪽 아래(9시 → 6시, 시계 반대 방향). (화면 좌표: 0 = 오른쪽, -π/2 = 위, π/2 = 아래)
             var angs = new float[acts.Count];
@@ -117,8 +117,8 @@ namespace DungeonDice
                     for (int s2 = 0; s2 <= n * shown; s2++)
                     {
                         var q = Vector2.Lerp(a0, b0, s2 / (float)n);
-                        UiTex.Tex(new Rect(q.x - 2.5f, q.y - 2.5f, 5f, 5f), UiTex.Circle, new Color(0.9f, 0.35f, 0.1f, 0.35f));
-                        UiTex.Tex(new Rect(q.x - 1.2f, q.y - 1.2f, 2.4f, 2.4f), UiTex.Circle, new Color(1f, 0.72f, 0.35f, 0.95f));
+                        UiTex.Tex(new Rect(q.x - 2.5f, q.y - 2.5f, 5f, 5f), UiTex.Circle, new Color(0.75f, 0.32f, 0.1f, 0.3f));
+                        UiTex.Tex(new Rect(q.x - 1.2f, q.y - 1.2f, 2.4f, 2.4f), UiTex.Circle, new Color(0.86f, 0.62f, 0.3f, 0.85f));
                     }
                 }
             }
@@ -146,7 +146,6 @@ namespace DungeonDice
                 if (!a.Active && a.Enabled && r.width > 12f) Fill(new Rect(r.x + 5, r.y + 3, r.width - 10, 2), a.Color);
                 if (a.Active)
                 {
-                    Fill(new Rect(r.x + 4, r.center.y - 7, r.width - 8, 14), new Color(0.07f, 0.03f, 0.02f, 0.5f));
                     Shadow(r, $"<b>{a.Label}</b>", tinyC, UiSkin.OnAmber);
                 }
                 else Shadow(r, a.Label, tinyC, a.Enabled ? UiTex.TextCol : UiTex.Muted);
@@ -205,125 +204,28 @@ namespace DungeonDice
             }
         }
 
-        // ── 보스 각성 게이지 (처치 + 턴) ──────────────────
-        void DrawWakeGauge()
-        {
-            // 전투 HUD 시안: [해골 · 보스 각성] [게이지] [nn%] 한 줄 패널
-            float w = Mathf.Clamp(vw - 900f, 180f, 300f);
-            float prog = GM.BossSystem.BossProgress;
-            var panel = new Rect((vw - (w + 160f)) / 2f, 42, w + 160f, 26);
-            Panel(panel);
-            DrawSkull(new Rect(panel.x + 6, panel.y + 4, 18, 18), prog);
-            LocGUI.Label(new Rect(panel.x + 28, panel.y + 5, 70, 16), "<b><color=#ffb855>보스 각성</color></b>", tiny);
-            var frame = new Rect(panel.x + 92, panel.y + 6, w, 14);
-            Fill(frame, UiTex.Line);
-            var r = new Rect(frame.x + 2, frame.y + 2, frame.width - 4, frame.height - 4);
-            Fill(r, new Color32(0x10, 0x0d, 0x14, 0xff));
-            float kill = Mathf.Clamp01(GM.BossSystem.BossKillPart), turn = Mathf.Clamp01(GM.BossSystem.BossTurnPart);
-            float killW = r.width * Mathf.Min(kill, 1f);
-            float turnW = r.width * Mathf.Min(turn, 1f - Mathf.Min(kill, 1f));
-            UiTex.BarFill(new Rect(r.x, r.y, killW, r.height), UiTex.Amber);
-            UiTex.BarFill(new Rect(r.x + killW, r.y, turnW, r.height), new Color(0.62f, 0.24f, 0.16f));
-            float headX = r.x + killW + turnW;
-            if (prog > 0f && prog < 1f) Fill(new Rect(headX - 1, frame.y, 3, frame.height), UiTex.Yellow);
-            for (int i = 1; i < 10; i++) Fill(new Rect(r.x + r.width * i / 10f, r.y, 1, r.height), new Color(0, 0, 0, 0.35f));
-            LocGUI.Label(new Rect(frame.xMax + 6, panel.y + 5, 50, 16), $"<b><color=#e0503c>{Mathf.RoundToInt(prog * 100f)}%</color></b>", tiny);
-            var sub = new Rect(panel.x - 80, panel.yMax + 3, panel.width + 160, 15);
-            Shadow(sub, $"<color=#ff8a6a>처치 {GM.BossSystem.Kills}</color> + <color=#c9a0ff>턴 {GM.Turn}</color> — 가득 차거나 보스룸에 들어가면 {GM.BossSystem.BossName}이(가) 깨어남", tinyC,
-                new Color(0.9f, 0.85f, 0.8f));
-            if (panel.Contains(Event.current.mousePosition))
-                uiTip = $"보스 각성 게이지\n처치: {GM.BossSystem.Kills}/{(GenTuning.BossWakeKills > 0 ? GenTuning.BossWakeKills.ToString() : "-")} (주황)\n턴: {Mathf.Max(0, GM.Turn - 1)}/{(GenTuning.BossWakeTurn > 0 ? GenTuning.BossWakeTurn.ToString() : "-")} (검붉은색)\n두 몫의 합이 100%가 되면 보스 전투가 시작됩니다.";
-        }
-
-        /// <summary>픽셀 해골 (게이지가 찰수록 눈이 빨갛게 빛남).</summary>
-        void DrawSkull(Rect r, float glow)
-        {
-            string[] px =
-            {
-                "..XXXXX..",
-                ".XXXXXXX.",
-                "XXXXXXXXX",
-                "XX..X..XX",
-                "XX..X..XX",
-                "XXXXXXXXX",
-                ".XXX.XXX.",
-                "..XXXXX..",
-                "..X.X.X..",
-            };
-            float s = Mathf.Floor(Mathf.Min(r.width, r.height) / 9f);
-            float ox = r.x + (r.width - s * 9) / 2f, oy = r.y + (r.height - s * 9) / 2f;
-            bool full = glow >= 0.999f;
-            float pulse = full ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f) : glow;
-            var bone = Color.Lerp(new Color(0.75f, 0.72f, 0.65f), new Color(1f, 0.9f, 0.8f), glow);
-            var eye = Color.Lerp(new Color(0.1f, 0.05f, 0.05f), new Color(1f, 0.15f, 0.05f), pulse);
-            for (int y = 0; y < 9; y++)
-            for (int x = 0; x < 9; x++)
-            {
-                char ch = px[y][x];
-                bool isEye = (y == 3 || y == 4) && (x == 2 || x == 3 || x == 5 || x == 6);
-                if (ch == 'X') Fill(new Rect(ox + x * s, oy + y * s, s, s), bone);
-                else if (isEye) Fill(new Rect(ox + x * s, oy + y * s, s, s), eye);
-            }
-        }
-
-        // ── 화면 중앙 알림 (추적자 등) ────────────────────
-        void DrawWorldAlert()
-        {
-            float t = Time.time - GM.WorldSystem.AlertTime;
-            if (t < 0f || t > 3.5f || string.IsNullOrEmpty(GM.WorldSystem.AlertTitle)) return;
-            float a = t < 0.2f ? t / 0.2f : t > 2.9f ? (3.5f - t) / 0.6f : 1f;
-            var old = GUI.color;
-            GUI.color = new Color(1, 1, 1, a);
-            var r = new Rect(0, vh * 0.28f, vw, 96);
-            Fill(r, new Color(0.2f, 0.045f, 0.025f, 0.8f));
-            Fill(new Rect(0, r.y, vw, 3), UiTex.Amber);
-            Fill(new Rect(0, r.yMax - 3, vw, 3), UiTex.Amber);
-            Shadow(new Rect(0, r.y + 10, vw, 46), GM.WorldSystem.AlertTitle, bigC, UiTex.Yellow);
-            Shadow(new Rect(40, r.y + 58, vw - 80, 26), GM.WorldSystem.AlertText, labelC, UiTex.TextHi);
-            GUI.color = old;
-        }
-
         // ── 손 장비: 어느 손을 바꿀지 ─────────────────────
         void DrawSwapChoice()
         {
             if (GM.ItemSystem.PendingSwap == null) return;
             var (u, it) = GM.ItemSystem.PendingSwap.Value;
-            var r = new Rect(vw / 2f - 190, vh * 0.36f, 380, 128);
+            var r = new Rect(vw / 2f - 260, vh * 0.3f, 520, 268);
+            UiSkin.Glow(new Rect(r.x - 180, r.y - 130, r.width + 360, r.height + 260), new Color(0, 0, 0, 0.7f));
             Panel(r);
-            Block(r);
-            Shadow(new Rect(r.x, r.y + 8, r.width, 24), $"<b>{u.Def.Name}</b>: <color=#ffb855>{it.Name}</color>을(를) 어느 손에 들까요?", labelC, Color.white);
+            Shadow(new Rect(r.x + 20, r.y + 18, r.width - 40, 30), $"{u.Def.Name}: <color=#ffb855>{it.Name}</color>을(를) 어느 손에 들까요?", labelC, UiTex.TextHi);
             for (int i = 0; i < 2; i++)
             {
                 var cur = ItemDb.Get(i == 0 ? u.Hand1 : u.Hand2);
-                if (Button(new Rect(r.x + 14 + i * 180, r.y + 42, 172, 40), $"{(i == 0 ? "왼손" : "오른손")}\n<size=11><color=#cccccc>{cur?.Name} → 카드</color></size>", new Color(0.25f, 0.4f, 0.28f), true, labelC))
-                    GM.ItemSystem.ResolveSwap(i);
+                var b = new Rect(r.x + 28 + i * 240, r.y + 62, 224, 126);
+                bool hover = b.Contains(Event.current.mousePosition);
+                UiTex.RowFace(b, hover);
+                if (cur != null) DrawItemPic(new Rect(b.x + 14, b.y + 26, 72, 72), cur, hover ? 1.15f : 1f);
+                Shadow(new Rect(b.x + 100, b.y + 22, 116, 32), i == 0 ? "왼손" : "오른손", name, hover ? UiTex.Yellow : UiTex.TextHi);
+                LocGUI.Fit(new Rect(b.x + 100, b.y + 58, 116, 46), $"{cur?.Name} → 카드", bodyWrap, 10);
+                Block(b);
+                if (LocGUI.Button(b, GUIContent.none, GUIStyle.none)) GM.ItemSystem.ResolveSwap(i);
             }
-            if (Button(new Rect(r.x + r.width / 2f - 50, r.y + 90, 100, 28), "취소", new Color(0.4f, 0.25f, 0.22f), true, labelC))
-                GM.ItemSystem.ResolveSwap(-1);
-        }
-
-        // ── 퀘스트 목록 (시너지 패널 아래 / 미니맵 왼쪽) ──
-        void DrawQuestTracker()
-        {
-            rightY = MinimapBottom + 8;
-            var list = TrackerRows();
-            if (list.Count == 0) return;
-            float w = 260f;
-            float h = 34 + list.Count * 38;
-            var r = new Rect(vw - 10 - w, MinimapBottom + 8, w, h);
-            Panel(r);
-            rightY = r.yMax + 8;
-            float y = PanelHeader(r, "<b><color=#ffb855>목표</color></b>", $"<size=10><color=#d2c6b2>{list.Count}</color></size>");
-            foreach (var (text, at) in list)
-            {
-                var row = new Rect(r.x + 8, y, w - 16, 34);
-                bool hover = row.Contains(Event.current.mousePosition);
-                UiTex.RowFace(row, hover);
-                UiTex.Gem(new Rect(row.x + 5, row.center.y - 4, 8, 8), UiTex.Amber);
-                LocGUI.Label(new Rect(row.x + 14, row.y, row.width - 18, 34), text, tinyWrap);
-                if (LocGUI.Button(row, GUIContent.none, GUIStyle.none) && at.HasValue) GM.FogSystem.LookAtTile(at.Value);
-                y += 38;
-            }
+            if (SpecButton(new Rect(r.center.x - 75, r.yMax - 62, 150, 38), "취소", false)) GM.ItemSystem.ResolveSwap(-1);
         }
 
         // ── 드래그 범위 선택 ──────────────────────────────
@@ -333,8 +235,8 @@ namespace DungeonDice
             if (!d.HasValue) return;
             var s = d.Value;
             var r = new Rect(s.xMin / scale, (Screen.height - s.yMax) / scale, s.width / scale, s.height / scale);
-            Fill(r, new Color(0.4f, 0.8f, 1f, 0.12f));
-            Frame(r, new Color(0.5f, 0.85f, 1f, 0.9f), 1f);
+            Fill(r, new Color(0.86f, 0.65f, 0.32f, 0.1f));
+            Frame(r, new Color(0.86f, 0.65f, 0.32f, 0.85f), 1.25f);
         }
 
         // ── NPC 대화 ──────────────────────────────────────
@@ -649,15 +551,10 @@ namespace DungeonDice
         /// <summary>메뉴 판 머리: 제목 + 오른쪽 작은 칩 + 구분선. 본문 시작 y를 돌려준다.</summary>
         float MenuHead(Rect r, string head, string chip, bool warn = false)
         {
-            LocGUI.Label(new Rect(r.x + 20, r.y + 14, r.width - 40, 28), (warn ? "<color=#ff8a3a>!</color>  " : "") + $"<b>{head}</b>", title);
-            if (chip != null)
-            {
-                float cw = tiny.CalcSize(new GUIContent(chip)).x + 16;
-                var c = new Rect(r.xMax - 20 - cw, r.y + 18, cw, 22);
-                UiTex.SpecPanel(c, UiTex.Line, new Color32(0x16, 0x13, 0x11, 0xff));
-                LocGUI.Label(c, $"<color=#c4b8a6>{chip}</color>", tinyC);
-            }
-            Fill(new Rect(r.x + 2, r.y + 54, r.width - 4, 2), UiTex.Line);
+            var tr = new Rect(r.x + 28, r.y + 14, r.width - 56, 40);
+            Shadow(tr, head, name, warn ? UiTex.Crimson : UiTex.TextHi);
+            if (chip != null) Shadow(tr, chip, subR, UiTex.Muted);
+            Fill(new Rect(r.x + 24, r.y + 57, r.width - 48, 1.25f), new Color(0.48f, 0.4f, 0.27f, 0.6f));
             return r.y + 70;
         }
 
@@ -670,9 +567,8 @@ namespace DungeonDice
             Color tc = danger && enabled ? UiTex.Crimson : UiTex.ButtonText(primary, hover, enabled);
             var old = menuL.normal.textColor;
             menuL.normal.textColor = tc;
-            LocGUI.Label(new Rect(r.x + 16, r.y, r.width - 50, r.height), text, menuL);
-            menuL.normal.textColor = primary || danger ? tc : UiTex.Muted;
-            if (glyph != null) LocGUI.Label(new Rect(r.xMax - 34, r.y, 24, r.height), glyph, menuL);
+            if (glyph != null) UiSkin.Icon(new Vector2(r.x + 30, r.center.y), glyph, enabled ? 1f : 0.45f);
+            Shadow(new Rect(r.x + (glyph != null ? 56 : 18), r.y, r.width - 74, r.height), text, menuL, tc);
             menuL.normal.textColor = old;
             Block(r);
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none) && enabled;
@@ -694,47 +590,47 @@ namespace DungeonDice
             Fill(new Rect(0, 0, vw, vh), new Color(0, 0, 0, 0.65f));
             Block(new Rect(0, 0, vw, vh));
             if (menuPage == MenuPage.Keys) { if (keyScreen.Draw(vw, vh)) menuPage = MenuPage.Settings; return; }
-            float w = menuPage == MenuPage.Achievements ? 520f : 400f;
+            float w = menuPage == MenuPage.Achievements ? 600f : menuPage == MenuPage.Main ? 420f : 500f;
             float h = menuPage switch
             {
                 MenuPage.Main => 70f + 9 * 48f + 164f,
                 MenuPage.Save or MenuPage.Load => 130f + SaveSystem.SlotCount * 74f,
                 MenuPage.Settings => 646f,
                 MenuPage.Achievements => Mathf.Min(560f, vh - 80f),
-                _ => 190f,
+                _ => 200f,
             };
             var r = new Rect(vw / 2f - w / 2f, vh / 2f - h / 2f, w, h);
-            UiTex.SpecPanel(r, UiTex.Line, new Color32(0x1c, 0x18, 0x16, 0xff));
+            UiSkin.Glow(new Rect(r.x - 220, r.y - 160, r.width + 440, r.height + 320), new Color(0, 0, 0, 0.8f));
+            UiTex.PanelFace(r);
             Block(r);
-            float x = r.x + 18, y, bw = w - 36;
+            float x = r.x + 26, y, bw = w - 52;
 
             switch (menuPage)
             {
                 case MenuPage.Main:
                 {
                     y = MenuHead(r, "메뉴", "ESC");
-                    if (MenuItem(new Rect(x, y, bw, 40), "<b>계속하기</b>", "▶", true)) MenuOpen = false;
+                    if (MenuItem(new Rect(x, y, bw, 40), "계속하기", "g_flag", true)) MenuOpen = false;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "저장", "▤", false, GM.RunSaveSystem.CanSave)) menuPage = MenuPage.Save;
+                    if (MenuItem(new Rect(x, y, bw, 40), "저장", "g_note", false, GM.RunSaveSystem.CanSave)) menuPage = MenuPage.Save;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "불러오기", "▥")) menuPage = MenuPage.Load;
+                    if (MenuItem(new Rect(x, y, bw, 40), "불러오기", "g_chest")) menuPage = MenuPage.Load;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "설정", "≡")) menuPage = MenuPage.Settings;
+                    if (MenuItem(new Rect(x, y, bw, 40), "설정", "g_hammer")) menuPage = MenuPage.Settings;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), $"업적  <color=#ffb855>{Achievements.UnlockedCount}/{Achievements.All.Length}</color>", "★")) menuPage = MenuPage.Achievements;
+                    if (MenuItem(new Rect(x, y, bw, 40), $"업적  <color=#ffb855>{Achievements.UnlockedCount}/{Achievements.All.Length}</color>", "g_star")) menuPage = MenuPage.Achievements;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "새 던전", "+")) menuPage = MenuPage.ConfirmNew;
+                    if (MenuItem(new Rect(x, y, bw, 40), "새 던전", "g_gate")) menuPage = MenuPage.ConfirmNew;
                     y += 48;
-                    if (SceneLoader.CampEnabled && MenuItem(new Rect(x, y, bw, 40), "캠프로 귀환", "◎")) menuPage = MenuPage.ConfirmCamp;
+                    if (SceneLoader.CampEnabled && MenuItem(new Rect(x, y, bw, 40), "캠프로 귀환", "g_fire")) menuPage = MenuPage.ConfirmCamp;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "타이틀로", "←")) menuPage = MenuPage.ConfirmTitle;
+                    if (MenuItem(new Rect(x, y, bw, 40), "타이틀로", "g_tower")) menuPage = MenuPage.ConfirmTitle;
                     y += 48;
-                    if (MenuItem(new Rect(x, y, bw, 40), "게임 종료", "×", false, true, true)) menuPage = MenuPage.ConfirmQuit;
+                    if (MenuItem(new Rect(x, y, bw, 40), "게임 종료", "g_skull", false, true, true)) menuPage = MenuPage.ConfirmQuit;
                     y += 48;
                     // AUDIO
-                    Fill(new Rect(r.x + 2, y, r.width - 4, 2), UiTex.Line);
-                    Fill(new Rect(r.x + 6, y + 2, r.width - 12, r.yMax - y - 10), new Color(0f, 0f, 0f, 0.28f));
-                    LocGUI.Label(new Rect(x, y + 10, bw, 20), "<color=#94887c><b>AUDIO</b></color>", tiny);
+                    Fill(new Rect(x, y + 2, bw, 1.25f), new Color(0.48f, 0.4f, 0.27f, 0.6f));
+                    Shadow(new Rect(x, y + 8, bw, 22), "소리", sub, UiTex.Muted);
                     y += 34;
                     AudioManager.MasterVolume = Slider(new Rect(x, y, bw, 36), "MASTER", AudioManager.MasterVolume); y += 40;
                     AudioManager.BgmVolume = Slider(new Rect(x, y, bw, 36), "BGM", AudioManager.BgmVolume); y += 40;
@@ -761,11 +657,10 @@ namespace DungeonDice
                         Block(row);
                         if (sum != null && save && !mine)
                         {
-                            var del = new Rect(row.xMax - 62, row.y + 17, 48, 30);
+                            var del = new Rect(row.xMax - 78, row.y + 16, 64, 32);
                             bool dh = del.Contains(Event.current.mousePosition);
-                            Fill(del, dh ? new Color(1f, 0.55f, 0.5f) : new Color(1f, 0.4f, 0.35f));
-                            Fill(new Rect(del.x + 2, del.y + 2, del.width - 4, del.height - 4), dh ? new Color(0.95f, 0.25f, 0.22f) : new Color(0.85f, 0.15f, 0.15f));
-                            LocGUI.Label(del, deleteAsk == i ? "<b>확인?</b>" : "<b>삭제</b>", smallC);
+                            UiTex.ButtonFace(del, deleteAsk == i, dh);
+                            LocGUI.Label(del, deleteAsk == i ? "<b>확인?</b>" : "<color=#ff6a5a>삭제</color>", smallC);
                             if (LocGUI.Button(del, GUIContent.none, GUIStyle.none)) 
                             {
                                 if (deleteAsk == i) { SaveSystem.Delete(i); deleteAsk = 0; } else deleteAsk = i;   // 두 번 눌러야 지워진다
@@ -811,7 +706,7 @@ namespace DungeonDice
                         y += 34;
                     }
                     if (changed) GM.FeelSystem.SaveSettings();
-                    if (MenuItem(new Rect(x, r.yMax - 98, bw, 38), "조작키 설정", "▶")) { menuPage = MenuPage.Keys; keyScreen.Open(); }
+                    if (MenuItem(new Rect(x, r.yMax - 98, bw, 38), "조작키 설정", "g_key")) { menuPage = MenuPage.Keys; keyScreen.Open(); }
                     float hb = (bw - 20) / 3f;
                     if (SpecButton(new Rect(x, r.yMax - 52, hb, 36), "Language: " + Loc.Names[Loc.Lang], false)) Loc.Cycle();
                     if (SpecButton(new Rect(x + hb + 10, r.yMax - 52, hb, 36), "첫 판 안내", false)) ResetTutorial();
@@ -898,16 +793,15 @@ namespace DungeonDice
 #endif
         }
 
-        /// <summary>명세서 슬라이더: 위에 이름 · 호박색 %, 아래 2px 테두리 트랙 + 호박색 손잡이.</summary>
+        /// <summary>소리 막대: 위에 이름과 %, 아래 쇠틀 게이지와 돌 손잡이.</summary>
         float Slider(Rect r, string name, float v)
         {
-            LocGUI.Label(new Rect(r.x, r.y, r.width, 18), $"<color=#c4b8a6>{name}</color>", tiny);
-            LocGUI.Label(new Rect(r.xMax - 60, r.y, 60, 18), $"<color=#ff8a3a>{Mathf.RoundToInt(v * 100)}%</color>", tinyR);
+            LocGUI.Label(new Rect(r.x, r.y - 2, r.width, 20), $"<color=#c4b8a6>{name}</color>", tiny);
+            LocGUI.Label(new Rect(r.xMax - 60, r.y - 2, 60, 20), $"<color=#ffb855>{Mathf.RoundToInt(v * 100)}%</color>", tinyR);
             var bar = new Rect(r.x, r.y + 20, r.width, 12);
-            UiTex.SlotFace(bar);
-            float hx = bar.x + 2 + (bar.width - 4) * v;
-            UiTex.BarFill(new Rect(bar.x + 2, bar.y + 3, hx - bar.x - 2, bar.height - 6), UiTex.Amber);
-            UiTex.ButtonFace(new Rect(hx - 7, bar.y - 5, 14, 22), false, true);
+            UiTex.Gauge(bar, v, "fl_gold", false, UiTex.Amber);
+            float hx = Mathf.Clamp(bar.x + bar.width * v, bar.x + 7, bar.xMax - 7);
+            UiSkin.Icon(new Vector2(hx, bar.center.y), "pip");
             var e = Event.current;
             var hit = new Rect(bar.x - 6, r.y, bar.width + 12, r.height);
             if ((e.type == EventType.MouseDown || e.type == EventType.MouseDrag) && e.button == 0 && hit.Contains(e.mousePosition))
@@ -937,26 +831,26 @@ namespace DungeonDice
             float alpha = t < 0.25f ? t / 0.25f : t > 3.4f ? (4f - t) / 0.6f : 1f;
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, alpha);
-            var r = new Rect(vw - 10 - 300, 104, 300, 56);
-            UiTex.SpecPanel(r, UiTex.Yellow, new Color32(0x16, 0x13, 0x11, 0xff));
-            LocGUI.Label(new Rect(r.x + 12, r.y, 30, r.height), "<color=#ffb855><size=22>★</size></color>", labelC);
-            LocGUI.Label(new Rect(r.x + 46, r.y + 8, r.width - 56, 18), "<color=#ffb855><b>ACHIEVEMENT UNLOCKED</b></color>", tiny);
-            LocGUI.Label(new Rect(r.x + 46, r.y + 26, r.width - 56, 22), $"<b>업적 달성 — {a.Name}</b>", small);
+            var r = new Rect(vw / 2f - 180, vh * 0.7f, 360, 66);
+            UiTex.PanelFace(r);
+            UiSkin.Icon(new Vector2(r.x + 32, r.center.y), "g_star_l");
+            LocGUI.Label(new Rect(r.x + 62, r.y + 10, r.width - 72, 18), "<color=#ffb855>업적 달성</color>", tiny);
+            LocGUI.Label(new Rect(r.x + 62, r.y + 29, r.width - 72, 24), a.Name, body);
             GUI.color = old;
         }
     
         // ── 다운잼 (유지비) ───────────────────────────────
         /// <summary>선택한 아군 유닛/건물 아래 붙는 유지비 줄: 유지비 · 굶주림 · [자동 지급] [우선].</summary>
-        float DrawUpkeepStrip(float top)
+        void DrawUpkeepStrip()
         {
             var u = GM.Selected;
-            if (u == null || u.Dead || !u.IsPlayer) return top;
+            if (u == null || u.Dead || !u.IsPlayer) return;
             int cost = GM.TacticsSystem.UpkeepOf(u);
-            if (cost <= 0 && u.Starve <= 0 && u.Hunger <= 0) return top;
+            if (cost <= 0 && u.Starve <= 0 && u.Hunger <= 0) return;
             bool hungry = u.Starve > 0 || u.Hunger > 0;
-            var r = new Rect(10, top + 4, 280, hungry ? 50 : 30);
+            float h = hungry ? 58 : 32;
+            var r = new Rect(Edge + 172, vh - 226 - h, 300, h);
             Panel(r);
-            Fill(new Rect(r.x, r.y, 4, r.height), TacticsSystem.GemColor);
             string st = u.Starve > 0 ? $"  <color=#ff8ab0>굶주림 {u.Starve}/{Database.StarveMax} (-{u.Starve * 10}%)</color>"
                 : u.Hunger > 0 ? $"  <color=#d0b0ff>배고픔 {u.Hunger}/{Database.StarveGrace}</color>" : "";
             LocGUI.Label(new Rect(r.x + 10, r.y + 6, 160, 20), $"<color=#d9b3ff>유지비 {cost}</color><size=11><color=#9a8ab0>/턴</color></size>{st}", small);
@@ -977,7 +871,6 @@ namespace DungeonDice
                 if (Button(new Rect(r.xMax - 112, r.y + 27, 106, 20), $"지금 먹이기 ({c})", new Color(0.3f, 0.22f, 0.42f), GM.TacticsSystem.Gems >= c && GM.CanControl, tinyC))
                     GM.TacticsSystem.FeedNow(u);
             }
-            return r.yMax;
         }
 
         Vector2 upkeepScroll;
@@ -991,7 +884,7 @@ namespace DungeonDice
             // 명세서 07: 다운잼 분배 — 행마다 색 점 · 이름 · -유지비 · 자동 지급 스위치, 아래에 턴당 총 소모
             float rowH = 30f;
             float h = Mathf.Min(vh - 220, 128 + list.Count * rowH);
-            var r = new Rect(vw / 2f - 230, 70, 460, h);
+            var r = new Rect(vw / 2f - 230, 120, 460, h);
             UiTex.SpecPanel(r, UiTex.Line);
             Block(r);
             int total = GM.TacticsSystem.TotalUpkeep;

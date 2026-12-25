@@ -1170,6 +1170,12 @@ namespace DungeonDice
             if (KeyBinds.Pressed(KeyAct.Items) && !ui.MenuOpen && !ui.TypingText) ui.ToggleItemHand();          // 아이템 카드 ↔ 유닛·스킬·건물 카드
             ItemSystem.SyncHeldTorches();
             if (ui.MenuOpen) { InputController.dragStart = null; InputController.DragScreenRect = null; return; }
+            if (ui.GearOpen)   // 장비 화면: 다음 유닛 말고는 단축키를 받지 않는다
+            {
+                InputController.dragStart = null; InputController.DragScreenRect = null;
+                if (KeyBinds.Pressed(KeyAct.NextUnit)) InputController.CycleUnit();
+                return;
+            }
             if (!ui.TypingText) TacticsSystem.HandleSpeedKeys();
             // 빠른 저장(F5) · 빠른 불러오기(F9): 지금 슬롯
             if (!ui.TypingText && KeyBinds.Pressed(KeyAct.QuickSave)) RunSaveSystem.SaveGame(SaveSystem.CurrentSlot);

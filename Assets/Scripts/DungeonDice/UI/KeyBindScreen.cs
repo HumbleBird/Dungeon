@@ -42,11 +42,11 @@ namespace DungeonDice
 
         static Color CatColor(KeyCat c) => c switch
         {
-            KeyCat.Camera => new Color32(0x5f, 0xa8, 0xe8, 0xff),
-            KeyCat.Unit => new Color32(0xe8, 0x92, 0x3a, 0xff),
-            KeyCat.Stance => new Color32(0x6f, 0xc0, 0x78, 0xff),
-            KeyCat.System => new Color32(0xb4, 0x8a, 0xe8, 0xff),
-            _ => new Color32(0x8a, 0x82, 0x94, 0xff),
+            KeyCat.Camera => new Color32(0x6b, 0x8f, 0xa0, 0xff),
+            KeyCat.Unit => new Color32(0xd0, 0x74, 0x30, 0xff),
+            KeyCat.Stance => new Color32(0x86, 0x94, 0x52, 0xff),
+            KeyCat.System => new Color32(0x96, 0x78, 0x8e, 0xff),
+            _ => new Color32(0x80, 0x76, 0x68, 0xff),
         };
 
         static string CatName(KeyCat c) => c switch
@@ -105,8 +105,8 @@ namespace DungeonDice
             wrapped = new GUIStyle(text) { wordWrap = true, alignment = TextAnchor.UpperLeft };
             capName = new GUIStyle(text) { fontSize = 13, alignment = TextAnchor.UpperLeft };
             capAct = new GUIStyle(text) { fontSize = 11, wordWrap = true, alignment = TextAnchor.LowerCenter };
-            head = new GUIStyle(text) { fontSize = 20 };
-            boldL = new GUIStyle(text) { fontStyle = FontStyle.Bold, fontSize = 15 };
+            head = UiTex.Carved(new GUIStyle(text) { fontSize = 28 });
+            boldL = UiTex.Carved(new GUIStyle(text) { fontSize = 20 });
             boldC = new GUIStyle(textC) { fontStyle = FontStyle.Bold };
             rowStyle = new GUIStyle(text) { wordWrap = true, fontSize = 12 };
         }
@@ -173,8 +173,10 @@ namespace DungeonDice
             var oldMatrix = GUI.matrix;
             float s = Mathf.Min(1f, (vw - 16f) / W, (vh - 16f) / H);   // 좁은 화면에서는 통째로 줄인다
             GUI.matrix = oldMatrix * Matrix4x4.TRS(new Vector3((vw - W * s) / 2f, (vh - H * s) / 2f, 0f), Quaternion.identity, new Vector3(s, s, 1f));
+            UiSkin.Begin();
             bool back = DrawBody();
             GUI.matrix = oldMatrix;
+            UiSkin.Begin();
             return back;
         }
 
@@ -184,7 +186,7 @@ namespace DungeonDice
             nextHover = null;
             var r = new Rect(0, 0, W, H);
             UiTex.SpecPanel(r, UiTex.Line, new Color32(0x1c, 0x18, 0x16, 0xff));
-            LocGUI.Label(new Rect(24, 12, 400, 32), "<b>조작키 설정</b>", head);
+            LocGUI.Label(new Rect(24, 12, 400, 32), "조작키 설정", head);
             LocGUI.Label(new Rect(W - 524, 12, 500, 32), "<color=#94887c>색이 있는 키를 누르면 바꿀 수 있습니다</color>", textR);
             UiTex.Fill(new Rect(2, 52, W - 4, 2), UiTex.Line);
 
