@@ -223,7 +223,7 @@ namespace DungeonDice
             var st = style ?? smallC;
             var old = st.normal.textColor;
             st.normal.textColor = UiTex.ButtonText(primary, hover, enabled);
-            LocGUI.Label(r, text, st);
+            LocGUI.Fit(new Rect(r.x + 6, r.y, r.width - 12, r.height), text, st, 9);
             st.normal.textColor = old;
             Block(r);
             return enabled && LocGUI.Button(r, GUIContent.none, GUIStyle.none);
@@ -743,8 +743,8 @@ namespace DungeonDice
         /// <summary>아이템 탭: 아이템 카드 확률과 아이템마다 나오는 정도(가중치)를 정한다. 유닛·스킬·건물 카드와 따로 적용.</summary>
         void DrawItemTab(Rect r)
         {
-            LocGUI.Label(new Rect(r.x, r.y, r.width, 40), "<color=#bbbbbb>던전에서 카드를 얻을 때(처치 · 상자 · 둥지 · 퀘스트) 아래 확률로 아이템 카드가 대신 나옵니다. 아이템마다 나오는 정도를 고르세요 (0 = 안 나옴).</color>", wrap);
-            float y = r.y + 46;
+            LocGUI.Fit(new Rect(r.x, r.y, r.width, 54), "<color=#bbbbbb>던전에서 카드를 얻을 때(처치 · 상자 · 둥지 · 퀘스트) 아래 확률로 아이템 카드가 대신 나옵니다. 아이템마다 나오는 정도를 고르세요 (0 = 안 나옴).</color>", wrap);
+            float y = r.y + 58;
             int share = Meta.ItemShare;
             LocGUI.Label(new Rect(r.x, y + 4, 200, 22), $"<b>아이템 카드 확률</b>  <color=#ffb855>{share}%</color>", small);
             if (Button(new Rect(r.xMax - 92, y, 40, 28), "-", new Color(0.45f, 0.25f, 0.22f), share > 0, labelC)) { Meta.ItemShare = share - 2; Meta.Save(); }
@@ -765,7 +765,7 @@ namespace DungeonDice
                 Row(row, false, step == 0);
                 Fill(new Rect(row.x + 2, row.y + 2, 3, row.height - 4), it.Color);
                 LocGUI.Label(new Rect(row.x + 10, row.y + 3, 220, 20), $"<b>{it.Name}</b>  <color=#aaaaaa><size=10>{ItemDb.KindName(it.Kind)}</size></color>", small);
-                LocGUI.Label(new Rect(row.x + 10, row.y + 23, 230, 20), $"<color=#aaaaaa>{it.Desc}</color>", tiny);
+                LocGUI.Fit(new Rect(row.x + 10, row.y + 23, row.width - 130, 20), $"<color=#aaaaaa>{it.Desc}</color>", tiny);
                 if (row.Contains(Event.current.mousePosition)) tip = ItemDb.FullDesc(it) + $"\n\n카드 1장당 이 아이템이 나올 확률 약 {pct:0.0}%";
                 var minus = new Rect(row.xMax - 112, row.y + 9, 28, 28);
                 var plus = new Rect(row.xMax - 32, row.y + 9, 28, 28);
@@ -785,8 +785,8 @@ namespace DungeonDice
             foreach (var id in d.relicsOn) if (d.relics.Contains(id)) on++;
             string head = slots == 0 ? "<color=#ff9a7a>유물 보관소를 지어야 장착할 수 있습니다 (건설 탭).</color>"
                                      : $"<b>장착</b> <color=#ffb855>{Mathf.Min(on, slots)}/{slots}</color>  <color=#bbbbbb>— 보관소 레벨을 올리면 칸이 늘어납니다.</color>";
-            LocGUI.Label(new Rect(r.x, r.y, r.width, 40), head + "\n<color=#bbbbbb>유물: 보스 · 클리어 확정, 룸 보스 15%, 상자 · 오브젝트 1%. 클리어하면 모두, 포기 · 패배하면 50% 확률로 가져옵니다.</color>", wrap);
-            float y = r.y + 48, rowH = 46f;
+            LocGUI.Fit(new Rect(r.x, r.y, r.width, 54), head + "\n<color=#bbbbbb>유물: 보스 · 클리어 확정, 룸 보스 15%, 상자 · 오브젝트 1%. 클리어하면 모두, 포기 · 패배하면 50% 확률로 가져옵니다.</color>", wrap);
+            float y = r.y + 58, rowH = 46f;
             var area = new Rect(r.x, y, r.width, r.yMax - y - 10);
             var view = new Rect(0, 0, r.width - 16, Relics.List.Count * (rowH + 4));
             relicScroll = GUI.BeginScrollView(area, relicScroll, view);
@@ -798,7 +798,7 @@ namespace DungeonDice
                 Row(row, equipped, !have);
                 Fill(new Rect(row.x + 2, row.y + 2, 3, row.height - 4), have ? rl.Color : new Color(0.3f, 0.3f, 0.3f));
                 LocGUI.Label(new Rect(row.x + 10, row.y + 3, 240, 20), have ? $"<b>{rl.Name}</b>" : "<color=#666666><b>???</b></color>", small);
-                LocGUI.Label(new Rect(row.x + 10, row.y + 23, 260, 20), have ? $"<color=#aaaaaa>{rl.Desc}</color>" : "<color=#555555>아직 찾지 못한 유물</color>", tiny);
+                LocGUI.Fit(new Rect(row.x + 10, row.y + 23, row.width - 94, 20), have ? $"<color=#aaaaaa>{rl.Desc}</color>" : "<color=#555555>아직 찾지 못한 유물</color>", tiny);
                 if (!have) continue;
                 var btn = new Rect(row.xMax - 76, row.y + 9, 70, 28);
                 bool can = equipped || (slots > 0 && on < slots);

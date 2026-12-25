@@ -351,7 +351,8 @@ namespace DungeonDice
                 : danger ? UiTex.SurfaceLow : UiTex.SurfaceHigh;
             var border = primary || hover ? UiTex.GoldHi : UiTex.Outline;
             UiTex.Bevel(face, fill, border, down);
-            Color ink = !enabled ? new Color(0.45f, 0.42f, 0.4f) : primary ? (Color)new Color32(0x36, 0x0f, 0x00, 0xff)
+            if (primary && UiSkin.Has) UiTex.Fill(new Rect(face.x + 8, face.center.y - face.height * 0.27f, face.width - 16, face.height * 0.54f), new Color(0.07f, 0.03f, 0.02f, 0.45f));
+            Color ink = !enabled ? new Color(0.45f, 0.42f, 0.4f) : primary ? UiSkin.OnAmber
                 : danger ? (Color)new Color32(0xff, 0xb4, 0xab, 0xff) : hover ? UiTex.GoldHi : Ink;
             if (primary) UiTex.Fill(new Rect(face.x + 16, face.center.y - 4, 8, 8), ink);
 

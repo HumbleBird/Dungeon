@@ -275,11 +275,11 @@ namespace DungeonDice
             var old = GUI.color;
             GUI.color = new Color(1, 1, 1, a);
             var r = new Rect(0, vh * 0.28f, vw, 96);
-            Fill(r, new Color(0.15f, 0.03f, 0.22f, 0.78f));
-            Fill(new Rect(0, r.y, vw, 3), new Color(0.75f, 0.4f, 1f));
-            Fill(new Rect(0, r.yMax - 3, vw, 3), new Color(0.75f, 0.4f, 1f));
-            Shadow(new Rect(0, r.y + 10, vw, 46), GM.WorldSystem.AlertTitle, bigC, new Color(0.85f, 0.6f, 1f));
-            Shadow(new Rect(40, r.y + 58, vw - 80, 26), GM.WorldSystem.AlertText, labelC, new Color(0.95f, 0.88f, 1f));
+            Fill(r, new Color(0.2f, 0.045f, 0.025f, 0.8f));
+            Fill(new Rect(0, r.y, vw, 3), UiTex.Amber);
+            Fill(new Rect(0, r.yMax - 3, vw, 3), UiTex.Amber);
+            Shadow(new Rect(0, r.y + 10, vw, 46), GM.WorldSystem.AlertTitle, bigC, UiTex.Yellow);
+            Shadow(new Rect(40, r.y + 58, vw - 80, 26), GM.WorldSystem.AlertText, labelC, UiTex.TextHi);
             GUI.color = old;
         }
 
@@ -757,7 +757,7 @@ namespace DungeonDice
                         UiTex.RowFace(row, hover, sum == null);
                         string cur = mine ? "  <color=#8fd8ff>지금 판 · 자동 저장</color>" : "";
                         LocGUI.Label(new Rect(row.x + 14, row.y + 9, row.width - 28, 18), $"<color={(sum != null ? "#ff8a3a" : "#6a5f57")}><b>SLOT {i:00}</b></color>{cur}", tiny);
-                        LocGUI.Label(new Rect(row.x + 14, row.y + 30, row.width - 100, 24), sum != null ? $"<b>{sum}</b>" : "<color=#6a5f57>빈 슬롯</color>", small);
+                        LocGUI.Fit(new Rect(row.x + 14, row.y + 30, row.width - (sum != null && save && !mine ? 90 : 28), 24), sum != null ? $"<b>{sum}</b>" : "<color=#6a5f57>빈 슬롯</color>", small);
                         Block(row);
                         if (sum != null && save && !mine)
                         {

@@ -117,8 +117,10 @@ namespace DungeonDice
                 if (cut > 0) { right = left.Substring(cut + 3); left = left.Substring(0, cut); }
                 var col = !o.Enabled ? new Color(0.38f, 0.37f, 0.4f) : sel ? Color.white : new Color(0.7f, 0.68f, 0.66f);
                 dlgRowL.normal.textColor = dlgRowR.normal.textColor = col;
-                LocGUI.Label(new Rect(rr.x + 10f, rr.y, rr.width - (right != null ? 150f : 20f), rr.height), (sel ? "▶ " : "   ") + Loc.T(left), dlgRowL);
-                if (right != null) LocGUI.Label(new Rect(rr.xMax - 150f, rr.y, 140f, rr.height), right, dlgRowR);
+                // 오른쪽 값 칸은 글자 길이만큼 (최대 절반 남짓)
+                float rw = right != null ? Mathf.Clamp(dlgRowR.CalcSize(new GUIContent(Loc.T(right))).x + 4f, 60f, rr.width * 0.58f) : 0f;
+                LocGUI.Fit(new Rect(rr.x + 10f, rr.y, rr.width - 24f - rw, rr.height), (sel ? "▶ " : "   ") + Loc.T(left), dlgRowL, 10);
+                if (right != null) LocGUI.Fit(new Rect(rr.xMax - 10f - rw, rr.y, rw, rr.height), right, dlgRowR, 10);
                 if (LocGUI.Button(rr, GUIContent.none, GUIStyle.none) && o.Enabled) { GM.WorldSystem.ChooseNpcOption(o.Id); return; }
             }
             dlgLastMouse = e.mousePosition;

@@ -37,7 +37,7 @@ namespace DungeonDice
         {
             File = file,
             Coin = P(64, 98, 0, 0, 15, 15), Name = P(64, 98, 13, 4, 47, 11), Art = P(64, 98, 4, 16, 56, 36),
-            Ribbon = P(64, 98, 19, 50, 26, 7), Desc = P(64, 98, 5, 59, 54, 21), Footer = P(64, 98, 5, 83, 48, 9),
+            Ribbon = P(64, 98, 19, 50, 26, 7), Desc = P(64, 98, 5, 57, 54, 24), Footer = P(64, 98, 5, 83, 48, 9),
         };
 
         public static readonly Layout Unit = Big("card_unit");
@@ -47,7 +47,7 @@ namespace DungeonDice
         {
             File = "card_item",
             Coin = P(56, 80, 0, 0, 15, 15), Name = P(56, 80, 13, 3, 39, 10), Art = P(56, 80, 6, 14, 44, 33),
-            Ribbon = P(56, 80, 14, 45, 28, 7), Desc = P(56, 80, 4, 55, 48, 20),
+            Ribbon = P(56, 80, 14, 45, 28, 7), Desc = P(56, 80, 4, 53, 48, 24),
         };
 
         public static Layout For(CardType t) => t == CardType.Unit ? Unit : t == CardType.Building ? Building : Skill;

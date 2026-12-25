@@ -6,12 +6,17 @@ namespace DungeonDice
     /// <summary>
     /// 화면 스타일. 지금은 "잿더미 요새"(그을린 철판 · 불씨).
     /// 스타일을 바꾸려면: Resources/DungeonDice/UI/&lt;Folder&gt; 에 같은 이름의 그림을 넣고 Folder와 아래 색만 바꾼다.
-    /// 그림 한 픽셀 = 가상 화면 2칸(Px). 그림이 없으면 Has가 false → 예전처럼 색 상자로 그린다.
+    /// 그림 한 픽셀 = 가상 화면 약 2칸(Px, 실제 화면에서는 정수 픽셀). 그림이 없으면 Has가 false → 예전처럼 색 상자로 그린다.
     /// </summary>
     public static class UiSkin
     {
         public const string Folder = "Ash";
-        public const float Px = 2f;
+
+        /// <summary>그림 한 픽셀의 크기. 실제 화면에서 정수 픽셀이 되게 맞춘다 (1080p 배율 1.2에서도 픽셀이 고르게).</summary>
+        public static float Px
+        {
+            get { float k = Mathf.Max(0.01f, GUI.matrix.m00); return Mathf.Max(1f, Mathf.Round(2f * k)) / k; }
+        }
 
         // ── 색 ────────────────────────────────────────────
         public static readonly Color Ink = new Color32(0x12, 0x0f, 0x11, 0xf0);        // 판 바탕
@@ -71,13 +76,19 @@ namespace DungeonDice
             if (b < 1f) { px = Mathf.Min(r.width, r.height) / 4f; b = 1f; }
             int n = t.width, tile = n - 2 * border;
             float bw = b * px;
-            Tiles(r.x, bw, r.width, b, border, n, tile, px, xs);
-            Tiles(r.y, bw, r.height, b, border, n, tile, px, ys);
+            // 가장자리를 실제 화면 픽셀에 맞춘다: 걸치면 이음선이 보인다
+            var m = GUI.matrix;
+            float x0 = Snap(r.x, m.m00, m.m03), x1 = Snap(r.xMax, m.m00, m.m03), y0 = Snap(r.y, m.m11, m.m13), y1 = Snap(r.yMax, m.m11, m.m13);
+            Tiles(x0, bw, x1 - x0, b, border, n, tile, px, xs);
+            Tiles(y0, bw, y1 - y0, b, border, n, tile, px, ys);
+            const float i = 0.05f;   // 옆 칸의 텍셀을 집지 않게 살짝 안쪽을 읽는다
             foreach (var y in ys)
             foreach (var x in xs)
                 GUI.DrawTextureWithTexCoords(new Rect(x.x, y.x, x.y, y.y), t,
-                    new Rect(x.z / n, 1f - (y.z + y.w) / n, x.w / n, y.w / n), true);
+                    new Rect((x.z + i) / n, 1f - (y.z + y.w - i) / n, (x.w - 2f * i) / n, (y.w - 2f * i) / n), true);
         }
+
+        static float Snap(float v, float k, float off) => k > 0.01f ? (Mathf.Round(v * k + off) - off) / k : v;
 
         static readonly List<Vector4> xs = new List<Vector4>(), ys = new List<Vector4>();   // (화면 위치, 화면 길이, 그림 위치, 그림 길이)
 

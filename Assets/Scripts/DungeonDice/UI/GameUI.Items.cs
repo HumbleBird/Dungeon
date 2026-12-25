@@ -180,11 +180,7 @@ namespace DungeonDice
             var rib = CardFrames.Layout.In(r, lay.Ribbon);
             Shadow(new Rect(rib.x - 8, rib.center.y - 8, rib.width + 16, 16), ItemDb.KindName(it.Kind), tinyC, new Color(1f, 0.95f, 0.85f));
             var desc = CardFrames.Layout.In(r, lay.Desc);
-            // 긴 설명(횃불 등)은 글자를 줄이고 아래 테두리까지 쓴다
-            int fs = cardText.fontSize;
-            if (it.Desc.Length > 24) cardText.fontSize = fs - 1;
-            LocGUI.Label(new Rect(desc.x + 3, desc.y + 1, desc.width - 6, r.yMax - desc.y - 4), it.Desc, cardText);
-            cardText.fontSize = fs;
+            LocGUI.Fit(new Rect(desc.x + 1, desc.y, desc.width - 2, desc.height), it.Desc, cardText, 7);   // 긴 설명(횃불 등)은 글자를 줄인다
         }
 
         /// <summary>아이템 그림 (간단한 도형).</summary>
