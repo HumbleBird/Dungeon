@@ -305,16 +305,24 @@ namespace DungeonDice
                 if (sp.z < 0 || sp.x < -50 || sp.y < -50 || sp.x > Screen.width + 50 || sp.y > Screen.height + 50) continue;
                 var g = new Vector2(sp.x / scale, (Screen.height - sp.y) / scale);
                 if (u.Flying && GM.UnitAtLayer(u.Pos, false) != null) g.y -= 34;   // 지상 유닛과 겹친 공중 유닛은 라벨을 위로
-                // 붙어 선 유닛끼리 이름표가 겹치면 위로 비킨다
-                var lr = new Rect(g.x - 34, g.y - 18, 68, 38);
-                for (int k = 0; k < 3; k++)
+                // 붙어 선 유닛끼리 이름표가 겹치면 위로, 위가 막혔으면 아래로 비킨다
+                float lTop = u.IsBuilding ? 4f : 19f;
+                var lr = new Rect(g.x - (u.UsesLevels ? 56f : 34f), g.y - lTop, u.UsesLevels ? 90f : 68f, lTop + (u.UsesLevels ? 25f : 21f) + (u.StatusText().Length > 0 ? 14f : 0f));
+                float Free(bool up)
                 {
-                    int hit = labelRects.FindIndex(o => o.Overlaps(lr));
-                    if (hit < 0) break;
-                    lr.y = labelRects[hit].y - lr.height;
+                    var q = lr;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        int hit = labelRects.FindIndex(o => o.Overlaps(q));
+                        if (hit < 0) return q.y;
+                        q.y = up ? labelRects[hit].y - q.height : labelRects[hit].yMax;
+                    }
+                    return float.MaxValue;
                 }
-                if (g.y - 18 - lr.y > 60f) lr.y = g.y - 18;   // 너무 멀어지면 제자리에
-                g.y = lr.y + 18;
+                float yUp = Free(true), yDown = Free(false);
+                if (Mathf.Abs(yUp - lr.y) <= 80f) lr.y = yUp;
+                else if (Mathf.Abs(yDown - lr.y) <= 110f) lr.y = yDown;   // 둘 다 너무 멀면 제자리에
+                g.y = lr.y + lTop;
                 labelRects.Add(lr);
 
                 var barCol = u.IsNeutral ? new Color(0.75f, 0.6f, 0.4f) :

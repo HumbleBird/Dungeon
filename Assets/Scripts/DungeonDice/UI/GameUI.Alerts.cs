@@ -112,6 +112,7 @@ namespace DungeonDice
             }
             else UiSkin.FadeV(new Rect(a.x, a.yMax - 120, a.width, 120), new Color(0.025f, 0.012f, 0.008f, 0.8f));
 
+            if (side == 0) UiSkin.Glow(new Rect(r.center.x - 340, r.y + 118, 680, 130), new Color(0.025f, 0.012f, 0.008f, 0.85f));   // 밝은 그림 위에서도 제목이 읽히게
             CardRim(r);
             if (side == 0)
             {

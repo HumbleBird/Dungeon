@@ -469,8 +469,8 @@ namespace DungeonDice
                     UiTex.RowFace(row, has, !has);
                     UiSkin.Icon(new Vector2(row.x + 30, row.center.y), "g_star_l", has ? 1f : 0.25f);
                     string prog = a.CounterKey != null && !has ? $"  ({Mathf.Min(Achievements.Counter(a), a.Goal)}/{a.Goal})" : "";
-                    LocGUI.Label(new Rect(row.x + 60, row.y + 7, row.width - 70, 24), has ? $"<b>{a.Name}</b>" : $"<color=#a4968a><b>{a.Name}</b></color>", krStyle);
-                    LocGUI.Label(new Rect(row.x + 60, row.y + 31, row.width - 70, 22), $"<color={(has ? "#e9e1dd" : "#a4968a")}>{a.Desc}{prog}</color>", krSmall);
+                    LocGUI.Label(new Rect(row.x + 60, row.y + 4, row.width - 70, 24), has ? $"<b>{a.Name}</b>" : $"<color=#a4968a><b>{a.Name}</b></color>", krStyle);
+                    LocGUI.Label(new Rect(row.x + 60, row.y + 26, row.width - 70, 22), $"<color={(has ? "#e9e1dd" : "#a4968a")}>{a.Desc}{prog}</color>", krSmall);
                 }
                 GUI.EndScrollView();
             }

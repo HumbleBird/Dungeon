@@ -161,7 +161,13 @@ namespace DungeonDice
                 if (hover) tip = a.Tip;
                 if (LocGUI.Button(r, GUIContent.none, GUIStyle.none) && a.Enabled) GM.OrderSystem.DoRadial(a.Id);
             }
-            if (page != null) Shadow(new Rect(center.x - 30, center.y - radius - D * 0.5f - 18, 120, 16), $"<b>{page}</b>", tinyC, Gold);
+            if (page != null)
+            {
+                var pr = new Rect(center.x - 30, center.y - radius - D * 0.5f - 18, 120, 16);
+                float pw = tinyC.CalcSize(new GUIContent(Loc.T($"<b>{page}</b>"))).x + 10f;
+                Fill(new Rect(pr.center.x - pw / 2f, pr.y - 1, pw, 18), new Color(0.045f, 0.038f, 0.034f, 1f));   // 뒤의 이름표와 섞이지 않게
+                Shadow(pr, $"<b>{page}</b>", tinyC, Gold);
+            }
             if (tip != null)
             {
                 var size = small.CalcSize(new GUIContent(tip));

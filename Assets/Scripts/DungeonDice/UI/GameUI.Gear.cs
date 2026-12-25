@@ -176,7 +176,7 @@ namespace DungeonDice
                 float tx = x + (big ? 66 : 36);
                 bool two = step >= 42f;
                 LocGUI.Fit(new Rect(tx, ar.y, w - (tx - x) - 26, two ? ar.height * 0.52f : ar.height), a.Name, body, 11);
-                if (two) { var tc = tiny.normal.textColor; tiny.normal.textColor = UiTex.Muted; LocGUI.Fit(new Rect(tx, ar.y + ar.height * 0.5f, w - (tx - x), ar.height * 0.5f), a.Desc.Split('\n')[0], tiny, 9); tiny.normal.textColor = tc; }
+                if (two) { var tc = tiny.normal.textColor; tiny.normal.textColor = UiTex.Muted; tiny.wordWrap = big; LocGUI.Fit(new Rect(tx, ar.y + ar.height * 0.5f, w - (tx - x), ar.height * 0.5f), a.Desc.Split('\n')[0], tiny, 9); tiny.wordWrap = false; tiny.normal.textColor = tc; }
                 Shadow(new Rect(x, ar.y, w, two ? ar.height * 0.52f : ar.height), KeyBinds.Rename(AbilityKeyNames[i]), subR, UiTex.Yellow);
                 if (ar.Contains(Event.current.mousePosition)) uiTip = $"<b>{a.Name}</b>  <color=#ffb855>AP {cs.ApCostOf(a, u)}</color>{(a.MpCost > 0 ? $" <color=#8fb0ff>MP {a.MpCost}</color>" : "")}\n{a.Desc}";
                 y += step;

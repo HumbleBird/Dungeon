@@ -371,7 +371,7 @@ namespace DungeonDice
                 Fill(art, new Color(0.045f, 0.04f, 0.036f, 1f));
                 float lit = count > 0 || hover ? 1f : 0.5f;
                 var tex = CardPortraits.Get(c);
-                UiSkin.DrawArt(art, tex, 1f, c.Type == CardType.Unit ? 0.15f : 0.5f, 1.15f, new Color(lit, lit, lit, 1f));
+                UiSkin.DrawArt(art, tex, 1f, c.Type == CardType.Unit ? 0.15f : 0.5f, c.Type == CardType.Unit ? 1.15f : 2.2f, new Color(lit, lit, lit, 1f));
                 UiSkin.Draw(art, UiSkin.Plate.Bar);
                 float tx = art.xMax + 14;
                 var old = nameL.normal.textColor;

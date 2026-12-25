@@ -322,8 +322,8 @@ namespace DungeonDice
                         var row = new Rect(0, i * 62, view.width, 56);
                         UiTex.RowFace(row, has, !has);
                         UiSkin.Icon(new Vector2(row.x + 30, row.center.y), "g_star_l", has ? 1f : 0.25f);
-                        LocGUI.Label(new Rect(row.x + 60, row.y + 6, row.width - 70, 24), has ? $"<color=#ffb855><b>{a.Name}</b></color>" : $"<color=#888888><b>{a.Name}</b></color>", small);
-                        LocGUI.Label(new Rect(row.x + 60, row.y + 30, row.width - 70, 22), $"<color={(has ? "#dddddd" : "#777777")}>{a.Desc}</color>", tiny);
+                        LocGUI.Label(new Rect(row.x + 60, row.y + 3, row.width - 70, 24), has ? $"<color=#ffb855><b>{a.Name}</b></color>" : $"<color=#888888><b>{a.Name}</b></color>", small);
+                        LocGUI.Label(new Rect(row.x + 60, row.y + 26, row.width - 70, 22), $"<color={(has ? "#dddddd" : "#777777")}>{a.Desc}</color>", tiny);
                     }
                     GUI.EndScrollView();
                     if (Button(new Rect(x, r.yMax - 66, bw, 40), "뒤로", back)) menuPage = CampMenuPage.Main;
