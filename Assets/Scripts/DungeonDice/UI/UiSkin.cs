@@ -270,6 +270,8 @@ namespace DungeonDice
             var scale = new Vector2(uw, uh);
             var off = new Vector2((1f - uw) * 0.5f, (1f - uh) * (1f - top));
             var active = RenderTexture.active;
+            bool srgb = GL.sRGBWrite;
+            GL.sRGBWrite = true;   // OnGUI 안에서는 꺼져 있어 줄일 때마다 어두워진다
             var mode = src.filterMode;
             src.filterMode = FilterMode.Bilinear;
             // 절반씩 줄여야 픽셀이 튀지 않는다
@@ -291,6 +293,7 @@ namespace DungeonDice
             t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             t.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             RenderTexture.active = active;
+            GL.sRGBWrite = srgb;
             RenderTexture.ReleaseTemporary(a);
             Crisp(t, w, h, bright);
             return arts[key] = t;

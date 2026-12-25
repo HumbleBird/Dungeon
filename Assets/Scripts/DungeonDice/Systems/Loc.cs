@@ -157,7 +157,15 @@ namespace DungeonDice
     public static class LocGUI
     {
         public static void Label(Rect r, string s) => GUI.Label(r, UiSkin.Tone(Loc.T(s)));
-        public static void Label(Rect r, string s, GUIStyle st) => GUI.Label(r, UiSkin.Tone(Loc.T(s)), st);
+        public static void Label(Rect r, string s, GUIStyle st) => GUI.Label(Roomy(r, st), UiSkin.Tone(Loc.T(s)), st);
+
+        /// <summary>한 줄 높이보다 낮은 칸은 위아래로 늘려 글자 아래쪽이 잘리지 않게 한다.</summary>
+        public static Rect Roomy(Rect r, GUIStyle st)
+        {
+            float need = st.lineHeight + 3f - r.height;
+            if (need <= 0f) return r;
+            return st.wordWrap ? new Rect(r.x, r.y, r.width, r.height + need) : new Rect(r.x, r.y - need / 2f, r.width, r.height + need);
+        }
 
         /// <summary>칸을 넘치면 글자 크기를 줄여서 그린다. wordWrap 스타일은 높이, 아니면 폭에 맞춘다.</summary>
         public static void Fit(Rect r, string s, GUIStyle st, int min = 8)
@@ -165,7 +173,7 @@ namespace DungeonDice
             fit.text = UiSkin.Tone(Loc.T(s));
             int fs = st.fontSize;
             while (st.fontSize > min && (st.wordWrap ? st.CalcHeight(fit, r.width) > r.height + 0.5f : st.CalcSize(fit).x > r.width)) st.fontSize--;
-            GUI.Label(r, fit, st);
+            GUI.Label(Roomy(r, st), fit, st);
             st.fontSize = fs;
         }
         static readonly GUIContent fit = new GUIContent();

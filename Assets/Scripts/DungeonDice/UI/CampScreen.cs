@@ -238,6 +238,7 @@ namespace DungeonDice
             // 배경 그림: 판이 열리면 사람들이 왼쪽으로 비켜 난 그림
             Fill(new Rect(0, 0, vw, vh), Color.black);
             UiSkin.Cover(new Rect(0, 0, vw, vh), tab != Tab.None && backgroundOpen != null ? backgroundOpen : background, 0.5f, 1f);
+            UiSkin.FadeH(new Rect(0, 0, 620, vh), new Color(0.02f, 0.016f, 0.014f, 0.85f));   // 메뉴 글자가 밝은 짐수레에 묻히지 않게
             bool wasEnabled = GUI.enabled;
             GUI.enabled = !menuOpen;   // 메뉴가 열려 있으면 뒤의 버튼은 눌리지 않게
             DrawNav();
@@ -427,14 +428,17 @@ namespace DungeonDice
             if (string.IsNullOrEmpty(tip)) return;
             var mp = Event.current.mousePosition;
             float maxW = 400f;
-            var size = small.CalcSize(new GUIContent(tip));
-            float tw = Mathf.Min(maxW, size.x + 4);
-            float th = size.x + 4 > maxW ? wrap.CalcHeight(new GUIContent(tip), tw) : size.y;
-            var r = new Rect(mp.x + 16, mp.y + 14, tw + 18, th + 10);
+            var content = new GUIContent(Loc.T(tip));
+            float tw = small.CalcSize(content).x + 4f, th;
+            bool multi = tw > maxW;
+            if (multi) { tw = maxW; th = wrap.CalcHeight(content, tw); }
+            else th = small.CalcSize(content).y;
+            var r = new Rect(mp.x + 16, mp.y + 14, tw + 32, th + 26);
             if (r.xMax > vw) r.x = vw - r.width;
-            if (r.yMax > vh) r.y = vh - r.height;
-            UiTex.SpecPanel(r, UiTex.Line);
-            LocGUI.Label(new Rect(r.x + 9, r.y + 5, tw, th), tip, size.x + 4 > maxW ? wrap : small);
+            if (r.yMax > vh) r.y = mp.y - r.height - 8;
+            Fill(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), new Color(0.045f, 0.038f, 0.034f, 1f));
+            UiSkin.Draw(r, UiSkin.Plate.Tip);
+            LocGUI.Label(new Rect(r.x + 16, r.y + 12, tw, th + 2), tip, multi ? wrap : small);
         }
     }
 }

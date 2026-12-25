@@ -632,9 +632,9 @@ namespace DungeonDice
                     Fill(new Rect(x, y + 2, bw, 1.25f), new Color(0.48f, 0.4f, 0.27f, 0.6f));
                     Shadow(new Rect(x, y + 8, bw, 22), "소리", sub, UiTex.Muted);
                     y += 34;
-                    AudioManager.MasterVolume = Slider(new Rect(x, y, bw, 36), "MASTER", AudioManager.MasterVolume); y += 40;
-                    AudioManager.BgmVolume = Slider(new Rect(x, y, bw, 36), "BGM", AudioManager.BgmVolume); y += 40;
-                    AudioManager.SfxVolume = Slider(new Rect(x, y, bw, 36), "SFX", AudioManager.SfxVolume);
+                    AudioManager.MasterVolume = Slider(new Rect(x, y, bw, 36), "전체 음량", AudioManager.MasterVolume); y += 40;
+                    AudioManager.BgmVolume = Slider(new Rect(x, y, bw, 36), "배경음", AudioManager.BgmVolume); y += 40;
+                    AudioManager.SfxVolume = Slider(new Rect(x, y, bw, 36), "효과음", AudioManager.SfxVolume);
                     break;
                 }
 
@@ -682,9 +682,9 @@ namespace DungeonDice
                 case MenuPage.Settings:
                 {
                     y = MenuHead(r, "설정", "ESC");
-                    AudioManager.MasterVolume = Slider(new Rect(x, y, bw, 36), "MASTER", AudioManager.MasterVolume); y += 38;
-                    AudioManager.BgmVolume = Slider(new Rect(x, y, bw, 36), "BGM", AudioManager.BgmVolume); y += 38;
-                    AudioManager.SfxVolume = Slider(new Rect(x, y, bw, 36), "SFX", AudioManager.SfxVolume); y += 44;
+                    AudioManager.MasterVolume = Slider(new Rect(x, y, bw, 36), "전체 음량", AudioManager.MasterVolume); y += 38;
+                    AudioManager.BgmVolume = Slider(new Rect(x, y, bw, 36), "배경음", AudioManager.BgmVolume); y += 38;
+                    AudioManager.SfxVolume = Slider(new Rect(x, y, bw, 36), "효과음", AudioManager.SfxVolume); y += 44;
                     bool changed = false;
                     changed |= Toggle(new Rect(x, y, bw, 28), "화면 효과 (색수차/비네트)", ref FeelSystem.UsePostFx); y += 32;
                     changed |= Toggle(new Rect(x, y, bw, 28), "피격 흐림 효과", ref FeelSystem.UseHitBlur); y += 32;

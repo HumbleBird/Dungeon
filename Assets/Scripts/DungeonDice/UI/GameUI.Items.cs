@@ -46,7 +46,7 @@ namespace DungeonDice
             var cardTab = new Rect(HandMid - 122, vh - CardH - 66, 116, 28);   // 손패가 내려가도 자리는 고정
             var itemTab = new Rect(HandMid + 6, cardTab.y, 116, 28);
             var e = Event.current;
-            UiSkin.Glow(new Rect(HandMid - 190, cardTab.y - 22, 380, 72), new Color(0, 0, 0, 0.55f));
+            UiSkin.Glow(new Rect(HandMid - 230, cardTab.y - 34, 460, 96), new Color(0, 0, 0, 0.95f));
             if (!ShowItems && flash > 0f) UiSkin.Glow(new Rect(itemTab.x - 20, itemTab.y - 24, itemTab.width + 40, 76), new Color(0.9f, 0.5f, 0.15f, flash * 0.7f));
             void Tab(Rect t, string text, bool on)
             {

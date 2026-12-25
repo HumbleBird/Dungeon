@@ -568,6 +568,8 @@ namespace DungeonDice
         /// <summary>휴머노이드 아바타로 움직이는 모델 (DoubleL 동작을 리타겟할 수 있음).</summary>
         bool HumanRig => animator != null && animator.Clips != null && animator.Clips.Idle != null && animator.Clips.Idle.humanMotion;
 
+        /// <summary>정면(+Z)을 보게 한다 (초상화 촬영용).</summary>
+        public void FaceFront() => FaceYaw(0f);
         void FaceYaw(float yaw) => Visual.rotation = Quaternion.Euler(0, yaw, 0);
 
         float lastStep;

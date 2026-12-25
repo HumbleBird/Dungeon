@@ -50,6 +50,19 @@ namespace DungeonDice
             return new Rect(r.x + 12, nr.yMax + 6f, r.width - 24, r.yMax - nr.yMax - 15f);
         }
 
+        /// <summary>설명이 길면 그림을 낮춰 글자가 다 들어가게 한다.</summary>
+        float ArtHeight(Rect r, string desc, float max, float foot)
+        {
+            var g = new GUIContent(Loc.T(desc));
+            int fs = cardText.fontSize;
+            cardText.fontSize = 11;
+            float need = cardText.CalcHeight(g, r.width - 24f);
+            cardText.fontSize = fs;
+            float room = r.height - 7.5f - 26f - 6f - 15f - foot - need;
+            float step = UiSkin.Px * 4f;
+            return Mathf.Clamp(Mathf.Floor(room / step) * step, 60f, max);
+        }
+
         /// <summary>카드 앞면. index &lt; 0이면 번호를 그리지 않는다 (연출용 복사본).</summary>
         void DrawCardFace(Rect r, CardDef c, int index, bool sel, bool hover, bool usable)
         {
@@ -58,17 +71,18 @@ namespace DungeonDice
             if (sel) UiSkin.Glow(new Rect(r.x - 46, r.y - 46, r.width + 92, r.height + 92), new Color(0.72f, 0.42f, 0.13f, 0.5f));
             var gc = c.Grade > 0 ? UiSkin.Aged(Grades.Color(c.Grade)) : c.Unique ? (Color)UiTex.Yellow : new Color(0.55f, 0.42f, 0.23f, 1f);
             var title = c.Grade > 0 ? Color.Lerp(UiTex.TextHi, gc, 0.45f) : (Color)UiTex.TextHi;
-            var d = CardBase(r, 132.5f, sel || hover, !usable ? 0.5f : sel || hover ? 1f : 0.8f, a =>
+            var tags = face ? Database.Unit(c.Ref) : null;
+            bool foot = tags != null && tags.Tags.Length > 0;
+            string desc = Database.CardDesc(c);
+            var d = CardBase(r, ArtHeight(r, desc, 132.5f, foot ? 15f : 0f), sel || hover, !usable ? 0.5f : sel || hover ? 1f : 0.8f, a =>
             {
-                bool ok = face ? UiSkin.DrawArt(a, tex, tex != null && tex.width <= 64 ? 1f : 1.15f, 0.1f, 1.08f, Color.white) : UiSkin.DrawArt(a, tex, 1f, 0.5f, 1.2f, Color.white);
+                bool ok = face ? UiSkin.DrawArt(a, tex, tex != null && tex.width <= 64 ? 1f : 1.15f, 0.1f, 1.08f, Color.white) : UiSkin.DrawArt(a, tex, 1f, 0.5f, 1.6f, Color.white);
                 if (!ok) { Fill(a, new Color(0.07f, 0.06f, 0.05f, 1f)); Shadow(a, "···", labelC, UiTex.Line); }
             }, (c.Unique ? "★" : "") + c.Name, usable ? title : UiTex.Muted, CardGlyph(c), gc);
 
-            var tags = face ? Database.Unit(c.Ref) : null;
-            bool foot = tags != null && tags.Tags.Length > 0;
             var old = cardText.normal.textColor;
             cardText.normal.textColor = usable ? UiTex.TextCol : UiTex.Muted;
-            LocGUI.Fit(new Rect(d.x, d.y, d.width, d.height - (foot ? 15f : 0f)), Database.CardDesc(c), cardText, 9);
+            LocGUI.Fit(new Rect(d.x, d.y, d.width, d.height - (foot ? 15f : 0f)), desc, cardText, 9);
             cardText.normal.textColor = old;
             if (foot) DrawTagChips(new Rect(r.x + 10, r.yMax - 25, r.width - 20, 16), tags);
             if (face && c.Grade > 0) Shadow(new Rect(r.x + 8, r.y + 8, r.width - 18, 18), Grades.Tag(c.Grade), tinyR, gc);
@@ -96,6 +110,8 @@ namespace DungeonDice
             ["i_potion"] = "i_potion", ["i_mana"] = "i_mana", ["i_elixir"] = "i_elixir", ["i_bandage"] = "i_bandage", ["i_firebomb"] = "i_firebomb", ["i_smoke"] = "i_smoke",
             ["i_ironskin"] = "i_ironskin", ["i_lucky_charm"] = "i_charm", ["i_dagger"] = "i_dagger", ["i_axe"] = "i_axe", ["i_mace"] = "i_mace", ["i_warhammer"] = "i_warhammer",
             ["i_sword"] = "i_sword", ["i_kn_sword"] = "i_sword", ["i_shield"] = "i_shield", ["i_kn_shield"] = "i_shield", ["i_torch"] = "i_torch", ["i_vamp_blade"] = "i_vamp",
+            ["i_swift"] = "i_swift", ["i_fury"] = "i_fury", ["i_frostbomb"] = "i_frostbomb", ["i_fire_arrow"] = "i_fire_arrow", ["i_poison_arrow"] = "i_poison_arrow",
+            ["i_venom_dagger"] = "i_venom", ["i_plunder"] = "i_dagger", ["i_bastard"] = "i_sword", ["i_tower_shield"] = "i_shield", ["i_thorn_shield"] = "i_shield",
         };
 
         /// <summary>아이템 아이콘 이름 (없으면 계열로 고른다). big = 큰 그림.</summary>
@@ -128,7 +144,7 @@ namespace DungeonDice
         {
             var col = UiSkin.Aged(it.Color);
             var art = CardPortraits.Drawn(it.Id) ?? (it.Look != null ? CardPortraits.Drawn(it.Look) : null);
-            var d = CardBase(r, r.height * 0.53f, hover, hover ? 1f : 0.85f, a =>
+            var d = CardBase(r, ArtHeight(r, it.Desc, r.height * 0.53f, 0f), hover, hover ? 1f : 0.85f, a =>
             {
                 Fill(a, new Color(0.035f, 0.03f, 0.027f, 1f));
                 UiSkin.Glow(new Rect(a.center.x - 60, a.center.y - 50, 120, 100), new Color(col.r, col.g, col.b, 0.22f));
@@ -136,7 +152,7 @@ namespace DungeonDice
             }, it.Name, UiTex.TextHi, it.IsEquip ? it.Def > 0 ? "g_shield" : "g_sword" : it.Potion ? "g_heart" : "g_bag", col);
             var old = cardText.normal.textColor;
             cardText.normal.textColor = UiTex.TextCol;
-            LocGUI.Fit(d, it.Desc, cardText, 8);
+            LocGUI.Fit(d, it.Desc, cardText, 9);
             cardText.normal.textColor = old;
         }
     }

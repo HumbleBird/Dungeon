@@ -128,7 +128,7 @@ namespace DungeonDice
             DrawHand();
             DrawEndTurn();
             DrawTouchButtons();
-            if (!modal) DrawRadial();
+            if (!LevelUpOpen && GM.ItemSystem.PendingSwap == null) DrawRadial();   // 고르는 창 위로 올라오지 않게
             DrawEndTurnConfirm();
             DrawModeBanner();
             DrawDragBox();
@@ -167,20 +167,7 @@ namespace DungeonDice
             return r.y + 28;
         }
 
-        static readonly System.Text.RegularExpressions.Regex colorTag = new System.Text.RegularExpressions.Regex("</?color[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-        static void Shadow(Rect r, string text, GUIStyle style, Color color)
-        {
-            var old = style.normal.textColor;
-            style.normal.textColor = new Color(0, 0, 0, color.a * 0.85f);
-            // 그림자에서는 색 태그를 뺀다 (색 글씨가 두 번 겹쳐 번져 보이던 문제)
-            string dark = Loc.T(text);
-            if (dark != null && dark.Contains("<color")) dark = colorTag.Replace(dark, "");
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), dark, style);
-            style.normal.textColor = color;
-            LocGUI.Label(r, text, style);
-            style.normal.textColor = old;
-        }
+        static void Shadow(Rect r, string text, GUIStyle style, Color color) => UiTex.Shadow(r, text, style, color);
 
         bool Button(Rect r, string text, Color bg, bool enabled = true, GUIStyle style = null)
         {
@@ -287,6 +274,8 @@ namespace DungeonDice
             t == CardType.Unit ? "유닛" : t == CardType.Building ? "건물" : "스킬";
 
         // ── 월드 라벨 ─────────────────────────────────────
+        readonly List<Rect> labelRects = new List<Rect>();
+
         void DrawWorldLabels()
         {
             var cam = GM.Cam;
@@ -306,6 +295,7 @@ namespace DungeonDice
                 }
             }
 
+            labelRects.Clear();
             foreach (var u in GM.Units)
             {
                 if (!GM.FogSystem.Seen(u)) continue;   // 어둠 속의 적은 표시하지 않음
@@ -315,6 +305,17 @@ namespace DungeonDice
                 if (sp.z < 0 || sp.x < -50 || sp.y < -50 || sp.x > Screen.width + 50 || sp.y > Screen.height + 50) continue;
                 var g = new Vector2(sp.x / scale, (Screen.height - sp.y) / scale);
                 if (u.Flying && GM.UnitAtLayer(u.Pos, false) != null) g.y -= 34;   // 지상 유닛과 겹친 공중 유닛은 라벨을 위로
+                // 붙어 선 유닛끼리 이름표가 겹치면 위로 비킨다
+                var lr = new Rect(g.x - 34, g.y - 18, 68, 38);
+                for (int k = 0; k < 3; k++)
+                {
+                    int hit = labelRects.FindIndex(o => o.Overlaps(lr));
+                    if (hit < 0) break;
+                    lr.y = labelRects[hit].y - lr.height;
+                }
+                if (g.y - 18 - lr.y > 60f) lr.y = g.y - 18;   // 너무 멀어지면 제자리에
+                g.y = lr.y + 18;
+                labelRects.Add(lr);
 
                 var barCol = u.IsNeutral ? new Color(0.75f, 0.6f, 0.4f) :
                     u.IsPlayer ? (u.IsBuilding ? new Color(0.45f, 0.66f, 0.76f) : UiSkin.Ally) : UiSkin.Foe;
@@ -711,6 +712,7 @@ namespace DungeonDice
             }
 
             bool full = n >= Database.MaxHand;
+            if (full) UiSkin.Glow(new Rect(HandMid - 380, vh - CardH - 118, 760, 78), new Color(0, 0, 0, 0.9f));
             if (full) Shadow(new Rect(HandMid - 350, vh - CardH - 90, 700, 22), "가득 참 — 다음 카드를 얻으면 가장 왼쪽 카드가 파괴됩니다", subC, UiTex.Crimson);
 
             // 겹친 카드 중 마우스 아래 맨 위(오른쪽) 카드만 hover
@@ -1053,18 +1055,32 @@ namespace DungeonDice
             string info = !string.IsNullOrEmpty(hoverCardTip) ? hoverCardTip : !string.IsNullOrEmpty(uiTip) ? uiTip : GM.InputController.HoverInfo;
             if (string.IsNullOrEmpty(info) || GM.Phase == GamePhase.Victory || GM.Phase == GamePhase.Defeat) return;
             var mp = Event.current.mousePosition;
-            var content = new GUIContent(info);
-            var size = small.CalcSize(content);
-            const float maxW = 440f;
-            float tw = Mathf.Min(size.x + 4, maxW);
-            float th = size.x + 4 > maxW ? wrap.CalcHeight(content, tw) : size.y;
-            var r = new Rect(mp.x + 18, mp.y + 14, tw + 18, th + 10);
+            var r = TipRect(info, mp, 440f);
+            // 카드 설명은 가리킨 카드를 덮지 않게 손패 위로
+            if (!string.IsNullOrEmpty(hoverCardTip) && !GearOpen) r.y = Mathf.Max(4f, Mathf.Min(r.y, vh - CardH - 74f - r.height));
+            DrawTipBox(r, info);
+        }
+
+        Rect TipRect(string info, Vector2 mp, float maxW)
+        {
+            var content = new GUIContent(Loc.T(info));
+            float tw = small.CalcSize(content).x + 4f, th;
+            if (tw > maxW) { tw = maxW; th = wrap.CalcHeight(content, tw); }
+            else th = small.CalcSize(content).y;
+            var r = new Rect(mp.x + 18, mp.y + 14, tw + 32, th + 26);
             if (r.xMax > vw) r.x = mp.x - r.width - 8;
             if (r.yMax > vh) r.y = mp.y - r.height - 8;
-            if (r.x < 0) r.x = 0;
-            if (r.y < 0) r.y = 0;
-            UiTex.SpecPanel(r, UiTex.Line);
-            LocGUI.Label(new Rect(r.x + 9, r.y + 5, tw, th), info, size.x + 4 > maxW ? wrap : small);
+            r.x = Mathf.Max(0f, r.x);
+            r.y = Mathf.Max(0f, r.y);
+            return r;
+        }
+
+        void DrawTipBox(Rect r, string info)
+        {
+            Fill(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), new Color(0.045f, 0.038f, 0.034f, 1f));
+            UiSkin.Draw(r, UiSkin.Plate.Tip);
+            var inner = new Rect(r.x + 16, r.y + 12, r.width - 32, r.height - 24);
+            LocGUI.Label(inner, info, small.CalcSize(new GUIContent(Loc.T(info))).x + 4f > inner.width + 1f ? wrap : small);
         }
 
         void DrawGameOver()

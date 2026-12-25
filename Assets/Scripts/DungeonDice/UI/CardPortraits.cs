@@ -108,6 +108,7 @@ namespace DungeonDice
                 u.Hand1 = src.Hand1; u.Hand2 = src.Hand2; u.UsingAlt = src.UsingAlt;
                 u.ApplyWeaponVisual();
                 u.transform.position = StudioPos;
+                u.FaceFront();
                 var disc = u.transform.Find("TeamDisc");
                 if (disc != null) DestroyImmediate(disc.gameObject);
                 var col = u.GetComponent<Collider>();
@@ -304,6 +305,7 @@ namespace DungeonDice
                 u.Init(def, team, Vector2Int.zero, studio);
                 if (grade > 0) u.SetGrade(grade);
                 u.transform.position = StudioPos;
+                u.FaceFront();
                 var disc = u.transform.Find("TeamDisc");
                 if (disc != null) DestroyImmediate(disc.gameObject);
                 var col = u.GetComponent<Collider>();
@@ -401,6 +403,7 @@ namespace DungeonDice
                 var u = new GameObject("PortraitSubject").AddComponent<Unit>();
                 u.Init(unitDef, Team.Player, Vector2Int.zero, studio);
                 u.transform.position = StudioPos;
+                u.FaceFront();
                 var disc = u.transform.Find("TeamDisc");
                 if (disc != null) DestroyImmediate(disc.gameObject);
                 var col = u.GetComponent<Collider>();

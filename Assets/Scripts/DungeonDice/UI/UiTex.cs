@@ -535,11 +535,17 @@ namespace DungeonDice
         }
 
         /// <summary>그림자 있는 글자.</summary>
+        static readonly System.Text.RegularExpressions.Regex colorTag = new System.Text.RegularExpressions.Regex("</?color[^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
+
         public static void Shadow(Rect r, string text, GUIStyle style, Color color, float offset = 1.5f)
         {
             var old = style.normal.textColor;
             style.normal.textColor = new Color(0, 0, 0, color.a * 0.85f);
-            LocGUI.Label(new Rect(r.x + offset, r.y + offset, r.width, r.height), text, style);
+            // 그림자에서는 색 태그를 뺀다 (색 글씨가 두 번 겹쳐 보인다)
+            string dark = Loc.T(text);
+            if (dark != null && dark.Contains("<color")) dark = colorTag.Replace(dark, "");
+            var rr = LocGUI.Roomy(r, style);
+            GUI.Label(new Rect(rr.x + offset, rr.y + offset, rr.width, rr.height), dark, style);
             style.normal.textColor = color;
             LocGUI.Label(r, text, style);
             style.normal.textColor = old;

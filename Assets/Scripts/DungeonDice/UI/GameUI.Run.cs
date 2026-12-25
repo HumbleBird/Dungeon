@@ -7,6 +7,8 @@ namespace DungeonDice
     public partial class GameUI
     {
         // ── 레벨 업: 셋 중 하나 고르기 (클릭/터치만) ──────
+        bool LevelUpOpen => GM.CanControl && !GM.IsOver && GM.LevelUpSystem.Current != null && !GM.LevelUpSystem.Later && tutShow == null;
+
         void DrawLevelUp()
         {
             var lv = GM.LevelUpSystem;
