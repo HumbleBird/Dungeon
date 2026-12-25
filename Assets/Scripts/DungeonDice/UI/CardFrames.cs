@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DungeonDice
 {
     /// <summary>
-    /// 카드 틀 이미지 (Resources/Art/UI/Card/Frame) 와 틀 안의 칸 위치.
+    /// 카드 틀 이미지 (UiSkin 폴더의 card_*.png) 와 틀 안의 칸 위치.
     /// 칸 위치는 이미지 크기에 대한 비율 (x, y, 너비, 높이) 이라 카드 크기가 달라도 그대로 맞는다.
     /// 이미지가 없으면 Tex가 null → 호출하는 쪽이 예전처럼 색 상자로 그린다.
     /// </summary>
@@ -20,7 +20,7 @@ namespace DungeonDice
             {
                 get
                 {
-                    if (!tried) { tried = true; tex = Resources.Load<Texture2D>("Art/UI/Card/Frame/" + File); }
+                    if (!tried) { tried = true; tex = UiSkin.Tex(File); }
                     return tex;
                 }
             }
@@ -30,38 +30,24 @@ namespace DungeonDice
                 new Rect(r.x + r.width * f.x, r.y + r.height * f.y, r.width * f.width, r.height * f.height);
         }
 
-        static Rect R(float x, float y, float w, float h) => new Rect(x, y, w, h);
+        // 틀 그림의 픽셀 좌표 → 비율
+        static Rect P(float w, float h, float x, float y, float rw, float rh) => new Rect(x / w, y / h, rw / w, rh / h);
 
-        public static readonly Layout Unit = new Layout
+        static Layout Big(string file) => new Layout   // 64 x 98
         {
-            File = "unit",
-            Coin = R(0.055f, 0.055f, 0.165f, 0.11f), Name = R(0.25f, 0.065f, 0.63f, 0.06f),
-            Art = R(0.135f, 0.18f, 0.74f, 0.305f), Ribbon = R(0.30f, 0.505f, 0.40f, 0.045f),
-            Desc = R(0.13f, 0.585f, 0.75f, 0.29f), Footer = R(0.12f, 0.905f, 0.77f, 0.05f),
+            File = file,
+            Coin = P(64, 98, 0, 0, 15, 15), Name = P(64, 98, 13, 4, 47, 11), Art = P(64, 98, 4, 16, 56, 36),
+            Ribbon = P(64, 98, 19, 50, 26, 7), Desc = P(64, 98, 5, 59, 54, 21), Footer = P(64, 98, 5, 83, 48, 9),
         };
 
-        public static readonly Layout Skill = new Layout
+        public static readonly Layout Unit = Big("card_unit");
+        public static readonly Layout Skill = Big("card_skill");
+        public static readonly Layout Building = Big("card_building");
+        public static readonly Layout Item = new Layout     // 56 x 80
         {
-            File = "skill",
-            Coin = R(0.035f, 0.02f, 0.18f, 0.115f), Name = R(0.28f, 0.035f, 0.60f, 0.06f),
-            Art = R(0.14f, 0.17f, 0.73f, 0.325f), Ribbon = R(0.34f, 0.50f, 0.32f, 0.045f),
-            Desc = R(0.13f, 0.58f, 0.74f, 0.31f), Footer = R(0.12f, 0.92f, 0.76f, 0.045f),
-        };
-
-        public static readonly Layout Building = new Layout
-        {
-            File = "building",
-            Coin = R(0.035f, 0.045f, 0.18f, 0.115f), Name = R(0.26f, 0.08f, 0.63f, 0.045f),
-            Art = R(0.165f, 0.165f, 0.70f, 0.30f), Ribbon = R(0.34f, 0.475f, 0.33f, 0.04f),
-            Desc = R(0.16f, 0.58f, 0.69f, 0.27f), Footer = R(0.16f, 0.89f, 0.69f, 0.04f),
-        };
-
-        public static readonly Layout Item = new Layout
-        {
-            File = "item",
-            Coin = R(0.04f, 0.035f, 0.165f, 0.115f), Name = R(0.22f, 0.075f, 0.66f, 0.05f),
-            Art = R(0.175f, 0.155f, 0.62f, 0.425f), Ribbon = R(0.34f, 0.595f, 0.31f, 0.04f),
-            Desc = R(0.13f, 0.69f, 0.74f, 0.205f),
+            File = "card_item",
+            Coin = P(56, 80, 0, 0, 15, 15), Name = P(56, 80, 13, 3, 39, 10), Art = P(56, 80, 6, 14, 44, 33),
+            Ribbon = P(56, 80, 14, 45, 28, 7), Desc = P(56, 80, 4, 55, 48, 20),
         };
 
         public static Layout For(CardType t) => t == CardType.Unit ? Unit : t == CardType.Building ? Building : Skill;

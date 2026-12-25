@@ -1271,9 +1271,9 @@ namespace DungeonDice
             }
             if (Starve > 0) parts.Add($"<color=#c58cff>굶주림{Starve} (-{Starve * 10}%)</color>");
             else if (Hunger > 0) parts.Add($"<color=#b9a0d8>배고픔 {Hunger}/{Database.StarveGrace}</color>");
-            if (BonusAtk > 0) parts.Add($"<color=#ffd34d>★공격+{BonusAtk}</color>");
-            if (BonusMaxHp > 0) parts.Add($"<color=#ffd34d>★체력+{BonusMaxHp}</color>");
-            if (BonusApPerTurn > 0) parts.Add($"<color=#ffd34d>★AP+{BonusApPerTurn}</color>");
+            if (BonusAtk > 0) parts.Add($"<color=#ffb855>★공격+{BonusAtk}</color>");
+            if (BonusMaxHp > 0) parts.Add($"<color=#ffb855>★체력+{BonusMaxHp}</color>");
+            if (BonusApPerTurn > 0) parts.Add($"<color=#ffb855>★AP+{BonusApPerTurn}</color>");
             return string.Join(" ", parts);
         }
     }

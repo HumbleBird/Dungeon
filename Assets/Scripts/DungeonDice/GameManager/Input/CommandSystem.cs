@@ -131,7 +131,7 @@ namespace DungeonDice
             gm.InputController.SelectedAbility = i;
             lastAbilityTap = -1;
             gm.AddPopup(gm.Selected, $"연속: {ab.Name}", new Color(1f, 0.85f, 0.4f));
-            gm.AddLog($"<color=#ffd34d>{gm.Selected.Def.Name}: {ab.Name} 연속 지정</color> — 이번 턴 동안 쓰고 나서도 선택 유지 (우클릭으로 해제)");
+            gm.AddLog($"<color=#ffb855>{gm.Selected.Def.Name}: {ab.Name} 연속 지정</color> — 이번 턴 동안 쓰고 나서도 선택 유지 (우클릭으로 해제)");
             return true;
         }
 

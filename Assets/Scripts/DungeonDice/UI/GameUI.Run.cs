@@ -22,8 +22,8 @@ namespace DungeonDice
             float w = n * cw + (n - 1) * gap + 28;
             var r = new Rect((vw - w) / 2f, vh * 0.27f, w, 206);
             Panel(r);
-            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, 4), UiTex.Amber);
-            Shadow(new Rect(r.x, r.y + 10, r.width, 24), $"<b><color=#ffd34d>{c.Unit.Def.Name} 레벨 업!</color></b> Lv.{c.Level}", labelC, Color.white);
+            Fill(new Rect(r.x + 8, r.y + 36, r.width - 16, 2), UiTex.Amber);
+            Shadow(new Rect(r.x, r.y + 10, r.width, 24), $"<b><color=#ffb855>{c.Unit.Def.Name} 레벨 업!</color></b> Lv.{c.Level}", labelC, Color.white);
             for (int i = 0; i < n; i++)
             {
                 var (kind, name, desc) = LevelUpSystem.Info(c.Options[i]);
@@ -42,7 +42,7 @@ namespace DungeonDice
         void DrawAltarButton(Rect r)
         {
             if (GM.PortalUnit == null || GM.PortalUnit.Dead || GM.IsOver) return;
-            if (Button(r, $"본진 제단 <color=#ffd34d>{GM.Gold} 골드</color>", new Color(0.16f, 0.27f, 0.36f), GM.AltarSystem.CanOpen, smallC)) GM.AltarSystem.Open();
+            if (Button(r, $"본진 제단 <color=#ffb855>{GM.Gold} 골드</color>", new Color(0.16f, 0.27f, 0.36f), GM.AltarSystem.CanOpen, smallC)) GM.AltarSystem.Open();
             if (r.Contains(Event.current.mousePosition)) uiTip = "본진 제단에 골드를 바칩니다: 카드 받기 · 손패 바꾸기 · 주변 아군 회복 · 제단 강화. 쓸 때마다 값이 오릅니다.";
         }
 
@@ -53,7 +53,7 @@ namespace DungeonDice
         {
             var l = new List<(string text, Vector2Int? at)>();
             if (GM.BossSystem.BossDead && !GM.TreasureTaken && !GM.IsOver)
-                l.Add(($"<color=#ffd34d>보물상자를 챙기세요{(GM.Map.MultiFloor ? " — " + GM.Map.FloorName(GM.Map.FloorOf(GM.Map.Treasure)) : "")} (누르면 비춤)</color>", GM.Map.Treasure));
+                l.Add(($"<color=#ffb855>보물상자를 챙기세요{(GM.Map.MultiFloor ? " — " + GM.Map.FloorName(GM.Map.FloorOf(GM.Map.Treasure)) : "")} (누르면 비춤)</color>", GM.Map.Treasure));
             var goal = GM.IsOver ? null : GM.FloorGoalSystem.Status();
             if (goal != null) l.Add((goal, null));
             foreach (var q in GM.WorldSystem.ActiveQuests()) l.Add((GM.WorldSystem.QuestStatus(q), QuestSpot(q)));

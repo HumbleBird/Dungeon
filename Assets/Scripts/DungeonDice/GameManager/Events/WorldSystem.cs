@@ -313,7 +313,7 @@ namespace DungeonDice
             int gold = 2 + Mathf.RoundToInt(5f * t);
             gm.Gold += gold;
             gm.AddPopup(n, $"둥지 파괴! +{gold} 골드", new Color(1f, 0.85f, 0.3f), true);
-            gm.AddLog($"<color=#ffd34d>몬스터 둥지 파괴! +{gold} 골드 + 카드</color>");
+            gm.AddLog($"<color=#ffb855>몬스터 둥지 파괴! +{gold} 골드 + 카드</color>");
             gm.RunEventSystem.GainRes(n, 0, 2, 2);
             gm.CardSystem.DrawCard("둥지 보상");
             gm.StartCoroutine(gm.BoardBuilder.Debris(n.transform.position));
@@ -756,7 +756,7 @@ namespace DungeonDice
                         RemoveQuietly(b);
                         left++;
                     }
-                    gm.AddLog($"<color=#ffd34d>통행료 {Database.BanditToll}골드를 내자 도적 {left}명이 물러났습니다.</color>");
+                    gm.AddLog($"<color=#ffb855>통행료 {Database.BanditToll}골드를 내자 도적 {left}명이 물러났습니다.</color>");
                     Achievements.Unlock("bribe");
                     NpcLine = "흥, 말이 통하는 놈이군. 얘들아, 길 비켜 줘라!";
                     gm.DialogSystem.npcEnding = true;
@@ -838,7 +838,7 @@ namespace DungeonDice
             Quests.Add(q);
             giver.QuestId = q.Id;
             gm.StartCoroutine(gm.AbilitySystem.PopIn(wagon));
-            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 마차 호위</color>: 금빛 표시까지 마차를 데려가세요. 아군이 {Database.WagonEscortRange}칸 안에 있으면 매 턴 {Database.WagonSteps}칸씩 움직입니다.");
+            gm.AddLog($"<color=#ffb855>퀘스트 수락 — 마차 호위</color>: 금빛 표시까지 마차를 데려가세요. 아군이 {Database.WagonEscortRange}칸 안에 있으면 매 턴 {Database.WagonSteps}칸씩 움직입니다.");
             return true;
         }
 
@@ -875,7 +875,7 @@ namespace DungeonDice
             m.QuestId = q.Id;
             Quests.Add(q);
             giver.QuestId = q.Id;
-            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 현상수배</color>: 강화된 {def.Name}(체력 {m.MaxHp})을(를) 처치하세요. 미니맵에 금빛으로 표시됩니다.");
+            gm.AddLog($"<color=#ffb855>퀘스트 수락 — 현상수배</color>: 강화된 {def.Name}(체력 {m.MaxHp})을(를) 처치하세요. 미니맵에 금빛으로 표시됩니다.");
             return true;
         }
 
@@ -885,7 +885,7 @@ namespace DungeonDice
             var q = new Quest { Id = "q" + (++questSeq), Kind = QuestKind.Slay, Title = "괴물 소탕", Giver = giver, Need = ContentTuning.SlayNeed, Until = gm.Turn + ContentTuning.SlayTurns };
             Quests.Add(q);
             giver.QuestId = q.Id;
-            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 괴물 소탕</color>: {q.Until}턴까지 적 {q.Need}마리를 처치하세요.");
+            gm.AddLog($"<color=#ffb855>퀘스트 수락 — 괴물 소탕</color>: {q.Until}턴까지 적 {q.Need}마리를 처치하세요.");
             return true;
         }
 
@@ -900,7 +900,7 @@ namespace DungeonDice
             q.Marker = MakeQuestMarker(q.Dest);
             Quests.Add(q);
             giver.QuestId = q.Id;
-            gm.AddLog($"<color=#ffd34d>퀘스트 수락 — 정찰</color>: {q.Until}턴까지 금빛 표시에 아군을 보내세요. 미니맵에도 표시됩니다.");
+            gm.AddLog($"<color=#ffb855>퀘스트 수락 — 정찰</color>: {q.Until}턴까지 금빛 표시에 아군을 보내세요. 미니맵에도 표시됩니다.");
             return true;
         }
 
@@ -992,7 +992,7 @@ namespace DungeonDice
             }
             if (q.Marker != null) UnityEngine.Object.Destroy(q.Marker);
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
-            gm.AddLog($"<color=#ffd34d>퀘스트 완료 — {q.Title}! {(card ? "보상 카드" : $"+{gold} 골드")}</color>");
+            gm.AddLog($"<color=#ffb855>퀘스트 완료 — {q.Title}! {(card ? "보상 카드" : $"+{gold} 골드")}</color>");
             if (q.Giver != null && !q.Giver.Dead) OfferQuest(q.Giver);   // 새 의뢰
             Achievements.Unlock("quest");
         }

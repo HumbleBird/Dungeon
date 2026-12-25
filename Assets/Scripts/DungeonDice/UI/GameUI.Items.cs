@@ -43,14 +43,13 @@ namespace DungeonDice
             var r = new Rect(vw / 2f - 95, vh - CardH - 12 - 72, 190, 24);   // 손패가 내려가도 탭 위치는 고정
             int n = GM.ItemSystem.ItemHand.Count;
             float flash = Mathf.Clamp01(1f - (Time.unscaledTime - itemFlashAt) / 1.2f);
-            Frame(r, UiTex.Line);
-            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.063f, 0.05f, 0.078f, 0.92f));
+            UiTex.SlotFace(r);
             var cardTab = new Rect(r.x + 3, r.y + 3, 70, r.height - 6);
             var itemTab = new Rect(cardTab.xMax, r.y + 3, r.width - 6 - 70, r.height - 6);
-            Fill(ShowItems ? itemTab : cardTab, UiTex.Amber);
+            UiTex.RowFace(ShowItems ? itemTab : cardTab, true);
             if (!ShowItems && flash > 0f) Fill(itemTab, new Color(UiTex.Amber.r, UiTex.Amber.g, UiTex.Amber.b, flash * 0.5f));
-            LocGUI.Label(cardTab, ShowItems ? "<color=#c8ccd8>카드</color>" : "<b><color=#161311>카드</color></b>", tinyC);
-            LocGUI.Label(itemTab, ShowItems ? $"<b><color=#161311>아이템 {n}/{ItemSystem.MaxItemHand}</color></b>" : $"<color=#c8ccd8>아이템 {n}/{ItemSystem.MaxItemHand}</color>" + (unseenItems > 0 ? $" <b><color=#ffd34d>+{unseenItems}</color></b>" : ""), tinyC);
+            LocGUI.Label(cardTab, ShowItems ? "<color=#d2c6b2>카드</color>" : "<b><color=#ffc48a>카드</color></b>", tinyC);
+            LocGUI.Label(itemTab, ShowItems ? $"<b><color=#ffc48a>아이템 {n}/{ItemSystem.MaxItemHand}</color></b>" : $"<color=#d2c6b2>아이템 {n}/{ItemSystem.MaxItemHand}</color>" + (unseenItems > 0 ? $" <b><color=#ffb855>+{unseenItems}</color></b>" : ""), tinyC);
             if (r.Contains(Event.current.mousePosition)) uiTip = "카드 / 아이템 손패 전환 [I]";
             Block(r);
             if (LocGUI.Button(cardTab, GUIContent.none, GUIStyle.none) && ShowItems) ToggleItemHand();
@@ -169,8 +168,8 @@ namespace DungeonDice
             else Fill(r, new Color(0.14f, 0.12f, 0.1f));
 
             var coin = CardFrames.Layout.In(r, lay.Coin);
-            float g = coin.width * 0.5f;
-            UiTex.Tex(new Rect(coin.center.x - g / 2, coin.center.y - g / 2, g, g), UiTex.Circle, it.Color);
+            float g = coin.width * 0.6f;
+            UiTex.Gem(new Rect(coin.center.x - g / 2, coin.center.y - g / 2, g, g), it.Color);
 
             var nameR = CardFrames.Layout.In(r, lay.Name);
             Shadow(new Rect(nameR.x, nameR.center.y - 9, nameR.width, 18), $"<b>{it.Name}</b>", tinyC, Color.white);
@@ -260,8 +259,8 @@ namespace DungeonDice
             {
                 // 고유 무기: 두 칸을 채우고 뺄 수 없다
                 var sr = new Rect(sx + 30 + i * (sw + 4), sy, sw, sh);
-                Fill(sr, new Color(0.3f, 0.26f, 0.2f));
-                Frame(sr, new Color(0.75f, 0.62f, 0.4f, 0.8f), 1f);
+                UiTex.RowFace(sr, false);
+                Fill(new Rect(sr.x + 2, sr.yMax - 4, sr.width - 4, 2), new Color(0.75f, 0.62f, 0.4f, 0.8f));
                 Shadow(new Rect(sr.x + 2, sr.y, sr.width - 4, sr.height), i == 0 ? u.WeaponName : "<color=#aaaaaa>(양손)</color>", tinyC, Color.white);
                 if (sr.Contains(Event.current.mousePosition)) uiTip = $"<b>{u.WeaponName}</b> — {u.Def.Name}의 두 손 무기\n<color=#aaaaaa>두 손을 쓰므로 횃불 · 손 장비를 들 수 없고, 뺄 수 없습니다.{(u.CanHoldTwoHandGear ? "\n양손 장비(도끼 · 망치 …)는 이 무기 대신 들 수 있습니다." : "")}{(u.Def.CanSwitchWeapon ? $"\n전투 ▶ 무기에서 한 손 무기({u.Def.OneHandName})로 바꾸면 손이 빕니다." : "")}</color>";
             }
@@ -270,8 +269,8 @@ namespace DungeonDice
                 var sr = new Rect(sx + 30 + i * (sw + 4), sy, sw, sh);
                 if (oneHand && i == 0)
                 {
-                    Fill(sr, new Color(0.3f, 0.26f, 0.2f));
-                    Frame(sr, new Color(0.75f, 0.62f, 0.4f, 0.8f), 1f);
+                    UiTex.RowFace(sr, false);
+                    Fill(new Rect(sr.x + 2, sr.yMax - 4, sr.width - 4, 2), new Color(0.75f, 0.62f, 0.4f, 0.8f));
                     Shadow(new Rect(sr.x + 2, sr.y, sr.width - 4, sr.height), u.WeaponName, tinyC, Color.white);
                     if (sr.Contains(Event.current.mousePosition)) uiTip = $"<b>{u.WeaponName}</b> — {u.Def.Name}의 한 손 무기\n<color=#aaaaaa>클릭 · 전투 ▶ 무기: 양 손 무기({u.Def.TwoHandName})로 바꾸기</color>";
                     var ev1 = Event.current;
@@ -333,11 +332,15 @@ namespace DungeonDice
                 return;
             }
             bool hover = r.Contains(Event.current.mousePosition);
-            Fill(r, it != null ? it.Color * (hover ? 0.6f : 0.42f) : new Color(0.1f, 0.1f, 0.12f));
-            Frame(r, it != null ? new Color(it.Color.r, it.Color.g, it.Color.b, 0.8f) : new Color(0.3f, 0.3f, 0.35f), 1f);
+            UiTex.SlotFace(r, it != null && hover);
+            if (it != null)
+            {
+                Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(it.Color.r, it.Color.g, it.Color.b, hover ? 0.38f : 0.26f));
+                Fill(new Rect(r.x + 2, r.yMax - 4, r.width - 4, 2), new Color(it.Color.r, it.Color.g, it.Color.b, 0.85f));
+            }
             Shadow(new Rect(r.x + 2, r.y, r.width - 4, r.height), it != null ? it.Name : $"<color=#666666>{empty}</color>", tinyC, Color.white);
             if (it == null) return;
-            if (hover) uiTip = ItemDb.FullDesc(it) + $"\n<color=#ffd34d>{action}</color>";
+            if (hover) uiTip = ItemDb.FullDesc(it) + $"\n<color=#ffb855>{action}</color>";
             if (LocGUI.Button(r, GUIContent.none, GUIStyle.none) && GM.CanControl && Event.current.button == 0 && !slotLongPressed) onClick?.Invoke();
         }
     }

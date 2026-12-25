@@ -705,11 +705,11 @@ namespace DungeonDice
                     foreach (var g in gm.OrderSystem.Group) if (g != null && !g.Dead && g.Controllable) best = Mathf.Max(best, gm.OrderSystem.DisarmChanceOf(g));
                     foreach (var g in gm.OrderSystem.Group)
                         if (g != null && !g.Dead && g.Controllable)
-                            t += $"\n  {(gm.OrderSystem.DisarmChanceOf(g) >= best ? "<color=#ffe033>●</color>" : "<color=#ff4a3a>●</color>")} {g.Def.Name} <color=#ffd34d>{gm.OrderSystem.DisarmChanceOf(g)}%</color>";
+                            t += $"\n  {(gm.OrderSystem.DisarmChanceOf(g) >= best ? "<color=#ffe033>●</color>" : "<color=#ff4a3a>●</color>")} {g.Def.Name} <color=#ffb855>{gm.OrderSystem.DisarmChanceOf(g)}%</color>";
                 }
                 else if (gm.Selected != null && gm.Selected.Controllable)
-                    t += $"\n해제 [T]: 옆 칸에서 AP {Database.DisarmAp} · {gm.Selected.Def.Name} 성공률 <color=#ffd34d>{gm.OrderSystem.DisarmChanceOf(gm.Selected)}%</color> · 실패 시 피해 2배" +
-                         (gm.OrderSystem.DisarmMode && gm.OrderSystem.DisarmableTraps(gm.Selected).Contains(p) ? "\n<color=#ffd34d>클릭: 해제 시도</color>" : "");
+                    t += $"\n해제 [T]: 옆 칸에서 AP {Database.DisarmAp} · {gm.Selected.Def.Name} 성공률 <color=#ffb855>{gm.OrderSystem.DisarmChanceOf(gm.Selected)}%</color> · 실패 시 피해 2배" +
+                         (gm.OrderSystem.DisarmMode && gm.OrderSystem.DisarmableTraps(gm.Selected).Contains(p) ? "\n<color=#ffb855>클릭: 해제 시도</color>" : "");
                 return t;
             }
             var gim = gm.FloorSystem.GimmickTileInfo(p);   // 계단 · 순간이동 문양 · 뚫린 층 · 기믹
@@ -720,7 +720,7 @@ namespace DungeonDice
                 case TileType.Spawn: return "소환 구역";
             }
             foreach (var q in gm.WorldSystem.Quests)
-                if (!q.Done && !q.Failed && q.Kind == QuestKind.Escort && q.Dest == p) return "<color=#ffd34d>마차 호위 목적지</color>";
+                if (!q.Done && !q.Failed && q.Kind == QuestKind.Escort && q.Dest == p) return "<color=#ffb855>마차 호위 목적지</color>";
             return null;
         }
 
@@ -755,8 +755,8 @@ namespace DungeonDice
             if (sel == null || !sel.Controllable) return s + "\n<color=#aaaaaa>클릭: 상세 정보</color>";
             if (!sel.Rolled || sel.SummonSick) return s + "\n<color=#ff9a8a>클릭: 공격 예약</color>";
             var ab = gm.ActionSystem.CanAct(sel) ? gm.CommandSystem.ClickAttackFor(sel, u, out _) : null;
-            if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && GameManager.RangeDist(sel.Pos, u.Pos) <= ab.Range) return s + $"\n<color=#ffd34d>클릭: {ab.Name}</color> (명중 {gm.CombatSystem.HitChance(sel, u)}%)";
-            if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && gm.CommandSystem.CanApproach(ab, sel, u)) return s + $"\n<color=#ffd34d>클릭: 다가가서 {ab.Name}</color>";
+            if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && GameManager.RangeDist(sel.Pos, u.Pos) <= ab.Range) return s + $"\n<color=#ffb855>클릭: {ab.Name}</color> (명중 {gm.CombatSystem.HitChance(sel, u)}%)";
+            if (ab != null && sel.Ap >= gm.CombatSystem.ApCostOf(ab, sel) && gm.CommandSystem.CanApproach(ab, sel, u)) return s + $"\n<color=#ffb855>클릭: 다가가서 {ab.Name}</color>";
             return s + "\n<color=#aaaaaa>지금은 공격할 수 없음</color>";
         }
 
@@ -799,7 +799,7 @@ namespace DungeonDice
             if (sab != null)
             {
                 HoverInfo = validTargets.Contains(p) ? $"클릭: {sab.Name} (AP {gm.CombatSystem.ApCostOf(sab, gm.Selected)}) — {sab.Desc}" : $"{sab.Name}: 대상이 아님 (우클릭 취소)";
-                if (gm.CommandSystem.IsSticky(gm.Selected, SelectedAbility)) HoverInfo += " <color=#ffd34d>[연속 지정]</color>";
+                if (gm.CommandSystem.IsSticky(gm.Selected, SelectedAbility)) HoverInfo += " <color=#ffb855>[연속 지정]</color>";
                 if (validTargets.Contains(p)) HoverInfo += FriendlyFireWarning(sab);
                 return;
             }
@@ -828,7 +828,7 @@ namespace DungeonDice
                         ? (gm.Selected.Def.PushCost > 0 ? $"\n밀기 [P]: 옆 칸에서 AP {gm.Selected.Def.PushCost} (반대편으로 1칸, 낭떠러지면 떨어짐)" : $"\n<color=#999999>{gm.Selected.Def.Name}은(는) 상자를 밀 수 없음</color>")
                         : "\n밀 수 있음 (힘센 유닛 AP 1, 보통 AP 2)";
                 if (u.Def.Unstoppable) s += "\n<color=#c080ff>밀쳐지지 않음 · 처치 보상 없음</color>";
-                if (!string.IsNullOrEmpty(u.QuestId)) s += "\n<color=#ffd34d>퀘스트 대상</color>";
+                if (!string.IsNullOrEmpty(u.QuestId)) s += "\n<color=#ffb855>퀘스트 대상</color>";
                 if (u.Locked) s += "\n<color=#c0c8f0>잠김 — 풀기 전까지 매 턴 행동 완료 (L)</color>";
                 if (u.PatrolPoints != null && !u.Aggro && u.Team == Team.Enemy) s += $"\n<color=#d8c890>순찰 중</color> — {u.PatrolPoints.Count}곳을 오감 (턴당 {Database.PatrolSteps}칸)";
                 int hitters = gm.BalanceSystem.AttackersThisTurn(u);
@@ -842,7 +842,7 @@ namespace DungeonDice
                 if (u.Flying) s += " · <color=#9fe8ff>공중</color>";
                 if (u.Def.Boss) s += $"\n<color=#ff8a5a>{u.Def.Desc}</color>";
                 int strong = gm.WorldSystem.DistStrengthPct(u);
-                if (strong > 0) s += $"\n<color=#ff9a6a>{(gm.Map.MultiFloor ? $"{gm.Map.FloorName(gm.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{strong}%</color> <color=#ffd34d>(보상 +{gm.WorldSystem.DistRewardPct(u)}%)</color>";
+                if (strong > 0) s += $"\n<color=#ff9a6a>{(gm.Map.MultiFloor ? $"{gm.Map.FloorName(gm.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{strong}%</color> <color=#ffb855>(보상 +{gm.WorldSystem.DistRewardPct(u)}%)</color>";
                 if (gm.DayNightSystem.IsNight && u.Team == Team.Enemy && !u.IsBuilding) s += $" <color=#8fa8ff>밤 공격 +{Database.NightEnemyAtk}</color>";
                 var other = gm.UnitAtLayer(p, !u.Flying);
                 if (other != null && hoverUnit == u) s += $"\n(같은 칸: {other.Def.Name})";
@@ -868,14 +868,14 @@ namespace DungeonDice
                         string repWhy = null;
                         var rep = gm.ActionSystem.CanAct(gm.Selected) ? gm.CommandSystem.ClickAttackFor(gm.Selected, u, out repWhy) : basic;
                         if (rep == null) s += $"\n<color=#ff9a7a>{repWhy}</color> <color=#aaaaaa>(일반 공격은 Q)</color>";
-                        else if (rep != basic) s += $"\n클릭: <color=#ffd34d>{rep.Name}</color> (마지막 공격 반복, AP {gm.CombatSystem.ApCostOf(rep, gm.Selected)})";
+                        else if (rep != basic) s += $"\n클릭: <color=#ffb855>{rep.Name}</color> (마지막 공격 반복, AP {gm.CombatSystem.ApCostOf(rep, gm.Selected)})";
                         else if (GameManager.RangeDist(gm.Selected.Pos, u.Pos) < basic.MinRange && OrderSystem.MeleeFallback(gm.Selected, basic) is AbilityDef mf)
                             s += $"\n클릭: 물러서서 {basic.Name} <color=#aaaaaa>(물러설 AP가 없으면 {mf.Name}, AP {gm.CombatSystem.ApCostOf(mf, gm.Selected)})</color>";
                         else if (GameManager.RangeDist(gm.Selected.Pos, u.Pos) > basic.Range) s += gm.CommandSystem.CanApproach(basic, gm.Selected, u) ? $"\n클릭: 다가가서 {basic.Name}" : "\n사거리 밖";
                         else if (!gm.OrderSystem.InAttackRange(gm.Selected, basic, u)) s += "\n높은 장애물에 가로막힘";
                         else if (gm.Selected.Ap < gm.CombatSystem.ApCostOf(basic, gm.Selected)) s += $"\nAP 부족 ({basic.Name}: AP {gm.CombatSystem.ApCostOf(basic, gm.Selected)})";
                         else s += $"\n클릭: {basic.Name} (AP {gm.CombatSystem.ApCostOf(basic, gm.Selected)}, 피해 {gm.EffectiveAtk(gm.Selected)}, " +
-                                  $"<color=#9fd0ff>명중 {gm.CombatSystem.HitChance(gm.Selected, u)}%</color>, <color=#ffd34d>치명 {gm.CombatSystem.CritChance(gm.Selected)}%</color>)";
+                                  $"<color=#9fd0ff>명중 {gm.CombatSystem.HitChance(gm.Selected, u)}%</color>, <color=#ffb855>치명 {gm.CombatSystem.CritChance(gm.Selected)}%</color>)";
                     }
                 }
                 HoverInfo = s;

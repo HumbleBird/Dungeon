@@ -437,7 +437,7 @@ namespace DungeonDice
             {
                 if (slotsFull)
                 {
-                    LocGUI.Label(new Rect(x, y, w, 44), SaveSystem.FirstEmpty() > 0 ? "<color=#ffd34d>빈 슬롯을 눌러 새 게임을 시작하세요.</color>"
+                    LocGUI.Label(new Rect(x, y, w, 44), SaveSystem.FirstEmpty() > 0 ? "<color=#ffb855>빈 슬롯을 눌러 새 게임을 시작하세요.</color>"
                         : "<color=#ffb4ab>빈 슬롯이 없습니다.</color> 지울 슬롯을 골라 삭제하면 그 자리에서 새 게임을 시작할 수 있습니다.", krStyle);
                     y += 52;
                 }
@@ -449,12 +449,12 @@ namespace DungeonDice
                     bool hover = row.Contains(Event.current.mousePosition);
                     UiTex.Bevel(row, sum == null ? UiTex.Surface : UiTex.SurfaceHigh, hover ? UiTex.GoldHi : UiTex.Outline);
                     LocGUI.Label(new Rect(row.x + 14, row.y + 6, w - 120, 26), $"<b>{name}</b>", krStyle);
-                    LocGUI.Label(new Rect(row.x + 14, row.y + 32, w - 96, 24), sum ?? "<color=#a98a7e>비어 있음 — 눌러서 새 게임</color>", krSmall);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 32, w - 96, 24), sum ?? "<color=#a4968a>비어 있음 — 눌러서 새 게임</color>", krSmall);
                     if (sum != null)
                     {
                         var del = new Rect(row.xMax - 74, row.y + 18, 60, 28);
                         UiTex.Bevel(del, new Color32(0x93, 0x00, 0x0a, 0xff), UiTex.Outline);
-                        LocGUI.Label(del, deleteAsk == i ? "<color=#ffd34d>확인?</color>" : "<color=#ffffff>삭제</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 });
+                        LocGUI.Label(del, deleteAsk == i ? "<color=#ffb855>확인?</color>" : "<color=#ffffff>삭제</color>", new GUIStyle(krStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 });
                         if (LocGUI.Button(del, GUIContent.none, GUIStyle.none)) 
                         {
                             AudioManager.Sfx(Sounds.Click, 0.5f);
@@ -495,8 +495,8 @@ namespace DungeonDice
                     UiTex.Bevel(row, has ? new Color32(0x3a, 0x2e, 0x14, 0xff) : UiTex.Surface, has ? new Color32(0xaf, 0x8d, 0x11, 0xff) : UiTex.Outline);
                     if (has) UiTex.Fill(new Rect(row.x, row.y, 4, row.height), UiTex.GoldHi);
                     string prog = a.CounterKey != null && !has ? $"  ({Mathf.Min(Achievements.Counter(a), a.Goal)}/{a.Goal})" : "";
-                    LocGUI.Label(new Rect(row.x + 14, row.y + 3, row.width - 20, 22), has ? $"<b>{a.Name}</b>" : $"<color=#a98a7e><b>{a.Name}</b></color>", krStyle);
-                    LocGUI.Label(new Rect(row.x + 14, row.y + 24, row.width - 20, 20), $"<color={(has ? "#e9e1dd" : "#a98a7e")}>{a.Desc}{prog}</color>", krSmall);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 3, row.width - 20, 22), has ? $"<b>{a.Name}</b>" : $"<color=#a4968a><b>{a.Name}</b></color>", krStyle);
+                    LocGUI.Label(new Rect(row.x + 14, row.y + 24, row.width - 20, 20), $"<color={(has ? "#e9e1dd" : "#a4968a")}>{a.Desc}{prog}</color>", krSmall);
                 }
                 GUI.EndScrollView();
             }

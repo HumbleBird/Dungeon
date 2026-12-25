@@ -131,7 +131,7 @@ namespace DungeonDice
         {
             gm.Gold += g;
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
-            gm.AddLog($"<color=#ffd34d>{why}: +{g} 골드</color>");
+            gm.AddLog($"<color=#ffb855>{why}: +{g} 골드</color>");
         }
 
         string Gamble(Unit n, int bet)

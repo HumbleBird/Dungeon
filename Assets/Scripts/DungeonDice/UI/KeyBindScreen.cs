@@ -185,7 +185,7 @@ namespace DungeonDice
             var r = new Rect(0, 0, W, H);
             UiTex.SpecPanel(r, UiTex.Line, new Color32(0x1c, 0x18, 0x16, 0xff));
             LocGUI.Label(new Rect(24, 12, 400, 32), "<b>조작키 설정</b>", head);
-            LocGUI.Label(new Rect(W - 524, 12, 500, 32), "<color=#8a8294>색이 있는 키를 누르면 바꿀 수 있습니다</color>", textR);
+            LocGUI.Label(new Rect(W - 524, 12, 500, 32), "<color=#94887c>색이 있는 키를 누르면 바꿀 수 있습니다</color>", textR);
             UiTex.Fill(new Rect(2, 52, W - 4, 2), UiTex.Line);
 
             // 색 설명
@@ -330,8 +330,8 @@ namespace DungeonDice
             bool over = r.Contains(e.mousePosition);
             if (over) nextHover = i;
             bool cap = capturing == i, lit = Focus == i;
-            UiTex.Fill(r, cap ? Color.Lerp(UiTex.Amber, UiTex.Yellow, Pulse()) : lit ? UiTex.Amber : UiTex.Divider);
-            UiTex.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), lit ? new Color32(0x2d, 0x28, 0x36, 0xff) : UiTex.Chip);
+            UiTex.RowFace(r, cap || lit);
+            if (cap) UiTex.Frame(r, Color.Lerp(UiTex.Amber, UiTex.Yellow, Pulse()));
 
             bool fixedKey = !i.Act.HasValue;
             string shown = cap ? "?" : key;
@@ -361,12 +361,12 @@ namespace DungeonDice
             LocGUI.Label(new Rect(r.x + 14, r.y + 194, r.width - 28, 78), i.Desc, Tint(wrapped, UiTex.TextCol));
 
             float by = r.yMax - 46f, bw = r.width - 28f;
-            if (!i.Act.HasValue) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#8a8294>바꿀 수 없는 고정 조작입니다</color>", textC); return; }
+            if (!i.Act.HasValue) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#94887c>바꿀 수 없는 고정 조작입니다</color>", textC); return; }
             var act = i.Act.Value;
             bool def = KeyBinds.IsDefault(act);
             // 마우스를 올린 것이 아니라 고른 것만 버튼으로 바꾼다 (버튼까지 가는 동안 대상이 바뀌지 않게)
-            if (capturing != null) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#ffd34d>새 키를 누르세요</color>", textC); return; }
-            if (i != selected) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#8a8294>누르면 바꿀 수 있습니다</color>", textC); return; }
+            if (capturing != null) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#ffb855>새 키를 누르세요</color>", textC); return; }
+            if (i != selected) { LocGUI.Label(new Rect(r.x + 14, by, bw, 34), "<color=#94887c>누르면 바꿀 수 있습니다</color>", textC); return; }
             float half = def ? bw : (bw - 8f) / 2f;
             if (Btn(new Rect(r.x + 14, by, half, 34), "키 바꾸기", true)) StartCapture(i);
             if (!def && Btn(new Rect(r.x + 22 + half, by, half, 34), "기본 키로", false)) { capturing = i; Take(i.Default); }
@@ -377,9 +377,9 @@ namespace DungeonDice
             float y = H - 46f;
             if (capturing != null)
                 LocGUI.Label(new Rect(24, y, W - 420, 34), status != null && statusCol == UiTex.Crimson ? $"<color=#e0503c>{status}</color>"
-                    : $"<color=#ffd34d><b>{capturing.Name}</b></color>: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.", text);
-            else if (resetAsk) LocGUI.Label(new Rect(24, y, W - 420, 34), "<color=#ffd34d>모든 키를 처음 상태로 되돌립니다. 한 번 더 누르세요.</color>", text);
-            else LocGUI.Label(new Rect(24, y, W - 420, 34), status ?? "<color=#8a8294>키에 마우스를 올리거나 키보드를 눌러 보면 하는 일이 나옵니다. 이미 쓰는 키를 고르면 두 조작이 서로 바뀝니다.</color>", Tint(text, status != null ? statusCol : UiTex.TextCol));
+                    : $"<color=#ffb855><b>{capturing.Name}</b></color>: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.", text);
+            else if (resetAsk) LocGUI.Label(new Rect(24, y, W - 420, 34), "<color=#ffb855>모든 키를 처음 상태로 되돌립니다. 한 번 더 누르세요.</color>", text);
+            else LocGUI.Label(new Rect(24, y, W - 420, 34), status ?? "<color=#94887c>키에 마우스를 올리거나 키보드를 눌러 보면 하는 일이 나옵니다. 이미 쓰는 키를 고르면 두 조작이 서로 바뀝니다.</color>", Tint(text, status != null ? statusCol : UiTex.TextCol));
             text.normal.textColor = UiTex.TextCol;
 
             if (Btn(new Rect(W - 384, y, 200, 34), resetAsk ? "정말 되돌리기" : "모두 기본 키로", false, !KeyBinds.AllDefault))
@@ -394,9 +394,8 @@ namespace DungeonDice
         bool Btn(Rect r, string s, bool primary, bool enabled = true)
         {
             bool over = enabled && r.Contains(Event.current.mousePosition);
-            UiTex.Fill(r, primary ? UiTex.Yellow : over ? UiTex.Amber : UiTex.Line);
-            UiTex.Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), primary ? (over ? UiTex.AmberHi : UiTex.Amber) : UiTex.Chip);
-            LocGUI.Label(r, s, Tint(textC, !enabled ? UiTex.Muted : primary ? (Color)new Color32(0x16, 0x13, 0x11, 0xff) : UiTex.TextCol));
+            UiTex.ButtonFace(r, primary, over, enabled);
+            LocGUI.Label(r, s, Tint(textC, UiTex.ButtonText(primary, over, enabled)));
             bool hit = LocGUI.Button(r, GUIContent.none, GUIStyle.none) && enabled && Event.current.button == 0;
             if (hit) AudioManager.Sfx(Sounds.Click, 0.5f);
             return hit;

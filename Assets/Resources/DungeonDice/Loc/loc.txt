@@ -341,7 +341,7 @@ HP {0} · 공격 {1}{2}{3}	HP {0} · ATK {1}{2}{3}	HP {0}・攻撃力 {1}{2}{3}	
 [DungeonDice] 몬스터 표: 알 수 없는 유닛 '{0}'	[DungeonDice] Monster table: unknown unit '{0}'	[DungeonDice] モンスター表: 不明なユニット '{0}'	[DungeonDice] 怪物表：未知单位 '{0}'	[DungeonDice] 怪物表：未知單位 '{0}'
 [DungeonDice] 몬스터 표: {0}의 체력이 0 — 건너뜀	[DungeonDice] Monster table: {0} has 0 HP — skipped	[DungeonDice] モンスター表: {0}のHPが0 — スキップ	[DungeonDice] 怪物表：{0}的生命值为0 — 已跳过	[DungeonDice] 怪物表：{0}的生命值為0 — 已略過
 · 범위 {0}	· Range {0}	· 範囲 {0}	· 范围 {0}	· 範圍 {0}
-{0} <color=#ffd34d>[조정: 사거리 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffd34d>[Adjusted: Range {1} · AP {2}{3}{4}]</color>	{0} <color=#ffd34d>[調整: 射程 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffd34d>[调整：射程 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffd34d>[調整：射程 {1} · AP {2}{3}{4}]</color>
+{0} <color=#ffb855>[조정: 사거리 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffb855>[Adjusted: Range {1} · AP {2}{3}{4}]</color>	{0} <color=#ffb855>[調整: 射程 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffb855>[调整：射程 {1} · AP {2}{3}{4}]</color>	{0} <color=#ffb855>[調整：射程 {1} · AP {2}{3}{4}]</color>
 녹슨 왕관	Rusted Crown	さびた王冠	生锈的王冠	生鏽的王冠
 시작 골드 +3	Starting Gold +3	開始ゴールド +3	初始金币 +3	初始金幣 +3
 보석 눈	Gem Eye	宝石の目	宝石之眼	寶石之眼
@@ -447,8 +447,8 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 +{0} 골드	+{0} Gold	+{0}ゴールド	+{0}金币	+{0}金幣
 +{0} 골드 (남은 {1}번)	+{0} Gold ({1} left)	+{0}ゴールド（残り{1}回）	+{0}金币（剩余 {1} 次）	+{0}金幣（剩餘 {1} 次）
 +{0} 골드 · 고갈	+{0} Gold · Depleted	+{0}ゴールド · 枯渇	+{0}金币 · 耗尽	+{0}金幣 · 耗盡
-<color=#ffd34d>{0}: 다음 턴이 마지막 수입입니다.</color>	<color=#ffd34d>{0}: Next turn is the last income.</color>	<color=#ffd34d>{0}：次のターンが最後の収入です。</color>	<color=#ffd34d>{0}：下回合是最后一次收入。</color>	<color=#ffd34d>{0}：下回合是最後一次收入。</color>
-<color=#ffd34d>{0}이(가) 고갈되어 무너졌습니다. (골드 {1}번 지급)</color>	<color=#ffd34d>{0} was depleted and collapsed. (Paid Gold {1} times)</color>	<color=#ffd34d>{0}が枯渇して崩れた。（ゴールドを{1}回支給）</color>	<color=#ffd34d>{0}已耗尽并崩塌。（已发放 {1} 次金币）</color>	<color=#ffd34d>{0}已耗盡並崩塌。（已發放 {1} 次金幣）</color>
+<color=#ffb855>{0}: 다음 턴이 마지막 수입입니다.</color>	<color=#ffb855>{0}: Next turn is the last income.</color>	<color=#ffb855>{0}：次のターンが最後の収入です。</color>	<color=#ffb855>{0}：下回合是最后一次收入。</color>	<color=#ffb855>{0}：下回合是最後一次收入。</color>
+<color=#ffb855>{0}이(가) 고갈되어 무너졌습니다. (골드 {1}번 지급)</color>	<color=#ffb855>{0} was depleted and collapsed. (Paid Gold {1} times)</color>	<color=#ffb855>{0}が枯渇して崩れた。（ゴールドを{1}回支給）</color>	<color=#ffb855>{0}已耗尽并崩塌。（已发放 {1} 次金币）</color>	<color=#ffb855>{0}已耗盡並崩塌。（已發放 {1} 次金幣）</color>
 <color=#aaaaaa>{0}은(는) 맵에 하나만 지을 수 있어 손패에서 사라졌습니다.</color>	<color=#aaaaaa>Only one {0} can be built per map, so it was removed from your hand.</color>	<color=#aaaaaa>{0}はマップに1つしか建てられないため、手札から消えました。</color>	<color=#aaaaaa>每张地图只能建造一个{0}，因此已从手牌中移除。</color>	<color=#aaaaaa>每張地圖只能建造一個{0}，因此已從手牌中移除。</color>
 카드 획득 ({0}): {1}{2}	Card gained ({0}): {1}{2}	カード獲得（{0}）：{1}{2}	获得卡牌（{0}）：{1}{2}	獲得卡牌（{0}）：{1}{2}
 손패가 가득 차 가장 오래된 카드 {0}이(가) 파괴되었습니다.	Hand full — the oldest card {0} was destroyed.	手札がいっぱいのため、最も古いカード{0}が破壊されました。	手牌已满，最早的卡牌{0}已被摧毁。	手牌已滿，最早的卡牌{0}已被摧毀。
@@ -546,7 +546,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 방어	Defense	防御	防御	防禦
 치명타! {0}	Critical! {0}	会心！{0}	暴击！{0}	爆擊！{0}
 {0} → {1} {2} 피해	{0} → {1} {2} damage	{0} → {1} {2}ダメージ	{0} → {1} {2}伤害	{0} → {1} {2}傷害
-<color=#ffd34d>(치명타)</color>	<color=#ffd34d>(Critical)</color>	<color=#ffd34d>（会心）</color>	<color=#ffd34d>（暴击）</color>	<color=#ffd34d>（爆擊）</color>
+<color=#ffb855>(치명타)</color>	<color=#ffb855>(Critical)</color>	<color=#ffb855>（会心）</color>	<color=#ffb855>（暴击）</color>	<color=#ffb855>（爆擊）</color>
 (보호막 {0})	(Shield {0})	（シールド {0}）	（护盾 {0}）	（護盾 {0}）
 -{0} 골드 강탈!	-{0} Gold stolen!	-{0}ゴールドを強奪！	-{0}金币被抢走！	-{0}金幣被搶走！
 <color=#ffb040>{0}이(가) 골드 {1}을(를) 빼앗았습니다!</color>	<color=#ffb040>{0} stole {1} Gold!</color>	<color=#ffb040>{0}がゴールド{1}を奪った！</color>	<color=#ffb040>{0}抢走了{1}金币！</color>	<color=#ffb040>{0}搶走了{1}金幣！</color>
@@ -602,7 +602,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 기습	Ambush	奇襲	伏击	伏擊
 <color=#aaaaaa>턴 요약 —	<color=#aaaaaa>Turn summary —	<color=#aaaaaa>ターン要約 —	<color=#aaaaaa>回合摘要 —	<color=#aaaaaa>回合摘要 —
 레벨 업! Lv.{0}	Level up! Lv.{0}	レベルアップ！ Lv.{0}	升级！Lv.{0}	升級！Lv.{0}
-<color=#ffd34d>{0} 레벨 업! Lv.{1}</color>	<color=#ffd34d>{0} leveled up! Lv.{1}</color>	<color=#ffd34d>{0}がレベルアップ！ Lv.{1}</color>	<color=#ffd34d>{0}升级！Lv.{1}</color>	<color=#ffd34d>{0}升級！Lv.{1}</color>
+<color=#ffb855>{0} 레벨 업! Lv.{1}</color>	<color=#ffb855>{0} leveled up! Lv.{1}</color>	<color=#ffb855>{0}がレベルアップ！ Lv.{1}</color>	<color=#ffb855>{0}升级！Lv.{1}</color>	<color=#ffb855>{0}升級！Lv.{1}</color>
 — 새 기술: <b>{0}</b>	— New skill: <b>{0}</b>	— 新スキル：<b>{0}</b>	— 新技能：<b>{0}</b>	— 新技能：<b>{0}</b>
 · 최대 체력 +{0}	· Max HP +{0}	· 最大HP +{0}	· 最大生命值 +{0}	· 最大生命值 +{0}
 · 공격력 +1	· ATK +1	· 攻撃力 +1	· 攻击力 +1	· 攻擊力 +1
@@ -627,12 +627,12 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 방어 {0} · 명중 {1} · 회피 {2} · {3}{4} · 저항 {5}%	Defense {0} · Accuracy {1} · Evasion {2} · {3}{4} · Resist {5}%	防御力 {0} · 命中 {1} · 回避 {2} · {3}{4} · 抵抗 {5}%	防御 {0} · 命中 {1} · 闪避 {2} · {3}{4} · 抵抗 {5}%	防禦力 {0} · 命中 {1} · 閃避 {2} · {3}{4} · 抵抗 {5}%
 , 치명 -{0}	, Crit -{0}	、会心 -{0}	，暴击 -{0}	，爆擊 -{0}
 , 보호막 {0} 흡수	, Shield absorbs {0}	、シールド {0} 吸収	，护盾吸收 {0}	，護盾吸收 {0}
-<color=#ffd34d>처치!</color>	<color=#ffd34d>Kill!</color>	<color=#ffd34d>撃破！</color>	<color=#ffd34d>击杀！</color>	<color=#ffd34d>擊殺！</color>
-<color=#ffd34d>치명 시 처치</color>	<color=#ffd34d>Kill on crit</color>	<color=#ffd34d>会心で撃破</color>	<color=#ffd34d>暴击时击杀</color>	<color=#ffd34d>爆擊時擊殺</color>
+<color=#ffb855>처치!</color>	<color=#ffb855>Kill!</color>	<color=#ffb855>撃破！</color>	<color=#ffb855>击杀！</color>	<color=#ffb855>擊殺！</color>
+<color=#ffb855>치명 시 처치</color>	<color=#ffb855>Kill on crit</color>	<color=#ffb855>会心で撃破</color>	<color=#ffb855>暴击时击杀</color>	<color=#ffb855>爆擊時擊殺</color>
 · 명중 {0}%	· Accuracy {0}%	· 命中 {0}%	· 命中 {0}%	· 命中 {0}%
 <color=#b8ff7a>지속 피해 총 {0}</color>	<color=#b8ff7a>Total damage over time {0}</color>	<color=#b8ff7a>持続ダメージ合計 {0}</color>	<color=#b8ff7a>持续伤害合计 {0}</color>	<color=#b8ff7a>持續傷害合計 {0}</color>
 <color=#9fc4ff>기절</color>	<color=#9fc4ff>Stun</color>	<color=#9fc4ff>スタン</color>	<color=#9fc4ff>眩晕</color>	<color=#9fc4ff>暈眩</color>
-<color=#ffd34d>공격력 {0} → {1}</color> (+{2})	<color=#ffd34d>ATK {0} → {1}</color> (+{2})	<color=#ffd34d>攻撃力 {0} → {1}</color>（+{2}）	<color=#ffd34d>攻击力 {0} → {1}</color>（+{2}）	<color=#ffd34d>攻擊力 {0} → {1}</color>（+{2}）
+<color=#ffb855>공격력 {0} → {1}</color> (+{2})	<color=#ffb855>ATK {0} → {1}</color> (+{2})	<color=#ffb855>攻撃力 {0} → {1}</color>（+{2}）	<color=#ffb855>攻击力 {0} → {1}</color>（+{2}）	<color=#ffb855>攻擊力 {0} → {1}</color>（+{2}）
 <color=#9fd8ff>보호막 {0} → {1}</color>	<color=#9fd8ff>Shield {0} → {1}</color>	<color=#9fd8ff>シールド {0} → {1}</color>	<color=#9fd8ff>护盾 {0} → {1}</color>	<color=#9fd8ff>護盾 {0} → {1}</color>
 예상:	Expected:	予想：	预计：	預計：
 <color=#aaaaaa>범위: 적 {0}명	<color=#aaaaaa>Range: {0} enemies	<color=#aaaaaa>範囲：敵 {0}体	<color=#aaaaaa>范围：敌人 {0} 名	<color=#aaaaaa>範圍：敵人 {0} 名
@@ -660,8 +660,8 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 자동 턴 넘기기 끔	Auto end turn OFF	自動ターン終了 OFF	自动结束回合 关	自動結束回合 關
 <color=#9fe0ff>자동 턴 넘기기</color>	<color=#9fe0ff>Auto end turn</color>	<color=#9fe0ff>自動ターン終了</color>	<color=#9fe0ff>自动结束回合</color>	<color=#9fe0ff>自動結束回合</color>
 히익!	Eek!	ひぇっ！	哇！	哇！
-<color=#ffd34d>황금 고블린이 시야 밖으로 달아났습니다 ({0}/{1})</color>	<color=#ffd34d>The Golden Goblin fled out of sight ({0}/{1})</color>	<color=#ffd34d>黄金ゴブリンが視界外へ逃げた（{0}/{1}）</color>	<color=#ffd34d>黄金哥布林逃出了视野（{0}/{1}）</color>	<color=#ffd34d>黃金哥布林逃出了視野（{0}/{1}）</color>
-<color=#ffd34d>황금 고블린이 보물을 안고 벽 속으로 숨어 사라졌습니다...</color>	<color=#ffd34d>The Golden Goblin clutched the treasure and slipped into the wall...</color>	<color=#ffd34d>黄金ゴブリンは宝を抱えて壁の中に隠れ、消え去った…</color>	<color=#ffd34d>黄金哥布林抱着宝物钻进墙里消失了……</color>	<color=#ffd34d>黃金哥布林抱著寶物鑽進牆裡消失了……</color>
+<color=#ffb855>황금 고블린이 시야 밖으로 달아났습니다 ({0}/{1})</color>	<color=#ffb855>The Golden Goblin fled out of sight ({0}/{1})</color>	<color=#ffb855>黄金ゴブリンが視界外へ逃げた（{0}/{1}）</color>	<color=#ffb855>黄金哥布林逃出了视野（{0}/{1}）</color>	<color=#ffb855>黃金哥布林逃出了視野（{0}/{1}）</color>
+<color=#ffb855>황금 고블린이 보물을 안고 벽 속으로 숨어 사라졌습니다...</color>	<color=#ffb855>The Golden Goblin clutched the treasure and slipped into the wall...</color>	<color=#ffb855>黄金ゴブリンは宝を抱えて壁の中に隠れ、消え去った…</color>	<color=#ffb855>黄金哥布林抱着宝物钻进墙里消失了……</color>	<color=#ffb855>黃金哥布林抱著寶物鑽進牆裡消失了……</color>
 가시 함정	Spike trap	棘の罠	尖刺陷阱	尖刺陷阱
 독 함정	Poison trap	毒の罠	毒陷阱	毒陷阱
 벽 속에서	Inside the wall	壁の中から	从墙中	從牆中
@@ -706,7 +706,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 {0}이(가) 벽을 부수었습니다!	{0} broke through the wall!	{0}が壁を壊した！	{0}击穿了墙壁！	{0}擊穿了牆壁！
 남은 조각 {0}	Remaining pieces {0}	残りのかけら {0}	剩余碎片 {0}	剩餘碎片 {0}
 <color=#7dff9a>{0}의 마지막 조각까지 쓰러뜨렸습니다! 보상 획득</color>	<color=#7dff9a>Defeated {0}'s last piece! Reward acquired</color>	<color=#7dff9a>{0}の最後のかけらも倒しました！報酬獲得</color>	<color=#7dff9a>击败了{0}的最后一块碎片！获得奖励</color>	<color=#7dff9a>擊敗了{0}的最後一塊碎片！獲得獎勵</color>
-<color=#ffd34d>보스 {0} 처치!</color>	<color=#ffd34d>Boss {0} defeated!</color>	<color=#ffd34d>ボス{0}撃破！</color>	<color=#ffd34d>首领 {0}已击败！</color>	<color=#ffd34d>首領 {0} 已擊敗！</color>
+<color=#ffb855>보스 {0} 처치!</color>	<color=#ffb855>Boss {0} defeated!</color>	<color=#ffb855>ボス{0}撃破！</color>	<color=#ffb855>首领 {0}已击败！</color>	<color=#ffb855>首領 {0} 已擊敗！</color>
 <color=#7dff9a>{0}이(가) 쪼개져 {1} {2}마리가 되었습니다! (조각이 모두 쓰러지면 보상)</color>	<color=#7dff9a>{0} split apart into {1} {2}! (Defeat all pieces for the reward)</color>	<color=#7dff9a>{0}が砕けて{1} {2}体になった！（かけらをすべて倒すと報酬）</color>	<color=#7dff9a>{0}裂成了{1}个{2}！（击败所有碎片即可获得奖励）</color>	<color=#7dff9a>{0}裂成了{1}個{2}！（擊敗所有碎片即可獲得獎勵）</color>
 (어둠 속)	(In darkness)	（暗闇の中）	（黑暗之中）	（黑暗之中）
 <color=#ff7a4a>거대 웜이 이번 턴이 끝나면 솟구칩니다! 붉은 자리에서 벗어나세요.</color>	<color=#ff7a4a>The Giant Worm will burst up at the end of this turn! Move off the red tiles.</color>	<color=#ff7a4a>巨大ワームがこのターン終了時に飛び出します！赤いマスから離れて。</color>	<color=#ff7a4a>巨型蠕虫将在本回合结束时破土而出！请离开红色区域。</color>	<color=#ff7a4a>巨型蠕蟲將在本回合結束時破土而出！請離開紅色區域。</color>
@@ -861,7 +861,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 다음	Next	次へ	下一步	下一步
 새 난이도 해금: {0}	New difficulty unlocked: {0}	新しい難易度が解放：{0}	解锁新难度：{0}	解鎖新難度：{0}
 {0} 난이도를 클리어했습니다! 캠프에서 {1} 난이도로 출정할 수 있습니다.	You cleared the {0} difficulty! You can now deploy on the {1} difficulty from camp.	{0}難易度をクリアしました！キャンプから{1}難易度で出撃できます。	你已通关{0}难度！可以在营地选择{1}难度出征。	你已通關{0}難度！可以在營地選擇{1}難度出征。
-<color=#ffd34d>새 난이도 해금: {0} — 캠프 위쪽 난이도 버튼에서 고를 수 있습니다.</color>	<color=#ffd34d>New difficulty unlocked: {0} — pick it from the difficulty buttons above camp.</color>	<color=#ffd34d>新しい難易度が解放：{0} — キャンプ上部の難易度ボタンから選べます。</color>	<color=#ffd34d>解锁新难度：{0} — 可在营地上方的难度按钮中选择。</color>	<color=#ffd34d>解鎖新難度：{0} — 可在營地上方的難度按鈕中選擇。</color>
+<color=#ffb855>새 난이도 해금: {0} — 캠프 위쪽 난이도 버튼에서 고를 수 있습니다.</color>	<color=#ffb855>New difficulty unlocked: {0} — pick it from the difficulty buttons above camp.</color>	<color=#ffb855>新しい難易度が解放：{0} — キャンプ上部の難易度ボタンから選べます。</color>	<color=#ffb855>解锁新难度：{0} — 可在营地上方的难度按钮中选择。</color>	<color=#ffb855>解鎖新難度：{0} — 可在營地上方的難度按鈕中選擇。</color>
 <color=#9fd0ff>지도자 {0} {1}: {2}</color>	<color=#9fd0ff>Leader {0} {1}: {2}</color>	<color=#9fd0ff>指導者 {0} {1}：{2}</color>	<color=#9fd0ff>领袖 {0} {1}：{2}</color>	<color=#9fd0ff>領袖 {0} {1}：{2}</color>
 출정 지급	Expedition supplies	出征支給	出征补给	出征補給
 감시탑 {0}	Watchtower {0}	監視塔 {0}	监视塔 {0}	監視塔 {0}
@@ -878,7 +878,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 <color=#ff7a5a>웨이브 #{0}: 몬스터 {1}마리가 본진으로 행군합니다!</color>	<color=#ff7a5a>Wave #{0}: {1} monsters march on the main base!</color>	<color=#ff7a5a>ウェーブ #{0}：モンスター{1}体が本拠地へ行軍！</color>	<color=#ff7a5a>波次 #{0}：{1}只怪物向本营进军！</color>	<color=#ff7a5a>波次 #{0}：{1}隻怪物向本營進軍！</color>
 웨이브 #{0} 격퇴!	Wave #{0} repelled!	ウェーブ #{0} 撃退！	波次 #{0} 已击退！	波次 #{0} 已擊退！
 +{0} 골드 · 목재 3 · 석재 3 · 마정석 1	+{0} Gold · Wood 3 · Stone 3 · Mana Crystal 1	+{0} ゴールド · 木材 3 · 石材 3 · マナ結晶 1	+{0} 金币 · 木材 3 · 石材 3 · 魔力石 1	+{0} 金幣 · 木材 3 · 石材 3 · 魔力石 1
-<color=#ffd34d>웨이브 #{0} 격퇴! +{1} 골드</color>	<color=#ffd34d>Wave #{0} repelled! +{1} Gold</color>	<color=#ffd34d>ウェーブ #{0} 撃退！ +{1} ゴールド</color>	<color=#ffd34d>波次 #{0} 已击退！+{1} 金币</color>	<color=#ffd34d>波次 #{0} 已擊退！+{1} 金幣</color>
+<color=#ffb855>웨이브 #{0} 격퇴! +{1} 골드</color>	<color=#ffb855>Wave #{0} repelled! +{1} Gold</color>	<color=#ffb855>ウェーブ #{0} 撃退！ +{1} ゴールド</color>	<color=#ffb855>波次 #{0} 已击退！+{1} 金币</color>	<color=#ffb855>波次 #{0} 已擊退！+{1} 金幣</color>
 <color=#ff9a7a>웨이브 #{0}이(가) 본진 대신 {1}의 파티를 노립니다!</color>	<color=#ff9a7a>Wave #{0} targets {1}'s party instead of the main base!</color>	<color=#ff9a7a>ウェーブ #{0}が本拠地の代わりに{1}のパーティを狙う！</color>	<color=#ff9a7a>波次 #{0}改为袭击{1}的队伍，而不是本营！</color>	<color=#ff9a7a>波次 #{0}改為襲擊{1}的隊伍，而不是本營！</color>
 발각!	Spotted!	発見！	被发现了！	被發現了！
 <color=#ff9a7a>웨이브 #{0}이(가) 수색 중에 {1}을(를) 찾아냈습니다!</color>	<color=#ff9a7a>Wave #{0} found {1} while searching!</color>	<color=#ff9a7a>ウェーブ #{0}が捜索中に{1}を見つけた！</color>	<color=#ff9a7a>波次 #{0}在搜索时发现了{1}！</color>	<color=#ff9a7a>波次 #{0}在搜尋時發現了{1}！</color>
@@ -899,7 +899,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 구해 줘서 고맙네!	Thank you for saving me!	助けてくれて感謝する！	谢谢你救了我！	謝謝你救了我！
 상인 구출!	Merchant rescued!	商人救出！	商人已救出！	商人已救出！
 +3 골드 · 마정석 3 · 상인 물건 1골드 할인	+3 Gold · Mana Crystal 3 · merchant's goods 1 Gold cheaper	+3 ゴールド · マナ結晶 3 · 商人の品物 1ゴールド割引	+3 金币 · 魔力石 3 · 商人的商品便宜1 金币	+3 金幣 · 魔力石 3 · 商人的商品便宜1 金幣
-<color=#ffd34d>도적단을 물리치고 상인을 구했습니다! +3 골드, 마정석 3, 앞으로 상인 물건이 1골드 싸집니다.</color>	<color=#ffd34d>Repelled the bandits and rescued the merchant! +3 Gold, Mana Crystal 3, and his goods will be 1 Gold cheaper from now on.</color>	<color=#ffd34d>盗賊団を退けて商人を救出！+3 ゴールド、マナ結晶 3、今後は商人の品物が1ゴールド安くなります。</color>	<color=#ffd34d>击退了强盗并救出了商人！+3 金币，魔力石 3，今后商人的商品便宜1 金币。</color>	<color=#ffd34d>擊退了強盜並救出了商人！+3 金幣，魔力石 3，今後商人的商品便宜1 金幣。</color>
+<color=#ffb855>도적단을 물리치고 상인을 구했습니다! +3 골드, 마정석 3, 앞으로 상인 물건이 1골드 싸집니다.</color>	<color=#ffb855>Repelled the bandits and rescued the merchant! +3 Gold, Mana Crystal 3, and his goods will be 1 Gold cheaper from now on.</color>	<color=#ffb855>盗賊団を退けて商人を救出！+3 ゴールド、マナ結晶 3、今後は商人の品物が1ゴールド安くなります。</color>	<color=#ffb855>击退了强盗并救出了商人！+3 金币，魔力石 3，今后商人的商品便宜1 金币。</color>	<color=#ffb855>擊退了強盜並救出了商人！+3 金幣，魔力石 3，今後商人的商品便宜1 金幣。</color>
 밤이 찾아	Night falls	夜が来る	夜幕降临	夜幕降臨
 웨이브 #	Wave #	ウェーブ #	波次 #	波次 #
 출현!	appears!	出現！	出现！	出現！
@@ -911,7 +911,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 <color=#d8b0ff>{0}</color>에 들어섰습니다 — {1}	Entered <color=#d8b0ff>{0}</color> — {1}	<color=#d8b0ff>{0}</color>に入った — {1}	进入了<color=#d8b0ff>{0}</color> — {1}	進入了<color=#d8b0ff>{0}</color> — {1}
 빈 방의 벽 속에서	From inside the wall of an empty room	空き部屋の壁の中から	从空房间的墙壁中	從空房間的牆壁中
 둥지 파괴! +{0} 골드	Nest destroyed! +{0} Gold	巣を破壊！ +{0} ゴールド	巢穴已摧毁！+{0} 金币	巢穴已摧毀！+{0} 金幣
-<color=#ffd34d>몬스터 둥지 파괴! +{0} 골드 + 카드</color>	<color=#ffd34d>Monster nest destroyed! +{0} Gold + a Card</color>	<color=#ffd34d>モンスターの巣を破壊！ +{0} ゴールド + カード</color>	<color=#ffd34d>怪物巢穴已摧毁！+{0} 金币 + 卡牌</color>	<color=#ffd34d>怪物巢穴已摧毀！+{0} 金幣 + 卡牌</color>
+<color=#ffb855>몬스터 둥지 파괴! +{0} 골드 + 카드</color>	<color=#ffb855>Monster nest destroyed! +{0} Gold + a Card</color>	<color=#ffb855>モンスターの巣を破壊！ +{0} ゴールド + カード</color>	<color=#ffb855>怪物巢穴已摧毁！+{0} 金币 + 卡牌</color>	<color=#ffb855>怪物巢穴已摧毀！+{0} 金幣 + 卡牌</color>
 둥지 보상	Nest reward	巣の報酬	巢穴奖励	巢穴獎勵
 방 안에만 지을 수 있습니다 (복도 불가)	Can only build inside a room (not corridors)	部屋の中にのみ建設できます（通路は不可）	只能在房间内建造（不可在走廊建造）	只能在房間內建造（不可在走廊建造）
 보스룸에는 지을 수 없습니다	Cannot build in the Boss Room	ボス部屋には建設できません	无法在首领房间内建造	無法在首領房內建造
@@ -984,15 +984,15 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 축복!	Blessing!	祝福！	祝福！	祝福！
 {0}: 주변 아군에게 축복 (공격력 +1, 보호막 3)	{0}: Blesses nearby allies (ATK +1, shield 3)	{0}：周囲の味方に祝福（攻撃力+1、シールド3）	{0}：为周围友军祝福（攻击力+1，护盾3）	{0}：為周圍友軍祝福（攻擊力+1，護盾3）
 빛이 그대들을 감쌉니다.	Light surrounds you.	光があなたたちを包みます。	光芒笼罩着你们。	光芒籠罩著你們。
-<color=#ffd34d>통행료 {0}골드를 내자 도적 {1}명이 물러났습니다.</color>	<color=#ffd34d>Paid {0} Gold toll; {1} bandit(s) backed off.</color>	<color=#ffd34d>通行料{0}ゴールドを払うと盗賊{1}人が退いた。</color>	<color=#ffd34d>支付 {0} 金币过路费后，{1} 名盗贼退开了。</color>	<color=#ffd34d>支付 {0} 金幣過路費後，{1} 名盜賊退開了。</color>
+<color=#ffb855>통행료 {0}골드를 내자 도적 {1}명이 물러났습니다.</color>	<color=#ffb855>Paid {0} Gold toll; {1} bandit(s) backed off.</color>	<color=#ffb855>通行料{0}ゴールドを払うと盗賊{1}人が退いた。</color>	<color=#ffb855>支付 {0} 金币过路费后，{1} 名盗贼退开了。</color>	<color=#ffb855>支付 {0} 金幣過路費後，{1} 名盜賊退開了。</color>
 흥, 말이 통하는 놈이군. 얘들아, 길 비켜 줘라!	Hmph, you're reasonable. Boys, let them through!	ふん、話の分かるやつだな。おい、道を空けてやれ！	哼，是个明白人。都让开路！	哼，是個明白人。都讓開路！
 <color=#ff8a5a>도적들이 덤벼듭니다!</color>	<color=#ff8a5a>The bandits attack!</color>	<color=#ff8a5a>盗賊たちが襲いかかってくる！</color>	<color=#ff8a5a>盗贼们扑上来了！</color>	<color=#ff8a5a>盜賊們撲上來了！</color>
 건방진 놈! 얘들아, 쳐라!	Insolent fool! Boys, attack!	生意気な奴め！やっちまえ！	不知死活的家伙！给我上！	不知死活的傢伙！給我上！
 <color=#aaaaaa>{0}이(가) 쓰러졌습니다...</color>	<color=#aaaaaa>{0} has fallen...</color>	<color=#aaaaaa>{0}は倒れた……</color>	<color=#aaaaaa>{0}倒下了……</color>	<color=#aaaaaa>{0}倒下了……</color>
 마차 호위	Escort the Wagon	馬車護衛	护送马车	護送馬車
-<color=#ffd34d>퀘스트 수락 — 마차 호위</color>: 금빛 표시까지 마차를 데려가세요. 아군이 {0}칸 안에 있으면 매 턴 {1}칸씩 움직입니다.	<color=#ffd34d>Quest accepted — Escort the Wagon</color>: Take the wagon to the gold marker. It moves {1} tile(s) per turn while an ally is within {0} tiles.	<color=#ffd34d>クエスト受諾 — 馬車護衛</color>：金色の印まで馬車を連れて行け。味方が{0}マス以内にいると毎ターン{1}マス進む。	<color=#ffd34d>接受任务——护送马车</color>：把马车带到金色标记处。若有友军在 {0} 格内，每回合移动 {1} 格。	<color=#ffd34d>接受任務——護送馬車</color>：把馬車帶到金色標記處。若有友軍在 {0} 格內，每回合移動 {1} 格。
+<color=#ffb855>퀘스트 수락 — 마차 호위</color>: 금빛 표시까지 마차를 데려가세요. 아군이 {0}칸 안에 있으면 매 턴 {1}칸씩 움직입니다.	<color=#ffb855>Quest accepted — Escort the Wagon</color>: Take the wagon to the gold marker. It moves {1} tile(s) per turn while an ally is within {0} tiles.	<color=#ffb855>クエスト受諾 — 馬車護衛</color>：金色の印まで馬車を連れて行け。味方が{0}マス以内にいると毎ターン{1}マス進む。	<color=#ffb855>接受任务——护送马车</color>：把马车带到金色标记处。若有友军在 {0} 格内，每回合移动 {1} 格。	<color=#ffb855>接受任務——護送馬車</color>：把馬車帶到金色標記處。若有友軍在 {0} 格內，每回合移動 {1} 格。
 현상수배	Wanted Poster	指名手配	悬赏通缉	懸賞通緝
-<color=#ffd34d>퀘스트 수락 — 현상수배</color>: 강화된 {0}(체력 {1})을(를) 처치하세요. 미니맵에 금빛으로 표시됩니다.	<color=#ffd34d>Quest accepted — Wanted Poster</color>: Slay the enhanced {0} (HP {1}). Shown in gold on the minimap.	<color=#ffd34d>クエスト受諾 — 指名手配</color>：強化された{0}（HP {1}）を討て。ミニマップに金色で表示される。	<color=#ffd34d>接受任务——悬赏通缉</color>：击败强化后的 {0}（生命值 {1}）。小地图上会以金色显示。	<color=#ffd34d>接受任務——懸賞通緝</color>：擊敗強化後的 {0}（生命值 {1}）。小地圖上會以金色顯示。
+<color=#ffb855>퀘스트 수락 — 현상수배</color>: 강화된 {0}(체력 {1})을(를) 처치하세요. 미니맵에 금빛으로 표시됩니다.	<color=#ffb855>Quest accepted — Wanted Poster</color>: Slay the enhanced {0} (HP {1}). Shown in gold on the minimap.	<color=#ffb855>クエスト受諾 — 指名手配</color>：強化された{0}（HP {1}）を討て。ミニマップに金色で表示される。	<color=#ffb855>接受任务——悬赏通缉</color>：击败强化后的 {0}（生命值 {1}）。小地图上会以金色显示。	<color=#ffb855>接受任務——懸賞通緝</color>：擊敗強化後的 {0}（生命值 {1}）。小地圖上會以金色顯示。
 밤에는 쉬어 가요	Rest for the night	夜は休んでいきましょう	夜里歇一歇吧	夜裡歇一歇吧
 호위가 필요해요!	We need an escort!	護衛が必要です！	需要护卫！	需要護衛！
 길이 막혔어요!	The road is blocked!	道が塞がれています！	路被堵住了！	路被堵住了！
@@ -1000,7 +1000,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 도착! +{0} 골드	Arrived! +{0} Gold	到着！+{0}ゴールド	抵达！+{0} 金币	抵達！+{0} 金幣
 도착! 보상 카드	Arrived! Reward Card	到着！報酬カード	抵达！奖励卡牌	抵達！獎勵卡牌
 보상 카드	Reward Card	報酬カード	奖励卡牌	獎勵卡牌
-<color=#ffd34d>퀘스트 완료 — {0}! {1}</color>	<color=#ffd34d>Quest complete — {0}! {1}</color>	<color=#ffd34d>クエスト完了 — {0}！{1}</color>	<color=#ffd34d>任务完成——{0}！{1}</color>	<color=#ffd34d>任務完成——{0}！{1}</color>
+<color=#ffb855>퀘스트 완료 — {0}! {1}</color>	<color=#ffb855>Quest complete — {0}! {1}</color>	<color=#ffb855>クエスト完了 — {0}！{1}</color>	<color=#ffb855>任务完成——{0}！{1}</color>	<color=#ffb855>任務完成——{0}！{1}</color>
 <color=#ff7a6a>퀘스트 실패 — 마차가 부서졌습니다.</color>	<color=#ff7a6a>Quest failed — the wagon was destroyed.</color>	<color=#ff7a6a>クエスト失敗 — 馬車が壊れた。</color>	<color=#ff7a6a>任务失败——马车被毁了。</color>	<color=#ff7a6a>任務失敗——馬車被毀了。</color>
 <color=#ff7a6a>페널티: 카드 한 장을 잃었습니다.</color>	<color=#ff7a6a>Penalty: lost one Card.</color>	<color=#ff7a6a>ペナルティ：カードを1枚失った。</color>	<color=#ff7a6a>惩罚：失去了一张卡牌。</color>	<color=#ff7a6a>懲罰：失去了一張卡牌。</color>
 마차 호위 — 실패	Escort the Wagon — Failed	馬車護衛 — 失敗	护送马车——失败	護送馬車——失敗
@@ -1022,7 +1022,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 ☾ 밤	☾ Night	☾ 夜	☾ 夜	☾ 夜
 ☀ 낮	☀ Day	☀ 昼	☀ 白天	☀ 白天
 ── 턴 {0} ── {1}	── Turn {0} ── {1}	── ターン {0} ── {1}	── 第 {0} 回合 ── {1}	── 第 {0} 回合 ── {1}
-<color=#ffd34d>골드와 카드는 턴마다 들어오지 않습니다 — 적 처치 · 퀘스트 · 거래 · 상자에서 얻으세요.</color>	<color=#ffd34d>Gold and Cards don't arrive each turn — earn them from enemy kills, Quests, trades, and chests.</color>	<color=#ffd34d>ゴールドとカードは毎ターン入ってこない — 敵の討伐・クエスト・取引・宝箱で手に入れよう。</color>	<color=#ffd34d>金币和卡牌不会每回合自动获得——请通过击杀敌人、任务、交易和宝箱获取。</color>	<color=#ffd34d>金幣和卡牌不會每回合自動獲得——請透過擊殺敵人、任務、交易和寶箱取得。</color>
+<color=#ffb855>골드와 카드는 턴마다 들어오지 않습니다 — 적 처치 · 퀘스트 · 거래 · 상자에서 얻으세요.</color>	<color=#ffb855>Gold and Cards don't arrive each turn — earn them from enemy kills, Quests, trades, and chests.</color>	<color=#ffb855>ゴールドとカードは毎ターン入ってこない — 敵の討伐・クエスト・取引・宝箱で手に入れよう。</color>	<color=#ffb855>金币和卡牌不会每回合自动获得——请通过击杀敌人、任务、交易和宝箱获取。</color>	<color=#ffb855>金幣和卡牌不會每回合自動獲得——請透過擊殺敵人、任務、交易和寶箱取得。</color>
 기절	Stunned	スタン	眩晕	暈眩
 명령 대기	Awaiting orders	命令待ち	等待指令	等待指令
 예약한 공격 대상이 먼저 쓰러졌습니다. 새 명령을 내리거나 턴 종료를 다시 누르세요.	The reserved attack target fell first. Give a new order or press End Turn again.	予約していた攻撃対象が先に倒れました。新しい命令を出すか、ターン終了をもう一度押してください。	预约的攻击目标先倒下了。请下达新指令，或再次点击结束回合。	預約的攻擊目標先倒下了。請下達新指令，或再次點擊結束回合。
@@ -1057,7 +1057,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 저주	Curse	呪い	诅咒	詛咒
 쇠약	Weakened	衰弱	衰弱	衰弱
 시련 극복! {0}	Trial overcome! {0}	試練克服！{0}	克服试炼！{0}	克服試煉！{0}
-<color=#ffd34d>{0}: {1} 극복 → {2} ({3})</color>	<color=#ffd34d>{0}: {1} overcome → {2} ({3})</color>	<color=#ffd34d>{0}：{1}を克服 → {2}（{3}）</color>	<color=#ffd34d>{0}：克服 {1} → {2}（{3}）</color>	<color=#ffd34d>{0}：克服 {1} → {2}（{3}）</color>
+<color=#ffb855>{0}: {1} 극복 → {2} ({3})</color>	<color=#ffb855>{0}: {1} overcome → {2} ({3})</color>	<color=#ffb855>{0}：{1}を克服 → {2}（{3}）</color>	<color=#ffb855>{0}：克服 {1} → {2}（{3}）</color>	<color=#ffb855>{0}：克服 {1} → {2}（{3}）</color>
 시련	Trial	試練	试炼	試煉
 <color=#ff8a6a>{0}: 가시 함정 해제 실패!</color>	<color=#ff8a6a>{0}: Spike trap disarm failed!</color>	<color=#ff8a6a>{0}：棘のトラップの解除に失敗！</color>	<color=#ff8a6a>{0}：解除尖刺陷阱失败！</color>	<color=#ff8a6a>{0}：解除尖刺陷阱失敗！</color>
 {0}이(가) 가시 함정을 밟았습니다!	{0} stepped on a spike trap!	{0}が棘のトラップを踏んだ！	{0}踩中了尖刺陷阱！	{0}踩中了尖刺陷阱！
@@ -1076,7 +1076,7 @@ MP 부족 ({0}: MP {1}, 보유 {2})	Not enough MP ({0}: MP {1}, have {2})	MP不�
 <color=#ff9a7a>{0}: {1}</color> — 일반 공격은 [Q] (설정에서 '일반 공격으로 대체'를 켤 수 있음)	<color=#ff9a7a>{0}: {1}</color> — Basic attack is [Q] (can enable "Replace with basic attack" in settings)	<color=#ff9a7a>{0}：{1}</color> — 通常攻撃は [Q]（設定で「通常攻撃で代替」をオンにできる）	<color=#ff9a7a>{0}：{1}</color> — 普通攻击为 [Q]（可在设置中开启“以普通攻击替代”）	<color=#ff9a7a>{0}：{1}</color> — 普通攻擊為 [Q]（可在設定中開啟「以普通攻擊替代」）
 <color=#aaaaaa>{0} → 일반 공격</color>	<color=#aaaaaa>{0} → Basic attack</color>	<color=#aaaaaa>{0} → 通常攻撃</color>	<color=#aaaaaa>{0} → 普通攻击</color>	<color=#aaaaaa>{0} → 普通攻擊</color>
 연속: {0}	Repeat: {0}	連続：{0}	连续：{0}	連續：{0}
-<color=#ffd34d>{0}: {1} 연속 지정</color> — 이번 턴 동안 쓰고 나서도 선택 유지 (우클릭으로 해제)	<color=#ffd34d>{0}: {1} repeat targeting</color> — stays selected after use this turn (right-click to clear)	<color=#ffd34d>{0}：{1} 連続指定</color> — このターン、使用後も選択を維持（右クリックで解除）	<color=#ffd34d>{0}：{1} 连续指定</color>——本回合使用后仍保持选中（右键取消）	<color=#ffd34d>{0}：{1} 連續指定</color>——本回合使用後仍保持選取（右鍵取消）
+<color=#ffb855>{0}: {1} 연속 지정</color> — 이번 턴 동안 쓰고 나서도 선택 유지 (우클릭으로 해제)	<color=#ffb855>{0}: {1} repeat targeting</color> — stays selected after use this turn (right-click to clear)	<color=#ffb855>{0}：{1} 連続指定</color> — このターン、使用後も選択を維持（右クリックで解除）	<color=#ffb855>{0}：{1} 连续指定</color>——本回合使用后仍保持选中（右键取消）	<color=#ffb855>{0}：{1} 連續指定</color>——本回合使用後仍保持選取（右鍵取消）
 경계	Guard	警戒	警戒	警戒
 {0}: 경계 — 풀기 전까지 매 턴 대기, 공격받으면 그 적에게 자동 반격 (K로 해제)	{0}: Guard — waits every turn until released; auto-counters the attacker when hit (K to release)	{0}：警戒 — 解除するまで毎ターン待機。攻撃されたら、その敵に自動反撃（Kで解除）	{0}：警戒——解除前每回合待机，受到攻击时自动反击该敌人（按 K 解除）	{0}：警戒——解除前每回合待機，受到攻擊時自動反擊該敵人（按 K 解除）
 경계 해제	Guard released	警戒解除	解除警戒	解除警戒
@@ -1126,17 +1126,17 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 <color=#9aff7a>독 함정</color> — 지상 유닛이 밟으면 독 {0} × {1}턴 (공중 유닛 무시)	<color=#9aff7a>Poison trap</color> — ground Units that step on it get poison {0} × {1} turns (flying Units ignore)	<color=#9aff7a>毒のトラップ</color> — 地上ユニットが踏むと毒{0} × {1}ターン（空中ユニットは無視）	<color=#9aff7a>毒陷阱</color>——地面单位踩上去中毒 {0} × {1} 回合（飞行单位无效）	<color=#9aff7a>毒陷阱</color>——地面單位踩上去中毒 {0} × {1} 回合（飛行單位無效）
 <color=#9fd0ff>아군 덫 — 적만 발동, 적은 이 덫을 피하지 않음 (한 번 쓰면 사라짐)</color>	<color=#9fd0ff>Ally trap — triggers only on enemies, who don't avoid it (disappears after one use)</color>	<color=#9fd0ff>味方の罠 — 敵のみ発動、敵はこの罠を避けない（一度使うと消える）</color>	<color=#9fd0ff>友军陷阱——只对敌人发动，敌人不会避开（用一次即消失）</color>	<color=#9fd0ff>友軍陷阱——只對敵人發動，敵人不會避開（用一次即消失）</color>
 해제 [T]: 옆 칸에서 AP {0} · 실패 시 피해 2배	Disarm [T]: from adjacent tile, AP {0} · failure deals double damage	解除 [T]：隣のマスから AP {0} · 失敗時はダメージ2倍	解除 [T]：从相邻格子进行，AP {0} · 失败时受到双倍伤害	解除 [T]：從相鄰格子進行，AP {0} · 失敗時受到雙倍傷害
-해제 [T]: 옆 칸에서 AP {0} · {1} 성공률 <color=#ffd34d>{2}%</color> · 실패 시 피해 2배	Disarm [T]: from adjacent tile, AP {0} · {1} success rate <color=#ffd34d>{2}%</color> · failure deals double damage	解除 [T]：隣のマスから AP {0} · {1} 成功率 <color=#ffd34d>{2}%</color> · 失敗時はダメージ2倍	解除 [T]：从相邻格子进行，AP {0} · {1} 成功率 <color=#ffd34d>{2}%</color> · 失败时受到双倍伤害	解除 [T]：從相鄰格子進行，AP {0} · {1} 成功率 <color=#ffd34d>{2}%</color> · 失敗時受到雙倍傷害
-<color=#ffd34d>클릭: 해제 시도</color>	<color=#ffd34d>Click: try to disarm</color>	<color=#ffd34d>クリック：解除を試みる</color>	<color=#ffd34d>点击：尝试解除</color>	<color=#ffd34d>點擊：嘗試解除</color>
+해제 [T]: 옆 칸에서 AP {0} · {1} 성공률 <color=#ffb855>{2}%</color> · 실패 시 피해 2배	Disarm [T]: from adjacent tile, AP {0} · {1} success rate <color=#ffb855>{2}%</color> · failure deals double damage	解除 [T]：隣のマスから AP {0} · {1} 成功率 <color=#ffb855>{2}%</color> · 失敗時はダメージ2倍	解除 [T]：从相邻格子进行，AP {0} · {1} 成功率 <color=#ffb855>{2}%</color> · 失败时受到双倍伤害	解除 [T]：從相鄰格子進行，AP {0} · {1} 成功率 <color=#ffb855>{2}%</color> · 失敗時受到雙倍傷害
+<color=#ffb855>클릭: 해제 시도</color>	<color=#ffb855>Click: try to disarm</color>	<color=#ffb855>クリック：解除を試みる</color>	<color=#ffb855>点击：尝试解除</color>	<color=#ffb855>點擊：嘗試解除</color>
 낭떠러지 — 공중 유닛만 지나갈 수 있음. 지상 유닛을 밀어 넣으면 추락	Cliff — only flying Units can cross. Push ground Units in and they fall	断崖 — 空中ユニットしか通れない。地上ユニットを押し込むと落下	悬崖——只有飞行单位能通过。把地面单位推进去就会坠落	懸崖——只有飛行單位能通過。把地面單位推進去就會墜落
 소환 구역	Summon zone	召喚エリア	召唤区域	召喚區域
-<color=#ffd34d>마차 호위 목적지</color>	<color=#ffd34d>Wagon escort destination</color>	<color=#ffd34d>馬車護衛の目的地</color>	<color=#ffd34d>护送马车目的地</color>	<color=#ffd34d>護送馬車目的地</color>
+<color=#ffb855>마차 호위 목적지</color>	<color=#ffb855>Wagon escort destination</color>	<color=#ffb855>馬車護衛の目的地</color>	<color=#ffb855>护送马车目的地</color>	<color=#ffb855>護送馬車目的地</color>
 <color=#ff6a5a>주의: 범위 안의 아군 {0}명도 피해를 입습니다!</color>	<color=#ff6a5a>Warning: {0} allies within range will also take damage!</color>	<color=#ff6a5a>注意：範囲内の味方{0}人もダメージを受けます！</color>	<color=#ff6a5a>注意：范围内的 {0} 名友军也会受到伤害！</color>	<color=#ff6a5a>注意：範圍內的 {0} 名友軍也會受到傷害！</color>
 <color=#ff9a7a>범위 공격 — 아군도 맞을 수 있음</color>	<color=#ff9a7a>Area attack — allies may be hit too</color>	<color=#ff9a7a>範囲攻撃 — 味方も巻き込まれる可能性あり</color>	<color=#ff9a7a>范围攻击——友军也可能被击中</color>	<color=#ff9a7a>範圍攻擊——友軍也可能被擊中</color>
 체력 {0}/{1} · 공격력 {2}	HP {0}/{1} · ATK {2}	HP {0}/{1} · 攻撃力 {2}	生命值 {0}/{1} · 攻击力 {2}	生命值 {0}/{1} · 攻擊力 {2}
 <color=#aaaaaa>클릭: 상세 정보</color>	<color=#aaaaaa>Click: details</color>	<color=#aaaaaa>クリック：詳細情報</color>	<color=#aaaaaa>点击：详细信息</color>	<color=#aaaaaa>點擊：詳細資訊</color>
 <color=#ff9a8a>클릭: 공격 예약</color>	<color=#ff9a8a>Click: queue attack</color>	<color=#ff9a8a>クリック：攻撃予約</color>	<color=#ff9a8a>点击：预约攻击</color>	<color=#ff9a8a>點擊：預約攻擊</color>
-<color=#ffd34d>클릭: {0}</color> (명중 {1}%)	<color=#ffd34d>Click: {0}</color> (hit {1}%)	<color=#ffd34d>クリック：{0}</color>（命中{1}%）	<color=#ffd34d>点击：{0}</color>（命中 {1}%）	<color=#ffd34d>點擊：{0}</color>（命中 {1}%）
+<color=#ffb855>클릭: {0}</color> (명중 {1}%)	<color=#ffb855>Click: {0}</color> (hit {1}%)	<color=#ffb855>クリック：{0}</color>（命中{1}%）	<color=#ffb855>点击：{0}</color>（命中 {1}%）	<color=#ffb855>點擊：{0}</color>（命中 {1}%）
 <color=#aaaaaa>지금은 공격할 수 없음</color>	<color=#aaaaaa>Cannot attack right now</color>	<color=#aaaaaa>今は攻撃できない</color>	<color=#aaaaaa>现在无法攻击</color>	<color=#aaaaaa>現在無法攻擊</color>
 <color=#ffb060>벽 횃불</color> —	<color=#ffb060>Wall Torch</color> —	<color=#ffb060>壁の松明</color> —	<color=#ffb060>墙上火把</color>——	<color=#ffb060>牆上火把</color>——
 클릭: 회수 (아이템 카드로)	Click: retrieve (as an item Card)	クリック：回収（アイテムカードにする）	点击：回收（变为道具卡）	點擊：回收（變為道具卡）
@@ -1152,7 +1152,7 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 {0}: 대상이 아님	{0}: Not a valid target	{0}：対象外	{0}：不是目标	{0}：不是目標
 클릭: {0} (AP {1}) — {2}	Click: {0} (AP {1}) — {2}	クリック：{0}（AP {1}）— {2}	点击：{0}（AP {1}）— {2}	點擊：{0}（AP {1}）— {2}
 {0}: 대상이 아님 (우클릭 취소)	{0}: Not a valid target (right-click to cancel)	{0}：対象外（右クリックでキャンセル）	{0}：不是目标（右键取消）	{0}：不是目標（右鍵取消）
-<color=#ffd34d>[연속 지정]</color>	<color=#ffd34d>[Repeat Targeting]</color>	<color=#ffd34d>[連続指定]</color>	<color=#ffd34d>[连续指定]</color>	<color=#ffd34d>[連續指定]</color>
+<color=#ffb855>[연속 지정]</color>	<color=#ffb855>[Repeat Targeting]</color>	<color=#ffb855>[連続指定]</color>	<color=#ffb855>[连续指定]</color>	<color=#ffb855>[連續指定]</color>
 · 공격 {0} · 주사위 {1}	· Attack {0} · Dice {1}	· 攻撃 {0} · ダイス {1}	· 攻击 {0} · 骰子 {1}	· 攻擊 {0} · 骰子 {1}
 <color=#ff9a6a>망가짐</color> — 효과 없음, 길을 막는 방해물. 클릭해서 선택 → 재건 {0}골드 / 철거 {1}골드 (공격해서 부술 수도 있음)	<color=#ff9a6a>Broken</color> — no effect, an obstacle blocking the way. Click to select → rebuild {0} Gold / demolish {1} Gold (can also be smashed by attacks)	<color=#ff9a6a>破損</color> — 効果なし、道をふさぐ障害物。クリックで選択 → 再建 {0}ゴールド／撤去 {1}ゴールド（攻撃して壊すこともできる）	<color=#ff9a6a>损毁</color>——无效果，阻挡道路的障碍物。点击选中 → 重建 {0} 金币 / 拆除 {1} 金币（也可通过攻击摧毁）	<color=#ff9a6a>損毀</color>——無效果，阻擋道路的障礙物。點擊選取 → 重建 {0} 金幣 / 拆除 {1} 金幣（也可攻擊擊毀）
 <color=#c8b090>낮은 방해물</color> — 길을 막음. 궁수·마법사 등 원거리 공격은 넘어서 쏠 수 있음. 공격해서 부술 수 있음	<color=#c8b090>Low obstacle</color> — blocks the way. Archers, Mages, and other ranged attacks can shoot over it. Can be destroyed by attacks	<color=#c8b090>低い障害物</color> — 道をふさぐ。アーチャー・魔導士などの遠距離攻撃は越えて撃てる。攻撃で壊せる	<color=#c8b090>低矮障碍物</color>——阻挡道路。弓箭手、法师等远程攻击可越过它进行射击。可通过攻击摧毁	<color=#c8b090>低矮障礙物</color>——阻擋道路。弓箭手、法師等遠程攻擊可越過射擊。可透過攻擊摧毀
@@ -1163,7 +1163,7 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 <color=#999999>{0}은(는) 상자를 밀 수 없음</color>	<color=#999999>{0} cannot push crates</color>	<color=#999999>{0}は箱を押せない</color>	<color=#999999>{0}无法推箱子</color>	<color=#999999>{0}無法推箱子</color>
 밀 수 있음 (힘센 유닛 AP 1, 보통 AP 2)	Can push (strong Units AP 1, normal AP 2)	押せる（力の強いユニットはAP 1、通常はAP 2）	可以推（力量型单位 AP 1，普通 AP 2）	可以推（力量型單位 AP 1，普通 AP 2）
 <color=#c080ff>밀쳐지지 않음 · 처치 보상 없음</color>	<color=#c080ff>Cannot be pushed · No kill reward</color>	<color=#c080ff>押し出されない · 討伐報酬なし</color>	<color=#c080ff>不会被推开 · 无击杀奖励</color>	<color=#c080ff>不會被推開 · 無擊殺獎勵</color>
-<color=#ffd34d>퀘스트 대상</color>	<color=#ffd34d>Quest target</color>	<color=#ffd34d>クエスト対象</color>	<color=#ffd34d>任务目标</color>	<color=#ffd34d>任務目標</color>
+<color=#ffb855>퀘스트 대상</color>	<color=#ffb855>Quest target</color>	<color=#ffb855>クエスト対象</color>	<color=#ffb855>任务目标</color>	<color=#ffb855>任務目標</color>
 <color=#c0c8f0>잠김 — 풀기 전까지 매 턴 행동 완료 (L)</color>	<color=#c0c8f0>Locked — counts as acted every turn until released (L)</color>	<color=#c0c8f0>ロック — 解除するまで毎ターン行動完了（L）</color>	<color=#c0c8f0>锁定——解除前每回合视为已行动（L）</color>	<color=#c0c8f0>鎖定——解除前每回合視為已行動（L）</color>
 <color=#d8c890>순찰 중</color> — {0}곳을 오감 (턴당 {1}칸)	<color=#d8c890>Patrolling</color> — visits {0} spots ({1} tiles per turn)	<color=#d8c890>巡回中</color> — {0}か所を巡る（ターンあたり{1}マス）	<color=#d8c890>巡逻中</color>——巡视 {0} 处（每回合 {1} 格）	<color=#d8c890>巡邏中</color>——巡視 {0} 處（每回合 {1} 格）
 <color=#c8c8d8>포위 한계: 이번 턴 공격자 {0}명 — 새 공격자는 피해 {1}%</color>	<color=#c8c8d8>Encirclement limit: {0} attackers this turn — new attackers deal {1}% damage</color>	<color=#c8c8d8>包囲上限：このターンの攻撃者{0}人 — 新たな攻撃者のダメージは{1}%</color>	<color=#c8c8d8>包围上限：本回合攻击者 {0} 名——新的攻击者造成 {1}% 伤害</color>	<color=#c8c8d8>包圍上限：本回合攻擊者 {0} 名——新的攻擊者造成 {1}% 傷害</color>
@@ -1174,20 +1174,20 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 · <color=#9fe8ff>공중</color>	· <color=#9fe8ff>Flying</color>	· <color=#9fe8ff>空中</color>	· <color=#9fe8ff>飞行</color>	· <color=#9fe8ff>飛行</color>
 {0} · 깊은 곳	{0} · Deep	{0} · 奥地	{0} · 深处	{0} · 深處
 본진에서 먼	Far from base	本陣から遠い	远离据点	遠離據點
-<color=#ff9a6a>{0} 개체: 체력 +{1}%</color> <color=#ffd34d>(보상 +{2}%)</color>	<color=#ff9a6a>Each {0}: HP +{1}%</color> <color=#ffd34d>(reward +{2}%)</color>	<color=#ff9a6a>{0} 個体：HP +{1}%</color> <color=#ffd34d>（報酬 +{2}%）</color>	<color=#ff9a6a>{0} 个体：生命值 +{1}%</color> <color=#ffd34d>（奖励 +{2}%）</color>	<color=#ff9a6a>{0} 個體：生命值 +{1}%</color> <color=#ffd34d>（獎勵 +{2}%）</color>
+<color=#ff9a6a>{0} 개체: 체력 +{1}%</color> <color=#ffb855>(보상 +{2}%)</color>	<color=#ff9a6a>Each {0}: HP +{1}%</color> <color=#ffb855>(reward +{2}%)</color>	<color=#ff9a6a>{0} 個体：HP +{1}%</color> <color=#ffb855>（報酬 +{2}%）</color>	<color=#ff9a6a>{0} 个体：生命值 +{1}%</color> <color=#ffb855>（奖励 +{2}%）</color>	<color=#ff9a6a>{0} 個體：生命值 +{1}%</color> <color=#ffb855>（獎勵 +{2}%）</color>
 <color=#8fa8ff>밤 공격 +{0}</color>	<color=#8fa8ff>Night attack +{0}</color>	<color=#8fa8ff>夜の攻撃 +{0}</color>	<color=#8fa8ff>夜间攻击 +{0}</color>	<color=#8fa8ff>夜間攻擊 +{0}</color>
 (같은 칸: {0})	(Same tile: {0})	（同じマス：{0}）	（同一格：{0}）	（同一格：{0}）
 클릭: {0} (AP {1}, 피해 {2})	Click: {0} (AP {1}, damage {2})	クリック：{0}（AP {1}、ダメージ {2}）	点击：{0}（AP {1}，伤害 {2}）	點擊：{0}（AP {1}，傷害 {2}）
 스킬: {0}	Skill: {0}	スキル：{0}	技能：{0}	技能：{0}
 <color=#ff9a8a>클릭: 공격 예약</color> (턴을 넘기면 자동으로 굴려 다가가 공격)	<color=#ff9a8a>Click: queue attack</color> (ends the turn, then auto-rolls to close in and attack)	<color=#ff9a8a>クリック：攻撃予約</color>（ターンを送ると自動でダイスを振って近づき攻撃）	<color=#ff9a8a>点击：预约攻击</color>（结束回合时自动掷骰，靠近后攻击）	<color=#ff9a8a>點擊：預約攻擊</color>（結束回合時自動擲骰，靠近後攻擊）
 <color=#ff9a7a>{0}</color> <color=#aaaaaa>(일반 공격은 Q)</color>	<color=#ff9a7a>{0}</color> <color=#aaaaaa>(Basic attack is Q)</color>	<color=#ff9a7a>{0}</color> <color=#aaaaaa>（通常攻撃は Q）</color>	<color=#ff9a7a>{0}</color> <color=#aaaaaa>（普通攻击为 Q）</color>	<color=#ff9a7a>{0}</color> <color=#aaaaaa>（普通攻擊為 Q）</color>
-클릭: <color=#ffd34d>{0}</color> (마지막 공격 반복, AP {1})	Click: <color=#ffd34d>{0}</color> (repeat last attack, AP {1})	クリック：<color=#ffd34d>{0}</color>（直前の攻撃を繰り返す、AP {1}）	点击：<color=#ffd34d>{0}</color>（重复上次攻击，AP {1}）	點擊：<color=#ffd34d>{0}</color>（重複上次攻擊，AP {1}）
+클릭: <color=#ffb855>{0}</color> (마지막 공격 반복, AP {1})	Click: <color=#ffb855>{0}</color> (repeat last attack, AP {1})	クリック：<color=#ffb855>{0}</color>（直前の攻撃を繰り返す、AP {1}）	点击：<color=#ffb855>{0}</color>（重复上次攻击，AP {1}）	點擊：<color=#ffb855>{0}</color>（重複上次攻擊，AP {1}）
 클릭: 물러서서 {0} <color=#aaaaaa>(물러설 AP가 없으면 {1}, AP {2})</color>	Click: step back and {0} <color=#aaaaaa>(if no AP to step back, {1}, AP {2})</color>	クリック：後ろに下がって{0} <color=#aaaaaa>（下がるAPがなければ{1}、AP {2}）</color>	点击：后退并{0} <color=#aaaaaa>（没有后退 AP 则为 {1}，AP {2}）</color>	點擊：後退並{0} <color=#aaaaaa>（沒有後退 AP 則為 {1}，AP {2}）</color>
 사거리 밖	Out of range	射程外	超出射程	超出射程
 높은 장애물에 가로막힘	Blocked by a high obstacle	高い障害物に遮られている	被高障碍物挡住	被高障礙物擋住
 AP 부족 ({0}: AP {1})	Not enough AP ({0}: AP {1})	AP不足（{0}：AP {1}）	AP 不足（{0}：AP {1}）	AP 不足（{0}：AP {1}）
 클릭: {0} (AP {1}, 피해 {2},	Click: {0} (AP {1}, damage {2},	クリック：{0}（AP {1}、ダメージ {2}、	点击：{0}（AP {1}，伤害 {2}，	點擊：{0}（AP {1}，傷害 {2}，
-<color=#9fd0ff>명중 {0}%</color>, <color=#ffd34d>치명 {1}%</color>)	<color=#9fd0ff>hit {0}%</color>, <color=#ffd34d>crit {1}%</color>)	<color=#9fd0ff>命中 {0}%</color>、<color=#ffd34d>会心 {1}%</color>）	<color=#9fd0ff>命中 {0}%</color>，<color=#ffd34d>暴击 {1}%</color>）	<color=#9fd0ff>命中 {0}%</color>，<color=#ffd34d>爆擊 {1}%</color>）
+<color=#9fd0ff>명중 {0}%</color>, <color=#ffb855>치명 {1}%</color>)	<color=#9fd0ff>hit {0}%</color>, <color=#ffb855>crit {1}%</color>)	<color=#9fd0ff>命中 {0}%</color>、<color=#ffb855>会心 {1}%</color>）	<color=#9fd0ff>命中 {0}%</color>，<color=#ffb855>暴击 {1}%</color>）	<color=#9fd0ff>命中 {0}%</color>，<color=#ffb855>爆擊 {1}%</color>）
 이동 (AP {0})	Move (AP {0})	移動（AP {0}）	移动（AP {0}）	移動（AP {0}）
 클릭: 그룹 이동 ({0}명, 가까운 유닛부터)	Click: group move ({0} units, nearest first)	クリック：一斉移動（{0}人、近いユニットから）	点击：群体移动（{0} 名，从近到远）	點擊：群體移動（{0} 名，從近到遠）
 <color=#c9a0ff>클릭: 이동 예약</color>	<color=#c9a0ff>Click: queue move</color>	<color=#c9a0ff>クリック：移動予約</color>	<color=#c9a0ff>点击：预约移动</color>	<color=#c9a0ff>點擊：預約移動</color>
@@ -1500,11 +1500,11 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 맑은 고딕	Malgun Gothic	游ゴシック	微软雅黑	微軟正黑體
 설정	Settings	設定	设置	設定
 업적	Achievements	実績	成就	成就
-<color=#d9852a>!</color>  게임 종료	<color=#d9852a>!</color>  Quit Game	<color=#d9852a>!</color>  ゲーム終了	<color=#d9852a>!</color>  退出游戏	<color=#d9852a>!</color>  結束遊戲
-<color=#d9852a>!</color>  타이틀로	<color=#d9852a>!</color>  To Title	<color=#d9852a>!</color>  タイトルへ	<color=#d9852a>!</color>  返回标题	<color=#d9852a>!</color>  返回標題
+<color=#ff8a3a>!</color>  게임 종료	<color=#ff8a3a>!</color>  Quit Game	<color=#ff8a3a>!</color>  ゲーム終了	<color=#ff8a3a>!</color>  退出游戏	<color=#ff8a3a>!</color>  結束遊戲
+<color=#ff8a3a>!</color>  타이틀로	<color=#ff8a3a>!</color>  To Title	<color=#ff8a3a>!</color>  タイトルへ	<color=#ff8a3a>!</color>  返回标题	<color=#ff8a3a>!</color>  返回標題
 <b>계속하기</b>  ▶	<b>Continue</b>  ▶	<b>再開</b>  ▶	<b>继续</b>  ▶	<b>繼續</b>  ▶
 설정 / 오디오	Settings / Audio	設定 / オーディオ	设置 / 音频	設定 / 音訊
-업적  <color=#ffd34d>{0}/{1}</color>	Achievements  <color=#ffd34d>{0}/{1}</color>	実績  <color=#ffd34d>{0}/{1}</color>	成就  <color=#ffd34d>{0}/{1}</color>	成就  <color=#ffd34d>{0}/{1}</color>
+업적  <color=#ffb855>{0}/{1}</color>	Achievements  <color=#ffb855>{0}/{1}</color>	実績  <color=#ffb855>{0}/{1}</color>	成就  <color=#ffb855>{0}/{1}</color>	成就  <color=#ffb855>{0}/{1}</color>
 타이틀 화면으로	To Title Screen	タイトル画面へ	返回标题画面	返回標題畫面
 <color=#e0503c>게임 종료</color>	<color=#e0503c>Quit Game</color>	<color=#e0503c>ゲーム終了</color>	<color=#e0503c>退出游戏</color>	<color=#e0503c>結束遊戲</color>
 전체 음량	Master Volume	全体音量	总音量	總音量
@@ -1513,9 +1513,9 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 <color=#888888>전투 관련 설정은 던전 안의 Esc 메뉴에 있습니다.</color>	<color=#888888>Combat settings are in the Esc menu inside the Dungeon.</color>	<color=#888888>戦闘関連の設定はダンジョン内のEscメニューにあります。</color>	<color=#888888>战斗相关设置位于地下城内的 Esc 菜单中。</color>	<color=#888888>戰鬥相關設定位於地城內的 Esc 選單中。</color>
 게임을 종료할까요?	Quit the game?	ゲームを終了しますか？	要退出游戏吗？	要結束遊戲嗎？
 타이틀 화면으로 돌아갈까요?	Return to the title screen?	タイトル画面に戻りますか？	要返回标题画面吗？	要返回標題畫面嗎？
-<color=#8a8294>캠프 진행은 자동으로 저장되어 있습니다.</color>	<color=#8a8294>Camp progress is saved automatically.</color>	<color=#8a8294>キャンプの進行は自動で保存されています。</color>	<color=#8a8294>营地进度已自动保存。</color>	<color=#8a8294>營地進度已自動儲存。</color>
+<color=#94887c>캠프 진행은 자동으로 저장되어 있습니다.</color>	<color=#94887c>Camp progress is saved automatically.</color>	<color=#94887c>キャンプの進行は自動で保存されています。</color>	<color=#94887c>营地进度已自动保存。</color>	<color=#94887c>營地進度已自動儲存。</color>
 <b>확인</b>	<b>OK</b>	<b>確認</b>	<b>确定</b>	<b>確定</b>
-<b><color=#d9852a>캠프</color></b>	<b><color=#d9852a>Camp</color></b>	<b><color=#d9852a>キャンプ</color></b>	<b><color=#d9852a>营地</color></b>	<b><color=#d9852a>營地</color></b>
+<b><color=#ff8a3a>캠프</color></b>	<b><color=#ff8a3a>Camp</color></b>	<b><color=#ff8a3a>キャンプ</color></b>	<b><color=#ff8a3a>营地</color></b>	<b><color=#ff8a3a>營地</color></b>
 <color=#{0}>목재</color> <b>{1}</b>   <color=#{2}>석재</color> <b>{3}</b>   <color=#{4}>마정석</color> <b>{5}</b>	<color=#{0}>Wood</color> <b>{1}</b>   <color=#{2}>Stone</color> <b>{3}</b>   <color=#{4}>Mana Crystal</color> <b>{5}</b>	<color=#{0}>木材</color> <b>{1}</b>   <color=#{2}>石材</color> <b>{3}</b>   <color=#{4}>マナ結晶</color> <b>{5}</b>	<color=#{0}>木材</color> <b>{1}</b>   <color=#{2}>石材</color> <b>{3}</b>   <color=#{4}>魔力石</color> <b>{5}</b>	<color=#{0}>木材</color> <b>{1}</b>   <color=#{2}>石材</color> <b>{3}</b>   <color=#{4}>魔力石</color> <b>{5}</b>
 <b>출정  ▶</b>	<b>Set Out  ▶</b>	<b>出陣  ▶</b>	<b>出征  ▶</b>	<b>出征  ▶</b>
 <b>출정 ▶</b> <size=10>(덱 확인)</size>	<b>Set Out ▶</b> <size=10>(Check deck)</size>	<b>出陣 ▶</b> <size=10>（デッキ確認）</size>	<b>出征 ▶</b> <size=10>（确认卡组）</size>	<b>出征 ▶</b> <size=10>（確認牌組）</size>
@@ -1532,9 +1532,9 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 <b>보통</b>: 유지비 없음	<b>Normal</b>: No upkeep	<b>ふつう</b>： 維持費なし	<b>普通</b>：无维持费	<b>普通</b>：無維持費
 <b>어려움</b>: 다운잼 유지비 — 유닛·건물이 매 턴 다운잼을 먹고, 못 먹으면 5턴 뒤부터 굶주려 약해집니다.	<b>Hard</b>: Downjam upkeep — Units and buildings consume Downjam each turn; if unfed, they starve and weaken from turn 5.	<b>むずかしい</b>： ダウンジャム維持費 — ユニット・建物は毎ターンダウンジャムを消費し、得られないと5ターン後から飢えて弱体化します。	<b>困难</b>：Downjam 维持费 — 单位·建筑每回合消耗 Downjam，若得不到则从第 5 回合起饥饿并变弱。	<b>困難</b>：Downjam 維持費 — 單位·建築每回合消耗 Downjam，若吃不到則從第 5 回合起飢餓並變弱。
 <color=#ff9a7a>[잠김] 어려움: 보통 난이도를 한 번 클리어하면 열립니다.</color>	<color=#ff9a7a>[Locked] Hard: unlocks after clearing Normal difficulty once.</color>	<color=#ff9a7a>[ロック] むずかしい： ふつう難易度を一度クリアすると解放されます。</color>	<color=#ff9a7a>[未解锁] 困难：通关一次普通难度后解锁。</color>	<color=#ff9a7a>[未解鎖] 困難：通關一次普通難度後解鎖。</color>
-<color=#8a8294>지도자</color>  <b><color=#ffd34d>{0} {1}</color></b>	<color=#8a8294>Leader</color>  <b><color=#ffd34d>{0} {1}</color></b>	<color=#8a8294>指導者</color>  <b><color=#ffd34d>{0} {1}</color></b>	<color=#8a8294>领袖</color>  <b><color=#ffd34d>{0} {1}</color></b>	<color=#8a8294>領袖</color>  <b><color=#ffd34d>{0} {1}</color></b>
+<color=#94887c>지도자</color>  <b><color=#ffb855>{0} {1}</color></b>	<color=#94887c>Leader</color>  <b><color=#ffb855>{0} {1}</color></b>	<color=#94887c>指導者</color>  <b><color=#ffb855>{0} {1}</color></b>	<color=#94887c>领袖</color>  <b><color=#ffb855>{0} {1}</color></b>	<color=#94887c>領袖</color>  <b><color=#ffb855>{0} {1}</color></b>
 <color={0}>▤ 총 {1}개 층</color>	<color={0}>▤ {1} Floors total</color>	<color={0}>▤ 全{1}階層</color>	<color={0}>▤ 共 {1} 层</color>	<color={0}>▤ 共 {1} 層</color>
-<color=#8a8294>다음 던전</color>  <b>{0}</b>	<color=#8a8294>Next Dungeon</color>  <b>{0}</b>	<color=#8a8294>次のダンジョン</color>  <b>{0}</b>	<color=#8a8294>下一个地下城</color>  <b>{0}</b>	<color=#8a8294>下一個地城</color>  <b>{0}</b>
+<color=#94887c>다음 던전</color>  <b>{0}</b>	<color=#94887c>Next Dungeon</color>  <b>{0}</b>	<color=#94887c>次のダンジョン</color>  <b>{0}</b>	<color=#94887c>下一个地下城</color>  <b>{0}</b>	<color=#94887c>下一個地城</color>  <b>{0}</b>
 다음 던전은 <b>{0}층</b>짜리 던전입니다 (매 판 1~5층 무작위).	The next Dungeon has <b>{0} Floors</b> (1–5 Floors, random each run).	次のダンジョンは<b>{0}階層</b>です（毎回1〜5階層がランダム）。	下一个地下城共 <b>{0} 层</b>（每局随机 1~5 层）。	下一個地城共 <b>{0} 層</b>（每局隨機 1~5 層）。
 층 하나가 작은 대신 계단으로 오르내립니다. 본진과 보스는 무작위 층(같은 층일 수도).	Each Floor is small, so you move up and down by stairs. The base and Boss are on random Floors (possibly the same).	各階層は小さい代わりに階段で上下します。本陣とボスは無作為の階層に配置されます（同じ階層の場合も）。	每层较小，需通过楼梯上下。本营和首领位于随机楼层（也可能是同一层）。	每層較小，需透過樓梯上下。本營與首領位於隨機樓層（也可能是同一層）。
 본진 층에서 멀수록 적이 강하고, 뚫린 층으로 뛰어내리거나 큰 범위 스킬이 위아래 층에 닿습니다.	The farther from the base Floor, the stronger the enemies. You can jump down through open Floors, and large-area skills reach the Floors above and below.	本陣の階層から遠いほど敵は強くなります。開いた階層から飛び降りられ、広範囲スキルは上下の階層にも届きます。	离本营楼层越远，敌人越强。可从开口的楼层跳下，大范围技能会波及上下层。	離本營所在樓層越遠，敵人越強。可從開口的樓層跳下，大範圍技能會波及上下層。
@@ -1546,38 +1546,38 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 목재	Wood	木材	木材	木材
 석재	Stone	石材	石材	石材
 마정석	Mana Crystal	マナ結晶	魔力石	魔力石
-<color=#8a8294>건물을 짓고 강화하세요.	<color=#8a8294>Build and upgrade buildings.	<color=#8a8294>建物を建設・強化しましょう。	<color=#8a8294>建造并强化建筑。	<color=#8a8294>建造並強化建築。
+<color=#94887c>건물을 짓고 강화하세요.	<color=#94887c>Build and upgrade buildings.	<color=#94887c>建物を建設・強化しましょう。	<color=#94887c>建造并强化建筑。	<color=#94887c>建造並強化建築。
 다른 건물은 모닥불 레벨까지만 강화할 수 있습니다.</color>	Other buildings can only be upgraded up to the Campfire level.</color>	他の建物は焚き火のレベルまでしか強化できません。</color>	其他建筑只能强化到篝火等级。</color>	其他建築只能強化到篝火等級。</color>
-<color=#8a8294>미건설</color>	<color=#8a8294>Not built</color>	<color=#8a8294>未建設</color>	<color=#8a8294>未建造</color>	<color=#8a8294>未建造</color>
+<color=#94887c>미건설</color>	<color=#94887c>Not built</color>	<color=#94887c>未建設</color>	<color=#94887c>未建造</color>	<color=#94887c>未建造</color>
 <color=#8fe08f><size=10>던전 지원</size></color>	<color=#8fe08f><size=10>Dungeon Support</size></color>	<color=#8fe08f><size=10>ダンジョン支援</size></color>	<color=#8fe08f><size=10>地下城支援</size></color>	<color=#8fe08f><size=10>地城支援</size></color>
 <b>건설</b>	<b>Build</b>	<b>建設</b>	<b>建造</b>	<b>建造</b>
-<color=#ffd34d><b>최대</b></color>	<color=#ffd34d><b>MAX</b></color>	<color=#ffd34d><b>最大</b></color>	<color=#ffd34d><b>满级</b></color>	<color=#ffd34d><b>滿級</b></color>
+<color=#ffb855><b>최대</b></color>	<color=#ffb855><b>MAX</b></color>	<color=#ffb855><b>最大</b></color>	<color=#ffb855><b>满级</b></color>	<color=#ffb855><b>滿級</b></color>
 <b>강화</b>	<b>Upgrade</b>	<b>強化</b>	<b>强化</b>	<b>強化</b>
-<size=10><color=#8a8294>모닥불 Lv{0} 필요</color></size>	<size=10><color=#8a8294>Requires Campfire Lv{0}</color></size>	<size=10><color=#8a8294>焚き火 Lv{0} 必要</color></size>	<size=10><color=#8a8294>需要篝火 Lv{0}</color></size>	<size=10><color=#8a8294>需要篝火 Lv{0}</color></size>
+<size=10><color=#94887c>모닥불 Lv{0} 필요</color></size>	<size=10><color=#94887c>Requires Campfire Lv{0}</color></size>	<size=10><color=#94887c>焚き火 Lv{0} 必要</color></size>	<size=10><color=#94887c>需要篝火 Lv{0}</color></size>	<size=10><color=#94887c>需要篝火 Lv{0}</color></size>
 다음 Lv{0}: {1}	Next Lv{0}: {1}	次のLv{0}： {1}	下一级 Lv{0}：{1}	下一級 Lv{0}：{1}
 <color=#bbbbbb>지도자마다 고유 효과와 덱이 다릅니다. 지휘 막사를 지어 새 지도자를 맞이하세요.</color>	<color=#bbbbbb>Each leader has unique effects and decks. Build a Command Tent to welcome new leaders.</color>	<color=#bbbbbb>指導者ごとに固有の効果とデッキが異なります。指揮テントを建てて新たな指導者を迎えましょう。</color>	<color=#bbbbbb>每位领袖都有独特效果与卡组。建造指挥营帐以迎接新领袖。</color>	<color=#bbbbbb>每位領袖都有獨特效果與牌組。建造指揮營帳以迎接新領袖。</color>
 <color=#999999><size=11>유닛: {0}</size></color>	<color=#999999><size=11>Units: {0}</size></color>	<color=#999999><size=11>ユニット： {0}</size></color>	<color=#999999><size=11>单位：{0}</size></color>	<color=#999999><size=11>單位：{0}</size></color>
 <color=#ff9a7a>잠김 — 지휘 막사 Lv{0} 필요</color>	<color=#ff9a7a>Locked — requires Command Tent Lv{0}</color>	<color=#ff9a7a>ロック中 — 指揮テント Lv{0} 必要</color>	<color=#ff9a7a>未解锁 — 需要指挥营帐 Lv{0}</color>	<color=#ff9a7a>未解鎖 — 需要指揮營帳 Lv{0}</color>
-<color=#ffd34d>● 출정할 지도자</color>	<color=#ffd34d>● Leader to set out with</color>	<color=#ffd34d>● 出陣する指導者</color>	<color=#ffd34d>● 出征的领袖</color>	<color=#ffd34d>● 出征的領袖</color>
+<color=#ffb855>● 출정할 지도자</color>	<color=#ffb855>● Leader to set out with</color>	<color=#ffb855>● 出陣する指導者</color>	<color=#ffb855>● 出征的领袖</color>	<color=#ffb855>● 出征的領袖</color>
 이 지도자로	With this leader	この指導者で	以此领袖	以此領袖
 {0} {1}이(가) 출정을 준비합니다.	{0} {1} is preparing to set out.	{0} {1}が出陣の準備をしています。	{0} {1} 正在准备出征。	{0} {1} 正在準備出征。
-<color=#d9852a>■</color>  <b>출정 덱 편성</b>	<color=#d9852a>■</color>  <b>Expedition Deck Setup</b>	<color=#d9852a>■</color>  <b>出陣デッキ編成</b>	<color=#d9852a>■</color>  <b>出征卡组编成</b>	<color=#d9852a>■</color>  <b>出征牌組編成</b>
+<color=#ff8a3a>■</color>  <b>출정 덱 편성</b>	<color=#ff8a3a>■</color>  <b>Expedition Deck Setup</b>	<color=#ff8a3a>■</color>  <b>出陣デッキ編成</b>	<color=#ff8a3a>■</color>  <b>出征卡组编成</b>	<color=#ff8a3a>■</color>  <b>出征牌組編成</b>
 <b><color={0}>덱 {1}/{2}</color></b>	<b><color={0}>Deck {1}/{2}</color></b>	<b><color={0}>デッキ {1}/{2}</color></b>	<b><color={0}>卡组 {1}/{2}</color></b>	<b><color={0}>牌組 {1}/{2}</color></b>
 {0} {1}의 덱	{0} {1}'s deck	{0} {1}のデッキ	{0} {1} 的卡组	{0} {1} 的牌組
 카드 {0}~{1}장 · 가치 {2}~{3} (지금 {4})	Cards {0}–{1} · Value {2}–{3} (now {4})	カード{0}〜{1}枚 ・ 価値{2}〜{3}（現在 {4}）	卡牌 {0}~{1} 张 · 价值 {2}~{3}（当前 {4}）	卡牌 {0}~{1} 張 · 價值 {2}~{3}（目前 {4}）
 유닛 등급 확률: {0}	Unit Rarity Odds: {0}	ユニットのレアリティ確率： {0}	单位稀有度概率：{0}	單位稀有度機率：{0}
-<color=#8a8294><b>보유 카드 목록</b></color>	<color=#8a8294><b>Owned Cards</b></color>	<color=#8a8294><b>所持カード一覧</b></color>	<color=#8a8294><b>持有卡牌列表</b></color>	<color=#8a8294><b>持有卡牌列表</b></color>
-<color=#8a8294><b>가치 / 수량</b></color>	<color=#8a8294><b>Value / Qty</b></color>	<color=#8a8294><b>価値 / 枚数</b></color>	<color=#8a8294><b>价值 / 数量</b></color>	<color=#8a8294><b>價值 / 數量</b></color>
+<color=#94887c><b>보유 카드 목록</b></color>	<color=#94887c><b>Owned Cards</b></color>	<color=#94887c><b>所持カード一覧</b></color>	<color=#94887c><b>持有卡牌列表</b></color>	<color=#94887c><b>持有卡牌列表</b></color>
+<color=#94887c><b>가치 / 수량</b></color>	<color=#94887c><b>Value / Qty</b></color>	<color=#94887c><b>価値 / 枚数</b></color>	<color=#94887c><b>价值 / 数量</b></color>	<color=#94887c><b>價值 / 數量</b></color>
 전당	Hall	殿堂	殿堂	殿堂
-<b><color=#9fe89f>출정 가능</color></b>  <color=#8a8294>가치 {0} ({1}~{2})</color>	<b><color=#9fe89f>Ready to Set Out</color></b>  <color=#8a8294>Value {0} ({1}–{2})</color>	<b><color=#9fe89f>出陣可能</color></b>  <color=#8a8294>価値 {0}（{1}〜{2}）</color>	<b><color=#9fe89f>可以出征</color></b>  <color=#8a8294>价值 {0}（{1}~{2}）</color>	<b><color=#9fe89f>可以出征</color></b>  <color=#8a8294>價值 {0}（{1}~{2}）</color>
+<b><color=#9fe89f>출정 가능</color></b>  <color=#94887c>가치 {0} ({1}~{2})</color>	<b><color=#9fe89f>Ready to Set Out</color></b>  <color=#94887c>Value {0} ({1}–{2})</color>	<b><color=#9fe89f>出陣可能</color></b>  <color=#94887c>価値 {0}（{1}〜{2}）</color>	<b><color=#9fe89f>可以出征</color></b>  <color=#94887c>价值 {0}（{1}~{2}）</color>	<b><color=#9fe89f>可以出征</color></b>  <color=#94887c>價值 {0}（{1}~{2}）</color>
 기본 덱으로	To Default Deck	基本デッキへ	恢复默认卡组	恢復預設牌組
 기본 덱으로 되돌렸습니다.	Restored to the default deck.	基本デッキに戻しました。	已恢复为默认卡组。	已恢復為預設牌組。
 <color=#bbbbbb>던전에서 카드를 얻을 때(처치 · 상자 · 둥지 · 퀘스트) 아래 확률로 아이템 카드가 대신 나옵니다. 아이템마다 나오는 정도를 고르세요 (0 = 안 나옴).</color>	<color=#bbbbbb>When you gain Cards in the Dungeon (kills · chests · nests · Quests), Item Cards may appear instead at the chance below. Choose how often each item appears (0 = never).</color>	<color=#bbbbbb>ダンジョンでカードを得る時（撃破・宝箱・巣・クエスト）、下記の確率でアイテムカードが代わりに出ます。アイテムごとの出現度を選んでください（0 = 出ない）。</color>	<color=#bbbbbb>在地下城获得卡牌时（击杀·宝箱·巢穴·任务），会按下方概率改为出现道具卡。请为每种道具选择出现程度（0 = 不出现）。</color>	<color=#bbbbbb>在地城獲得卡牌時（擊殺·寶箱·巢穴·任務），會依下方機率改為出現道具卡。請為每種道具選擇出現程度（0 = 不出現）。</color>
-<b>아이템 카드 확률</b>  <color=#ffd34d>{0}%</color>	<b>Item Card Chance</b>  <color=#ffd34d>{0}%</color>	<b>アイテムカード確率</b>  <color=#ffd34d>{0}%</color>	<b>道具卡概率</b>  <color=#ffd34d>{0}%</color>	<b>道具卡機率</b>  <color=#ffd34d>{0}%</color>
+<b>아이템 카드 확률</b>  <color=#ffb855>{0}%</color>	<b>Item Card Chance</b>  <color=#ffb855>{0}%</color>	<b>アイテムカード確率</b>  <color=#ffb855>{0}%</color>	<b>道具卡概率</b>  <color=#ffb855>{0}%</color>	<b>道具卡機率</b>  <color=#ffb855>{0}%</color>
 카드 1장당 이 아이템이 나올 확률 약 {0}%	Approx. {0}% chance per Card for this item	カード1枚あたりこのアイテムが出る確率 約{0}%	每张卡牌出现此道具的概率约 {0}%	每張卡牌出現此道具的機率約 {0}%
 <color=#666666>안 나옴</color>	<color=#666666>Never</color>	<color=#666666>出ない</color>	<color=#666666>不出现</color>	<color=#666666>不出現</color>
 <color=#ff9a7a>유물 보관소를 지어야 장착할 수 있습니다 (건설 탭).</color>	<color=#ff9a7a>Build the Relic Vault to equip Relics (Build tab).</color>	<color=#ff9a7a>遺物保管庫を建てると装備できます（建設タブ）。</color>	<color=#ff9a7a>需建造遗物库才能装备（建造标签页）。</color>	<color=#ff9a7a>需建造遺物庫才能裝備（建造分頁）。</color>
-<b>장착</b> <color=#ffd34d>{0}/{1}</color>  <color=#bbbbbb>— 보관소 레벨을 올리면 칸이 늘어납니다.</color>	<b>Equipped</b> <color=#ffd34d>{0}/{1}</color>  <color=#bbbbbb>— raise the Vault level to add Slots.</color>	<b>装備</b> <color=#ffd34d>{0}/{1}</color>  <color=#bbbbbb>— 保管庫のレベルを上げるとスロットが増えます。</color>	<b>装备</b> <color=#ffd34d>{0}/{1}</color>  <color=#bbbbbb>— 提升遗物库等级可增加栏位。</color>	<b>裝備</b> <color=#ffd34d>{0}/{1}</color>  <color=#bbbbbb>— 提升遺物庫等級可增加欄位。</color>
+<b>장착</b> <color=#ffb855>{0}/{1}</color>  <color=#bbbbbb>— 보관소 레벨을 올리면 칸이 늘어납니다.</color>	<b>Equipped</b> <color=#ffb855>{0}/{1}</color>  <color=#bbbbbb>— raise the Vault level to add Slots.</color>	<b>装備</b> <color=#ffb855>{0}/{1}</color>  <color=#bbbbbb>— 保管庫のレベルを上げるとスロットが増えます。</color>	<b>装备</b> <color=#ffb855>{0}/{1}</color>  <color=#bbbbbb>— 提升遗物库等级可增加栏位。</color>	<b>裝備</b> <color=#ffb855>{0}/{1}</color>  <color=#bbbbbb>— 提升遺物庫等級可增加欄位。</color>
 <color=#bbbbbb>유물: 보스 · 클리어 확정, 룸 보스 15%, 상자 · 오브젝트 1%. 클리어하면 모두, 포기 · 패배하면 50% 확률로 가져옵니다.</color>	<color=#bbbbbb>Relics: Boss · guaranteed on clear, room Boss 15%, chests · objects 1%. On clear you get all; on abandon/defeat, 50% chance to keep each.</color>	<color=#bbbbbb>遺物： ボス ・ クリアで確定、ルームボス15%、宝箱・オブジェクト1%。クリアで全て獲得、放棄・敗北時は50%の確率で持ち帰り。</color>	<color=#bbbbbb>遗物：首领 · 通关必得，房间首领 15%，宝箱·物件 1%。通关则全部获得，放弃·失败则各有 50% 概率带回。</color>	<color=#bbbbbb>遺物：首領 · 通關必得，房間首領 15%，寶箱·物件 1%。通關則全部取得，放棄·失敗則各有 50% 機率帶回。</color>
 <color=#555555>아직 찾지 못한 유물</color>	<color=#555555>Relic not yet found</color>	<color=#555555>まだ見つけていない遺物</color>	<color=#555555>尚未发现的遗物</color>	<color=#555555>尚未發現的遺物</color>
 해제	Unequip	解除	卸下	卸下
@@ -1611,9 +1611,9 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 <b>던전 다이스</b>	<b>Dungeon Dice</b>	<b>ダンジョンダイス</b>	<b>地下城骰子</b>	<b>地城骰子</b>
 <color=#7fb2ff>플레이어 턴</color>	<color=#7fb2ff>Player Turn</color>	<color=#7fb2ff>プレイヤーターン</color>	<color=#7fb2ff>玩家回合</color>	<color=#7fb2ff>玩家回合</color>
 <color=#ff7a6a>적의 턴</color>	<color=#ff7a6a>Enemy Turn</color>	<color=#ff7a6a>敵のターン</color>	<color=#ff7a6a>敌方回合</color>	<color=#ff7a6a>敵方回合</color>
-<color=#ffd34d>클리어!</color>	<color=#ffd34d>Cleared!</color>	<color=#ffd34d>クリア！</color>	<color=#ffd34d>通关！</color>	<color=#ffd34d>通關！</color>
+<color=#ffb855>클리어!</color>	<color=#ffb855>Cleared!</color>	<color=#ffb855>クリア！</color>	<color=#ffb855>通关！</color>	<color=#ffb855>通關！</color>
 <color=#999999>패배</color>	<color=#999999>Defeat</color>	<color=#999999>敗北</color>	<color=#999999>失败</color>	<color=#999999>失敗</color>
-<color=#ffd34d>획득</color>	<color=#ffd34d>Obtained</color>	<color=#ffd34d>獲得</color>	<color=#ffd34d>获得</color>	<color=#ffd34d>取得</color>
+<color=#ffb855>획득</color>	<color=#ffb855>Obtained</color>	<color=#ffb855>獲得</color>	<color=#ffb855>获得</color>	<color=#ffb855>取得</color>
 미획득	Not obtained	未獲得	未获得	未取得
 <color=#ff6060>파괴</color>	<color=#ff6060>Destroyed</color>	<color=#ff6060>破壊</color>	<color=#ff6060>摧毁</color>	<color=#ff6060>摧毀</color>
 · <color=#c080ff>추적자 출현!</color>	· <color=#c080ff>Stalker appears!</color>	・ <color=#c080ff>追跡者出現！</color>	· <color=#c080ff>追踪者出现！</color>	· <color=#c080ff>追蹤者出現！</color>
@@ -1624,8 +1624,8 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 턴	Turn	ターン	回合	回合
 · <color=#ff7a5a>웨이브 {0}</color>	· <color=#ff7a5a>Wave {0}</color>	・ <color=#ff7a5a>ウェーブ {0}</color>	· <color=#ff7a5a>波次 {0}</color>	· <color=#ff7a5a>波次 {0}</color>
 · <color=#ff7a5a>행군 {0}</color>	· <color=#ff7a5a>March {0}</color>	・ <color=#ff7a5a>行軍 {0}</color>	· <color=#ff7a5a>行军 {0}</color>	· <color=#ff7a5a>行軍 {0}</color>
-<b>턴 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffd34d>골드 {5}</color>{6}{7}	<b>Turn {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffd34d>Gold {5}</color>{6}{7}	<b>ターン {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffd34d>ゴールド {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffd34d>金币 {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffd34d>金幣 {5}</color>{6}{7}
-<color=#c8ccd8>보너스 {0}/{1}</color>{2}<b><color=#e0503c>적 {3}</color></b>{4}<color=#c8ccd8>보물 {5}</color>{6}<color=#8fd8ff>본진 {7}</color>{8}	<color=#c8ccd8>Bonus {0}/{1}</color>{2}<b><color=#e0503c>Enemy {3}</color></b>{4}<color=#c8ccd8>Treasure {5}</color>{6}<color=#8fd8ff>Base {7}</color>{8}	<color=#c8ccd8>ボーナス {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#c8ccd8>宝 {5}</color>{6}<color=#8fd8ff>本陣 {7}</color>{8}	<color=#c8ccd8>奖励 {0}/{1}</color>{2}<b><color=#e0503c>敌 {3}</color></b>{4}<color=#c8ccd8>宝藏 {5}</color>{6}<color=#8fd8ff>本营 {7}</color>{8}	<color=#c8ccd8>獎勵 {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#c8ccd8>寶物 {5}</color>{6}<color=#8fd8ff>本營 {7}</color>{8}
+<b>턴 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>골드 {5}</color>{6}{7}	<b>Turn {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>Gold {5}</color>{6}{7}	<b>ターン {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>ゴールド {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>金币 {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>金幣 {5}</color>{6}{7}
+<color=#d2c6b2>보너스 {0}/{1}</color>{2}<b><color=#e0503c>적 {3}</color></b>{4}<color=#d2c6b2>보물 {5}</color>{6}<color=#8fd8ff>본진 {7}</color>{8}	<color=#d2c6b2>Bonus {0}/{1}</color>{2}<b><color=#e0503c>Enemy {3}</color></b>{4}<color=#d2c6b2>Treasure {5}</color>{6}<color=#8fd8ff>Base {7}</color>{8}	<color=#d2c6b2>ボーナス {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>宝 {5}</color>{6}<color=#8fd8ff>本陣 {7}</color>{8}	<color=#d2c6b2>奖励 {0}/{1}</color>{2}<b><color=#e0503c>敌 {3}</color></b>{4}<color=#d2c6b2>宝藏 {5}</color>{6}<color=#8fd8ff>本营 {7}</color>{8}	<color=#d2c6b2>獎勵 {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>寶物 {5}</color>{6}<color=#8fd8ff>本營 {7}</color>{8}
 <color=#d9b3ff>다운잼 {0}</color> <size=11><color={1}>-{2}/턴</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/turn</color></size>	<color=#d9b3ff>ダウンジャム {0}</color> <size=11><color={1}>-{2}/ターン</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/回合</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/回合</color></size>
 다운잼 — 유닛/건물의 유지비. 매 턴 시작에 자동으로 나눠 줍니다 (이번 턴 +{0}).	Downjam — upkeep for Units and buildings. Distributed automatically at the start of each turn (this turn +{0}).	ダウンジャム — ユニット・建物の維持費。毎ターン開始時に自動で配分されます（今ターン +{0}）。	Downjam — 单位/建筑的维持费。每回合开始时自动分配（本回合 +{0}）。	Downjam — 單位/建築的維持費。每回合開始時自動分配（本回合 +{0}）。
 본진의 다운잼 샘: 매 턴 +{0}. 못 받은 유닛은 {1}턴까지 배고픔만, 그 뒤로 굶주림 1단계마다 체력·공격·방어 -10%, {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩만 회복.	Base Downjam spring: +{0} per turn. Units that receive none only go hungry until turn {1}; after that, each starvation level gives -10% HP/Attack/Defense, and at level {2} they vanish. Eating again recovers one level every {3} turns.	本陣のダウンジャム泉： 毎ターン +{0}。受け取れなかったユニットは{1}ターンまで空腹のみ、その後は飢餓レベルごとにHP・攻撃力・防御力 -10%、{2}段階で消滅。再び食べても{3}ターンごとに1段階ずつしか回復しません。	本营的 Downjam 泉：每回合 +{0}。未获得的单位在 {1} 回合前仅会饥饿，之后每级饥饿使生命值·攻击力·防御力 -10%，达到 {2} 级则消失。重新进食后每 {3} 回合才恢复 1 级。	本營的 Downjam 泉：每回合 +{0}。未取得的單位在 {1} 回合前僅會飢餓，之後每級飢餓使生命值·攻擊力·防禦力 -10%，達到 {2} 級則消失。重新進食後每 {3} 回合才回復 1 級。
@@ -1635,7 +1635,7 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 던전 자원 — 판이 끝나면 캠프로 가져가 건물을 짓고 강화합니다.	Dungeon resources — carry them to camp when the run ends to build and upgrade.	ダンジョン資源 — 戦闘終了後にキャンプへ持ち帰り、建物の建築・強化に使います。	地下城资源——本局结束后带回营地，用于建造和强化建筑。	地城資源——本局結束後帶回營地，用來建造與強化建築。
 승리: 100% · 패배/중도 귀환: 50%	Victory: 100% · Defeat/early retreat: 50%	勝利： 100% ・ 敗北/途中帰還： 50%	胜利：100% · 失败/中途撤离：50%	勝利：100% · 失敗/中途撤退：50%
 처치·상자·방해물·둥지·웨이브 격퇴·상인 구출로 얻습니다.	Obtained by defeating foes, opening chests, clearing obstacles, destroying nests, repelling Waves, and rescuing Merchants.	討伐・宝箱・妨害物の破壊・巣の撃破・ウェーブ撃退・商人の救出で入手します。	通过击杀、开箱、清除障碍、摧毁巢穴、击退波次、救出商人获得。	透過擊殺、開箱、清除障礙、摧毀巢穴、擊退波次、救出商人取得。
-<color=#d9a066>목재 {0}</color> <color=#c8ccd8>석재 {1}</color> <color=#8fd8ff>마정석 {2}</color>	<color=#d9a066>Wood {0}</color> <color=#c8ccd8>Stone {1}</color> <color=#8fd8ff>Mana Crystal {2}</color>	<color=#d9a066>木材 {0}</color> <color=#c8ccd8>石材 {1}</color> <color=#8fd8ff>マナ結晶 {2}</color>	<color=#d9a066>木材 {0}</color> <color=#c8ccd8>石材 {1}</color> <color=#8fd8ff>魔力石 {2}</color>	<color=#d9a066>木材 {0}</color> <color=#c8ccd8>石材 {1}</color> <color=#8fd8ff>魔力石 {2}</color>
+<color=#d9a066>목재 {0}</color> <color=#d2c6b2>석재 {1}</color> <color=#8fd8ff>마정석 {2}</color>	<color=#d9a066>Wood {0}</color> <color=#d2c6b2>Stone {1}</color> <color=#8fd8ff>Mana Crystal {2}</color>	<color=#d9a066>木材 {0}</color> <color=#d2c6b2>石材 {1}</color> <color=#8fd8ff>マナ結晶 {2}</color>	<color=#d9a066>木材 {0}</color> <color=#d2c6b2>石材 {1}</color> <color=#8fd8ff>魔力石 {2}</color>	<color=#d9a066>木材 {0}</color> <color=#d2c6b2>石材 {1}</color> <color=#8fd8ff>魔力石 {2}</color>
 <size=11>남은</size> {0}	<size=11>Remaining</size> {0}	<size=11>残り</size> {0}	<size=11>剩余</size> {0}	<size=11>剩餘</size> {0}
 타임 어택: {0}분에 경고, {1}분이 되면 던전이 무너져 자동 귀환 (자원 50%)	Time Attack: warning at {0} min, Dungeon collapses and auto-returns at {1} min (50% resources)	タイムアタック： {0}分で警告、{1}分でダンジョンが崩壊し自動帰還（資源50%）	限时挑战：{0}分钟时警告，{1}分钟时地下城崩塌并自动撤回（资源50%）	限時挑戰：{0}分鐘時警告，{1}分鐘時地城崩塌並自動撤回（資源50%）
 보스는 {0}분이 지나면 시간만으로도 깨어납니다.	The Boss wakes up on its own after {0} minutes.	ボスは{0}分が経過すると、自動で目覚めます。	首领在 {0} 分钟后仅凭时间流逝也会苏醒。	首領在 {0} 分鐘後，僅憑時間流逝也會甦醒。
@@ -1644,19 +1644,19 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 메뉴  [Esc]	Menu  [Esc]	メニュー  [Esc]	菜单  [Esc]	選單  [Esc]
 <color=#a0a0b0>잠들어 있음</color> —	<color=#a0a0b0>Dormant</color> —	<color=#a0a0b0>休眠中</color> —	<color=#a0a0b0>沉睡中</color> —	<color=#a0a0b0>沉睡中</color> —
 <color=#ff7050>진군 중</color> — 본진까지 {0}칸	<color=#ff7050>Marching</color> — {0} tiles to base	<color=#ff7050>進軍中</color> — 本陣まで{0}マス	<color=#ff7050>进军中</color> — 距本营 {0} 格	<color=#ff7050>進軍中</color> — 距本營 {0} 格
-<b><color=#c8ccd8>미니맵</color></b>	<b><color=#c8ccd8>Minimap</color></b>	<b><color=#c8ccd8>ミニマップ</color></b>	<b><color=#c8ccd8>小地图</color></b>	<b><color=#c8ccd8>小地圖</color></b>
+<b><color=#d2c6b2>미니맵</color></b>	<b><color=#d2c6b2>Minimap</color></b>	<b><color=#d2c6b2>ミニマップ</color></b>	<b><color=#d2c6b2>小地图</color></b>	<b><color=#d2c6b2>小地圖</color></b>
 {0} 보기	View {0}	{0}を表示	查看{0}	查看{0}
 (본진)	(Base)	（本陣）	（本营）	（本營）
 아군이 있는 층	Floors with allies	味方のいる階層	有友军的层	有友軍的層
 <b>{0}</b> <size=11>/ {1}층</size>	<b>{0}</b> <size=11>/ {1} Floors</size>	<b>{0}</b> <size=11>/ {1}階層</size>	<b>{0}</b> <size=11>/ {1}层</size>	<b>{0}</b> <size=11>/ {1}層</size>
 {0} {1} 교전 중  (클릭: 이동)	{0} {1} in combat  (click: move)	{0} {1} 交戦中  （クリック： 移動）	{0} {1} 交战中  （点击：移动）	{0} {1} 交戰中  （點擊：移動）
-<color=#c8ccd8>던전 {0}개 층 중 {1}번째</color>	<color=#c8ccd8>Floor {1} of {0}</color>	<color=#c8ccd8>ダンジョン{0}階層のうち{1}番目</color>	<color=#c8ccd8>地下城 {0} 层中的第 {1} 层</color>	<color=#c8ccd8>地城 {0} 層中的第 {1} 層</color>
+<color=#d2c6b2>던전 {0}개 층 중 {1}번째</color>	<color=#d2c6b2>Floor {1} of {0}</color>	<color=#d2c6b2>ダンジョン{0}階層のうち{1}番目</color>	<color=#d2c6b2>地下城 {0} 层中的第 {1} 层</color>	<color=#d2c6b2>地城 {0} 層中的第 {1} 層</color>
 유닛을 클릭해서 선택하세요. (Tab: 다음 유닛 · 적을 누르면 적 정보)	Click a Unit to select it. (Tab: next Unit · click an enemy for enemy info)	ユニットをクリックして選択してください。（Tab： 次のユニット・敵をクリックで敵情報）	点击单位进行选择。（Tab：下一个单位 · 点击敌人查看敌方信息）	點擊單位進行選擇。（Tab：下一個單位 · 點擊敵人查看敵方資訊）
 <color=#9a9a9a>이번 턴:</color> <color=#dddddd>{0}</color>	<color=#9a9a9a>This turn:</color> <color=#dddddd>{0}</color>	<color=#9a9a9a>今ターン：</color> <color=#dddddd>{0}</color>	<color=#9a9a9a>本回合：</color> <color=#dddddd>{0}</color>	<color=#9a9a9a>本回合：</color> <color=#dddddd>{0}</color>
 <color=#888888>체력이 0이 되면 망가짐 (재건/철거 가능)</color>	<color=#888888>At 0 HP it is broken (can be rebuilt/demolished)</color>	<color=#888888>HPが0になると破損（再建/撤去可能）</color>	<color=#888888>生命值为 0 时损毁（可重建/拆除）</color>	<color=#888888>生命值為 0 時損毀（可重建/拆除）</color>
 <color=#ffb070>효과 범위: {0}칸 이내</color>	<color=#ffb070>Effect range: within {0} tiles</color>	<color=#ffb070>効果範囲： {0}マス以内</color>	<color=#ffb070>效果范围：{0} 格以内</color>	<color=#ffb070>效果範圍：{0} 格以內</color>
 <color=#9fe89f>효과 범위: {0}칸 이내</color>	<color=#9fe89f>Effect range: within {0} tiles</color>	<color=#9fe89f>効果範囲： {0}マス以内</color>	<color=#9fe89f>效果范围：{0} 格以内</color>	<color=#9fe89f>效果範圍：{0} 格以內</color>
-<color=#ffd34d>남은 수입 {0}/{1}번</color>	<color=#ffd34d>Income left {0}/{1} times</color>	<color=#ffd34d>残り収入 {0}/{1}回</color>	<color=#ffd34d>剩余收入 {0}/{1} 次</color>	<color=#ffd34d>剩餘收入 {0}/{1} 次</color>
+<color=#ffb855>남은 수입 {0}/{1}번</color>	<color=#ffb855>Income left {0}/{1} times</color>	<color=#ffb855>残り収入 {0}/{1}回</color>	<color=#ffb855>剩余收入 {0}/{1} 次</color>	<color=#ffb855>剩餘收入 {0}/{1} 次</color>
 <color=#999999>태세: 일반 — 유닛 옆 [전투] 메뉴에서 방어·휴식·매복</color>	<color=#999999>Stance: Normal — Defend/Rest/Ambush from the [Combat] menu beside the Unit</color>	<color=#999999>構え： 通常 — ユニット横の[戦闘]メニューから防御・休息・待ち伏せ</color>	<color=#999999>姿态：普通 — 在单位旁的[战斗]菜单中选择防御·休整·埋伏</color>	<color=#999999>姿態：一般 — 在單位旁的[戰鬥]選單中選擇防禦·休息·埋伏</color>
 <color=#cfe3ff>태세: {0} — {1}</color>	<color=#cfe3ff>Stance: {0} — {1}</color>	<color=#cfe3ff>構え： {0} — {1}</color>	<color=#cfe3ff>姿态：{0} — {1}</color>	<color=#cfe3ff>姿態：{0} — {1}</color>
 <color=#cfe3ff>태세: {0}</color>	<color=#cfe3ff>Stance: {0}</color>	<color=#cfe3ff>構え： {0}</color>	<color=#cfe3ff>姿态：{0}</color>	<color=#cfe3ff>姿態：{0}</color>
@@ -1667,18 +1667,18 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 · 웨이브	· Wave	・ウェーブ	· 波次	· 波次
 · 밀쳐내기 면역	· Knockback immune	・ノックバック無効	· 免疫击退	· 免疫擊退
 <color=#cccccc>상태: {0}{1}{2}{3}{4}</color>	<color=#cccccc>Status: {0}{1}{2}{3}{4}</color>	<color=#cccccc>状態： {0}{1}{2}{3}{4}</color>	<color=#cccccc>状态：{0}{1}{2}{3}{4}</color>	<color=#cccccc>狀態：{0}{1}{2}{3}{4}</color>
-<color=#ff9a6a>{0} 개체: 체력 +{1}% · 공격 +{2}%</color> <color=#ffd34d>(보상 +{3}%)</color>	<color=#ff9a6a>{0} individual: HP +{1}% · Attack +{2}%</color> <color=#ffd34d>(reward +{3}%)</color>	<color=#ff9a6a>{0}個体： HP +{1}% ・ 攻撃力 +{2}%</color> <color=#ffd34d>（報酬 +{3}%）</color>	<color=#ff9a6a>{0} 个体：生命值 +{1}% · 攻击力 +{2}%</color> <color=#ffd34d>（奖励 +{3}%）</color>	<color=#ff9a6a>{0} 個體：生命值 +{1}% · 攻擊力 +{2}%</color> <color=#ffd34d>（獎勵 +{3}%）</color>
+<color=#ff9a6a>{0} 개체: 체력 +{1}% · 공격 +{2}%</color> <color=#ffb855>(보상 +{3}%)</color>	<color=#ff9a6a>{0} individual: HP +{1}% · Attack +{2}%</color> <color=#ffb855>(reward +{3}%)</color>	<color=#ff9a6a>{0}個体： HP +{1}% ・ 攻撃力 +{2}%</color> <color=#ffb855>（報酬 +{3}%）</color>	<color=#ff9a6a>{0} 个体：生命值 +{1}% · 攻击力 +{2}%</color> <color=#ffb855>（奖励 +{3}%）</color>	<color=#ff9a6a>{0} 個體：生命值 +{1}% · 攻擊力 +{2}%</color> <color=#ffb855>（獎勵 +{3}%）</color>
 <color=#8fa8ff>밤: 공격력 +{0}</color>	<color=#8fa8ff>Night: Attack +{0}</color>	<color=#8fa8ff>夜： 攻撃力 +{0}</color>	<color=#8fa8ff>夜晚：攻击力 +{0}</color>	<color=#8fa8ff>夜晚：攻擊力 +{0}</color>
 <size=12><color=#ff9a6a>룸 보스</color></size>	<size=12><color=#ff9a6a>Room Boss</color></size>	<size=12><color=#ff9a6a>ルームボス</color></size>	<size=12><color=#ff9a6a>房间首领</color></size>	<size=12><color=#ff9a6a>房間首領</color></size>
 <size=12><color=#ff6a4a>에어리어 보스</color></size>	<size=12><color=#ff6a4a>Area Boss</color></size>	<size=12><color=#ff6a4a>エリアボス</color></size>	<size=12><color=#ff6a4a>区域首领</color></size>	<size=12><color=#ff6a4a>區域首領</color></size>
 {0} 등급: {1}	{0} rank: {1}	{0}レアリティ： {1}	{0} 等级：{1}	{0} 稀有度：{1}
 <color=#ff9a6a>망가짐</color> <color=#bbbbbb>— 효과가 모두 꺼진 방해물. 공격해서 완전히 부술 수도 있습니다.</color>	<color=#ff9a6a>Broken</color> <color=#bbbbbb>— an obstacle with all effects off. You can also attack it to destroy it completely.</color>	<color=#ff9a6a>破損</color> <color=#bbbbbb>— 効果がすべて切れた妨害物。攻撃して完全に壊すこともできます。</color>	<color=#ff9a6a>损毁</color> <color=#bbbbbb>— 所有效果已关闭的障碍物。也可以攻击将其彻底摧毁。</color>	<color=#ff9a6a>損毀</color> <color=#bbbbbb>— 所有效果已關閉的障礙物。也可以攻擊將其徹底摧毀。</color>
 재건	Rebuild	再建	重建	重建
-<size=11><color=#ffd34d>{0} 골드</color> · 체력 가득</size>	<size=11><color=#ffd34d>{0} Gold</color> · Full HP</size>	<size=11><color=#ffd34d>{0} ゴールド</color> ・ HP全快</size>	<size=11><color=#ffd34d>{0} 金币</color> · 生命全满</size>	<size=11><color=#ffd34d>{0} 金幣</color> · 生命值全滿</size>
+<size=11><color=#ffb855>{0} 골드</color> · 체력 가득</size>	<size=11><color=#ffb855>{0} Gold</color> · Full HP</size>	<size=11><color=#ffb855>{0} ゴールド</color> ・ HP全快</size>	<size=11><color=#ffb855>{0} 金币</color> · 生命全满</size>	<size=11><color=#ffb855>{0} 金幣</color> · 生命值全滿</size>
 철거	Demolish	撤去	拆除	拆除
-<size=11><color=#ffd34d>{0} 골드</color> · 치우기</size>	<size=11><color=#ffd34d>{0} Gold</color> · Clear</size>	<size=11><color=#ffd34d>{0} ゴールド</color> ・ 撤去</size>	<size=11><color=#ffd34d>{0} 金币</color> · 清理</size>	<size=11><color=#ffd34d>{0} 金幣</color> · 清除</size>
+<size=11><color=#ffb855>{0} 골드</color> · 치우기</size>	<size=11><color=#ffb855>{0} Gold</color> · Clear</size>	<size=11><color=#ffb855>{0} ゴールド</color> ・ 撤去</size>	<size=11><color=#ffb855>{0} 金币</color> · 清理</size>	<size=11><color=#ffb855>{0} 金幣</color> · 清除</size>
 <color=#888888>원래 효과: {0}</color>	<color=#888888>Original effect: {0}</color>	<color=#888888>元の効果： {0}</color>	<color=#888888>原本效果：{0}</color>	<color=#888888>原本效果：{0}</color>
-공격력 {0}  <color=#9fc4ff>방어 {1}</color>  <color=#aaaaaa>주사위</color> <color=#ffd34d>{2}</color>	Attack {0}  <color=#9fc4ff>Defense {1}</color>  <color=#aaaaaa>Dice</color> <color=#ffd34d>{2}</color>	攻撃力 {0}  <color=#9fc4ff>防御力 {1}</color>  <color=#aaaaaa>ダイス</color> <color=#ffd34d>{2}</color>	攻击力 {0}  <color=#9fc4ff>防御力 {1}</color>  <color=#aaaaaa>骰子</color> <color=#ffd34d>{2}</color>	攻擊力 {0}  <color=#9fc4ff>防禦力 {1}</color>  <color=#aaaaaa>骰子</color> <color=#ffd34d>{2}</color>
+공격력 {0}  <color=#9fc4ff>방어 {1}</color>  <color=#aaaaaa>주사위</color> <color=#ffb855>{2}</color>	Attack {0}  <color=#9fc4ff>Defense {1}</color>  <color=#aaaaaa>Dice</color> <color=#ffb855>{2}</color>	攻撃力 {0}  <color=#9fc4ff>防御力 {1}</color>  <color=#aaaaaa>ダイス</color> <color=#ffb855>{2}</color>	攻击力 {0}  <color=#9fc4ff>防御力 {1}</color>  <color=#aaaaaa>骰子</color> <color=#ffb855>{2}</color>	攻擊力 {0}  <color=#9fc4ff>防禦力 {1}</color>  <color=#aaaaaa>骰子</color> <color=#ffb855>{2}</color>
 <color=#888888>상태 이상 없음</color>	<color=#888888>No status effects</color>	<color=#888888>状態異常なし</color>	<color=#888888>无异常状态</color>	<color=#888888>無異常狀態</color>
 기절 — 이번 턴 행동 불가	Stunned — cannot act this turn	スタン — 今ターン行動不可	眩晕 — 本回合无法行动	暈眩 — 本回合無法行動
 잠김 — 풀기 전까지 행동 완료 (L)	Locked — counts as acted until unlocked (L)	施錠 — 解除まで行動済み （L）	锁定 — 解除前视为已行动 (L)	鎖定 — 解除前視為已行動 (L)
@@ -1687,13 +1687,13 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 주사위 대기 ({0})	Dice waiting ({0})	ダイス待機 （{0}）	骰子待机（{0}）	骰子待機 ({0})
 남은 AP  <b>{0}</b>	Remaining AP  <b>{0}</b>	残りAP  <b>{0}</b>	剩余 AP  <b>{0}</b>	剩餘 AP  <b>{0}</b>
 <color=#aaaaaa>사거리 {0}</color>	<color=#aaaaaa>Range {0}</color>	<color=#aaaaaa>射程 {0}</color>	<color=#aaaaaa>射程 {0}</color>	<color=#aaaaaa>射程 {0}</color>
-<color=#8a8294><size=11>(AP 남음 {0}명)</size></color>	<color=#8a8294><size=11>({0} with AP left)</size></color>	<color=#8a8294><size=11>（残りAP {0}体）</size></color>	<color=#8a8294><size=11>（剩余 AP 的 {0} 人）</size></color>	<color=#8a8294><size=11>（剩餘 AP 的 {0} 人）</size></color>
-아직 행동하지 않은 유닛이 <b><color=#ffd34d>{0}명</color></b> 있습니다. 턴을 끝낼까요?{1}	Units that have not acted yet: <b><color=#ffd34d>{0}</color></b>. End the turn?{1}	まだ行動していないユニットが<b><color=#ffd34d>{0}体</color></b>います。ターンを終了しますか？{1}	还有 <b><color=#ffd34d>{0}</color></b> 个单位未行动。要结束回合吗？{1}	還有 <b><color=#ffd34d>{0}</color></b> 個單位未行動。要結束回合嗎？{1}
-AP가 남은 유닛이 <b><color=#ffd34d>{0}명</color></b> 있습니다. 턴을 끝낼까요?	Units with AP left: <b><color=#ffd34d>{0}</color></b>. End the turn?	APが残っているユニットが<b><color=#ffd34d>{0}体</color></b>います。ターンを終了しますか？	还有 <b><color=#ffd34d>{0}</color></b> 个单位剩余 AP。要结束回合吗？	還有 <b><color=#ffd34d>{0}</color></b> 個單位剩餘 AP。要結束回合嗎？
+<color=#94887c><size=11>(AP 남음 {0}명)</size></color>	<color=#94887c><size=11>({0} with AP left)</size></color>	<color=#94887c><size=11>（残りAP {0}体）</size></color>	<color=#94887c><size=11>（剩余 AP 的 {0} 人）</size></color>	<color=#94887c><size=11>（剩餘 AP 的 {0} 人）</size></color>
+아직 행동하지 않은 유닛이 <b><color=#ffb855>{0}명</color></b> 있습니다. 턴을 끝낼까요?{1}	Units that have not acted yet: <b><color=#ffb855>{0}</color></b>. End the turn?{1}	まだ行動していないユニットが<b><color=#ffb855>{0}体</color></b>います。ターンを終了しますか？{1}	还有 <b><color=#ffb855>{0}</color></b> 个单位未行动。要结束回合吗？{1}	還有 <b><color=#ffb855>{0}</color></b> 個單位未行動。要結束回合嗎？{1}
+AP가 남은 유닛이 <b><color=#ffb855>{0}명</color></b> 있습니다. 턴을 끝낼까요?	Units with AP left: <b><color=#ffb855>{0}</color></b>. End the turn?	APが残っているユニットが<b><color=#ffb855>{0}体</color></b>います。ターンを終了しますか？	还有 <b><color=#ffb855>{0}</color></b> 个单位剩余 AP。要结束回合吗？	還有 <b><color=#ffb855>{0}</color></b> 個單位剩餘 AP。要結束回合嗎？
 행동 안 함 (주사위 안 굴림)	Do nothing (no dice roll)	行動しない（ダイスを振らない）	不行动（不掷骰）	不行動（不擲骰）
 행동 안 함 (AP {0})	Do nothing (AP {0})	行動しない（AP {0}）	不行动（AP {0}）	不行動（AP {0}）
 AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
-{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 클릭해서 이동</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— click to move</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— クリックで移動</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 点击移动</color>	{0}  <color=#ffd34d>{1}</color>  <color=#8a8294>— 點擊移動</color>
+{0}  <color=#ffb855>{1}</color>  <color=#94887c>— 클릭해서 이동</color>	{0}  <color=#ffb855>{1}</color>  <color=#94887c>— click to move</color>	{0}  <color=#ffb855>{1}</color>  <color=#94887c>— クリックで移動</color>	{0}  <color=#ffb855>{1}</color>  <color=#94887c>— 点击移动</color>	{0}  <color=#ffb855>{1}</color>  <color=#94887c>— 點擊移動</color>
 <b>턴 종료</b> <size=10>[Enter]</size>	<b>End Turn</b> <size=10>[Enter]</size>	<b>ターン終了</b> <size=10>[Enter]</size>	<b>结束回合</b> <size=10>[Enter]</size>	<b>結束回合</b> <size=10>[Enter]</size>
 취소 <size=10>[Esc]</size>	Cancel <size=10>[Esc]</size>	キャンセル <size=10>[Esc]</size>	取消 <size=10>[Esc]</size>	取消 <size=10>[Esc]</size>
 <b>카드</b>: 시작은 전위 1장 + 후위 1장 · 이후 적 처치(턴당 최대 2장) · 퀘스트 · 거래 · 상자로만	<b>Cards</b>: start with 1 front + 1 back · later only from enemy kills (max 2 per turn) · quests · trades · chests	<b>カード</b>： 開始時は前衛1枚＋後衛1枚 ・ 以降は敵撃破（ターンに最大2枚）・クエスト・取引・宝箱のみ	<b>卡牌</b>：开局前排1张 + 后排1张 · 之后仅通过击杀敌人（每回合最多2张）· 任务 · 交易 · 宝箱获得	<b>卡牌</b>：開局前排1張 + 後排1張 · 之後僅透過擊殺敵人（每回合最多2張）· 任務 · 交易 · 寶箱取得
@@ -1711,8 +1711,8 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 <b>시야</b>: 아군 주변만 보임. 어둠 속 적은 보이지 않음	<b>Vision</b>: only areas near allies are visible. Enemies in darkness are hidden	<b>視界</b>： 味方の周囲だけ見える。闇の中の敵は見えない	<b>视野</b>：仅显示友军周围。黑暗中的敌人不可见	<b>視野</b>：僅顯示友軍周圍。黑暗中的敵人不可見
 <b>보스</b>: 보스룸 진입/적 처치/턴 경과 시 깨어나 벽을 부수며 본진으로!	<b>Boss</b>: wakes on entering the Boss room / killing enemies / turns passing, breaks walls to march on the base!	<b>ボス</b>： ボスルーム突入・敵撃破・ターン経過で目覚め、壁を壊して本陣へ！	<b>首领</b>：进入首领房/击杀敌人/回合经过时苏醒，破墙直奔本营！	<b>首領</b>：進入首領房/擊殺敵人/回合經過時甦醒，破牆直奔本營！
 <b>목표</b>: {0} 처치 + 보물 획득 · <b>패배</b>: 본진 파괴	<b>Goal</b>: defeat {0} + obtain treasure · <b>Defeat</b>: base destroyed	<b>目標</b>： {0}撃破 + 宝物獲得 ・ <b>敗北</b>： 本陣破壊	<b>目标</b>：击败 {0} + 获得宝物 · <b>失败</b>：本营被摧毁	<b>目標</b>：擊敗 {0} + 獲得寶物 · <b>失敗</b>：本營被摧毀
-<b><color=#d9852a>■</color> <color=#c8ccd8>전투 기록</color></b>	<b><color=#d9852a>■</color> <color=#c8ccd8>Combat log</color></b>	<b><color=#d9852a>■</color> <color=#c8ccd8>戦闘記録</color></b>	<b><color=#d9852a>■</color> <color=#c8ccd8>战斗记录</color></b>	<b><color=#d9852a>■</color> <color=#c8ccd8>戰鬥記錄</color></b>
-<color=#8a8294>지난 기록</color>	<color=#8a8294>Past log</color>	<color=#8a8294>過去の記録</color>	<color=#8a8294>历史记录</color>	<color=#8a8294>歷史記錄</color>
+<b><color=#ff8a3a>■</color> <color=#d2c6b2>전투 기록</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>Combat log</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>戦闘記録</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>战斗记录</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>戰鬥記錄</color></b>
+<color=#94887c>지난 기록</color>	<color=#94887c>Past log</color>	<color=#94887c>過去の記録</color>	<color=#94887c>历史记录</color>	<color=#94887c>歷史記錄</color>
 ▼ 최신	▼ Latest	▼ 最新	▼ 最新	▼ 最新
 손패가 비었습니다	Hand is empty	手札が空です	手牌已空	手牌已空
 손패 {0}/{1}  <color=#ff8a70>가득 참 — 다음 카드를 얻으면 가장 왼쪽 카드가 파괴됩니다</color>	Hand {0}/{1}  <color=#ff8a70>Full — the next Card you get destroys the leftmost Card</color>	手札 {0}/{1}  <color=#ff8a70>満杯 — 次のカードを得ると一番左のカードが破壊されます</color>	手牌 {0}/{1}  <color=#ff8a70>已满 — 获得下一张卡时将销毁最左侧的卡牌</color>	手牌 {0}/{1}  <color=#ff8a70>已滿 — 獲得下一張卡時將銷毀最左側的卡牌</color>
@@ -1724,8 +1724,8 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 , 소환하면 {0}종	, summon for {0} types	、召喚すると{0}種	，召唤可得 {0} 种	，召喚可得 {0} 種
 <color=#{0}><b>{1}</b></color> <color=#999999>(현재 {2}종{3})</color>	<color=#{0}><b>{1}</b></color> <color=#999999>(current {2} types{3})</color>	<color=#{0}><b>{1}</b></color> <color=#999999>（現在 {2}種{3}）</color>	<color=#{0}><b>{1}</b></color> <color=#999999>（当前 {2} 种{3}）</color>	<color=#{0}><b>{1}</b></color> <color=#999999>（目前 {2} 種{3}）</color>
 {0}{1}종: {2}</color>	{0}{1} types: {2}</color>	{0}{1}種： {2}</color>	{0}{1}种：{2}</color>	{0}{1}種：{2}</color>
-<b><color=#ffd34d>시너지</color></b>	<b><color=#ffd34d>Synergy</color></b>	<b><color=#ffd34d>シナジー</color></b>	<b><color=#ffd34d>协同</color></b>	<b><color=#ffd34d>協同</color></b>
-<color=#8a8294>유닛 종류 수</color>	<color=#8a8294>Unit types</color>	<color=#8a8294>ユニット種類数</color>	<color=#8a8294>单位种类数</color>	<color=#8a8294>單位種類數</color>
+<b><color=#ffb855>시너지</color></b>	<b><color=#ffb855>Synergy</color></b>	<b><color=#ffb855>シナジー</color></b>	<b><color=#ffb855>协同</color></b>	<b><color=#ffb855>協同</color></b>
+<color=#94887c>유닛 종류 수</color>	<color=#94887c>Unit types</color>	<color=#94887c>ユニット種類数</color>	<color=#94887c>单位种类数</color>	<color=#94887c>單位種類數</color>
 <color=#888888>유닛 카드 아래의 태그가 같은 유닛을 모으면 발동</color>	<color=#888888>Synergy activates when Units with the same tag (shown below their Card) gather together</color>	<color=#888888>ユニットカード下のタグが同じユニットを集めると発動</color>	<color=#888888>将单位卡下方标签相同的单位集结在一起即可触发</color>	<color=#888888>將單位卡下方標籤相同的單位集結在一起即可觸發</color>
 {0} (최대)	{0} (max)	{0}（最大）	{0}（最大）	{0}（最大）
 {0}종: {1}	{0} types: {1}	{0}種： {1}	{0}种：{1}	{0}種：{1}
@@ -1756,22 +1756,22 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 적 행동 중...	Enemy acting...	敵の行動中...	敌方行动中...	敵方行動中...
 턴 종료	End Turn	ターン終了	结束回合	結束回合
 <size=11>(최대 {0})</size>	<size=11>(max {0})</size>	<size=11>（最大 {0}）</size>	<size=11>（最多 {0}）</size>	<size=11>（最多 {0}）</size>
-<color=#8a8294>플레이 타임 {0}</color>	<color=#8a8294>Play time {0}</color>	<color=#8a8294>プレイ時間 {0}</color>	<color=#8a8294>游戏时间 {0}</color>	<color=#8a8294>遊戲時間 {0}</color>
+<color=#94887c>플레이 타임 {0}</color>	<color=#94887c>Play time {0}</color>	<color=#94887c>プレイ時間 {0}</color>	<color=#94887c>游戏时间 {0}</color>	<color=#94887c>遊戲時間 {0}</color>
 {0}턴 만에 {1}을(를) 쓰러뜨리고 보물을 손에 넣었습니다.	Defeated {1} in {0} turns and obtained the treasure.	{0}ターンで{1}を倒し、宝物を手に入れました。	用 {0} 回合击败了{1}，并获得宝物。	用 {0} 回合擊敗了{1}，並獲得寶物。
 탐험 시간이 다 되어 던전이 무너졌습니다 (타임 어택).	Exploration time is up and the Dungeon collapsed (Time Attack).	探索時間が尽き、ダンジョンが崩壊しました（タイムアタック）。	探索时间已耗尽，地下城崩塌了（限时挑战）。	探索時間已耗盡，地城崩塌了（限時挑戰）。
 본진 제단이 파괴되었습니다.	The base altar was destroyed.	本陣の祭壇が破壊されました。	本营祭坛已被摧毁。	本營祭壇已被摧毀。
-<color=#8a8294>얻은 자원</color>	<color=#8a8294>Resources gained</color>	<color=#8a8294>獲得資源</color>	<color=#8a8294>获得的资源</color>	<color=#8a8294>獲得的資源</color>
+<color=#94887c>얻은 자원</color>	<color=#94887c>Resources gained</color>	<color=#94887c>獲得資源</color>	<color=#94887c>获得的资源</color>	<color=#94887c>獲得的資源</color>
 <color=#d9a066>목재 {0}</color> · 석재 {1} · <color=#8fd8ff>마정석 {2}</color>	<color=#d9a066>Wood {0}</color> · Stone {1} · <color=#8fd8ff>Mana Crystal {2}</color>	<color=#d9a066>木材 {0}</color> ・ 石材 {1} ・ <color=#8fd8ff>マナ結晶 {2}</color>	<color=#d9a066>木材 {0}</color> · 石材 {1} · <color=#8fd8ff>魔力石 {2}</color>	<color=#d9a066>木材 {0}</color> · 石材 {1} · <color=#8fd8ff>魔力石 {2}</color>
-<b><color=#ffd34d>캠프로 가져감</color></b>	<b><color=#ffd34d>Taken to Camp</color></b>	<b><color=#ffd34d>キャンプへ持ち帰り</color></b>	<b><color=#ffd34d>带回营地</color></b>	<b><color=#ffd34d>帶回營地</color></b>
+<b><color=#ffb855>캠프로 가져감</color></b>	<b><color=#ffb855>Taken to Camp</color></b>	<b><color=#ffb855>キャンプへ持ち帰り</color></b>	<b><color=#ffb855>带回营地</color></b>	<b><color=#ffb855>帶回營地</color></b>
 <b><color=#e0503c>캠프로 가져감 (50%)</color></b>	<b><color=#e0503c>Taken to Camp (50%)</color></b>	<b><color=#e0503c>キャンプへ持ち帰り (50%)</color></b>	<b><color=#e0503c>带回营地 (50%)</color></b>	<b><color=#e0503c>帶回營地 (50%)</color></b>
 캠프로 돌아가기	Return to Camp	キャンプに戻る	返回营地	返回營地
 타이틀로	Back to Title	タイトルへ	标题画面	標題畫面
 같은 덱으로 다시	Retry with same deck	同じデッキでもう一度	用同一牌组再来一次	用同一牌組再來一次
 몬스터	Monsters	モンスター	怪物	怪物
-<color=#ffd34d>골드 {0}</color>	<color=#ffd34d>Gold {0}</color>	<color=#ffd34d>ゴールド {0}</color>	<color=#ffd34d>金币 {0}</color>	<color=#ffd34d>金幣 {0}</color>
+<color=#ffb855>골드 {0}</color>	<color=#ffb855>Gold {0}</color>	<color=#ffb855>ゴールド {0}</color>	<color=#ffb855>金币 {0}</color>	<color=#ffb855>金幣 {0}</color>
 <color=#d9b3ff>다운잼 {0}</color>	<color=#d9b3ff>Downjam {0}</color>	<color=#d9b3ff>ダウンジャム {0}</color>	<color=#d9b3ff>Downjam {0}</color>	<color=#d9b3ff>Downjam {0}</color>
-<color=#8a8294>번호 키 / 클릭: 선택 · Esc / 우클릭: 닫기</color>	<color=#8a8294>Number keys / click: select · Esc / right-click: close</color>	<color=#8a8294>数字キー / クリック: 選択 · Esc / 右クリック: 閉じる</color>	<color=#8a8294>数字键 / 点击：选择 · Esc / 右键：关闭</color>	<color=#8a8294>數字鍵 / 點擊：選擇 · Esc / 右鍵：關閉</color>
-<color=#8a8294>Esc / 우클릭: 닫기</color>	<color=#8a8294>Esc / right-click: close</color>	<color=#8a8294>Esc / 右クリック: 閉じる</color>	<color=#8a8294>Esc / 右键：关闭</color>	<color=#8a8294>Esc / 右鍵：關閉</color>
+<color=#94887c>번호 키 / 클릭: 선택 · Esc / 우클릭: 닫기</color>	<color=#94887c>Number keys / click: select · Esc / right-click: close</color>	<color=#94887c>数字キー / クリック: 選択 · Esc / 右クリック: 閉じる</color>	<color=#94887c>数字键 / 点击：选择 · Esc / 右键：关闭</color>	<color=#94887c>數字鍵 / 點擊：選擇 · Esc / 右鍵：關閉</color>
+<color=#94887c>Esc / 우클릭: 닫기</color>	<color=#94887c>Esc / right-click: close</color>	<color=#94887c>Esc / 右クリック: 閉じる</color>	<color=#94887c>Esc / 右键：关闭</color>	<color=#94887c>Esc / 右鍵：關閉</color>
 <color=#a8a29e>▼ 계속 (Space)</color>	<color=#a8a29e>▼ Continue (Space)</color>	<color=#a8a29e>▼ 続ける (Space)</color>	<color=#a8a29e>▼ 继续 (Space)</color>	<color=#a8a29e>▼ 繼續 (Space)</color>
 닫기 ✕	Close ✕	閉じる ✕	关闭 ✕	關閉 ✕
 건너뛰기 ▶▶	Skip ▶▶	スキップ ▶▶	跳过 ▶▶	跳過 ▶▶
@@ -1782,14 +1782,14 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 전투 ▶ 무기 전환	Combat ▶ Switch weapon	戦闘 ▶ 武器切替	战斗 ▶ 切换武器	戰鬥 ▶ 切換武器
 {0} 도착	{0} arrived	{0} 到着	{0} 抵达	{0} 抵達
 {0} 공격	{0} attacks	{0} 攻撃	{0} 攻击	{0} 攻擊
-<b><color=#ffd34d>보스 각성</color></b>	<b><color=#ffd34d>Boss Awakened</color></b>	<b><color=#ffd34d>ボス覚醒</color></b>	<b><color=#ffd34d>首领觉醒</color></b>	<b><color=#ffd34d>首領覺醒</color></b>
+<b><color=#ffb855>보스 각성</color></b>	<b><color=#ffb855>Boss Awakened</color></b>	<b><color=#ffb855>ボス覚醒</color></b>	<b><color=#ffb855>首领觉醒</color></b>	<b><color=#ffb855>首領覺醒</color></b>
 <color=#ff8a6a>처치 {0}</color> + <color=#c9a0ff>턴 {1}</color> — 가득 차거나 보스룸에 들어가면 {2}이(가) 깨어남	<color=#ff8a6a>Kills {0}</color> + <color=#c9a0ff>Turns {1}</color> — when full, or when someone enters the Boss room, {2} wakes up	<color=#ff8a6a>撃破 {0}</color> + <color=#c9a0ff>ターン {1}</color> — 満タンになるか、ボス部屋に入ると{2}が目覚めます	<color=#ff8a6a>击杀 {0}</color> + <color=#c9a0ff>回合 {1}</color> — 充满或有人进入首领房间时，{2}苏醒	<color=#ff8a6a>擊殺 {0}</color> + <color=#c9a0ff>回合 {1}</color> — 充滿或有人進入首領房時，{2}甦醒
-처치: {0}/{1} (빨강)	Kills: {0}/{1} (red)	撃破: {0}/{1}（赤）	击杀：{0}/{1}（红）	擊殺：{0}/{1}（紅）
-턴: {0}/{1} (보라)	Turns: {0}/{1} (purple)	ターン: {0}/{1}（紫）	回合：{0}/{1}（紫）	回合：{0}/{1}（紫）
+처치: {0}/{1} (주황)	Kills: {0}/{1} (orange)	撃破: {0}/{1}（橙）	击杀：{0}/{1}（橙）	擊殺：{0}/{1}（橙）
+턴: {0}/{1} (검붉은색)	Turns: {0}/{1} (dark red)	ターン: {0}/{1}（暗赤）	回合：{0}/{1}（暗红）	回合：{0}/{1}（暗紅）
 두 몫의 합이 100%가 되면 보스 전투가 시작됩니다.	When the two shares add up to 100%, the Boss battle begins.	二つの割合の合計が100%になると、ボス戦が始まります。	两项比例合计达到 100% 时，首领战开始。	兩項比例合計達到 100% 時，首領戰開始。
-<b>{0}</b>: <color=#ffd34d>{1}</color>을(를) 어느 손에 들까요?	<b>{0}</b>: which hand should <color=#ffd34d>{1}</color> be held in?	<b>{0}</b>: <color=#ffd34d>{1}</color>をどちらの手で持ちますか？	<b>{0}</b>：<color=#ffd34d>{1}</color>用哪只手持握？	<b>{0}</b>：<color=#ffd34d>{1}</color>用哪隻手持握？
+<b>{0}</b>: <color=#ffb855>{1}</color>을(를) 어느 손에 들까요?	<b>{0}</b>: which hand should <color=#ffb855>{1}</color> be held in?	<b>{0}</b>: <color=#ffb855>{1}</color>をどちらの手で持ちますか？	<b>{0}</b>：<color=#ffb855>{1}</color>用哪只手持握？	<b>{0}</b>：<color=#ffb855>{1}</color>用哪隻手持握？
 <size=11><color=#cccccc>{0} → 카드</color></size>	<size=11><color=#cccccc>{0} → Card</color></size>	<size=11><color=#cccccc>{0} → カード</color></size>	<size=11><color=#cccccc>{0} → 卡牌</color></size>	<size=11><color=#cccccc>{0} → 卡牌</color></size>
-<b><color=#ffd34d>진행 중인 퀘스트</color></b>	<b><color=#ffd34d>Active Quests</color></b>	<b><color=#ffd34d>進行中のクエスト</color></b>	<b><color=#ffd34d>进行中的任务</color></b>	<b><color=#ffd34d>進行中的任務</color></b>
+<b><color=#ffb855>진행 중인 퀘스트</color></b>	<b><color=#ffb855>Active Quests</color></b>	<b><color=#ffb855>進行中のクエスト</color></b>	<b><color=#ffb855>进行中的任务</color></b>	<b><color=#ffb855>進行中的任務</color></b>
 턴 · 보스	Turn · Boss	ターン · ボス	回合 · 首领	回合 · 首領
 지금 {0}턴	Now: turn {0}	現在 {0}ターン	当前第 {0} 回合	現在 第 {0} 回合
 보물 획득	Obtain Treasure	宝物を獲得	获得宝物	取得寶物
@@ -1862,7 +1862,7 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 캠프로 귀환	Return to Camp	キャンプへ帰還	返回营地	返回營地
 게임 종료	Quit Game	ゲーム終了	退出游戏	結束遊戲
 <color=#8fd8ff>지금 판 · 자동 저장</color>	<color=#8fd8ff>Current run · autosave</color>	<color=#8fd8ff>現在のプレイ · 自動保存</color>	<color=#8fd8ff>当前对局 · 自动保存</color>	<color=#8fd8ff>目前對局 · 自動儲存</color>
-<color=#5c5566>빈 슬롯</color>	<color=#5c5566>Empty Slot</color>	<color=#5c5566>空きスロット</color>	<color=#5c5566>空存档栏</color>	<color=#5c5566>空存檔欄</color>
+<color=#6a5f57>빈 슬롯</color>	<color=#6a5f57>Empty Slot</color>	<color=#6a5f57>空きスロット</color>	<color=#6a5f57>空存档栏</color>	<color=#6a5f57>空存檔欄</color>
 <b>확인?</b>	<b>Confirm?</b>	<b>確認？</b>	<b>确认？</b>	<b>確認？</b>
 <b>삭제</b>	<b>Delete</b>	<b>削除</b>	<b>删除</b>	<b>刪除</b>
 화면 효과 (색수차/비네트)	Screen effects (chromatic aberration/vignette)	画面効果（色収差/ビネット）	画面特效（色差/暗角）	畫面特效（色差/暗角）
@@ -1872,13 +1872,13 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is short	AP不足時は通常攻撃に切替	AP 不足时改用普通攻击	AP 不足時改用普通攻擊
 턴 종료 확인: AP가 남은 유닛도 표시	End-turn confirm: also show units with AP left	ターン終了確認: APが残っているユニットも表示	结束回合确认：同时显示仍有 AP 的单位	結束回合確認：同時顯示仍有 AP 的單位
 터치 화면 버튼 항상 표시	Always show touch buttons	タッチ画面ボタンを常時表示	始终显示触控按钮	始終顯示觸控按鈕
-픽셀 단계 <color=#8a8294>(1 = 굵게)</color>	Pixel step <color=#8a8294>(1 = chunky)</color>	ピクセル段階 <color=#8a8294>(1 = 太め)</color>	像素等级 <color=#8a8294>（1 = 粗）</color>	像素等級 <color=#8a8294>（1 = 粗）</color>
+픽셀 단계 <color=#94887c>(1 = 굵게)</color>	Pixel step <color=#94887c>(1 = chunky)</color>	ピクセル段階 <color=#94887c>(1 = 太め)</color>	像素等级 <color=#94887c>（1 = 粗）</color>	像素等級 <color=#94887c>（1 = 粗）</color>
 첫 판 안내 다시 보기	Show First-Run Guide Again	初回ガイドを再表示	重新查看首局指南	重新查看首局指南
-캠프로 돌아갈까요? 이 던전은 끝나고 자원은 <color=#d9852a>50%</color>만 가져갑니다.	Return to camp? This dungeon ends and you only take <color=#d9852a>50%</color> of resources.	キャンプへ戻りますか？このダンジョンは終了し、資源は<color=#d9852a>50%</color>のみ持ち帰ります。	返回营地？本次地下城将结束，只能带回 <color=#d9852a>50%</color> 的资源。	返回營地？本地城將結束，只能帶回 <color=#d9852a>50%</color> 的資源。
+캠프로 돌아갈까요? 이 던전은 끝나고 자원은 <color=#ff8a3a>50%</color>만 가져갑니다.	Return to camp? This dungeon ends and you only take <color=#ff8a3a>50%</color> of resources.	キャンプへ戻りますか？このダンジョンは終了し、資源は<color=#ff8a3a>50%</color>のみ持ち帰ります。	返回营地？本次地下城将结束，只能带回 <color=#ff8a3a>50%</color> 的资源。	返回營地？本地城將結束，只能帶回 <color=#ff8a3a>50%</color> 的資源。
 던전을 포기하고 캠프로 돌아갈까요?	Give up the dungeon and return to camp?	ダンジョンを諦めてキャンプへ戻りますか？	放弃地下城并返回营地？	放棄地城並返回營地？
 새 던전을 시작할까요?	Start a new dungeon?	新しいダンジョンを始めますか？	开始新的地下城？	開始新的地城？
 <color=#ffb070>슬롯 {0}의 지금 판은 새 던전으로 덮어쓰고, 모은 자원도 사라집니다.</color>	<color=#ffb070>The current run in slot {0} will be overwritten by a new dungeon, and collected resources will be lost.</color>	<color=#ffb070>スロット{0}の現在のプレイは新しいダンジョンで上書きされ、集めた資源も失われます。</color>	<color=#ffb070>存档栏 {0} 的当前对局将被新地下城覆盖，已收集的资源也会消失。</color>	<color=#ffb070>存檔欄 {0} 的目前對局將被新地城覆蓋，已收集的資源也會消失。</color>
-<color=#8a8294>저장하지 않은 진행은 사라집니다.</color>	<color=#8a8294>Unsaved progress will be lost.</color>	<color=#8a8294>保存していない進行は失われます。</color>	<color=#8a8294>未保存的进度将丢失。</color>	<color=#8a8294>未儲存的進度將會遺失。</color>
+<color=#94887c>저장하지 않은 진행은 사라집니다.</color>	<color=#94887c>Unsaved progress will be lost.</color>	<color=#94887c>保存していない進行は失われます。</color>	<color=#94887c>未保存的进度将丢失。</color>	<color=#94887c>未儲存的進度將會遺失。</color>
 <b>저장 후 나가기</b>	<b>Save and exit</b>	<b>保存して終了</b>	<b>保存后退出</b>	<b>儲存後離開</b>
 저장 안 함	Don't save	保存しない	不保存	不儲存
 <b>업적 달성 — {0}</b>	<b>Achievement unlocked — {0}</b>	<b>実績達成 — {0}</b>	<b>达成成就 — {0}</b>	<b>達成成就 — {0}</b>
@@ -1894,8 +1894,8 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 <color=#aaaaaa>회복 {0}/{1}턴 먹으면 1단계</color>	<color=#aaaaaa>Recover 1 stage after being fed {0}/{1} turns</color>	<color=#aaaaaa>{0}/{1}ターン食べると1段階回復</color>	<color=#aaaaaa>连续进食 {0}/{1} 回合后恢复 1 级</color>	<color=#aaaaaa>連續進食 {0}/{1} 回合後恢復 1 級</color>
 <color=#aaaaaa>{0}턴 더 못 먹으면 굶주림</color>	<color=#aaaaaa>Starving if not fed for {0} more turns</color>	<color=#aaaaaa>あと{0}ターン食べられないと飢餓</color>	<color=#aaaaaa>再过 {0} 回合无法进食则挨饿</color>	<color=#aaaaaa>再過 {0} 回合無法進食則飢餓</color>
 지금 먹이기 ({0})	Feed Now ({0})	今すぐ与える ({0})	立即喂食 ({0})	立即餵食 ({0})
-<color=#d9b3ff>◆</color> <b>다운잼 분배</b>  <size=12><color=#8a8294>보유</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam Distribution</b>  <size=12><color=#8a8294>Held</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>ダウンジャム配分</b>  <size=12><color=#8a8294>所持</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam分配</b>  <size=12><color=#8a8294>持有</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam 分配</b>  <size=12><color=#8a8294>持有</color> <color=#d9b3ff>{0}</color></size>
-<color=#8a8294>유지비</color>	<color=#8a8294>Upkeep</color>	<color=#8a8294>維持費</color>	<color=#8a8294>维持费</color>	<color=#8a8294>維持費</color>
+<color=#d9b3ff>◆</color> <b>다운잼 분배</b>  <size=12><color=#94887c>보유</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam Distribution</b>  <size=12><color=#94887c>Held</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>ダウンジャム配分</b>  <size=12><color=#94887c>所持</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam分配</b>  <size=12><color=#94887c>持有</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam 分配</b>  <size=12><color=#94887c>持有</color> <color=#d9b3ff>{0}</color></size>
+<color=#94887c>유지비</color>	<color=#94887c>Upkeep</color>	<color=#94887c>維持費</color>	<color=#94887c>维持费</color>	<color=#94887c>維持費</color>
 닫기 [U]	Close [U]	閉じる [U]	关闭 [U]	關閉 [U]
 <color=#aaaaaa>매 턴 시작에 본진 샘 +{0}, 그다음 '우선' → 비싼 순으로 나눠 줍니다. 못 받아도 {1}턴은 배고픔만, 그 뒤로 굶주림(-10%/단계), {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩 회복.</color>	<color=#aaaaaa>At the start of each turn the base spring gives +{0} and split first to 'Priority' units, then by highest cost. If unfed, you are only Hungry for {1} turns, then Starving (-10%/stage); at {2} stages it vanishes. Eating again recovers 1 stage every {3} turns.</color>	<color=#aaaaaa>毎ターン開始時に本陣の泉から +{0}、その後は「優先」→高価な順に配分。受け取れなくても{1}ターンは空腹だけ、その後は飢餓（-10%/段階）、{2}段階で消滅。再び食べると{3}ターンごとに1段階回復。</color>	<color=#aaaaaa>每回合开始时本营泉水提供 +{0}，之后先按“优先”分配，再按价格从高到低。若未获得，{1} 回合内仅为饥饿感，之后转为挨饿（每级 -10%），达到 {2} 级则消失。再次进食后每 {3} 回合恢复 1 级。</color>	<color=#aaaaaa>每回合開始時本營泉水提供 +{0}，之後先按「優先」分配，再按價格由高到低。若未獲得，{1} 回合內僅為飢餓感，之後轉為飢餓（每級 -10%），達到 {2} 級則消失。再次進食後每 {3} 回合恢復 1 級。</color>
 <color=#ff8ab0>굶주림 {0}</color>	<color=#ff8ab0>Starving {0}</color>	<color=#ff8ab0>飢餓 {0}</color>	<color=#ff8ab0>挨饿 {0}</color>	<color=#ff8ab0>飢餓 {0}</color>
@@ -1903,12 +1903,12 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 자동 지급 켜짐 — 끄면 이 유닛은 굶주립니다.	Auto-feed on — turning it off starves this unit.	自動供給オン — オフにするとこのユニットは飢えます。	自动供给开启 — 关闭则该单位会挨饿。	自動供給開啟 — 關閉則該單位會挨餓。
 자동 지급 꺼짐 — 매 턴 다운잼을 주지 않습니다.	Auto-feed off — no Downjam is given each turn.	自動供給オフ — 毎ターンダウンジャムを与えません。	自动供给关闭 — 每回合不给Downjam。	自動供給關閉 — 每回合不給 Downjam。
 보기	View	表示	查看	查看
-<b><color=#c8ccd8>턴당 총 소모</color></b>	<b><color=#c8ccd8>Total consumption per turn</color></b>	<b><color=#c8ccd8>ターン当たり総消費</color></b>	<b><color=#c8ccd8>每回合总消耗</color></b>	<b><color=#c8ccd8>每回合總消耗</color></b>
+<b><color=#d2c6b2>턴당 총 소모</color></b>	<b><color=#d2c6b2>Total consumption per turn</color></b>	<b><color=#d2c6b2>ターン当たり総消費</color></b>	<b><color=#d2c6b2>每回合总消耗</color></b>	<b><color=#d2c6b2>每回合總消耗</color></b>
 <size=15><b><color={0}>-{1}/턴</color></b></size>	<size=15><b><color={0}>-{1}/turn</color></b></size>	<size=15><b><color={0}>-{1}/ターン</color></b></size>	<size=15><b><color={0}>-{1}/回合</color></b></size>	<size=15><b><color={0}>-{1}/回合</color></b></size>
-<color=#c8ccd8>카드</color>	<color=#c8ccd8>Cards</color>	<color=#c8ccd8>カード</color>	<color=#c8ccd8>卡牌</color>	<color=#c8ccd8>卡牌</color>
-<b><color=#161311>카드</color></b>	<b><color=#161311>Cards</color></b>	<b><color=#161311>カード</color></b>	<b><color=#161311>卡牌</color></b>	<b><color=#161311>卡牌</color></b>
-<b><color=#161311>아이템 {0}/{1}</color></b>	<b><color=#161311>Items {0}/{1}</color></b>	<b><color=#161311>アイテム {0}/{1}</color></b>	<b><color=#161311>道具 {0}/{1}</color></b>	<b><color=#161311>道具 {0}/{1}</color></b>
-<color=#c8ccd8>아이템 {0}/{1}</color>	<color=#c8ccd8>Items {0}/{1}</color>	<color=#c8ccd8>アイテム {0}/{1}</color>	<color=#c8ccd8>道具 {0}/{1}</color>	<color=#c8ccd8>道具 {0}/{1}</color>
+<color=#d2c6b2>카드</color>	<color=#d2c6b2>Cards</color>	<color=#d2c6b2>カード</color>	<color=#d2c6b2>卡牌</color>	<color=#d2c6b2>卡牌</color>
+<b><color=#ffc48a>카드</color></b>	<b><color=#ffc48a>Cards</color></b>	<b><color=#ffc48a>カード</color></b>	<b><color=#ffc48a>卡牌</color></b>	<b><color=#ffc48a>卡牌</color></b>
+<b><color=#ffc48a>아이템 {0}/{1}</color></b>	<b><color=#ffc48a>Items {0}/{1}</color></b>	<b><color=#ffc48a>アイテム {0}/{1}</color></b>	<b><color=#ffc48a>道具 {0}/{1}</color></b>	<b><color=#ffc48a>道具 {0}/{1}</color></b>
+<color=#d2c6b2>아이템 {0}/{1}</color>	<color=#d2c6b2>Items {0}/{1}</color>	<color=#d2c6b2>アイテム {0}/{1}</color>	<color=#d2c6b2>道具 {0}/{1}</color>	<color=#d2c6b2>道具 {0}/{1}</color>
 카드 / 아이템 손패 전환 [I]	Switch Card / Item Hand [I]	カード / アイテム手札切替 [I]	切换卡牌 / 道具手牌 [I]	切換卡牌 / 道具手牌 [I]
 아이템 카드 {0}/{1}  <color=#aaaaaa>— 유닛에게 끌어다 놓아 장착 (소모품은 바로 사용) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도</color>	Item card {0}/{1}  <color=#aaaaaa>— drag onto a unit to equip (consumables are used at once) · you can also press a card then a unit · torches can also go on walls within 8 tiles around allies</color>	アイテムカード {0}/{1}  <color=#aaaaaa>— ユニットへドラッグして装備（消耗品は即使用） · カードを押してからユニットを押しても可 · 松明は味方周辺8マスの壁にも置ける</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到单位上装备（消耗品立即使用） · 也可先点卡牌再点单位 · 火把也可放在友军周围 8 格内的墙上</color>	道具卡 {0}/{1}  <color=#aaaaaa>— 拖到單位上裝備（消耗品立即使用） · 也可先點卡牌再點單位 · 火把也可放在友軍周圍 8 格內的牆上</color>
 <color=#9fffb0>{0}에게 {1}</color>	<color=#9fffb0>{1} to {0}</color>	<color=#9fffb0>{0}を{1}へ</color>	<color=#9fffb0>{1} 给 {0}</color>	<color=#9fffb0>{1} 給 {0}</color>
@@ -1975,7 +1975,7 @@ AP가 남은 유닛은 행동 메뉴에서 쓰세요:	Use the remaining AP of a 
 몬스터 웨이브	Monster Waves	モンスターの波状攻撃	怪物波次	怪物波次
 곧 몬스터 무리가 <color=#ff6a5a>붉은 길</color>을 따라 본진으로 몰려옵니다.	Soon a monster horde will rush toward your base along the <color=#ff6a5a>red path</color>.	まもなくモンスターの群れが<color=#ff6a5a>赤い道</color>を通って本陣へ押し寄せます。	不久后怪物群将沿<color=#ff6a5a>红色道路</color>涌向本阵。	不久後怪物群將沿<color=#ff6a5a>紅色道路</color>湧向本陣。
 길목에 유닛 · 건물을 세워 막으세요. 웨이브는 함정을 웬만하면 피해서 옵니다.	Block the path with units and buildings. Waves usually avoid traps when they can.	道の途中にユニットや建物を置いて食い止めましょう。波は罠をなるべく避けて進みます。	在要道上部署单位和建筑来阻挡。怪物波次通常会尽量避开陷阱。	在要道上部署單位和建築來阻擋。怪物波次通常會盡量避開陷阱。
-한 마리라도 때리면 무리 전체가 본진 대신 <color=#ffd34d>때린 유닛과 그 파티</color>를 노립니다.	Hit even one monster and the whole horde targets <color=#ffd34d>the unit that hit it and its party</color> instead of your base.	一匹でも攻撃すると、群れ全体が本陣ではなく<color=#ffd34d>攻撃したユニットとその仲間</color>を狙います。	只要打中一只，整个怪群就会放弃本阵，转而攻击<color=#ffd34d>出手的单位及其队伍</color>。	只要打中一隻，整個怪群就會放棄本陣，轉而攻擊<color=#ffd34d>出手的單位及其隊伍</color>。
+한 마리라도 때리면 무리 전체가 본진 대신 <color=#ffb855>때린 유닛과 그 파티</color>를 노립니다.	Hit even one monster and the whole horde targets <color=#ffb855>the unit that hit it and its party</color> instead of your base.	一匹でも攻撃すると、群れ全体が本陣ではなく<color=#ffb855>攻撃したユニットとその仲間</color>を狙います。	只要打中一只，整个怪群就会放弃本阵，转而攻击<color=#ffb855>出手的单位及其队伍</color>。	只要打中一隻，整個怪群就會放棄本陣，轉而攻擊<color=#ffb855>出手的單位及其隊伍</color>。
 예고된 칸을 거대 웜이 층을 세로로 뚫고 지나갑니다. 그 칸의 유닛은 삼켜집니다!	A giant worm will tunnel vertically through the marked tiles across the floor. Units on those tiles are swallowed!	予告されたマスを巨大ワームが階層を縦に貫いて通過します。そのマスのユニットは飲み込まれます！	巨型蠕虫会竖向贯穿楼层经过预告的格子，位于其上的单位将被吞噬！	巨蟲會縱向貫穿樓層經過預告的格子，位於其上的單位將被吞噬！
 표시된 범위에서 벗어나세요. 뚫린 자리는 낭떠러지가 됩니다.	Get out of the marked area. The hole it leaves becomes a cliff.	表示された範囲から離れてください。貫通した跡は崖になります。	离开标示范围。被钻出的洞会变成悬崖。	離開標示範圍。被鑽出的洞會變成懸崖。
 층 이동	Moving Between Floors	階層の移動	切换楼层	切換樓層
@@ -1988,21 +1988,21 @@ AP가 남은 유닛은 행동 메뉴에서 쓰세요:	Use the remaining AP of a 
 표시된 칸을 클릭해 이동하세요.	Click the marked tile to move.	表示されたマスをクリックして移動してください。	点击标示的格子进行移动。	點擊標示的格子進行移動。
 화살표가 가리키는 아군을 고른 뒤 회색 칸을 클릭하세요.	Select the ally the arrow points to, then click a gray tile.	矢印が指す味方を選んでから、灰色のマスをクリックしてください。	选择箭头所指的友军，然后点击灰色格子。	選擇箭頭所指的友軍，然後點擊灰色格子。
 턴 종료 버튼을 누르세요. (Enter)	Press the end turn button. (Enter)	ターン終了ボタンを押してください。（Enter）	按下结束回合按钮。（Enter）	按下結束回合按鈕。（Enter）
-<b><color=#ffd34d>할 일</color>  {0}</b>	<b><color=#ffd34d>To Do</color>  {0}</b>	<b><color=#ffd34d>やること</color>  {0}</b>	<b><color=#ffd34d>待办</color>  {0}</b>	<b><color=#ffd34d>待辦</color>  {0}</b>
+<b><color=#ffb855>할 일</color>  {0}</b>	<b><color=#ffb855>To Do</color>  {0}</b>	<b><color=#ffb855>やること</color>  {0}</b>	<b><color=#ffb855>待办</color>  {0}</b>	<b><color=#ffb855>待辦</color>  {0}</b>
 이 단계 넘기기	Skip this step	このステップをスキップ	跳过此步骤	跳過此步驟
 <b>다음 ▶</b>	<b>Next ▶</b>	<b>次へ ▶</b>	<b>下一步 ▶</b>	<b>下一步 ▶</b>
 안내를 모두 끕니다. 설정에서 다시 볼 수 있습니다.	Turn off all tips. You can view them again in Settings.	ガイドをすべてオフにします。設定から再表示できます。	关闭所有提示。可在设置中重新查看。	關閉所有提示。可在設定中重新查看。
 모두 끄기	Turn All Off	すべてオフ	全部关闭	全部關閉
 처음 오셨군요! 플레이할 개인 계정을 만들어 주세요.	Welcome, new player! Please create a personal account to play with.	ようこそ！プレイ用の個人アカウントを作成してください。	欢迎新玩家！请创建一个个人账户来开始游戏。	歡迎初次到來！請建立個人帳號開始遊玩。
 진행(캠프·업적·저장)은 이 계정으로 이어집니다.	Your progress (camp, achievements, saves) carries over with this account.	進行状況（キャンプ・実績・セーブ）はこのアカウントに引き継がれます。	进度（营地、成就、存档）将与此账户绑定。	進度（營地、成就、存檔）將與此帳號綁定。
-<b>닉네임</b>  <color=#a98a7e>(게임 안에서 쓰는 이름, 16자까지)</color>	<b>Nickname</b>  <color=#a98a7e>(name used in game, up to 16 characters)</color>	<b>ニックネーム</b>  <color=#a98a7e>（ゲーム内で使う名前、16文字まで）</color>	<b>昵称</b>  <color=#a98a7e>（游戏内使用的名字，最多 16 个字符）</color>	<b>暱稱</b>  <color=#a98a7e>（遊戲內使用的名字，最多 16 個字元）</color>
+<b>닉네임</b>  <color=#a4968a>(게임 안에서 쓰는 이름, 16자까지)</color>	<b>Nickname</b>  <color=#a4968a>(name used in game, up to 16 characters)</color>	<b>ニックネーム</b>  <color=#a4968a>（ゲーム内で使う名前、16文字まで）</color>	<b>昵称</b>  <color=#a4968a>（游戏内使用的名字，最多 16 个字符）</color>	<b>暱稱</b>  <color=#a4968a>（遊戲內使用的名字，最多 16 個字元）</color>
 {0}님, 환영합니다!	Welcome, {0}!	{0}さん、ようこそ！	欢迎你，{0}！	歡迎你，{0}！
 <color=#d9a066>Google 로그인 준비 안 됨: Resources/DungeonDice/AccountConfig에 OAuth 클라이언트 ID·보안 비밀(데스크톱 앱)을 넣으세요.</color>	<color=#d9a066>Google sign-in not ready: add the OAuth client ID and secret (desktop app) to Resources/DungeonDice/AccountConfig.</color>	<color=#d9a066>Googleログインの準備ができていません: Resources/DungeonDice/AccountConfig に OAuth クライアントID・シークレット（デスクトップアプリ）を入れてください。</color>	<color=#d9a066>Google 登录未就绪：请在 Resources/DungeonDice/AccountConfig 中填入 OAuth 客户端 ID 和密钥（桌面应用）。</color>	<color=#d9a066>Google 登入尚未就緒：請在 Resources/DungeonDice/AccountConfig 中填入 OAuth 用戶端 ID 與用戶端密碼（桌面應用程式）。</color>
-<color=#a98a7e>브라우저가 열리면 Google 계정을 고르세요.</color>	<color=#a98a7e>When the browser opens, choose your Google account.</color>	<color=#a98a7e>ブラウザが開いたらGoogleアカウントを選んでください。</color>	<color=#a98a7e>浏览器打开后，请选择 Google 账户。</color>	<color=#a98a7e>瀏覽器開啟後，請選擇 Google 帳號。</color>
+<color=#a4968a>브라우저가 열리면 Google 계정을 고르세요.</color>	<color=#a4968a>When the browser opens, choose your Google account.</color>	<color=#a4968a>ブラウザが開いたらGoogleアカウントを選んでください。</color>	<color=#a4968a>浏览器打开后，请选择 Google 账户。</color>	<color=#a4968a>瀏覽器開啟後，請選擇 Google 帳號。</color>
 게스트로 시작하려면 닉네임을 입력하세요.	To start as a guest, enter a nickname.	ゲストで始めるにはニックネームを入力してください。	若要以访客身份开始，请输入昵称。	若要以訪客身分開始，請輸入暱稱。
-<color=#a98a7e>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>	<color=#a98a7e>Guest accounts are saved only on this PC. You can switch to Google later from 'My Account'.</color>	<color=#a98a7e>ゲストアカウントはこのPCにのみ保存されます。後で「マイアカウント」からGoogleに切り替えられます。</color>	<color=#a98a7e>访客账户仅保存在这台电脑上。之后可在“我的账户”中切换为 Google 账户。</color>	<color=#a98a7e>訪客帳號僅儲存在這台電腦上。之後可在「我的帳號」中切換為 Google 帳號。</color>
-<b>{0}</b>  <color=#a98a7e>{1} 계정</color>	<b>{0}</b>  <color=#a98a7e>{1} account</color>	<b>{0}</b>  <color=#a98a7e>{1}アカウント</color>	<b>{0}</b>  <color=#a98a7e>{1} 账户</color>	<b>{0}</b>  <color=#a98a7e>{1} 帳號</color>
-<color=#a98a7e>만든 날 {0} · 마지막 로그인 {1}</color>	<color=#a98a7e>Created {0} · Last login {1}</color>	<color=#a98a7e>作成日 {0} · 最終ログイン {1}</color>	<color=#a98a7e>创建于 {0} · 上次登录 {1}</color>	<color=#a98a7e>建立於 {0} · 上次登入 {1}</color>
+<color=#a4968a>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>	<color=#a4968a>Guest accounts are saved only on this PC. You can switch to Google later from 'My Account'.</color>	<color=#a4968a>ゲストアカウントはこのPCにのみ保存されます。後で「マイアカウント」からGoogleに切り替えられます。</color>	<color=#a4968a>访客账户仅保存在这台电脑上。之后可在“我的账户”中切换为 Google 账户。</color>	<color=#a4968a>訪客帳號僅儲存在這台電腦上。之後可在「我的帳號」中切換為 Google 帳號。</color>
+<b>{0}</b>  <color=#a4968a>{1} 계정</color>	<b>{0}</b>  <color=#a4968a>{1} account</color>	<b>{0}</b>  <color=#a4968a>{1}アカウント</color>	<b>{0}</b>  <color=#a4968a>{1} 账户</color>	<b>{0}</b>  <color=#a4968a>{1} 帳號</color>
+<color=#a4968a>만든 날 {0} · 마지막 로그인 {1}</color>	<color=#a4968a>Created {0} · Last login {1}</color>	<color=#a4968a>作成日 {0} · 最終ログイン {1}</color>	<color=#a4968a>创建于 {0} · 上次登录 {1}</color>	<color=#a4968a>建立於 {0} · 上次登入 {1}</color>
 <b>닉네임 바꾸기</b>	<b>Change Nickname</b>	<b>ニックネームを変更</b>	<b>更改昵称</b>	<b>變更暱稱</b>
 <color=#ffffff>저장</color>	<color=#ffffff>Save</color>	<color=#ffffff>保存</color>	<color=#ffffff>保存</color>	<color=#ffffff>儲存</color>
 닉네임을 바꿨습니다	Nickname changed	ニックネームを変更しました	昵称已更改	暱稱已變更
@@ -2016,7 +2016,7 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 <b>바뀐 점</b>	<b>What's Changed</b>	<b>変更点</b>	<b>更新内容</b>	<b>更新內容</b>
 확인 중…	Checking…	確認中…	检查中…	檢查中…
 최신 버전입니다.	You're up to date.	最新バージョンです。	已是最新版本。	已是最新版本。
-<color=#a98a7e>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>	<color=#a98a7e>No update address (manifestUrl in Resources/DungeonDice/UpdateConfig).</color>	<color=#a98a7e>アップデートのアドレスがありません（Resources/DungeonDice/UpdateConfig の manifestUrl）。</color>	<color=#a98a7e>没有更新地址（Resources/DungeonDice/UpdateConfig 中的 manifestUrl）。</color>	<color=#a98a7e>沒有更新網址（Resources/DungeonDice/UpdateConfig 中的 manifestUrl）。</color>
+<color=#a4968a>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>	<color=#a4968a>No update address (manifestUrl in Resources/DungeonDice/UpdateConfig).</color>	<color=#a4968a>アップデートのアドレスがありません（Resources/DungeonDice/UpdateConfig の manifestUrl）。</color>	<color=#a4968a>没有更新地址（Resources/DungeonDice/UpdateConfig 中的 manifestUrl）。</color>	<color=#a4968a>沒有更新網址（Resources/DungeonDice/UpdateConfig 中的 manifestUrl）。</color>
 받기 완료 — 설치하면 게임이 다시 시작됩니다.	Download complete — the game restarts when installed.	ダウンロード完了 — インストールするとゲームが再起動します。	下载完成——安装后游戏将重新启动。	下載完成——安裝後遊戲將重新啟動。
 저장 슬롯	Save Slots	セーブスロット	存档栏	存檔欄
 계정 만들기	Create Account	アカウント作成	创建账户	建立帳號
@@ -2025,11 +2025,11 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 크레딧	Credits	クレジット	制作人员	製作名單
 개인정보처리방침	Privacy Policy	プライバシーポリシー	隐私政策	隱私權政策
 업적  {0}/{1}	Achievements  {0}/{1}	実績  {0}/{1}	成就  {0}/{1}	成就  {0}/{1}
-<color=#ffd34d>빈 슬롯을 눌러 새 게임을 시작하세요.</color>	<color=#ffd34d>Click an empty slot to start a new game.</color>	<color=#ffd34d>空きスロットを押して新しいゲームを始めましょう。</color>	<color=#ffd34d>点击空存档栏即可开始新游戏。</color>	<color=#ffd34d>點擊空存檔欄即可開始新遊戲。</color>
+<color=#ffb855>빈 슬롯을 눌러 새 게임을 시작하세요.</color>	<color=#ffb855>Click an empty slot to start a new game.</color>	<color=#ffb855>空きスロットを押して新しいゲームを始めましょう。</color>	<color=#ffb855>点击空存档栏即可开始新游戏。</color>	<color=#ffb855>點擊空存檔欄即可開始新遊戲。</color>
 <color=#ffb4ab>빈 슬롯이 없습니다.</color> 지울 슬롯을 골라 삭제하면 그 자리에서 새 게임을 시작할 수 있습니다.	<color=#ffb4ab>No empty slots.</color> Pick a slot to delete and you can start a new game right there.	<color=#ffb4ab>空きスロットがありません。</color>消すスロットを選んで削除すると、その場で新しいゲームを始められます。	<color=#ffb4ab>没有空存档栏。</color>选择要删除的存档栏并删除后，即可在原位开始新游戏。	<color=#ffb4ab>沒有空存檔欄。</color>選擇要刪除的存檔欄並刪除後，即可在原位開始新遊戲。
 슬롯 {0}	Slot {0}	スロット {0}	存档栏 {0}	存檔欄 {0}
-<color=#a98a7e>비어 있음 — 눌러서 새 게임</color>	<color=#a98a7e>Empty — click to start a new game</color>	<color=#a98a7e>空き — 押して新しいゲーム</color>	<color=#a98a7e>空——点击开始新游戏</color>	<color=#a98a7e>空——點擊開始新遊戲</color>
-<color=#ffd34d>확인?</color>	<color=#ffd34d>Confirm?</color>	<color=#ffd34d>確認？</color>	<color=#ffd34d>确认？</color>	<color=#ffd34d>確認？</color>
+<color=#a4968a>비어 있음 — 눌러서 새 게임</color>	<color=#a4968a>Empty — click to start a new game</color>	<color=#a4968a>空き — 押して新しいゲーム</color>	<color=#a4968a>空——点击开始新游戏</color>	<color=#a4968a>空——點擊開始新遊戲</color>
+<color=#ffb855>확인?</color>	<color=#ffb855>Confirm?</color>	<color=#ffb855>確認？</color>	<color=#ffb855>确认？</color>	<color=#ffb855>確認？</color>
 <color=#ffffff>삭제</color>	<color=#ffffff>Delete</color>	<color=#ffffff>削除</color>	<color=#ffffff>删除</color>	<color=#ffffff>刪除</color>
 {0}의 캠프와 던전이 모두 지워집니다. 한 번 더 누르면 삭제	The camp and dungeon of {0} will all be erased. Press once more to delete.	{0}のキャンプとダンジョンがすべて消去されます。もう一度押すと削除	{0}的营地和地下城都将被清除。再按一次即删除	{0}的營地與地城都將被清除。再按一次即刪除
 {0} 삭제	Delete {0}	{0}を削除	删除{0}	刪除{0}
@@ -2063,8 +2063,8 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 <color=#b9a8ff>은신({0})</color>	<color=#b9a8ff>Stealth({0})</color>	<color=#b9a8ff>隠密({0})</color>	<color=#b9a8ff>隐身({0})</color>	<color=#b9a8ff>隱身({0})</color>
 <color=#c58cff>굶주림{0} (-{1}%)</color>	<color=#c58cff>Starving{0} (-{1}%)</color>	<color=#c58cff>飢餓{0}（-{1}%）</color>	<color=#c58cff>饥饿{0}（-{1}%）</color>	<color=#c58cff>飢餓{0}（-{1}%）</color>
 <color=#b9a0d8>배고픔 {0}/{1}</color>	<color=#b9a0d8>Hunger {0}/{1}</color>	<color=#b9a0d8>空腹 {0}/{1}</color>	<color=#b9a0d8>饥饿 {0}/{1}</color>	<color=#b9a0d8>飢餓 {0}/{1}</color>
-<color=#ffd34d>★공격+{0}</color>	<color=#ffd34d>★Attack+{0}</color>	<color=#ffd34d>★攻撃力+{0}</color>	<color=#ffd34d>★攻击力+{0}</color>	<color=#ffd34d>★攻擊力+{0}</color>
-<color=#ffd34d>★체력+{0}</color>	<color=#ffd34d>★HP+{0}</color>	<color=#ffd34d>★HP+{0}</color>	<color=#ffd34d>★生命值+{0}</color>	<color=#ffd34d>★生命值+{0}</color>
+<color=#ffb855>★공격+{0}</color>	<color=#ffb855>★Attack+{0}</color>	<color=#ffb855>★攻撃力+{0}</color>	<color=#ffb855>★攻击力+{0}</color>	<color=#ffb855>★攻擊力+{0}</color>
+<color=#ffb855>★체력+{0}</color>	<color=#ffb855>★HP+{0}</color>	<color=#ffb855>★HP+{0}</color>	<color=#ffb855>★生命值+{0}</color>	<color=#ffb855>★生命值+{0}</color>
 독거미 여왕	Spider Queen	毒蜘蛛の女王	毒蜘蛛女王	毒蜘蛛女王
 새끼 거미	Spiderling	子グモ	小蜘蛛	小蜘蛛
 도살 거인	Butcher Giant	屠殺の巨人	屠宰巨人	屠宰巨人
@@ -2143,7 +2143,7 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 <color=#ff8a6a>{0}이(가) 좀비를 먹어 치우고 체력을 회복했습니다! 곁의 좀비를 먼저 처치하면 막을 수 있습니다.</color>	<color=#ff8a6a>{0} devoured a zombie and recovered HP! Kill the zombies near it first to prevent this.</color>	<color=#ff8a6a>{0}がゾンビを喰らい、体力を回復した！そばのゾンビを先に倒せば防げます。</color>	<color=#ff8a6a>{0}吞食了僵尸并恢复了体力！先击败它身旁的僵尸即可阻止。</color>	<color=#ff8a6a>{0}吞食了殭屍並恢復了體力！先擊敗牠身旁的殭屍即可阻止。</color>
 역병이 짙어진다!	The plague thickens!	疫病が濃くなる！	瘟疫变浓了！	瘟疫變濃了！
 <color=#ff8a6a>{0}의 역병이 주변 2칸까지 번집니다!</color>	<color=#ff8a6a>{0}'s plague spreads to 2 tiles around it!</color>	<color=#ff8a6a>{0}の疫病が周囲2マスまで広がる！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周围2格！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周圍2格！</color>
-<color=#ffd34d>{0} 처치!</color>	<color=#ffd34d>{0} defeated!</color>	<color=#ffd34d>{0}撃破！</color>	<color=#ffd34d>已击败{0}！</color>	<color=#ffd34d>已擊敗{0}！</color>
+<color=#ffb855>{0} 처치!</color>	<color=#ffb855>{0} defeated!</color>	<color=#ffb855>{0}撃破！</color>	<color=#ffb855>已击败{0}！</color>	<color=#ffb855>已擊敗{0}！</color>
 {0}의 공격으로 본진 제단이 파괴되었습니다.	The base altar was destroyed by {0}.	{0}の攻撃で本陣の祭壇が破壊されました。	本营祭坛被{0}摧毁了。	本營祭壇被{0}摧毀了。
 <color=#ff8a5a>{0}이(가) 막힌 길을 뛰어넘었습니다!</color>	<color=#ff8a5a>{0} leapt over the blocked path!</color>	<color=#ff8a5a>{0}が塞がれた道を飛び越えた！</color>	<color=#ff8a5a>{0}跳过了被堵住的路！</color>	<color=#ff8a5a>{0}跳過了被堵住的路！</color>
 밀쳐냄!	Shoved!	押しのけ！	推开！	推開！
@@ -2161,7 +2161,7 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 {0} 레벨 업!	{0} leveled up!	{0} レベルアップ！	{0} 升级！	{0} 升級！
 레벨 업 선택 {0}	Level-up choices {0}	レベルアップ選択 {0}	升级选择 {0}	升級選擇 {0}
 나중에	Later	あとで	稍后	稍後
-본진 제단 <color=#ffd34d>{0} 골드</color>	Altar <color=#ffd34d>{0} gold</color>	祭壇 <color=#ffd34d>{0} ゴールド</color>	祭坛 <color=#ffd34d>{0} 金币</color>	祭壇 <color=#ffd34d>{0} 金幣</color>
+본진 제단 <color=#ffb855>{0} 골드</color>	Altar <color=#ffb855>{0} gold</color>	祭壇 <color=#ffb855>{0} ゴールド</color>	祭坛 <color=#ffb855>{0} 金币</color>	祭壇 <color=#ffb855>{0} 金幣</color>
 본진 제단에 골드를 바칩니다: 카드 받기 · 손패 바꾸기 · 주변 아군 회복 · 제단 강화. 쓸 때마다 값이 오릅니다.	Offer gold at the home altar: get a card, swap your hand, heal nearby allies or strengthen the altar. Prices rise with each use.	本陣の祭壇にゴールドを捧げます：カード入手・手札交換・周囲の味方を回復・祭壇強化。使うたびに値上がりします。	向主祭坛献上金币：获得卡牌、更换手牌、治疗附近友军、强化祭坛。每次使用后价格上涨。	向主祭壇獻上金幣：獲得卡牌、更換手牌、治療附近友軍、強化祭壇。每次使用後價格上漲。
 제단의 불꽃이 일렁입니다. 골드를 바치면 힘을 빌려줄 것 같습니다.	The altar's flame flickers. It seems ready to lend its power for gold.	祭壇の炎が揺らめく。ゴールドを捧げれば力を貸してくれそうだ。	祭坛的火焰摇曳着。献上金币似乎就能借到力量。	祭壇的火焰搖曳著。獻上金幣似乎就能借到力量。
 불꽃이 다시 잔잔해집니다.	The flame grows calm again.	炎は再び静まった。	火焰再次平静下来。	火焰再次平靜下來。
@@ -2361,7 +2361,7 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 양손 장비(도끼 · 망치 …)는 이 무기 대신 들 수 있습니다.	Two-handed gear (axe, hammer …) can be held in place of this weapon.	両手装備（斧・ハンマー…）はこの武器の代わりに持てます。	双手装备（斧、锤……）可以代替此武器持有。	雙手裝備（斧、錘……）可以代替此武器持有。
 {0}: {1} 쪽으로 다가갔지만 이번 턴에는 {2}을(를) 쓸 수 없습니다.	{0}: Moved toward {1}, but cannot use {2} this turn.	{0}：{1}に近づいたが、このターンは{2}を使えません。	{0}：已靠近{1}，但本回合无法使用{2}。	{0}：已靠近{1}，但本回合無法使用{2}。
 클릭: 다가가서 {0}	Click: move in and use {0}	クリック：近づいて{0}	点击：靠近并使用{0}	點擊：靠近並使用{0}
-<color=#ffd34d>클릭: 다가가서 {0}</color>	<color=#ffd34d>Click: move in and use {0}</color>	<color=#ffd34d>クリック：近づいて{0}</color>	<color=#ffd34d>点击：靠近并使用{0}</color>	<color=#ffd34d>點擊：靠近並使用{0}</color>
+<color=#ffb855>클릭: 다가가서 {0}</color>	<color=#ffb855>Click: move in and use {0}</color>	<color=#ffb855>クリック：近づいて{0}</color>	<color=#ffb855>点击：靠近并使用{0}</color>	<color=#ffb855>點擊：靠近並使用{0}</color>
 조작키 설정	Key Bindings	操作キー設定	按键设置	按鍵設定
 색이 있는 키를 누르면 바꿀 수 있습니다	Click a colored key to change it	色の付いたキーを押すと変更できます	点击有颜色的按键即可更改	點擊有顏色的按鍵即可更改
 카메라 조작	Camera	カメラ操作	镜头操作	鏡頭操作
@@ -2469,7 +2469,7 @@ Shift + 클릭: 함께 고르기	Shift + click: add to group	Shift + クリッ�
 모두 기본 키로	Reset all keys	すべて初期設定に	全部恢复默认	全部恢復預設
 정말 되돌리기	Really reset	本当に戻す	确认恢复	確認恢復
 {0}: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.	{0}: press the new key or a mouse side button. Press Esc to cancel.	{0}：新しいキーかマウスのサイドボタンを押してください。Escで取り消します。	{0}：请按新按键或鼠标侧键。按Esc取消。	{0}：請按新按鍵或滑鼠側鍵。按Esc取消。
-<color=#ffd34d><b>{0}</b></color>: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.	<color=#ffd34d><b>{0}</b></color>: press the new key or a mouse side button. Press Esc to cancel.	<color=#ffd34d><b>{0}</b></color>：新しいキーかマウスのサイドボタンを押してください。Escで取り消します。	<color=#ffd34d><b>{0}</b></color>：请按新按键或鼠标侧键。按Esc取消。	<color=#ffd34d><b>{0}</b></color>：請按新按鍵或滑鼠側鍵。按Esc取消。
+<color=#ffb855><b>{0}</b></color>: 새로 쓸 키나 마우스 옆 버튼을 누르세요. Esc를 누르면 취소합니다.	<color=#ffb855><b>{0}</b></color>: press the new key or a mouse side button. Press Esc to cancel.	<color=#ffb855><b>{0}</b></color>：新しいキーかマウスのサイドボタンを押してください。Escで取り消します。	<color=#ffb855><b>{0}</b></color>：请按新按键或鼠标侧键。按Esc取消。	<color=#ffb855><b>{0}</b></color>：請按新按鍵或滑鼠側鍵。按Esc取消。
 모든 키를 처음 상태로 되돌립니다. 한 번 더 누르세요.	This resets every key. Click once more.	すべてのキーを初期状態に戻します。もう一度押してください。	将恢复所有按键。请再点击一次。	將恢復所有按鍵。請再點擊一次。
 모든 키를 처음 상태로 되돌렸습니다.	All keys were reset.	すべてのキーを初期状態に戻しました。	已恢复所有按键。	已恢復所有按鍵。
 키에 마우스를 올리거나 키보드를 눌러 보면 하는 일이 나옵니다. 이미 쓰는 키를 고르면 두 조작이 서로 바뀝니다.	Hover over a key or press it to see what it does. Choosing a key already in use swaps the two.	キーにマウスを乗せるか、押してみると働きが出ます。使用中のキーを選ぶと2つの操作が入れ替わります。	将鼠标移到按键上或直接按键，即可查看作用。选择已使用的按键时，两个操作会互换。	將滑鼠移到按鍵上或直接按鍵，即可查看作用。選擇已使用的按鍵時，兩個操作會互換。

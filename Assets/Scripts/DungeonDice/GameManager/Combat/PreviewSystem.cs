@@ -122,8 +122,8 @@ namespace DungeonDice
                 if (lossC > loss) s += $", 치명 -{lossC}";
                 if (u.Shield > 0) s += $", 보호막 {Mathf.Min(u.Shield, p.Dmg)} 흡수";
                 s += ")";
-                if (loss >= u.Hp) s += " <color=#ffd34d>처치!</color>";
-                else if (lossC >= u.Hp) s += " <color=#ffd34d>치명 시 처치</color>";
+                if (loss >= u.Hp) s += " <color=#ffb855>처치!</color>";
+                else if (lossC >= u.Hp) s += " <color=#ffb855>치명 시 처치</color>";
                 if (p.HitPct < 100) s += $" · 명중 {p.HitPct}%";
                 parts.Add(s);
             }
@@ -134,7 +134,7 @@ namespace DungeonDice
                 int gain = Mathf.Min(p.Heal, u.MaxHp - u.Hp);
                 parts.Add($"<color=#8affa0>HP {u.Hp} → {u.Hp + gain}</color> (+{gain})");
             }
-            if (p.Atk > 0) parts.Add($"<color=#ffd34d>공격력 {gm.EffectiveAtk(u)} → {gm.EffectiveAtk(u) + p.Atk}</color> (+{p.Atk})");
+            if (p.Atk > 0) parts.Add($"<color=#ffb855>공격력 {gm.EffectiveAtk(u)} → {gm.EffectiveAtk(u) + p.Atk}</color> (+{p.Atk})");
             if (p.Shield > 0) parts.Add($"<color=#9fd8ff>보호막 {u.Shield} → {u.Shield + p.Shield}</color>");
             if (p.Ap > 0) parts.Add($"<color=#ffe08a>AP +{p.Ap}</color>");
             return "\n예상: " + string.Join(" · ", parts);

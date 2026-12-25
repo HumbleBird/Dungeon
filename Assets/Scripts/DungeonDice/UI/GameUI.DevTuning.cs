@@ -405,7 +405,7 @@ namespace DungeonDice
                 Fill(new Rect(x, y - 2, w, 1), new Color(1f, 1f, 1f, 0.12f));
                 var baseAb = Database.Ability(ae.ability);
                 if (Button(new Rect(x, y, 24, 22), "◀", col, true, tinyC)) { ae.ability = CycleAbility(ae.ability, -1); ae.custom = false; MonsterTable.RefreshAbility(ae); ch = true; }
-                GUI.Label(new Rect(x + 28, y + 2, w - 110, 20), $"{(i == 0 ? "일반: " : "")}<b>{(ae.custom && !string.IsNullOrEmpty(ae.name) ? ae.name : baseAb?.Name ?? ae.ability)}</b>{(ae.custom ? " <color=#ffd34d>[조정]</color>" : "")}", tiny);
+                GUI.Label(new Rect(x + 28, y + 2, w - 110, 20), $"{(i == 0 ? "일반: " : "")}<b>{(ae.custom && !string.IsNullOrEmpty(ae.name) ? ae.name : baseAb?.Name ?? ae.ability)}</b>{(ae.custom ? " <color=#ffb855>[조정]</color>" : "")}", tiny);
                 if (Button(new Rect(x + w - 80, y, 24, 22), "▶", col, true, tinyC)) { ae.ability = CycleAbility(ae.ability, 1); ae.custom = false; MonsterTable.RefreshAbility(ae); ch = true; }
                 if (Button(new Rect(x + w - 52, y, 52, 22), "빼기", new Color(0.45f, 0.2f, 0.2f), list.Count > 1, tinyC)) { list.RemoveAt(i); ch = true; break; }
                 y += 26;

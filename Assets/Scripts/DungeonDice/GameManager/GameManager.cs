@@ -273,7 +273,7 @@ namespace DungeonDice
 
             // 기본 턴 수입은 없다. 금광 같은 수입 건물만 골드를 낸다.
             CardSystem.PayBuildingIncome();
-            if (Turn == 1) AddLog("<color=#ffd34d>골드와 카드는 턴마다 들어오지 않습니다 — 적 처치 · 퀘스트 · 거래 · 상자에서 얻으세요.</color>");
+            if (Turn == 1) AddLog("<color=#ffb855>골드와 카드는 턴마다 들어오지 않습니다 — 적 처치 · 퀘스트 · 거래 · 상자에서 얻으세요.</color>");
             yield return TacticsSystem.ProcessUpkeep();
             if (IsOver) { Busy = false; yield break; }
 
@@ -460,7 +460,7 @@ namespace DungeonDice
                 if (AltarSystem.RescueTold) return;
                 AltarSystem.RescueTold = true;
                 WorldSystem.ShowAlert("마지막 기회", "아군이 모두 쓰러졌습니다 — 본진 제단에 골드를 바쳐 유닛 카드를 받으세요.");
-                AddLog("<color=#ffd34d>아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.</color>");
+                AddLog("<color=#ffb855>아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.</color>");
                 return;
             }
             Phase = GamePhase.Defeat;
@@ -862,7 +862,7 @@ namespace DungeonDice
             u.Flash(new Color(1f, 0.85f, 0.3f));
             AddPopup(u, $"시련 극복! {Database.TrialRewards[reward, 0]}", new Color(1f, 0.85f, 0.3f));
             RunEventSystem.GainRes(u, 0, 0, GenTuning.TrialCrystal);
-            AddLog($"<color=#ffd34d>{u.Def.Name}: {trial.Label} 극복 → {Database.TrialRewards[reward, 0]} ({Database.TrialRewards[reward, 1]})</color>");
+            AddLog($"<color=#ffb855>{u.Def.Name}: {trial.Label} 극복 → {Database.TrialRewards[reward, 0]} ({Database.TrialRewards[reward, 1]})</color>");
             ActionSystem.GainXp(u, Leveling.TrialXp, "시련");
         }
 
@@ -923,7 +923,7 @@ namespace DungeonDice
                 ActionSystem.GainXp(ActionSystem.lastAttacker, Leveling.KillXp(u), "처치");
             if (u.HuntTarget != null) RunEventSystem.OnHunterKilled(u);
 
-            if (u.Def.Boss && !SlimeSystem.IsSplitFamily(u)) AddLog($"<color=#ffd34d>{DungeonDice.BossSystem.Titled(u.Def.Name)} 처치!</color>");
+            if (u.Def.Boss && !SlimeSystem.IsSplitFamily(u)) AddLog($"<color=#ffb855>{DungeonDice.BossSystem.Titled(u.Def.Name)} 처치!</color>");
             if (u.IsPlayer && !u.Def.IsPortal) CheckNoForces();
             if (u.Def.IsPortal)
             {

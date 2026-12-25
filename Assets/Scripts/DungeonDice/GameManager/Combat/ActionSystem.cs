@@ -414,7 +414,7 @@ namespace DungeonDice
                 int hpUp = Leveling.LevelHp(u.Level, u.Def.MaxHp) - Leveling.LevelHp(u.Level - 1, u.Def.MaxHp);
                 u.Hp = Mathf.Min(u.MaxHp, u.Hp + hpUp);
                 gm.AddPopup(u, $"레벨 업! Lv.{u.Level}", new Color(1f, 0.85f, 0.35f), true);
-                gm.AddLog($"<color=#ffd34d>{u.Def.Name} 레벨 업! Lv.{u.Level}</color>" + (why != null ? $" ({why})" : "") +
+                gm.AddLog($"<color=#ffb855>{u.Def.Name} 레벨 업! Lv.{u.Level}</color>" + (why != null ? $" ({why})" : "") +
                           (hpUp > 0 ? $" · 최대 체력 +{hpUp}" : "") + (Leveling.LevelAtk(u.Level, u.Def.Atk) > Leveling.LevelAtk(u.Level - 1, u.Def.Atk) ? " · 공격력 +1" : ""));
                 Art.Vfx("vfx_buff", u.transform.position, 0.3f, 1.5f, gm.root);
                 AudioManager.SfxAny(Sounds.Heal, 0.6f);

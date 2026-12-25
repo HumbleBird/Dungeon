@@ -20,10 +20,10 @@ namespace DungeonDice
         readonly List<Rect> blockers = new List<Rect>();
 
         static readonly Color PanelColor = new Color(0.06f, 0.055f, 0.08f, 0.9f);
-        static readonly Color Gold = new Color(1f, 0.82f, 0.3f);
-        static readonly Color UnitCardCol = new Color(0.22f, 0.42f, 0.85f);
-        static readonly Color BuildingCardCol = new Color(0.78f, 0.5f, 0.18f);
-        static readonly Color SkillCardCol = new Color(0.58f, 0.3f, 0.82f);
+        static readonly Color Gold = UiSkin.Yellow;
+        static readonly Color UnitCardCol = new Color(0.45f, 0.62f, 0.74f);
+        static readonly Color BuildingCardCol = new Color(0.85f, 0.58f, 0.24f);
+        static readonly Color SkillCardCol = new Color(0.86f, 0.3f, 0.26f);
         static readonly string[] AbilityKeyNames = { "Q", "E", "F", "R" };
 
         public bool IsPointerOverUI()
@@ -39,8 +39,7 @@ namespace DungeonDice
 
         void InitStyles()
         {
-            font = Font.CreateDynamicFontFromOSFont(
-                new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "AppleGothic", "Yu Gothic", "Microsoft YaHei", "Microsoft JhengHei", "Hiragino Sans", "PingFang SC", "PingFang TC", "Noto Sans CJK KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans KR", "Droid Sans Fallback", "Arial" }, 16);
+            font = UiTex.KoreanFont;
             GUI.skin.font = font;
 
             label = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true, wordWrap = false };
@@ -57,12 +56,12 @@ namespace DungeonDice
             tinyC = new GUIStyle(tiny) { alignment = TextAnchor.MiddleCenter, padding = none };
             tinyR = new GUIStyle(tiny) { alignment = TextAnchor.UpperRight };
             wrap = new GUIStyle(small) { wordWrap = true, padding = label.padding };
-            title = new GUIStyle(label) { fontSize = 18, fontStyle = FontStyle.Bold };
-            popup = new GUIStyle(labelC) { fontSize = 19, fontStyle = FontStyle.Bold };
-            popupBig = new GUIStyle(labelC) { fontSize = 27, fontStyle = FontStyle.Bold };
-            cardName = new GUIStyle(label) { fontSize = 12, fontStyle = FontStyle.Bold, clipping = TextClipping.Clip, alignment = TextAnchor.MiddleCenter };
+            title = UiTex.Heavy(new GUIStyle(label) { fontSize = 18 });
+            popup = UiTex.Heavy(new GUIStyle(labelC) { fontSize = 19 });
+            popupBig = UiTex.Heavy(new GUIStyle(labelC) { fontSize = 27 });
+            cardName = UiTex.Heavy(new GUIStyle(label) { fontSize = 12, clipping = TextClipping.Clip, alignment = TextAnchor.MiddleCenter });
             cardText = new GUIStyle(label) { fontSize = 11, wordWrap = true };
-            bigC = new GUIStyle(labelC) { fontSize = 34, fontStyle = FontStyle.Bold };
+            bigC = UiTex.Heavy(new GUIStyle(labelC) { fontSize = 34 });
             diceNum = new GUIStyle(labelC) { fontSize = 40, richText = false };
             if (UiTex.PixelFont != null) diceNum.font = UiTex.PixelFont;
             stylesReady = true; styleLang = Loc.Lang;
@@ -151,9 +150,7 @@ namespace DungeonDice
         /// <summary>전투 HUD 시안의 pixel-panel: 반투명 잉크 바탕 + 2px 테두리 + 위쪽 1px 밝은 줄.</summary>
         void Panel(Rect r)
         {
-            Frame(r, UiTex.Line);
-            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0.086f, 0.075f, 0.1f, 0.9f));
-            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, 1), new Color(1f, 1f, 1f, 0.08f));
+            UiTex.PanelFace(r);
             Block(r);
         }
 
@@ -197,14 +194,8 @@ namespace DungeonDice
         bool SpecButton(Rect r, string text, bool primary, bool enabled = true)
         {
             bool hover = enabled && r.Contains(Event.current.mousePosition);
-            Fill(r, primary ? UiTex.Yellow : hover ? UiTex.Amber : UiTex.Line);
-            var f = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
-            Fill(f, primary ? (hover ? UiTex.AmberHi : UiTex.Amber) : (hover ? new Color32(0x2d, 0x28, 0x36, 0xff) : UiTex.Chip));
-            Frame(f, new Color(1f, 1f, 1f, primary ? 0.25f : 0.08f), 1f);
-            var old = smallC.normal.textColor;
-            smallC.normal.textColor = !enabled ? UiTex.Muted : primary ? (Color)UiTex.Ink : UiTex.TextCol;
-            LocGUI.Label(r, text, smallC);
-            smallC.normal.textColor = old;
+            UiTex.ButtonFace(r, primary, hover, enabled);
+            Shadow(r, text, smallC, UiTex.ButtonText(primary, hover, enabled));
             Block(r);
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none) && enabled;
         }
@@ -215,7 +206,7 @@ namespace DungeonDice
             Fill(r, on ? UiTex.Yellow : UiTex.Line);
             Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), on ? UiTex.Amber : UiTex.Divider);
             float k = r.height - 8;
-            Fill(new Rect(on ? r.xMax - 4 - k : r.x + 4, r.y + 4, k, k), on ? (Color)UiTex.Ink : UiTex.Muted);
+            Fill(new Rect(on ? r.xMax - 4 - k : r.x + 4, r.y + 4, k, k), on ? UiSkin.OnAmber : UiTex.Muted);
             Block(r);
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none);
         }
@@ -234,8 +225,8 @@ namespace DungeonDice
         void HpBar(Rect r, int hp, int max, Color color, int shield = 0)
         {
             Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0, 0, 0, 0.85f));
-            Fill(r, new Color(0.25f, 0.08f, 0.08f));
-            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01((float)hp / max), r.height), color);
+            Fill(r, new Color(0.15f, 0.06f, 0.055f));
+            UiTex.BarFill(new Rect(r.x, r.y, r.width * Mathf.Clamp01((float)hp / max), r.height), color);
             if (shield > 0)
                 Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01((float)shield / max), r.height * 0.4f), new Color(0.6f, 0.85f, 1f));
         }
@@ -329,7 +320,7 @@ namespace DungeonDice
                 if (u.Flying && GM.UnitAtLayer(u.Pos, false) != null) g.y -= 34;   // 지상 유닛과 겹친 공중 유닛은 라벨을 위로
 
                 var barCol = u.IsNeutral ? new Color(0.75f, 0.6f, 0.4f) :
-                    u.IsPlayer ? (u.IsBuilding ? new Color(0.4f, 0.7f, 1f) : new Color(0.3f, 0.85f, 0.4f)) : new Color(0.95f, 0.3f, 0.25f);
+                    u.IsPlayer ? (u.IsBuilding ? new Color(0.45f, 0.66f, 0.76f) : UiSkin.Ally) : UiSkin.Foe;
                 HpBar(new Rect(g.x - 25, g.y, 50, 6), u.Hp, u.MaxHp, barCol, u.Shield);
                 float lvH = 0f;
                 if (u.UsesLevels)   // 레벨: 체력바 아래 경험치 바 + 왼쪽에 Lv.N
@@ -392,22 +383,20 @@ namespace DungeonDice
         void DrawTopBar()
         {
             var r = new Rect(0, 0, vw, 38);
-            Fill(r, new Color(0.086f, 0.075f, 0.1f, 0.9f));
-            Fill(new Rect(0, r.yMax - 2, vw, 2), UiTex.Line);
+            UiTex.BarFace(r, true);
             Block(r);
-            // 브랜드: 호박색 칸 + 던전 다이스 | 구분선
-            Fill(new Rect(12, 14, 10, 10), UiTex.Yellow);
-            Fill(new Rect(13, 15, 8, 8), UiTex.Amber);
+            // 브랜드: 불씨 보석 + 던전 다이스 | 구분선
+            UiTex.Gem(new Rect(10, 12, 14, 14), UiTex.Amber);
             LocGUI.Label(new Rect(28, 9, 100, 22), "<b>던전 다이스</b>", small);
             Fill(new Rect(108, 11, 2, 16), UiTex.Line);
             string phase = GM.Phase switch
             {
                 GamePhase.Player => "<color=#7fb2ff>플레이어 턴</color>",
                 GamePhase.Enemy => "<color=#ff7a6a>적의 턴</color>",
-                GamePhase.Victory => GM.Escaped ? "<color=#8fc8ff>탈출!</color>" : "<color=#ffd34d>클리어!</color>",
+                GamePhase.Victory => GM.Escaped ? "<color=#8fc8ff>탈출!</color>" : "<color=#ffb855>클리어!</color>",
                 _ => "<color=#999999>패배</color>",
             };
-            string treasure = GM.TreasureTaken ? "<color=#ffd34d>획득</color>" : "미획득";
+            string treasure = GM.TreasureTaken ? "<color=#ffb855>획득</color>" : "미획득";
             string portal = GM.PortalUnit != null && !GM.PortalUnit.Dead ? $"{GM.PortalUnit.Hp}/{GM.PortalUnit.MaxHp}" : "<color=#ff6060>파괴</color>";
             int idle = GM.WorldSystem.TurnsWithoutFight;
             string calm = GM.WorldSystem.Stalker != null ? " · <color=#c080ff>추적자 출현!</color>"
@@ -418,10 +407,10 @@ namespace DungeonDice
             int eta = GM.RunEventSystem.WaveEta, waveAlive = GM.RunEventSystem.WaveUnitsAlive;
             string wave = eta >= 0 ? $" · <color=#ff7a5a>웨이브 {(eta == 0 ? "곧" : eta + "턴")}</color>" : "";
             if (waveAlive > 0) wave += $" · <color=#ff7a5a>행군 {waveAlive}</color>";
-            const string dot = " <color=#4a4550>·</color> ";
+            const string dot = " <color=#5f544d>·</color> ";
             LocGUI.Label(new Rect(118, 10, GM.TacticsSystem.GemsOn ? vw - 794 : vw - 664, 22),
-                $"<b>턴 {GM.Turn}</b> {time}{dot}<b>{phase}</b>{dot}<color=#ffd34d>골드 {GM.Gold}</color>{(GM.CardSystem.NextIncome > 0 ? $" <color=#a3e635>(+{GM.CardSystem.NextIncome})</color>" : "")}{dot}" +
-                $"<color=#c8ccd8>보너스 {GM.BonusCardsThisTurn}/{Database.MaxBonusCardsPerTurn}</color>{dot}<b><color=#e0503c>적 {GM.EnemyCount}</color></b>{dot}<color=#c8ccd8>보물 {treasure}</color>{dot}<color=#8fd8ff>본진 {portal}</color>{(calm + wave).Replace(" · ", dot)}",
+                $"<b>턴 {GM.Turn}</b> {time}{dot}<b>{phase}</b>{dot}<color=#ffb855>골드 {GM.Gold}</color>{(GM.CardSystem.NextIncome > 0 ? $" <color=#a3e635>(+{GM.CardSystem.NextIncome})</color>" : "")}{dot}" +
+                $"<color=#d2c6b2>보너스 {GM.BonusCardsThisTurn}/{Database.MaxBonusCardsPerTurn}</color>{dot}<b><color=#e0503c>적 {GM.EnemyCount}</color></b>{dot}<color=#d2c6b2>보물 {treasure}</color>{dot}<color=#8fd8ff>본진 {portal}</color>{(calm + wave).Replace(" · ", dot)}",
                 small);
 
             if (GM.TacticsSystem.GemsOn)
@@ -445,10 +434,9 @@ namespace DungeonDice
             if (Meta.ResourcesEnabled && resRect.Contains(Event.current.mousePosition))
                 uiTip = "던전 자원 — 판이 끝나면 캠프로 가져가 건물을 짓고 강화합니다.\n승리: 100% · 패배/중도 귀환: 50%\n처치·상자·방해물·둥지·웨이브 격퇴·상인 구출로 얻습니다.";
             if (Meta.ResourcesEnabled) LocGUI.Label(new Rect(resRect.x, 9, resRect.width, 22),
-                $"<color=#d9a066>목재 {GM.RunEventSystem.RunWood}</color> <color=#c8ccd8>석재 {GM.RunEventSystem.RunStone}</color> <color=#8fd8ff>마정석 {GM.RunEventSystem.RunCrystal}</color>", small);
+                $"<color=#d9a066>목재 {GM.RunEventSystem.RunWood}</color> <color=#d2c6b2>석재 {GM.RunEventSystem.RunStone}</color> <color=#8fd8ff>마정석 {GM.RunEventSystem.RunCrystal}</color>", small);
             var timeR = new Rect(vw - 334, 5, 100, 28);
-            Frame(timeR, UiTex.Line);
-            Fill(new Rect(timeR.x + 2, timeR.y + 2, timeR.width - 4, timeR.height - 4), new Color(0.063f, 0.05f, 0.078f, 0.92f));
+            UiTex.SlotFace(timeR);
             // 시간 제한은 타임 어택에서만. 평소에는 플레이 타임만 보여 준다 (한 판 약 30분 분량으로 설계)
             bool late = GM.RunEventSystem.TimeLimitOn && GM.RunEventSystem.PlayTime >= Database.RunWarnMinutes * 60f;
             if (late) Fill(timeR, new Color(0.6f, 0.15f, 0.05f, 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f)));
@@ -489,7 +477,7 @@ namespace DungeonDice
             UiTex.SpecPanel(r, UiTex.Line);
             var chip = new Rect(r.x + 8, r.y + 6, 36, 15);
             Fill(chip, UiTex.Crimson);
-            LocGUI.Label(chip, "<b><color=#161311>BOSS</color></b>", tinyC);
+            LocGUI.Label(chip, "<b><color=#ffe9c4>BOSS</color></b>", tinyC);
             Shadow(new Rect(chip.xMax + 6, r.y + 4, w - 170, 20), $"<b>{(split ? $"{GM.BossSystem.BossName} (조각 {parts.Count})" : boss.Def.Name)}</b>", small, UiTex.TextHi);
             LocGUI.Label(new Rect(r.x, r.y + 4, w - 10, 20), $"<b><color=#ff8a7a>HP {hp} / {max}</color></b>", smallR);
             // 체력바: 2px 테두리 + 노란 끝선 + 1/3 · 2/3 구간 표시
@@ -498,7 +486,7 @@ namespace DungeonDice
             var inner = new Rect(bar.x + 2, bar.y + 2, bar.width - 4, bar.height - 4);
             Fill(inner, new Color32(0x0e, 0x0c, 0x0f, 0xff));
             float k = Mathf.Clamp01((float)hp / Mathf.Max(1, max));
-            Fill(new Rect(inner.x, inner.y, inner.width * k, inner.height), UiTex.Crimson);
+            UiTex.BarFill(new Rect(inner.x, inner.y, inner.width * k, inner.height), UiTex.Crimson);
             if (k > 0f && k < 1f) Fill(new Rect(inner.x + inner.width * k - 2, inner.y, 2, inner.height), UiTex.Yellow);
             if (shield > 0) Fill(new Rect(inner.x, inner.y, inner.width * Mathf.Clamp01((float)shield / Mathf.Max(1, max)), 3), UiTex.Cyan);
             for (int i = 1; i <= 2; i++)
@@ -532,7 +520,7 @@ namespace DungeonDice
             var r = new Rect((vw - bw) / 2f, vh * 0.28f, bw, 92);
             Fill(r, new Color(0.17f, 0.07f, 0.07f, 0.95f));
             Frame(r, UiTex.Crimson);
-            Shadow(new Rect(r.x, r.y + 8, r.width, 46), $"<color=#ffd34d>!!</color>  {GM.BossSystem.BossAlertTitle}  <color=#ffd34d>!!</color>", bigC, blink ? Color.white : new Color32(0xff, 0x5c, 0x47, 0xff));
+            Shadow(new Rect(r.x, r.y + 8, r.width, 46), $"<color=#ffb855>!!</color>  {GM.BossSystem.BossAlertTitle}  <color=#ffb855>!!</color>", bigC, blink ? Color.white : new Color32(0xff, 0x5c, 0x47, 0xff));
             Shadow(new Rect(r.x, r.y + 56, r.width, 26), GM.BossSystem.BossAlert, labelC, new Color(1f, 0.85f, 0.75f));
             GUI.color = old;
         }
@@ -555,7 +543,7 @@ namespace DungeonDice
             var panel = new Rect(vw - 10 - max - 12, 46, max + 12, max + 30);
             Panel(panel);
             int floors = GM.FloorSystem.FloorCount;
-            if (floors < 5) LocGUI.Label(new Rect(panel.x + 8, panel.y + 3, panel.width, 18), "<b><color=#c8ccd8>미니맵</color></b>", tiny);   // 5층부터는 층 탭이 줄을 다 쓴다
+            if (floors < 5) LocGUI.Label(new Rect(panel.x + 8, panel.y + 3, panel.width, 18), "<b><color=#d2c6b2>미니맵</color></b>", tiny);   // 5층부터는 층 탭이 줄을 다 쓴다
             if (floors > 1)
             {
                 // 층 탭: 위층이 오른쪽. 아군이 있는 층은 초록 점, 웨이브/교전 층은 붉은 점
@@ -564,7 +552,7 @@ namespace DungeonDice
                 {
                     var tr = new Rect(panel.xMax - 6 - (floors - f) * (tw + 2), panel.y + 2, tw, 17);
                     bool on = f == GM.FloorSystem.ViewFloor;
-                    if (on) { Fill(tr, UiTex.Yellow); Fill(new Rect(tr.x + 1, tr.y + 1, tr.width - 2, tr.height - 2), UiTex.Amber); LocGUI.Label(tr, $"<b><color=#161311>{GM.FloorSystem.FloorName(f)}</color></b>", tinyC); }
+                    if (on) { UiTex.RowFace(tr, true); LocGUI.Label(tr, $"<b><color=#ffc48a>{GM.FloorSystem.FloorName(f)}</color></b>", tinyC); }
                     if (on ? LocGUI.Button(tr, GUIContent.none, GUIStyle.none) : Button(tr, GM.FloorSystem.FloorName(f), UiTex.Chip, true, tinyC))
                         GM.FloorSystem.ShowFloor(f);
                     bool ally = false, foe = f == GM.FloorSystem.OffscreenBattleFloor && Time.unscaledTime - GM.FloorSystem.OffscreenBattleTime < 8f;
@@ -697,7 +685,7 @@ namespace DungeonDice
             Shadow(new Rect(r.x, r.y + 14, r.width, 16), "D U N G E O N   F L O O R", tinyC, UiTex.Cyan);
             Shadow(new Rect(r.x, r.y + 30, r.width, 36), $"<b>—  {GM.FloorSystem.FloorName(f)}  —</b>", popupBig, UiTex.Yellow);
             Fill(new Rect(r.center.x - 48, r.y + 70, 96, 2), UiTex.Line);
-            LocGUI.Label(new Rect(r.x, r.y + 76, r.width, 22), $"<color=#c8ccd8>던전 {GM.FloorSystem.FloorCount}개 층 중 {f + 1}번째</color>", smallC);
+            LocGUI.Label(new Rect(r.x, r.y + 76, r.width, 22), $"<color=#d2c6b2>던전 {GM.FloorSystem.FloorCount}개 층 중 {f + 1}번째</color>", smallC);
             GUI.color = old;
         }
 
@@ -731,7 +719,7 @@ namespace DungeonDice
                 string hint = u.IsPlayer && !u.Def.IsPortal ? "\n<color=#888888>체력이 0이 되면 망가짐 (재건/철거 가능)</color>" : "";
                 string range = u.Def.AtkAura > 0 ? $"\n<color=#ffb070>효과 범위: {u.Def.AuraRange}칸 이내</color>" : u.Def.HealAura > 0 ? $"\n<color=#9fe89f>효과 범위: {u.Def.HealAuraRange}칸 이내</color>" : "";
                 string npc = u.IsNpc ? $"\n<color=#9fe0d0>{GM.WorldSystem.NpcHint(u)}</color>" : "";
-                string mine = u.Def.Income > 0 && u.IsPlayer ? $"\n<color=#ffd34d>남은 수입 {Mathf.Max(0, Database.MinePayouts - u.IncomePaid)}/{Database.MinePayouts}번</color>" : "";
+                string mine = u.Def.Income > 0 && u.IsPlayer ? $"\n<color=#ffb855>남은 수입 {Mathf.Max(0, Database.MinePayouts - u.IncomePaid)}/{Database.MinePayouts}번</color>" : "";
                 bText = $"<color=#bbbbbb>{u.Def.Desc}</color>{mine}{range}{hint}{npc}";
                 bTextH = wrap.CalcHeight(new GUIContent(bText), IW);
             }
@@ -758,7 +746,7 @@ namespace DungeonDice
                 if (!string.IsNullOrEmpty(u.Def.Desc)) sParts.Add($"<color=#aaaaaa>{u.Def.Desc}</color>");
             }
             int sp = GM.WorldSystem.DistStrengthPct(u);
-            if (sp > 0) sParts.Add($"<color=#ff9a6a>{(GM.Map.MultiFloor ? $"{GM.Map.FloorName(GM.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{sp}% · 공격 +{Mathf.RoundToInt(sp * Database.DistAtkScale / Database.DistHpScale)}%</color> <color=#ffd34d>(보상 +{GM.WorldSystem.DistRewardPct(u)}%)</color>");
+            if (sp > 0) sParts.Add($"<color=#ff9a6a>{(GM.Map.MultiFloor ? $"{GM.Map.FloorName(GM.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{sp}% · 공격 +{Mathf.RoundToInt(sp * Database.DistAtkScale / Database.DistHpScale)}%</color> <color=#ffb855>(보상 +{GM.WorldSystem.DistRewardPct(u)}%)</color>");
             if (GM.DayNightSystem.IsNight && u.Team == Team.Enemy) sParts.Add($"<color=#8fa8ff>밤: 공격력 +{Database.NightEnemyAtk}</color>");
             string stanceText = string.Join("\n", sParts);
             float stanceH = sParts.Count > 0 ? tinyWrap.CalcHeight(new GUIContent(stanceText), IW) : 0f;
@@ -773,15 +761,28 @@ namespace DungeonDice
             string gradeTag = "";
             if (!u.IsBuilding)
             {
-                Fill(new Rect(r.x, r.y, 4, r.height), u.Grade > 0 ? Grades.Color(u.Grade) : new Color(0.4f, 0.4f, 0.42f));
+                if (!UiSkin.Has) Fill(new Rect(r.x, r.y, 4, r.height), u.Grade > 0 ? Grades.Color(u.Grade) : new Color(0.4f, 0.4f, 0.42f));
                 gradeTag = $" <size=11>{Grades.Tag(u.Grade)}</size>";
             }
-            var nameRect = new Rect(x, y, w - 10, 26);
+            // 초상화 칸: 이름 · 체력 왼쪽. 아래 줄은 등급 색
+            float px = 0f;
+            var face = u.IsBuilding ? null : CardPortraits.Portrait(u);
+            if (face != null)
+            {
+                px = 50f;
+                var fr = new Rect(x, y + 1, 42, 46);
+                UiTex.SlotFace(fr);
+                var fi = new Rect(fr.x + 3, fr.y + 3, fr.width - 6, fr.height - 6);
+                float fv = Mathf.Min(1f, fi.height / fi.width * face.width / face.height);
+                if (Event.current.type == EventType.Repaint) GUI.DrawTextureWithTexCoords(fi, face, new Rect(0f, 1f - fv, 1f, fv), true);
+                Fill(new Rect(fi.x, fi.yMax - 2, fi.width, 2), u.Grade > 0 ? Grades.Color(u.Grade) : UiTex.Line);
+            }
+            var nameRect = new Rect(x + px, y, w - 10 - px, 26);
             LocGUI.Label(nameRect, u.Def.Name + (u.UsesLevels ? $" <size=12><color=#ffe08a>Lv.{u.Level}</color></size>" : "") + gradeTag + (u.Def.RoomBoss ? " <size=12><color=#ff9a6a>룸 보스</color></size>"
                 : u.Def.AreaBoss ? " <size=12><color=#ff6a4a>에어리어 보스</color></size>" : ""), title);
             if (!u.IsBuilding && nameRect.Contains(Event.current.mousePosition)) uiTip = $"{Grades.Tag(u.Grade)} 등급: {Grades.Summary(u.Grade)}" + LevelTip(u);
             y += 28;
-            HpBar(new Rect(x, y + 4, 180, 10), u.Hp, u.MaxHp, u.IsNeutral ? new Color(0.75f, 0.6f, 0.4f) : new Color(0.3f, 0.85f, 0.4f), u.Shield);
+            HpBar(new Rect(x + px, y + 4, 180 - px, 10), u.Hp, u.MaxHp, u.IsNeutral ? new Color(0.75f, 0.6f, 0.4f) : u.Team == Team.Enemy ? UiSkin.Foe : UiSkin.Ally, u.Shield);
             LocGUI.Label(new Rect(x + 190, y - 2, 80, 20), u.Shield > 0 ? $"{u.Hp}/{u.MaxHp} +{u.Shield}" : $"{u.Hp}/{u.MaxHp}", small);
             y += 20;
 
@@ -792,9 +793,9 @@ namespace DungeonDice
                 int cost = Database.RebuildCost(u.Def);
                 bool canRebuild = GM.ObstacleSystem.CanRebuild(u, out _), canDemolish = GM.ObstacleSystem.CanDemolish(u, out _);
                 float bw = (w - 6) / 2f;
-                if (Button(new Rect(x, y, bw, 40), $"재건\n<size=11><color=#ffd34d>{cost} 골드</color> · 체력 가득</size>", new Color(0.25f, 0.45f, 0.3f), canRebuild, smallC))
+                if (Button(new Rect(x, y, bw, 40), $"재건\n<size=11><color=#ffb855>{cost} 골드</color> · 체력 가득</size>", new Color(0.25f, 0.45f, 0.3f), canRebuild, smallC))
                     GM.ObstacleSystem.RebuildBuilding(u);
-                if (Button(new Rect(x + bw + 6, y, bw, 40), $"철거\n<size=11><color=#ffd34d>{Database.DemolishCost} 골드</color> · 치우기</size>", new Color(0.45f, 0.3f, 0.22f), canDemolish, smallC))
+                if (Button(new Rect(x + bw + 6, y, bw, 40), $"철거\n<size=11><color=#ffb855>{Database.DemolishCost} 골드</color> · 치우기</size>", new Color(0.45f, 0.3f, 0.22f), canDemolish, smallC))
                     GM.ObstacleSystem.DemolishBuilding(u);
                 y += 44;
                 LocGUI.Label(new Rect(x, y, w, 18), $"<color=#888888>원래 효과: {u.Def.Desc}</color>", tiny);
@@ -808,14 +809,14 @@ namespace DungeonDice
 
             if (u.MaxMp > 0)
             {
-                HpBar(new Rect(x, y + 3, 180, 8), u.Mp, u.MaxMp, new Color(0.35f, 0.55f, 1f));
+                HpBar(new Rect(x, y + 3, 180, 8), u.Mp, u.MaxMp, new Color(0.33f, 0.5f, 0.62f));
                 LocGUI.Label(new Rect(x + 190, y - 3, 80, 20), $"<color=#8fb0ff>MP {u.Mp}/{u.MaxMp}</color>", small);
                 y += 16;
             }
 
             int atk = GM.EffectiveAtk(u);
-            string atkText = atk != u.Def.Atk ? $"{atk} <color=#ffd34d>(+{atk - u.Def.Atk})</color>" : atk.ToString();
-            LocGUI.Label(new Rect(x, y, w, 20), $"공격력 {atkText}  <color=#9fc4ff>방어 {GM.TacticsSystem.Defense(u)}</color>  <color=#aaaaaa>주사위</color> <color=#ffd34d>{u.Def.DiceText}</color>", small);
+            string atkText = atk != u.Def.Atk ? $"{atk} <color=#ffb855>(+{atk - u.Def.Atk})</color>" : atk.ToString();
+            LocGUI.Label(new Rect(x, y, w, 20), $"공격력 {atkText}  <color=#9fc4ff>방어 {GM.TacticsSystem.Defense(u)}</color>  <color=#aaaaaa>주사위</color> <color=#ffb855>{u.Def.DiceText}</color>", small);
             y += 18;
             LocGUI.Label(new Rect(x, y, w, 18), $"<color=#aab4c8>{GM.CombatSystem.CombatStatText(u)}</color>", tiny);
             y += 18;
@@ -840,7 +841,8 @@ namespace DungeonDice
             else if (!u.IsPlayer) { state = $"주사위 {u.Def.DiceText}"; stCol = Color.gray; }
             else if (!u.Rolled) { state = $"주사위 대기 ({u.Def.DiceText})" + (u.BonusAp > 0 ? $" +{u.BonusAp}" : "") + "  — Space"; stCol = new Color(0.6f, 0.75f, 1f); }
             else { state = u.Ap > 0 ? $"남은 AP  <b>{u.Ap}</b>" : "행동 완료"; stCol = u.Ap > 0 ? Gold : Color.gray; }
-            Fill(rollRect, stBg);
+            UiTex.SlotFace(rollRect, u.IsPlayer && u.Rolled && u.Ap > 0);
+            if (u.StunnedThisTurn) Fill(new Rect(rollRect.x + 2, rollRect.y + 2, rollRect.width - 4, rollRect.height - 4), new Color(stBg.r, stBg.g, stBg.b, 0.7f));
             Shadow(rollRect, state, labelC, stCol);
             y += 34;
 
@@ -852,16 +854,15 @@ namespace DungeonDice
                 bool active = GM.InputController.SelectedAbility == i;
                 bool clickable = u.Controllable && GM.CanControl;
                 bool hov = clickable && br.Contains(Event.current.mousePosition);
-                var bg = active ? new Color(0.45f, 0.3f, 0.12f) : i == 0 ? new Color(0.17f, 0.18f, 0.22f) : new Color(0.22f, 0.15f, 0.27f);
-                Fill(br, hov && !active ? bg * 1.45f : bg);
-                if (hov) Frame(br, new Color(1f, 0.85f, 0.4f, 0.7f), 1f);
+                UiTex.RowFace(br, active || hov);
+                if (i > 0) Fill(new Rect(br.x + 2, br.y + 4, 3, br.height - 8), new Color(0.62f, 0.33f, 0.3f));   // 특수 기술 띠
                 // 마우스로도 스킬 선택 (키보드 Q/E/F/R과 같음 · 두 번 누르면 연속 지정)
                 if (clickable && LocGUI.Button(br, GUIContent.none, GUIStyle.none)) GM.InputController.SelectAbility(i);
-                string key = u.IsPlayer && i < AbilityKeyNames.Length ? $"<color=#ffd34d>[{AbilityKeyNames[i]}]</color> " : "";
+                string key = u.IsPlayer && i < AbilityKeyNames.Length ? $"<color=#ffb855>[{AbilityKeyNames[i]}]</color> " : "";
                 string kind = i == 0 ? "일반" : "특수";
                 LocGUI.Label(new Rect(br.x + 8, br.y + 2, br.width - 16, 20),
                     $"{key}<b>{ab.Name}</b>  <color=#bbbbbb>{kind}</color>", small);
-                string cost = ab.MpCost > 0 ? $"<color=#ffd34d>AP {GM.CombatSystem.ApCostOf(ab, u)}</color> <color=#8fb0ff>MP {ab.MpCost}</color>" : $"<color=#ffd34d>AP {GM.CombatSystem.ApCostOf(ab, u)}</color>";
+                string cost = ab.MpCost > 0 ? $"<color=#ffb855>AP {GM.CombatSystem.ApCostOf(ab, u)}</color> <color=#8fb0ff>MP {ab.MpCost}</color>" : $"<color=#ffb855>AP {GM.CombatSystem.ApCostOf(ab, u)}</color>";
                 if (!u.IsPlayer) cost += $" <color=#aaaaaa>사거리 {ab.Range}</color>";
                 LocGUI.Label(new Rect(br.x + br.width - 150, br.y + 2, 144, 20), cost, smallR);
                 LocGUI.Label(new Rect(br.x + 8, br.y + 19, br.width - 16, abDescH[i] + 2), $"<color=#cccccc>{ab.Desc}</color>", tinyWrap);
@@ -889,16 +890,16 @@ namespace DungeonDice
             UiTex.SpecPanel(r, UiTex.Line, new Color32(0x16, 0x13, 0x11, 0xf8));
             Block(r);
             int never = idle.FindAll(x => !ActionSystem.ActedThisTurn(x)).Count;
-            Fill(new Rect(r.x + 18, r.y + 22, 8, 8), UiTex.Amber);
+            UiTex.Gem(new Rect(r.x + 16, r.y + 20, 12, 12), UiTex.Amber);
             LocGUI.Label(new Rect(r.x + 34, r.y + 14, r.width - 50, 24), never > 0
-                ? $"아직 행동하지 않은 유닛이 <b><color=#ffd34d>{never}명</color></b> 있습니다. 턴을 끝낼까요?{(idle.Count > never ? $" <color=#8a8294><size=11>(AP 남음 {idle.Count - never}명)</size></color>" : "")}"
-                : $"AP가 남은 유닛이 <b><color=#ffd34d>{idle.Count}명</color></b> 있습니다. 턴을 끝낼까요?", small);
+                ? $"아직 행동하지 않은 유닛이 <b><color=#ffb855>{never}명</color></b> 있습니다. 턴을 끝낼까요?{(idle.Count > never ? $" <color=#94887c><size=11>(AP 남음 {idle.Count - never}명)</size></color>" : "")}"
+                : $"AP가 남은 유닛이 <b><color=#ffb855>{idle.Count}명</color></b> 있습니다. 턴을 끝낼까요?", small);
             float y = r.y + 46;
             for (int i = confirmPage * PerPage; i < Mathf.Min(idle.Count, (confirmPage + 1) * PerPage); i++)
             {
                 var u = idle[i];
                 string state = !ActionSystem.ActedThisTurn(u) ? (!u.Rolled ? "행동 안 함 (주사위 안 굴림)" : $"행동 안 함 (AP {u.Ap})") : $"AP {u.Ap} 남음";
-                if (SpecButton(new Rect(r.x + 18, y, r.width - 36, 24), $"{u.Def.Name}  <color=#ffd34d>{state}</color>  <color=#8a8294>— 클릭해서 이동</color>", false))
+                if (SpecButton(new Rect(r.x + 18, y, r.width - 36, 24), $"{u.Def.Name}  <color=#ffb855>{state}</color>  <color=#94887c>— 클릭해서 이동</color>", false))
                     GM.ActionSystem.FocusUnit(u);
                 y += 28;
             }
@@ -931,7 +932,7 @@ namespace DungeonDice
                 e.Use();
             }
             logScroll = Mathf.Clamp(logScroll, 0, Mathf.Max(0, GM.Log.Count - 1));
-            PanelHeader(r, "<b><color=#d9852a>■</color> <color=#c8ccd8>전투 기록</color></b>", logScroll > 0 ? "<color=#8a8294>지난 기록</color>" : "<b><color=#7fb2ff>LIVE</color></b>");
+            PanelHeader(r, "<b><color=#ff8a3a>■</color> <color=#d2c6b2>전투 기록</color></b>", logScroll > 0 ? "<color=#94887c>지난 기록</color>" : "<b><color=#7fb2ff>LIVE</color></b>");
             float inner = r.width - 20;
             int last = GM.Log.Count - 1 - logScroll;
             var style = wrap;
@@ -1324,8 +1325,8 @@ namespace DungeonDice
 
             // 카드 사용은 무료: 틀의 금화 자리에는 종류 색 보석 (아이템 카드와 같은 방식)
             var coin = CardFrames.Layout.In(r, lay.Coin);
-            float gem = coin.width * 0.5f;
-            UiTex.Tex(new Rect(coin.center.x - gem / 2, coin.center.y - gem / 2, gem, gem), UiTex.Circle, tc);
+            float gem = coin.width * 0.6f;
+            UiTex.Gem(new Rect(coin.center.x - gem / 2, coin.center.y - gem / 2, gem, gem), usable ? tc : tc * 0.6f);
 
             // 이름
             var nameR = CardFrames.Layout.In(r, lay.Name);
@@ -1428,7 +1429,7 @@ namespace DungeonDice
             int shown = Mathf.Min(rows.Count, fit);
             var r = new Rect(vw - 10 - w, top, w, rows.Count == 0 ? 66 : 26 + shown * rowH);
             Panel(r);
-            PanelHeader(r, "<b><color=#ffd34d>시너지</color></b>", "<color=#8a8294>유닛 종류 수</color>");
+            PanelHeader(r, "<b><color=#ffb855>시너지</color></b>", "<color=#94887c>유닛 종류 수</color>");
             if (rows.Count == 0)
             {
                 LocGUI.Label(new Rect(r.x + 8, r.y + 25, r.width - 16, 40), "<color=#888888>유닛 카드 아래의 태그가 같은 유닛을 모으면 발동</color>", tinyWrap);
@@ -1443,12 +1444,12 @@ namespace DungeonDice
                 int next = tier + 1 < s.Need.Length ? s.Need[tier + 1] : -1;
                 // 시너지 칩: 켜진 것은 그 색 테두리
                 var chipR = new Rect(r.x + 5, y, r.width - 10, rowH - 3);
-                Fill(chipR, on ? s.Color : UiTex.Line);
-                Fill(new Rect(chipR.x + 1, chipR.y + 1, chipR.width - 2, chipR.height - 2), new Color(0.063f, 0.05f, 0.078f, 0.95f));
-                Fill(new Rect(r.x + 9, y + 5, 6, 6), on ? s.Color : UiTex.Muted);
+                UiTex.SlotFace(chipR);
+                if (on) Frame(new Rect(chipR.x + 2, chipR.y + 2, chipR.width - 4, chipR.height - 4), new Color(s.Color.r, s.Color.g, s.Color.b, 0.75f), 1f);
+                UiTex.Gem(new Rect(r.x + 8, y + 4, 9, 9), on ? s.Color : UiTex.Muted);
                 string hex = ColorUtility.ToHtmlStringRGB(on ? s.Color : new Color(0.6f, 0.6f, 0.6f));
                 string count = next > 0 ? $"{n}/{next}" : $"{n} (최대)";
-                LocGUI.Label(new Rect(r.x + 18, y - 1, r.width - 24, 16), $"<color=#{(on ? "f0ece6" : "8a8294")}><b>{s.Name}</b></color>  <b><color=#{hex}>{count}</color></b>", small);
+                LocGUI.Label(new Rect(r.x + 18, y - 1, r.width - 24, 16), $"<color=#{(on ? "f0ece6" : "94887c")}><b>{s.Name}</b></color>  <b><color=#{hex}>{count}</color></b>", small);
                 string desc = on ? s.Tiers[tier].Desc : $"{s.Need[0]}종: {s.Tiers[0].Desc}";
                 LocGUI.Label(new Rect(r.x + 18, y + 13, r.width - 24, 17), on ? $"<color=#dddddd>{desc}</color>" : $"<color=#777777>{desc}</color>", tiny);
                 y += rowH;
@@ -1650,14 +1651,13 @@ namespace DungeonDice
             float h = Mathf.Max(34f, bannerStyle.CalcHeight(content, textW) + 12f);
             float w = textW + chipW + 52f;
             var r = new Rect(vw / 2f - w / 2f, GM.BossSystem.BossBattle ? 112 : 92, w, h);
-            UiTex.Notch(r, new Color(0.086f, 0.075f, 0.067f, 0.96f), UiTex.Sky);
+            UiTex.PanelFace(r);
             float pulse = 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 3f));
             Fill(new Rect(r.x + 14, r.center.y - 4, 8, 8), new Color(UiTex.Sky.r, UiTex.Sky.g, UiTex.Sky.b, pulse));
             Shadow(new Rect(r.x + 30, r.y + 6, textW, h - 12), text, bannerStyle, UiTex.TextCol);
             var cr = new Rect(r.xMax - chipW - 14, r.center.y - 9, chipW, 18);
-            Fill(cr, UiTex.Line);
-            Fill(new Rect(cr.x + 1, cr.y + 1, cr.width - 2, cr.height - 2), UiTex.Chip);
-            LocGUI.Label(cr, $"<color=#ffd34d>{cancelChip}</color>", tinyC);
+            UiTex.SlotFace(cr);
+            LocGUI.Label(cr, $"<color=#ffb855>{cancelChip}</color>", tinyC);
         }
 
         /// <summary>전투 HUD 시안의 큰 호박색 '턴 종료' 버튼 (노란 테두리, 아래에 단축키).</summary>
@@ -1667,14 +1667,13 @@ namespace DungeonDice
             bool hover = on && r.Contains(Event.current.mousePosition);
             bool down = hover && Mouse.current != null && Mouse.current.leftButton.isPressed;
             var b = down ? new Rect(r.x, r.y + 1, r.width, r.height) : r;
-            Fill(b, on ? UiTex.Yellow : UiTex.Line);
-            Fill(new Rect(b.x + 2, b.y + 2, b.width - 4, b.height - 4), on ? (hover ? UiTex.AmberHi : UiTex.Amber) : UiTex.Chip);
-            Fill(new Rect(b.x + 2, b.y + 2, b.width - 4, 1), new Color(1f, 1f, 1f, 0.14f));
+            UiTex.PanelFace(b, true);
+            UiTex.ButtonFace(b, true, hover, on);
             string text = GM.Phase == GamePhase.Enemy ? "적 행동 중..." : "턴 종료";
             var old = labelC.normal.textColor;
-            labelC.normal.textColor = on ? (Color)UiTex.Ink : UiTex.Muted;
-            LocGUI.Label(new Rect(b.x, b.y + 8, b.width, 24), $"<b><size=17>{text}</size></b>", labelC);
-            if (GM.Phase != GamePhase.Enemy) LocGUI.Label(new Rect(b.x, b.y + 32, b.width, 16), "<size=10>[ENTER]</size>", smallC);
+            var st = GM.Phase == GamePhase.Enemy ? labelC : popupBig;
+            UiTex.Outlined(new Rect(b.x, b.y + 4, b.width, 34), text, st, on ? UiSkin.OnAmber : UiTex.Muted, UiSkin.OnAmberEdge);
+            if (GM.Phase != GamePhase.Enemy) Shadow(new Rect(b.x, b.y + 37, b.width, 14), "[ENTER]", tinyC, on ? new Color(0.93f, 0.7f, 0.5f) : UiTex.Muted);
             labelC.normal.textColor = old;
             Block(r);
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none) && on;
@@ -1785,7 +1784,7 @@ namespace DungeonDice
             void Row(int i, string name, string value)
             {
                 var cell = new Rect(x + (i % 2) * (cw + 20), by + (i / 2) * rowH, cw, rowH);
-                LocGUI.Label(new Rect(cell.x, cell.y, cell.width, rowH), $"<color=#8a8294>{name}</color>", small);
+                LocGUI.Label(new Rect(cell.x, cell.y, cell.width, rowH), $"<color=#94887c>{name}</color>", small);
                 LocGUI.Label(new Rect(cell.x, cell.y, cell.width, rowH), $"<b>{value}</b>", smallR);
                 Fill(new Rect(cell.x, cell.yMax - 4, cell.width, 1), UiTex.Line);
             }
@@ -1800,15 +1799,15 @@ namespace DungeonDice
             Row(1, "플레이 타임", RunEventSystem.FormatTime(run.PlayTime));
             Row(2, "처치", $"{run.Stats.kills}");
             Row(3, "아군 손실", $"{run.playerLosses}");
-            LocGUI.Label(new Rect(x, by + 2 * rowH, w, rowH), "<color=#8a8294>최고의 유닛</color>", small);
-            LocGUI.Label(new Rect(x, by + 2 * rowH, w, rowH), best != null ? $"<b><color=#ffd34d>{Database.Unit(best.id)?.Name ?? best.id}</color> Lv.{best.level} · 처치 {best.kills}</b>" : "-", smallR);
-            LocGUI.Label(new Rect(x, by + 3 * rowH, w, rowH), "<color=#8a8294>쓰러뜨린 보스</color>", small);
+            LocGUI.Label(new Rect(x, by + 2 * rowH, w, rowH), "<color=#94887c>최고의 유닛</color>", small);
+            LocGUI.Label(new Rect(x, by + 2 * rowH, w, rowH), best != null ? $"<b><color=#ffb855>{Database.Unit(best.id)?.Name ?? best.id}</color> Lv.{best.level} · 처치 {best.kills}</b>" : "-", smallR);
+            LocGUI.Label(new Rect(x, by + 3 * rowH, w, rowH), "<color=#94887c>쓰러뜨린 보스</color>", small);
             LocGUI.Label(new Rect(x + 110, by + 3 * rowH, w - 110, rowH), bosses.Length > 0 ? $"<b>{bosses}</b>" : "-", smallR);
             by += 4 * rowH + 8;
 
             if (run.EndRelics.Count > 0)
             {
-                LocGUI.Label(new Rect(x, by, w, 22), $"<color=#8a8294>찾은 유물</color> <b>{run.EndRelics.Count}</b>", small);
+                LocGUI.Label(new Rect(x, by, w, 22), $"<color=#94887c>찾은 유물</color> <b>{run.EndRelics.Count}</b>", small);
                 by += 24;
                 for (int i = 0; i < relicRows; i++)
                 {
@@ -1827,17 +1826,17 @@ namespace DungeonDice
             if (run.OpenedDifficulty != null)
             {
                 Fill(new Rect(x, by, w, 26), new Color(0.35f, 0.26f, 0.06f, 1f));
-                LocGUI.Label(new Rect(x, by, w, 26), $"<b><color=#ffd34d>새 난이도 해금: {run.OpenedDifficulty}</color></b>", smallC);
+                LocGUI.Label(new Rect(x, by, w, 26), $"<b><color=#ffb855>새 난이도 해금: {run.OpenedDifficulty}</color></b>", smallC);
                 by += 34;
             }
             if (res)
             {
                 var box = new Rect(x, by, w, 80);
                 UiTex.SpecPanel(box, UiTex.Line, new Color32(0x10, 0x0e, 0x0c, 0xff));
-                LocGUI.Label(new Rect(box.x + 14, box.y + 10, 120, 22), "<color=#8a8294>얻은 자원</color>", small);
+                LocGUI.Label(new Rect(box.x + 14, box.y + 10, 120, 22), "<color=#94887c>얻은 자원</color>", small);
                 LocGUI.Label(new Rect(box.x + 14, box.y + 10, box.width - 28, 22), $"<color=#d9a066>목재 {run.RunWood}</color> · 석재 {run.RunStone} · <color=#8fd8ff>마정석 {run.RunCrystal}</color>", smallR);
                 Fill(new Rect(box.x + 14, box.y + 39, box.width - 28, 1), UiTex.Line);
-                LocGUI.Label(new Rect(box.x + 14, box.y + 46, 160, 22), win && !GM.Escaped ? "<b><color=#ffd34d>캠프로 가져감</color></b>" : "<b><color=#e0503c>캠프로 가져감 (50%)</color></b>", small);
+                LocGUI.Label(new Rect(box.x + 14, box.y + 46, 160, 22), win && !GM.Escaped ? "<b><color=#ffb855>캠프로 가져감</color></b>" : "<b><color=#e0503c>캠프로 가져감 (50%)</color></b>", small);
                 LocGUI.Label(new Rect(box.x + 14, box.y + 46, box.width - 28, 22), $"<b><color=#d9a066>{run.BankedWood}</color> · {run.BankedStone} · <color=#8fd8ff>{run.BankedCrystal}</color></b>", smallR);
                 by += 94;
             }
@@ -1852,10 +1851,8 @@ namespace DungeonDice
         bool ResultButton(Rect r, string text, Color? face)
         {
             bool hover = r.Contains(Event.current.mousePosition);
-            Fill(r, hover ? UiTex.Amber : new Color(0, 0, 0, 0.9f));
-            var f = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
-            Fill(f, face.HasValue ? (hover ? face.Value * 1.2f : face.Value) : hover ? new Color32(0x2d, 0x28, 0x36, 0xff) : new Color32(0x26, 0x22, 0x2c, 0xff));
-            UiTex.Frame(f, face.HasValue ? new Color(1f, 1f, 1f, 0.12f) : (Color)UiTex.Line, face.HasValue ? 1f : 2f);
+            if (face.HasValue) UiTex.Bevel(r, hover ? face.Value * 1.2f : face.Value, hover ? UiTex.Amber : UiTex.Line);
+            else UiTex.ButtonFace(r, false, hover);
             LocGUI.Label(r, $"<b>{text}</b>", labelC);
             Block(r);
             return LocGUI.Button(r, GUIContent.none, GUIStyle.none);

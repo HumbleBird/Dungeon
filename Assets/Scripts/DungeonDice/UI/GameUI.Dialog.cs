@@ -22,7 +22,7 @@ namespace DungeonDice
             if (dlgText != null) return;
             dlgText = new GUIStyle(label) { fontSize = 24, wordWrap = true, richText = true, alignment = TextAnchor.UpperCenter };
             dlgText.normal.textColor = Color.white;
-            dlgName = new GUIStyle(labelC) { fontSize = 17, fontStyle = FontStyle.Bold };
+            dlgName = UiTex.Heavy(new GUIStyle(labelC) { fontSize = 17 });
             dlgChoice = new GUIStyle(label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, richText = true };
         }
 
@@ -69,9 +69,9 @@ namespace DungeonDice
             }
 
             // 소지금 (다크 소울의 '소울' 자리)
-            LocGUI.Label(new Rect(20f, vh - 30f, 360f, 20f), $"<color=#ffd34d>골드 {GM.Gold}</color>" + (GM.TacticsSystem.GemsOn ? $"   <color=#d9b3ff>다운잼 {GM.TacticsSystem.Gems}</color>" : ""), small);
+            LocGUI.Label(new Rect(20f, vh - 30f, 360f, 20f), $"<color=#ffb855>골드 {GM.Gold}</color>" + (GM.TacticsSystem.GemsOn ? $"   <color=#d9b3ff>다운잼 {GM.TacticsSystem.Gems}</color>" : ""), small);
             LocGUI.Label(new Rect(vw - 460f, vh - 30f, 440f, 20f),
-                choosing ? "<color=#6a6470>↑↓ / 마우스: 선택 · Enter / 클릭: 결정 · Esc: 닫기</color>" : "<color=#6a6470>Space / 클릭: 계속 · Esc: 닫기</color>", smallR);
+                choosing ? "<color=#857a6f>↑↓ / 마우스: 선택 · Enter / 클릭: 결정 · Esc: 닫기</color>" : "<color=#857a6f>Space / 클릭: 계속 · Esc: 닫기</color>", smallR);
 
             if (!choosing)
             {
@@ -95,8 +95,7 @@ namespace DungeonDice
             const float rowH = 36f;
             float pw = Mathf.Min(560f, vw * 0.5f), ph = nOpt * rowH + 24f;
             var panel = new Rect(vw - pw - 40f, Mathf.Max(60f, (vh - bandH - ph) / 2f), pw, ph);
-            Fill(panel, new Color(0.03f, 0.03f, 0.04f, 0.88f));
-            Frame(panel, new Color(0.55f, 0.52f, 0.48f, 0.7f), 1f);
+            UiTex.PanelFace(panel);
 
             dlgSel = Mathf.Clamp(dlgSel, 0, nOpt - 1);
             bool moved = e.mousePosition != dlgLastMouse;
@@ -112,7 +111,7 @@ namespace DungeonDice
                 var rr = new Rect(panel.x + 8f, panel.y + 12f + i * rowH, panel.width - 16f, rowH);
                 if (moved && rr.Contains(e.mousePosition) && o.Enabled) dlgSel = i;
                 bool sel = dlgSel == i;
-                if (sel) { Fill(rr, new Color(1f, 1f, 1f, 0.13f)); Frame(rr, new Color(0.9f, 0.88f, 0.8f, 0.5f), 1f); }
+                if (sel) UiTex.RowFace(rr, true);
                 string left = o.Label, right = null;
                 int cut = left.IndexOf(" — ");
                 if (cut > 0) { right = left.Substring(cut + 3); left = left.Substring(0, cut); }
@@ -129,8 +128,7 @@ namespace DungeonDice
             if (!string.IsNullOrEmpty(cur.Desc))
             {
                 var dp = new Rect(panel.x - 330f, panel.y, 316f, 150f);
-                Fill(dp, new Color(0.03f, 0.03f, 0.04f, 0.88f));
-                Frame(dp, new Color(0.55f, 0.52f, 0.48f, 0.7f), 1f);
+                UiTex.PanelFace(dp);
                 int c2 = cur.Label.IndexOf(" — ");
                 LocGUI.Label(new Rect(dp.x + 14f, dp.y + 10f, dp.width - 28f, 26f), c2 > 0 ? cur.Label.Substring(0, c2) : cur.Label, dlgRowL);
                 LocGUI.Label(new Rect(dp.x + 14f, dp.y + 42f, dp.width - 28f, dp.height - 52f), "<color=#b8b2a8>" + cur.Desc + "</color>", dlgText2());

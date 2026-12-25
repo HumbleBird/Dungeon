@@ -34,11 +34,11 @@ namespace DungeonDice
                 int left = Database.MinePayouts - u.IncomePaid;
                 gm.AddPopup(u, left > 0 ? $"+{u.Def.Income} 골드 (남은 {left}번)" : $"+{u.Def.Income} 골드 · 고갈", new Color(1f, 0.85f, 0.3f));
                 if (left <= 0) spent.Add(u);
-                else if (left == 1) gm.AddLog($"<color=#ffd34d>{u.Def.Name}: 다음 턴이 마지막 수입입니다.</color>");
+                else if (left == 1) gm.AddLog($"<color=#ffb855>{u.Def.Name}: 다음 턴이 마지막 수입입니다.</color>");
             }
             foreach (var u in spent)
             {
-                gm.AddLog($"<color=#ffd34d>{u.Def.Name}이(가) 고갈되어 무너졌습니다. (골드 {Database.MinePayouts}번 지급)</color>");
+                gm.AddLog($"<color=#ffb855>{u.Def.Name}이(가) 고갈되어 무너졌습니다. (골드 {Database.MinePayouts}번 지급)</color>");
                 u.Depleted = true;
                 gm.Kill(u);
             }

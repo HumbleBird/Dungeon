@@ -91,7 +91,7 @@ namespace DungeonDice
             }
             var (kind, name, _) = Info(id);
             gm.AddPopup(u, $"{name}!", new Color(1f, 0.85f, 0.35f), true);
-            gm.AddLog($"<color=#ffd34d>{u.Def.Name} Lv.{c.Level}</color> — {kind}: <b>{name}</b>");
+            gm.AddLog($"<color=#ffb855>{u.Def.Name} Lv.{c.Level}</color> — {kind}: <b>{name}</b>");
             Art.Vfx("vfx_buff", u.transform.position, 0.3f, 1.5f, gm.root);
             AudioManager.SfxAny(Sounds.Heal, 0.6f);
             _ = Current;

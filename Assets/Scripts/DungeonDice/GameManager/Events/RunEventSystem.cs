@@ -194,7 +194,7 @@ namespace DungeonDice
             string name = opened < Meta.DifficultyNames.Length ? Meta.DifficultyNames[opened] : "다음";
             OpenedDifficulty = name;
             gm.WorldSystem.ShowAlert($"새 난이도 해금: {name}", $"{Meta.DifficultyNames[RunConfig.Current.Difficulty]} 난이도를 클리어했습니다! 캠프에서 {name} 난이도로 출정할 수 있습니다.");
-            gm.AddLog($"<color=#ffd34d>새 난이도 해금: {name} — 캠프 위쪽 난이도 버튼에서 고를 수 있습니다.</color>");
+            gm.AddLog($"<color=#ffb855>새 난이도 해금: {name} — 캠프 위쪽 난이도 버튼에서 고를 수 있습니다.</color>");
         }
 
         /// <summary>캠프로 돌아간다. 판이 끝나지 않았으면 자원의 50%만 가져가고 던전은 포기한다.</summary>
@@ -706,7 +706,7 @@ namespace DungeonDice
             gm.Gold += gold;
             GainRes(gm.PortalUnit, 3, 3, 1);
             gm.WorldSystem.ShowAlert($"웨이브 #{u.WaveId} 격퇴!", $"+{gold} 골드 · 목재 3 · 석재 3 · 마정석 1");
-            gm.AddLog($"<color=#ffd34d>웨이브 #{u.WaveId} 격퇴! +{gold} 골드</color>");
+            gm.AddLog($"<color=#ffb855>웨이브 #{u.WaveId} 격퇴! +{gold} 골드</color>");
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
             gm.FogSystem.minimapDirty = true;
         }
@@ -1369,7 +1369,7 @@ namespace DungeonDice
             gm.WorldSystem.RestockMerchant(m);
             gm.AddPopup(m, "구해 줘서 고맙네!", new Color(1f, 0.85f, 0.4f), true);
             gm.WorldSystem.ShowAlert("상인 구출!", "+3 골드 · 마정석 3 · 상인 물건 1골드 할인");
-            gm.AddLog("<color=#ffd34d>도적단을 물리치고 상인을 구했습니다! +3 골드, 마정석 3, 앞으로 상인 물건이 1골드 싸집니다.</color>");
+            gm.AddLog("<color=#ffb855>도적단을 물리치고 상인을 구했습니다! +3 골드, 마정석 3, 앞으로 상인 물건이 1골드 싸집니다.</color>");
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
         }
 

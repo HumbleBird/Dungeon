@@ -154,7 +154,7 @@ namespace DungeonDice
             gm.RunEventSystem.GainRelic(at, "보스 처치");
             if (gm.TreasureTaken) return;
             gm.AddLog($"{BossName}을(를) 쓰러뜨렸습니다! 보물상자를 획득하세요.");
-            gm.AddLog($"<color=#ffd34d>보물상자의 위치가 지도에 표시되었습니다{(gm.Map.MultiFloor ? $" ({gm.Map.FloorName(gm.Map.FloorOf(gm.Map.Treasure))})" : "")}.</color>");
+            gm.AddLog($"<color=#ffb855>보물상자의 위치가 지도에 표시되었습니다{(gm.Map.MultiFloor ? $" ({gm.Map.FloorName(gm.Map.FloorOf(gm.Map.Treasure))})" : "")}.</color>");
             PointToTreasure();
         }
 

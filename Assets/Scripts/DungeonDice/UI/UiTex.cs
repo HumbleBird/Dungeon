@@ -32,19 +32,41 @@ namespace DungeonDice
             }
         }
 
-        /// <summary>한글이 들어가는 텍스트용 폰트 (메이플스토리 Bold, 없으면 OS 폰트).</summary>
+        static readonly string[] OsFonts = { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "AppleGothic", "Yu Gothic", "Microsoft YaHei", "Microsoft JhengHei", "Hiragino Sans", "PingFang SC", "PingFang TC", "Noto Sans CJK KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans KR", "Droid Sans Fallback", "Arial" };
+        static Font boldFont;
         static int krFontLang = -1;
+
+        /// <summary>한글이 들어가는 텍스트용 폰트: 갈무리 픽셀 글꼴 (한국어 · 영어). 다른 언어는 한자가 모자라 OS 폰트.</summary>
         public static Font KoreanFont
         {
             get
             {
-                if (krFont != null && krFontLang != Loc.Lang) krFont = null;   // 언어가 바뀌면 다시 고른다 (메이플 폰트는 한글만 있음)
+                if (krFont != null && krFontLang != Loc.Lang) krFont = null;   // 언어가 바뀌면 다시 고른다
                 krFontLang = Loc.Lang;
-                if (krFont == null && Loc.Lang == 0) krFont = Resources.Load<Font>("Art/Fonts/MapleFont/Maplestory Bold");
-                if (krFont == null)
-                    krFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "AppleGothic", "Yu Gothic", "Microsoft YaHei", "Microsoft JhengHei", "Hiragino Sans", "PingFang SC", "PingFang TC", "Noto Sans CJK KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans KR", "Droid Sans Fallback", "Arial" }, 16);
+                if (krFont == null && Loc.Lang <= 1) krFont = Resources.Load<Font>("DungeonDice/UI/Fonts/Galmuri11");
+                if (krFont == null) krFont = Font.CreateDynamicFontFromOSFont(OsFonts, 16);
                 return krFont;
             }
+        }
+
+        /// <summary>굵은 글자용 픽셀 글꼴. 없거나 다른 언어면 null (그때는 기본 글꼴을 굵게).</summary>
+        static Font BoldFont
+        {
+            get
+            {
+                if (Loc.Lang > 1) return null;
+                if (boldFont == null) boldFont = Resources.Load<Font>("DungeonDice/UI/Fonts/Galmuri11-Bold");
+                return boldFont;
+            }
+        }
+
+        /// <summary>제목 스타일을 굵은 픽셀 글꼴로 (가짜 굵게는 픽셀이 뭉개진다).</summary>
+        public static GUIStyle Heavy(GUIStyle st)
+        {
+            var b = BoldFont;
+            if (b != null) { st.font = b; st.fontStyle = FontStyle.Normal; }
+            else st.fontStyle = FontStyle.Bold;
+            return st;
         }
 
         static Texture2D NewTex(int w, int h)
@@ -305,6 +327,7 @@ namespace DungeonDice
         /// <summary>시안의 픽셀 판: 2px 테두리 + 안쪽 위/왼쪽 밝은 줄, 아래/오른쪽 어두운 줄 (pressed면 반대).</summary>
         public static void Bevel(Rect r, Color face, Color border, bool pressed = false)
         {
+            if (UiSkin.Has) { SkinButton(r, face, border, pressed); return; }
             Fill(r, border);
             var f = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
             Fill(f, face);
@@ -317,24 +340,136 @@ namespace DungeonDice
             Fill(new Rect(f.xMax - 2, f.y, 2, f.height), lo);
         }
 
+        /// <summary>색이 있는 철판 버튼: 뜻이 있는 색(초록 = 회복, 빨강 = 위험 ...)은 판 위에 옅게 입힌다. 밝은 주황 바탕은 불씨 판.</summary>
+        static void SkinButton(Rect r, Color face, Color border, bool pressed)
+        {
+            bool lit = border.r > 0.8f && border.r > border.b * 1.6f;   // 호박색 · 노랑 · 금색 테두리 = 고름 / 마우스 올림
+            float v = UiSkin.Vivid(face);
+            if (face.r > 0.85f && v > 0.65f) UiSkin.Draw(r, lit && border.r > 0.95f ? UiSkin.Plate.EmberHover : UiSkin.Plate.Ember);
+            else
+            {
+                UiSkin.Draw(r, lit ? UiSkin.Plate.ButtonHover : UiSkin.Plate.Button);
+                var f = new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8);
+                if (v > 0.12f) Fill(f, new Color(face.r, face.g, face.b, Mathf.Clamp01(v * 0.62f)));
+                if (!lit && UiSkin.Vivid(border) > 0.3f) Frame(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(border.r, border.g, border.b, 0.7f), 1f);
+            }
+            if (pressed) Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), new Color(0f, 0f, 0f, 0.35f));
+        }
+
+        /// <summary>버튼 바탕. primary = 불씨가 갈라진 판. 글자색은 ButtonText.</summary>
+        public static void ButtonFace(Rect r, bool primary, bool hover, bool enabled = true)
+        {
+            if (UiSkin.Draw(r, !enabled ? UiSkin.Plate.ButtonOff : primary ? (hover ? UiSkin.Plate.EmberHover : UiSkin.Plate.Ember) : hover ? UiSkin.Plate.ButtonHover : UiSkin.Plate.Button))
+            {
+                // 글자 뒤는 살짝 눌러서 갈라진 불빛과 겹쳐도 읽히게
+                if (primary && enabled) Fill(new Rect(r.x + 8, r.center.y - 10, r.width - 16, 20), new Color(0.07f, 0.03f, 0.02f, 0.38f));
+                return;
+            }
+            Fill(r, !enabled ? Divider : primary ? Yellow : hover ? Amber : Line);
+            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), primary && enabled ? (hover ? AmberHi : Amber) : hover ? UiSkin.ChipHover : Chip);
+        }
+
+        public static Color ButtonText(bool primary, bool hover, bool enabled = true) =>
+            !enabled ? Muted : primary ? UiSkin.OnAmber : hover ? TextHi : TextCol;
+
+        /// <summary>목록 한 줄 · 작은 칸. on = 고른 줄 (불씨 테두리).</summary>
+        public static void RowFace(Rect r, bool on, bool dim = false)
+        {
+            if (UiSkin.Draw(r, on ? UiSkin.Plate.RowOn : dim ? UiSkin.Plate.Slot : UiSkin.Plate.Row)) return;
+            Fill(r, on ? Amber : Line);
+            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), dim ? UiSkin.Inset : Chip);
+        }
+
+        /// <summary>움푹한 칸 (아이템 칸 · 게이지 홈 · 작은 배지).</summary>
+        public static void SlotFace(Rect r, bool on = false)
+        {
+            if (UiSkin.Draw(r, on ? UiSkin.Plate.SlotOn : UiSkin.Plate.Slot)) return;
+            Fill(r, on ? Amber : Line);
+            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), UiSkin.Inset);
+        }
+
+        /// <summary>큰 판. bolts = 네 귀퉁이 볼트.</summary>
+        public static void PanelFace(Rect r, bool bolts = false)
+        {
+            if (UiSkin.Has)
+            {
+                Fill(new Rect(r.x + 4, r.y + 5, r.width, r.height), new Color(0f, 0f, 0f, 0.4f));
+                UiSkin.Draw(r, bolts ? UiSkin.Plate.PanelBolt : UiSkin.Plate.Panel);
+                return;
+            }
+            Frame(r, Line);
+            Fill(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), Ink);
+        }
+
+        /// <summary>화면 가로 끝까지 가는 띠 (위 · 아래 줄). 이 빠진 가장자리는 안쪽 한 변에만 보인다.</summary>
+        public static void BarFace(Rect r, bool top)
+        {
+            if (!UiSkin.Has) { Fill(r, Ink); Fill(new Rect(r.x, top ? r.yMax - 2 : r.y, r.width, 2), Line); return; }
+            const float o = 18f;
+            UiSkin.Draw(new Rect(r.x - o, top ? r.y - o : r.y, r.width + 2 * o, r.height + o), UiSkin.Plate.Panel);
+        }
+
+        /// <summary>게이지 채움: 바탕색 + 위 밝은 줄 · 아래 그늘 + 거친 얼룩.</summary>
+        public static void BarFill(Rect r, Color c)
+        {
+            if (r.width <= 0f) return;
+            Fill(r, c);
+            if (r.height >= 5f)
+            {
+                var g = UiSkin.Tex("grain");
+                if (g != null && Event.current.type == EventType.Repaint)
+                    GUI.DrawTextureWithTexCoords(r, g, new Rect(0f, 0f, r.width / (g.width * UiSkin.Px), Mathf.Min(1f, r.height / (g.height * UiSkin.Px))), true);
+            }
+            float edge = Mathf.Max(1f, Mathf.Floor(r.height / 5f));
+            Fill(new Rect(r.x, r.y, r.width, edge), new Color(1f, 0.9f, 0.75f, 0.2f));
+            Fill(new Rect(r.x, r.yMax - edge, r.width, edge), new Color(0f, 0f, 0f, 0.35f));
+        }
+
+        /// <summary>종류 색 보석 (마름모).</summary>
+        public static void Gem(Rect r, Color c)
+        {
+            var g = UiSkin.Tex("gem");
+            Tex(r, g != null ? g : Circle, c);
+        }
+
+        /// <summary>테두리 있는 큰 글자 (불씨 버튼 위).</summary>
+        public static void Outlined(Rect r, string text, GUIStyle style, Color color, Color edge, float d = 2f)
+        {
+            var old = style.normal.textColor;
+            style.normal.textColor = edge;
+            for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+                if (x != 0 || y != 0) LocGUI.Label(new Rect(r.x + x * d, r.y + y * d, r.width, r.height), text, style);
+            style.normal.textColor = color;
+            LocGUI.Label(r, text, style);
+            style.normal.textColor = old;
+        }
+
         // ── Stitch '인게임 오버레이 위젯 명세서' 팔레트 ──
-        public static readonly Color Ink = new Color32(0x16, 0x13, 0x11, 0xf0);       // 판 바탕 (94%)
-        public static readonly Color Amber = new Color32(0xd9, 0x85, 0x2a, 0xff);     // 강조 · 주 버튼
-        public static readonly Color AmberHi = new Color32(0xe6, 0x94, 0x38, 0xff);
-        public static readonly Color Crimson = new Color32(0xe0, 0x50, 0x3c, 0xff);   // 보스 · 위험
-        public static readonly Color Line = new Color32(0x4a, 0x45, 0x50, 0xff);      // 2px 테두리
-        public static readonly Color Divider = new Color32(0x2e, 0x29, 0x33, 0xff);   // 구분선 · 꺼진 스위치
-        public static readonly Color Chip = new Color32(0x20, 0x1c, 0x26, 0xff);      // 칩 · 행 바탕
-        public static readonly Color Yellow = new Color32(0xff, 0xd3, 0x4d, 0xff);    // 강조 테두리 · 숫자
-        public static readonly Color Sky = new Color32(0x7f, 0xb2, 0xff, 0xff);       // 모드 배너
-        public static readonly Color Cyan = new Color32(0x8f, 0xd8, 0xff, 0xff);
-        public static readonly Color TextCol = new Color32(0xe6, 0xe1, 0xd6, 0xff);
-        public static readonly Color TextHi = new Color32(0xf4, 0xef, 0xe6, 0xff);
-        public static readonly Color Muted = new Color32(0x8a, 0x82, 0x94, 0xff);
+        public static readonly Color Ink = UiSkin.Ink;       // 판 바탕 (94%)
+        public static readonly Color Amber = UiSkin.Amber;     // 강조 · 주 버튼
+        public static readonly Color AmberHi = UiSkin.AmberHi;
+        public static readonly Color Crimson = UiSkin.Crimson;   // 보스 · 위험
+        public static readonly Color Line = UiSkin.Line;      // 2px 테두리
+        public static readonly Color Divider = UiSkin.Divider;   // 구분선 · 꺼진 스위치
+        public static readonly Color Chip = UiSkin.Chip;      // 칩 · 행 바탕
+        public static readonly Color Yellow = UiSkin.Yellow;    // 강조 테두리 · 숫자
+        public static readonly Color Sky = new Color32(0x9a, 0xc2, 0xd4, 0xff);       // 모드 배너
+        public static readonly Color Cyan = new Color32(0x9f, 0xd0, 0xd8, 0xff);
+        public static readonly Color TextCol = UiSkin.TextCol;
+        public static readonly Color TextHi = UiSkin.TextHi;
+        public static readonly Color Muted = UiSkin.Muted;
 
         /// <summary>명세서 픽셀 판: 바탕 + 2px 테두리 + 1px 안쪽 밝은 줄.</summary>
         public static void SpecPanel(Rect r, Color border, Color? face = null)
         {
+            if (UiSkin.Has)
+            {
+                if (r.height < 40f) { if (face.HasValue && face.Value == Chip) RowFace(r, false); else SlotFace(r); }
+                else PanelFace(r, r.height > 180f && r.width > 180f);
+                if (border != Line && border != Divider) Frame(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), new Color(border.r, border.g, border.b, border.a * 0.8f), 2f);
+                return;
+            }
             Frame(r, border);
             var f = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
             Fill(f, face ?? Ink);
@@ -344,6 +479,13 @@ namespace DungeonDice
         /// <summary>모서리를 계단식으로 깎은 팔각 픽셀 판 (명세서의 pixel-notch).</summary>
         public static void Notch(Rect r, Color face, Color border)
         {
+            if (UiSkin.Has)
+            {
+                if (face == Amber) UiSkin.Draw(r, UiSkin.Plate.Ember);
+                else UiSkin.Draw(r, border == Amber ? UiSkin.Plate.ButtonHover : border == Divider ? UiSkin.Plate.ButtonOff : UiSkin.Plate.Button);
+                if (border != Amber && border != Line && border != Divider && border != Yellow) Frame(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), new Color(border.r, border.g, border.b, border.a * 0.75f), 1f);
+                return;
+            }
             Cross(r, 4f, border);
             Cross(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), 2f, face);
         }

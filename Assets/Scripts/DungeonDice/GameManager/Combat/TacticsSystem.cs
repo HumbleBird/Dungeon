@@ -438,7 +438,7 @@ namespace DungeonDice
             e.Escapes++;
             if (e.Escapes < Database.GoblinEscapes)
             {
-                gm.AddLog($"<color=#ffd34d>황금 고블린이 시야 밖으로 달아났습니다 ({e.Escapes}/{Database.GoblinEscapes})</color>");
+                gm.AddLog($"<color=#ffb855>황금 고블린이 시야 밖으로 달아났습니다 ({e.Escapes}/{Database.GoblinEscapes})</color>");
                 yield break;
             }
             yield return GoblinIntoWall(e);
@@ -462,7 +462,7 @@ namespace DungeonDice
                     yield return null;
                 }
             }
-            gm.AddLog("<color=#ffd34d>황금 고블린이 보물을 안고 벽 속으로 숨어 사라졌습니다...</color>");
+            gm.AddLog("<color=#ffb855>황금 고블린이 보물을 안고 벽 속으로 숨어 사라졌습니다...</color>");
             gm.WorldSystem.RemoveQuietly(e);
         }
 

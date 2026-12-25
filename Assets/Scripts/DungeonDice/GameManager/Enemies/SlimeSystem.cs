@@ -39,7 +39,7 @@ namespace DungeonDice
             gm.RunEventSystem.Stats.bosses.Add(root.Id);
             if (root.Boss)
             {
-                gm.AddLog($"<color=#ffd34d>{BossSystem.Titled(root.Name)} 처치!</color>");
+                gm.AddLog($"<color=#ffb855>{BossSystem.Titled(root.Name)} 처치!</color>");
                 gm.BossSystem.OnBossSlain(u);
             }
         }

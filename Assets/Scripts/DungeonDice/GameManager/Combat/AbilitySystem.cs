@@ -608,7 +608,7 @@ namespace DungeonDice
             if (fx) gm.FxSystem.HitFx(t, hitFrom, dmg, crit);
             string text = (absorbed > 0 ? $"-{dmg} (막음 {absorbed})" : $"-{dmg}") + (guarded ? " 방어" : "");
             gm.AddPopup(t, crit ? $"치명타! {text}" : text, crit ? CritColor : DamageColor, crit);
-            gm.AddLog($"{source} → {t.Def.Name} {dmg} 피해" + (crit ? " <color=#ffd34d>(치명타)</color>" : "") + (absorbed > 0 ? $" (보호막 {absorbed})" : ""));
+            gm.AddLog($"{source} → {t.Def.Name} {dmg} 피해" + (crit ? " <color=#ffb855>(치명타)</color>" : "") + (absorbed > 0 ? $" (보호막 {absorbed})" : ""));
             if (fx) HitSound(t, dmg);
             if (crit && !t.Hidden) AudioManager.Sfx(Sounds.CritHit, 0.85f);
             if (t.Team == Team.Enemy) t.Aggro = true;

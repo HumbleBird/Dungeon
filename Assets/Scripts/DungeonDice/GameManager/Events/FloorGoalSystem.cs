@@ -47,7 +47,7 @@ namespace DungeonDice
             else { gm.CardSystem.DrawCard("층 목표"); reward = "보상 카드"; }
             AudioManager.Sfx(Sounds.ChestOpen, 0.9f);
             gm.WorldSystem.ShowAlert("층 목표 달성!", $"{Name(g)} — {reward}");
-            gm.AddLog($"<color=#ffd34d>층 목표 달성! {Name(g)} — {reward}</color>");
+            gm.AddLog($"<color=#ffb855>층 목표 달성! {Name(g)} — {reward}</color>");
         }
 
         static string Name(FloorGoal g) => g.kind == 0 ? $"적 {g.need}마리 처치" : g.kind == 1 ? $"상자 {g.need}개 열기" : $"방 {g.need}곳 탐험";

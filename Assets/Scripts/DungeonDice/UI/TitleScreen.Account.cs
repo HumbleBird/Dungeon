@@ -37,7 +37,7 @@ namespace DungeonDice
             var cfg = AccountConfig.Current;
             LocGUI.Label(new Rect(x, y, w, 50), "처음 오셨군요! 플레이할 개인 계정을 만들어 주세요.\n진행(캠프·업적·저장)은 이 계정으로 이어집니다.", krSmall);
             y += 64;
-            LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임</b>  <color=#a98a7e>(게임 안에서 쓰는 이름, 16자까지)</color>", krStyle);
+            LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임</b>  <color=#a4968a>(게임 안에서 쓰는 이름, 16자까지)</color>", krStyle);
             y += 28;
             GUI.enabled = !Account.Busy;
             nickInput = GUI.TextField(new Rect(x, y, w, 38), nickInput ?? "", 16, krField);
@@ -72,7 +72,7 @@ namespace DungeonDice
             }
             else
             {
-                LocGUI.Label(new Rect(x, y, w, 24), "<color=#a98a7e>브라우저가 열리면 Google 계정을 고르세요.</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 24), "<color=#a4968a>브라우저가 열리면 Google 계정을 고르세요.</color>", krSmall);
                 y += 28;
             }
 
@@ -90,7 +90,7 @@ namespace DungeonDice
                     }
                 }
                 y += bh + 6;
-                LocGUI.Label(new Rect(x, y, w, 40), "<color=#a98a7e>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>", krSmall);
+                LocGUI.Label(new Rect(x, y, w, 40), "<color=#a4968a>게스트 계정은 이 PC에만 저장됩니다. 나중에 '내 계정'에서 Google로 바꿀 수 있습니다.</color>", krSmall);
                 y += 44;
             }
             if (!string.IsNullOrEmpty(accountError)) LocGUI.Label(new Rect(x, y, w, 44), $"<color=#ff7a6a>{accountError}</color>", krSmall);
@@ -112,7 +112,7 @@ namespace DungeonDice
             y += bh + 20;
             if (MenuButton(new Rect(x, y, w, bh), "LATER", true)) { AudioManager.Sfx(Sounds.Click); CloudSave.Resolve(CloudSave.Choice.Later); }
             y += bh + 8;
-            LocGUI.Label(new Rect(x, y, w, 44), "<color=#a98a7e>고르지 않은 쪽은 이 기기의 backup 폴더에 남습니다. 나중에 고르면 그때까지 클라우드 백업이 멈춥니다.</color>", krSmall);
+            LocGUI.Label(new Rect(x, y, w, 44), "<color=#a4968a>고르지 않은 쪽은 이 기기의 backup 폴더에 남습니다. 나중에 고르면 그때까지 클라우드 백업이 멈춥니다.</color>", krSmall);
         }
 
         bool accountDeleteAsk;   // 계정 삭제를 한 번 눌러 확인을 기다리는 중
@@ -122,9 +122,9 @@ namespace DungeonDice
         {
             var a = Account.Current;
             if (a == null) { page = Page.Login; return; }
-            LocGUI.Label(new Rect(x, y, w, 26), $"<b>{Account.DisplayName}</b>  <color=#a98a7e>{a.ProviderName} 계정</color>", krStyle); y += 30;
-            if (!a.IsGuest && !string.IsNullOrEmpty(a.email)) { LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{a.email}</color>", krSmall); y += 24; }
-            LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>만든 날 {a.createdAt} · 마지막 로그인 {a.lastLoginAt}</color>", krSmall); y += 34;
+            LocGUI.Label(new Rect(x, y, w, 26), $"<b>{Account.DisplayName}</b>  <color=#a4968a>{a.ProviderName} 계정</color>", krStyle); y += 30;
+            if (!a.IsGuest && !string.IsNullOrEmpty(a.email)) { LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a4968a>{a.email}</color>", krSmall); y += 24; }
+            LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a4968a>만든 날 {a.createdAt} · 마지막 로그인 {a.lastLoginAt}</color>", krSmall); y += 34;
 
             LocGUI.Label(new Rect(x, y, w, 24), "<b>닉네임 바꾸기</b>", krStyle); y += 28;
             nickInput = GUI.TextField(new Rect(x, y, w - 90, 36), nickInput ?? "", 16, krField);
@@ -202,7 +202,7 @@ namespace DungeonDice
             if (Updater.Mandatory) { LocGUI.Label(new Rect(x, y, w, 40), "<color=#ff7a6a>이 버전으로는 더 플레이할 수 없습니다. 업데이트가 필요합니다.</color>", krSmall); y += 40; }
             if (m != null)
             {
-                LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a98a7e>{m.date} · {(m.size > 0 ? $"{m.size / 1048576f:0.0} MB" : "")}</color>", krSmall); y += 26;
+                LocGUI.Label(new Rect(x, y, w, 22), $"<color=#a4968a>{m.date} · {(m.size > 0 ? $"{m.size / 1048576f:0.0} MB" : "")}</color>", krSmall); y += 26;
                 if (m.notes != null && m.notes.Length > 0)
                 {
                     LocGUI.Label(new Rect(x, y, w, 24), "<b>바뀐 점</b>", krStyle); y += 26;
@@ -227,7 +227,7 @@ namespace DungeonDice
                     if (MenuButton(new Rect(x, y, bw, bh), "CHECK AGAIN", true)) StartCoroutine(Updater.Check());
                     break;
                 case Updater.State.Disabled:
-                    LocGUI.Label(new Rect(x, y, w, 44), "<color=#a98a7e>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
+                    LocGUI.Label(new Rect(x, y, w, 44), "<color=#a4968a>업데이트 주소가 없습니다 (Resources/DungeonDice/UpdateConfig의 manifestUrl).</color>", krSmall);
                     break;
                 case Updater.State.Available:
                     if (MenuButton(new Rect(x, y, bw, bh), "DOWNLOAD", true)) StartCoroutine(Updater.Download());

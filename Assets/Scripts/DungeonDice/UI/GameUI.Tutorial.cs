@@ -53,7 +53,7 @@ namespace DungeonDice
             ["wave"] = ("몬스터 웨이브",
                 "곧 몬스터 무리가 <color=#ff6a5a>붉은 길</color>을 따라 본진으로 몰려옵니다.\n" +
                 "길목에 유닛 · 건물을 세워 막으세요. 웨이브는 함정을 웬만하면 피해서 옵니다.\n" +
-                "한 마리라도 때리면 무리 전체가 본진 대신 <color=#ffd34d>때린 유닛과 그 파티</color>를 노립니다."),
+                "한 마리라도 때리면 무리 전체가 본진 대신 <color=#ffb855>때린 유닛과 그 파티</color>를 노립니다."),
             ["worm"] = ("거대 웜",
                 "예고된 칸을 거대 웜이 층을 세로로 뚫고 지나갑니다. 그 칸의 유닛은 삼켜집니다!\n" +
                 "표시된 범위에서 벗어나세요. 뚫린 자리는 낭떠러지가 됩니다."),
@@ -359,8 +359,8 @@ namespace DungeonDice
             var chip = new Rect(r.x + 14, r.y + 12, 70, 17);
             Fill(chip, new Color(UiTex.Amber.r, UiTex.Amber.g, UiTex.Amber.b, 0.5f));
             Fill(new Rect(chip.x + 1, chip.y + 1, chip.width - 2, chip.height - 2), new Color(0.24f, 0.16f, 0.08f));
-            LocGUI.Label(chip, "<b><color=#d9852a>TUTORIAL</color></b>", tinyC);
-            if (step >= 0) LocGUI.Label(new Rect(r.x, r.y + 12, w - 14, 18), $"<color=#ffd34d>{step + 1}/{TutOrder.Length}</color>", smallR);
+            LocGUI.Label(chip, "<b><color=#ff8a3a>TUTORIAL</color></b>", tinyC);
+            if (step >= 0) LocGUI.Label(new Rect(r.x, r.y + 12, w - 14, 18), $"<color=#ffb855>{step + 1}/{TutOrder.Length}</color>", smallR);
             Shadow(new Rect(r.x + 14, r.y + 34, w - 28, 26), $"<b>{t.Title}</b>", label, UiTex.TextHi);
             LocGUI.Label(new Rect(r.x + 14, r.y + 62, w - 28, bh), body, wrap);
             if (todo != null)
@@ -368,7 +368,7 @@ namespace DungeonDice
                 var tr = new Rect(r.x + 14, r.y + 66 + bh, w - 28, 26);
                 Fill(tr, new Color(UiTex.Amber.r, UiTex.Amber.g, UiTex.Amber.b, 0.25f));
                 Fill(new Rect(tr.x, tr.y, 3, tr.height), UiTex.Yellow);
-                LocGUI.Label(new Rect(tr.x + 10, tr.y + 3, tr.width - 14, 20), $"<b><color=#ffd34d>할 일</color>  {todo}</b>", small);
+                LocGUI.Label(new Rect(tr.x + 10, tr.y + 3, tr.width - 14, 20), $"<b><color=#ffb855>할 일</color>  {todo}</b>", small);
             }
             var nextR = action ? new Rect(r.xMax - 14 - 112, r.yMax - 40, 112, 28) : new Rect(r.x + 14, r.yMax - 40, 112, 28);
             if (SpecButton(nextR, action ? "이 단계 넘기기" : "<b>다음 ▶</b>", !action)) { TutDone(tutShow); return; }

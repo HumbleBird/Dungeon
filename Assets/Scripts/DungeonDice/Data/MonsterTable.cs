@@ -318,7 +318,7 @@ namespace DungeonDice
                     }
                     c.Effects = fx;
                 }
-                c.Desc = $"{baseAb.Desc} <color=#ffd34d>[조정: 사거리 {c.Range} · AP {c.ApCost}{(c.MpCost > 0 ? $" · MP {c.MpCost}" : "")}{(c.Area != AreaKind.Single ? $" · 범위 {c.AreaSize}" : "")}]</color>";
+                c.Desc = $"{baseAb.Desc} <color=#ffb855>[조정: 사거리 {c.Range} · AP {c.ApCost}{(c.MpCost > 0 ? $" · MP {c.MpCost}" : "")}{(c.Area != AreaKind.Single ? $" · 범위 {c.AreaSize}" : "")}]</color>";
                 Database.Abilities[c.Id] = c;
                 ids.Add(c.Id);
             }
