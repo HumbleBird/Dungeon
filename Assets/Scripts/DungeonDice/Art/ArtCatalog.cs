@@ -58,8 +58,9 @@ namespace DungeonDice
         const string VMerchant = Chr + "Merchant/Merchant@";
         const string VDarkMerchant = Chr + "Dark_Merchant/Dark_Merchant@";
         const string VPilgrim = Chr + "Pilgrim/Pilgrim@";
-        /// <summary>무기 교체 (모든 휴머노이드 공용): 등 뒤에 넣기 → 새 무기 뽑기. VARCO "dungeon" 플로우.</summary>
-        public const string SwapSheathe = Chr + "Common/Swap@Sheathe", SwapDraw = Chr + "Common/Swap@Draw";
+        /// <summary>무기 교체 (모든 휴머노이드 공용). VARCO "dungeon" 플로우. 두 손 무기만 넣기 · 뽑기 파일이 따로 있고 나머지는 한 동작을 앞뒤로 재생한다.</summary>
+        const string SwapSheathe = Chr + "Common/Swap@Sheathe", SwapDraw = Chr + "Common/Swap@Draw", SwapSword = Chr + "Common/Swap@Sword",
+            SwapBow = Chr + "Common/Swap@Bow", SwapStaff = Chr + "Common/Swap@Staff", SwapDagger = Chr + "Common/Swap@Dagger";
         /// <summary>RPG Animations Pack (DoubleL). 에디터가 Humanoid로 바꿔 임포트한다 (Editor/DoubleLAnimSetup).</summary>
         public const string DL = "Assets/Plugins/Animation_DoubleL/";
         const string Worm = SF + "Monsters/Worm Monster/scene.gltf";
@@ -259,7 +260,7 @@ namespace DungeonDice
             V(VPilgrim + "Idle"), V(VPilgrim + "Walk"), V(VPilgrim + "Pray"), V(VPilgrim + "Hit"), V(VPilgrim + "Death"),
             V(SkLord + "Idle"), V(SkLord + "Walk"), V(SkLord + "Attack"), V(SkLord + "Magic"), V(SkLord + "Summon"), V(SkLord + "Hit"), V(SkLord + "Death"),
 
-            V(SwapSheathe), V(SwapDraw),
+            V(SwapSheathe), V(SwapDraw), V(SwapSword), V(SwapBow), V(SwapStaff), V(SwapDagger),
 
             // DoubleL 스킬 동작 (AbilityAnims에서 스킬별로 연결)
             D(DlStab), D(DlPoison), D(DlHook), D(DlSlashA), D(DlSlashB), D(DlHolyBurst), D(DlBash),
@@ -351,6 +352,16 @@ namespace DungeonDice
             [GearKind.Staff] = (GuardStaff, -1f, AlertStaff, RestPose.Staff),
             [GearKind.Holy] = (GuardStaff, -1f, AlertStaff, RestPose.Pray),
             [GearKind.Dagger] = (GuardDagger, -1f, DlKey(DlCrouch), RestPose.Crouch),
+        };
+
+        /// <summary>무기 종류별 넣기 · 뽑기 동작 (Back = 거꾸로 재생, Time = 초). 종류는 Unit.SwapKind.</summary>
+        public static readonly Dictionary<WeaponCat, ((string Clip, bool Back, float Time) Sheathe, (string Clip, bool Back, float Time) Draw)> SwapMoves = new()
+        {
+            [WeaponCat.Blade] = ((SwapSword, false, 0.6f), (SwapSword, true, 0.6f)),          // 왼쪽 허리 칼집
+            [WeaponCat.Greatsword] = ((SwapSheathe, false, 0.6f), (SwapDraw, false, 0.6f)),   // 어깨 너머 등
+            [WeaponCat.Bow] = ((SwapBow, true, 0.6f), (SwapBow, false, 0.75f)),               // 화살통에서 화살을 꺼내 시위에 건다
+            [WeaponCat.Staff] = ((SwapStaff, true, 0.75f), (SwapStaff, false, 1f)),           // 머리 위로 돌려 앞에 세운다
+            [WeaponCat.Dagger] = ((SwapDagger, true, 0.4f), (SwapDagger, false, 0.5f)),       // 허리 뒤에서 낮게
         };
 
         const string DodgeClip = "Archer/Archive/standing dodge backward.fbx";

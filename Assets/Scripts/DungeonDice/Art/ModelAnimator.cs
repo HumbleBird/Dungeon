@@ -23,7 +23,7 @@ namespace DungeonDice
         AnimationMixerPlayable mixer;
         AnimationClipPlayable cur, prev;
         float fadeT = 1f, rate;   // rate: 지금 동작만의 속도 (0 = Speed)
-        bool curLoop, hold, grounded;
+        bool curLoop, hold, grounded, back;   // back: 거꾸로 재생
         float acc;
 
         public bool Init(Animator animator, AnimClips clips)
@@ -90,13 +90,16 @@ namespace DungeonDice
 
         /// <summary>한 번 재생하고 길이를 돌려준다. 끝나면 대기 동작으로 복귀 (holdLast면 마지막 프레임 고정).</summary>
         /// <param name="grounded">피격처럼 발이 땅에 있어야 하는 동작: 재생하는 동안에도 발을 바닥에 붙인다.</param>
-        public float PlayOnce(AnimationClip clip, bool holdLast = false, bool grounded = false, float rate = 0f)
+        /// <param name="back">끝에서 처음으로 거꾸로 재생한다 (holdLast와 함께 쓰지 않는다).</param>
+        public float PlayOnce(AnimationClip clip, bool holdLast = false, bool grounded = false, float rate = 0f, bool back = false)
         {
             if (clip == null || !graph.IsValid()) return 0f;
             Play(clip, false);
             hold = holdLast;
             this.grounded = grounded;
             this.rate = rate;
+            this.back = back;
+            if (back) { cur.SetTime(clip.length); cur.SetSpeed(-1); }
             return clip.length / Mathf.Max(0.05f, rate > 0f ? rate : Speed);
         }
 
@@ -119,7 +122,7 @@ namespace DungeonDice
             cur = AnimationClipPlayable.Create(graph, clip);
             mixer.ConnectInput(1, cur, 0);
             curLoop = loop;
-            hold = grounded = false;
+            hold = grounded = back = false;
             rate = 0f;
             if (Held) { cur.SetSpeed(0); cur.SetTime(clip.length * holdAt); }
             if (footUp != null) System.Array.Clear(footUp, 0, footUp.Length);
@@ -448,7 +451,7 @@ namespace DungeonDice
                 if (t >= len) cur.SetTime(t % len);
                 CheckFootsteps(t >= len);
             }
-            else if (t >= len)
+            else if (back ? t <= 0 : t >= len)
             {
                 if (hold)
                 {

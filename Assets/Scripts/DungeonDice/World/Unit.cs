@@ -787,8 +787,8 @@ namespace DungeonDice
         bool StartsWithBowOrStaff => Def.StartHands != null && ItemDb.Get(Def.StartHands[0]) is ItemDef d && !d.IsWeapon;
 
         // ── 무기 교체 동작 ────────────────────────────────
-        // 지금 무기를 등 뒤에 넣고(Sheathe) 손이 등 뒤에 있을 때 외형을 바꾼 다음 새 무기를 뽑는다(Draw). 능력치는 이미 바뀌어 있다.
-        const float SwapPart = 0.6f;   // 넣기 · 뽑기 한쪽의 시간 (초)
+        // 지금 무기를 넣고 손이 무기 자리(허리 · 등 · 화살통)에 있을 때 외형을 바꾼 다음 새 무기를 뽑는다. 능력치는 이미 바뀌어 있다.
+        // 동작은 무기 종류마다 다르다 (ArtCatalog.SwapMoves): 넣기는 내려놓는 무기, 뽑기는 새 무기를 따른다.
         Coroutine swapping;
         string shownWeapon;
 
@@ -798,22 +798,49 @@ namespace DungeonDice
             return UsingAlt + "|" + Id(Hand1) + "|" + Id(Hand2);
         }
 
+        /// <summary>넣거나 뽑는 무기의 종류. mine · other = 바뀐 앞뒤의 WeaponKey 조각. 바뀐 손의 무기를 먼저 보고, 빈손이면 None.</summary>
+        WeaponCat SwapKind(string[] mine, string[] other)
+        {
+            if (mine[0] == bool.TrueString)
+                return Def.AltTwoHand ? WeaponCat.Greatsword : Def.AltWeapon.StartsWith("활") ? WeaponCat.Bow : WeaponCat.Blade;
+            for (int i = 1; i <= 2; i++)
+                if (ItemDb.Get(mine[i]) is ItemDef d && (mine[0] != other[0] || mine[i] != other[i]))
+                    return d.Category is WeaponCat.Bow or WeaponCat.Staff or WeaponCat.Dagger ? d.Category : d.Kind == ItemKind.TwoHand ? WeaponCat.Greatsword : WeaponCat.Blade;
+            if (Def.StartHands != null) return WeaponCat.None;
+            return Def.BaseWeapon switch { null => WeaponCat.None, "활" => WeaponCat.Bow, "지팡이" => WeaponCat.Staff, "단검" => WeaponCat.Dagger, _ => Def.NativeWeapon != null ? WeaponCat.Greatsword : WeaponCat.Blade };
+        }
+
         /// <summary>든 장비가 바뀌었다: 무기가 달라졌으면 교체 동작과 함께, 아니면(방패 · 횃불) 바로 외형을 맞춘다.</summary>
         public void SwapWeaponVisual()
         {
             FinishSwap();
-            var clip = HumanRig && !Hidden && !Dead && !moving && Time.time >= ActionEndsAt ? Art.StanceClip(ArtCatalog.SwapSheathe) : null;
-            if (clip == null || WeaponKey() == shownWeapon) { ApplyWeaponVisual(); return; }
-            swapping = StartCoroutine(SwapRoutine(clip));
+            string key = WeaponKey();
+            if (key == shownWeapon || !HumanRig || Hidden || Dead || moving || Time.time < ActionEndsAt) { ApplyWeaponVisual(); return; }
+            string[] was = (shownWeapon ?? bool.FalseString + "||").Split('|'), now = key.Split('|');
+            WeaponCat to = SwapKind(now, was);
+            if (ArtCatalog.SwapMoves.TryGetValue(SwapKind(was, now), out var a) && PlaySwap(a.Sheathe)) swapping = StartCoroutine(SwapRoutine(a.Sheathe.Time, to));
+            else DrawWeapon(to);   // 빈손이었다: 바로 뽑는다
         }
 
-        System.Collections.IEnumerator SwapRoutine(AnimationClip sheathe)
+        System.Collections.IEnumerator SwapRoutine(float sheatheTime, WeaponCat to)
         {
-            animator.PlayOnce(sheathe, rate: sheathe.length / SwapPart);
-            yield return new WaitForSeconds(SwapPart - 1f / ModelAnimator.Fps);   // 대기 동작으로 돌아가기 전에
+            yield return new WaitForSeconds(sheatheTime - 1f / ModelAnimator.Fps);   // 대기 동작으로 돌아가기 전에
             swapping = null;
+            DrawWeapon(to);
+        }
+
+        void DrawWeapon(WeaponCat to)
+        {
             ApplyWeaponVisual(true);
-            if (Art.StanceClip(ArtCatalog.SwapDraw) is AnimationClip draw && draw != null) { animator.PlayOnce(draw, rate: draw.length / SwapPart); animator.Cut(); }   // 같은 화면 안에서 넘어가므로 대기 자세는 보이지 않는다
+            if (ArtCatalog.SwapMoves.TryGetValue(to, out var b) && PlaySwap(b.Draw)) animator.Cut();   // 같은 화면 안에서 넘어가므로 대기 자세는 보이지 않는다
+        }
+
+        bool PlaySwap((string Clip, bool Back, float Time) move)
+        {
+            var clip = Art.StanceClip(move.Clip);
+            if (clip == null) return false;
+            animator.PlayOnce(clip, rate: clip.length / move.Time, back: move.Back);
+            return true;
         }
 
         /// <summary>벽 문으로 걸어 들어오는 중 (EntranceSystem).</summary>
