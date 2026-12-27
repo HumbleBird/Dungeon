@@ -34,7 +34,7 @@ namespace DungeonDice
             R("r_loaded_die", "납 박은 주사위", $"주사위가 모두 최고 눈이면 골드 +{ContentTuning.LuckyGold} · 보호막 +{ContentTuning.LuckyShield}", new Color(0.65f, 0.65f, 0.72f), r => r.Powers.Add("loaded")),
             R("r_plague_bell", "역병 종", "독에 걸린 적이 쓰러지면 옆의 적에게 독이 옮는다", new Color(0.55f, 0.85f, 0.25f), r => r.Powers.Add("plague")),
             R("r_blood_pact", "피의 서약", $"아군이 쓰러지면 남은 아군 공격력 +{ContentTuning.BloodAtk} ({ContentTuning.BloodTurns}턴)", new Color(0.75f, 0.1f, 0.15f), r => r.Powers.Add("blood")),
-            R("r_last_candle", "마지막 촛불", "본진 제단이 판마다 한 번, 부서질 공격을 체력 1로 버틴다", new Color(1f, 0.75f, 0.35f), r => r.Powers.Add("candle")),
+            R("r_last_candle", "마지막 촛불", "야영지 모닥불이 판마다 한 번, 꺼질 공격을 체력 1로 버틴다", new Color(1f, 0.75f, 0.35f), r => r.Powers.Add("candle")),
             R("r_echo_horn", "메아리 뿔피리", $"스킬 카드를 쓰면 {ContentTuning.EchoPct}% 확률로 손에 돌아온다", new Color(0.6f, 0.5f, 0.95f), r => r.Powers.Add("echo")),
             R("r_thorn_idol", "가시 우상", $"방어 태세인 아군을 붙어서 때린 적은 {ContentTuning.ThornDmg} 피해", new Color(0.4f, 0.6f, 0.35f), r => r.Powers.Add("thorn")),
         };

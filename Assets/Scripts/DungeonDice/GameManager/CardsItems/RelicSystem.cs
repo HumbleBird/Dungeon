@@ -78,7 +78,7 @@ namespace DungeonDice
             if (!t.Def.IsPortal || candleUsed || t.Hp - dmg > 0 || !Has("candle")) return dmg;
             candleUsed = true;
             gm.AddPopup(t, "마지막 촛불!", Glow, true);
-            gm.AddLog("<color=#c58cff>마지막 촛불이 본진 제단을 지켰습니다! (판마다 한 번)</color>");
+            gm.AddLog("<color=#c58cff>마지막 촛불이 야영지 모닥불을 지켰습니다! (판마다 한 번)</color>");
             Art.Vfx("vfx_holy", t.transform.position + Vector3.up * 0.3f, 0.6f, 2f, gm.root);
             return Mathf.Max(0, t.Hp - 1);
         }

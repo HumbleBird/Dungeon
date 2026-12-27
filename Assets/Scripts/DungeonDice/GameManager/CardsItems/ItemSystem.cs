@@ -254,7 +254,7 @@ namespace DungeonDice
             string why = it.Revive ? "가방에 두면 쓰러질 때 저절로 쓰입니다."
                 : it.Keep ? "가방에 두기만 해도 효과가 납니다."
                 : it.Reroll && (!u.Rolled || u.SummonSick || u.StunnedThisTurn || ActionSystem.ActedThisTurn(u)) ? "주사위를 굴린 뒤, 행동하기 전에만 쓸 수 있습니다."
-                : it.Recall && RecallSpot(u) == null ? "본진 제단 옆에 빈자리가 없습니다."
+                : it.Recall && RecallSpot(u) == null ? "야영지 모닥불 옆에 빈자리가 없습니다."
                 : it.CleanseAll && !Near(u, 2, x => x.IsPlayer).Exists(x => x.Statuses.Exists(Cleansable)) ? "주변에 해제할 상태가 없습니다."
                 : it.SleepBell && Near(u, 2, Sleepy).Count == 0 ? "주변 2칸에 재울 적이 없습니다." : null;
             if (why != null) gm.AddLog($"<color=#ff9a7a>{it.Name}: {why}</color>");
@@ -752,29 +752,9 @@ namespace DungeonDice
             torch.gameObject.AddComponent<TorchFlicker>().Target = l;
         }
 
-        /// <summary>본진 제단 옆에 기본으로 서 있는 횃불 기둥.</summary>
-        internal void BuildAltarTorch()
-        {
-            var cell = gm.FloorSystem.CellOf(gm.Map.Portal);
-            if (cell == null) return;
-            var old = cell.Find("AltarTorch");
-            if (old != null) UnityEngine.Object.Destroy(old.gameObject);
-            var t = new GameObject("AltarTorch").transform;
-            t.SetParent(cell, false);
-            t.localPosition = new Vector3(0.38f, GameManager.FloorY, 0.38f);
-            Gfx.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 0.45f, 0), new Vector3(0.07f, 0.45f, 0.07f), new Color(0.3f, 0.2f, 0.1f), false, 0f, "Post");
-            Gfx.Prim(PrimitiveType.Cylinder, t, new Vector3(0, 0.92f, 0), new Vector3(0.16f, 0.05f, 0.16f), new Color(0.25f, 0.22f, 0.2f), false, 0f, "Bowl");
-            var flame = t.TransformPoint(new Vector3(0, 1.02f, 0));
-            if (Art.Vfx("vfx_fire_small", flame, 0.22f, 0f, t) == null)
-                Gfx.Prim(PrimitiveType.Sphere, t, new Vector3(0, 1.02f, 0), Vector3.one * 0.12f, new Color(1f, 0.55f, 0.15f), false, 4f, "Flame");
-            var l = Gfx.PointLight(t, new Vector3(0, 1.2f, 0), new Color(1f, 0.6f, 0.3f), 6f, 3.4f);
-            t.gameObject.AddComponent<TorchFlicker>().Target = l;
-        }
-
-        /// <summary>판을 지을 때 / 불러올 때: 제단 횃불 · 벽 횃불.</summary>
+        /// <summary>판을 지을 때 / 불러올 때: 벽 횃불.</summary>
         internal void BuildLightExtras()
         {
-            BuildAltarTorch();
             foreach (var kv in gm.Map.WallTorches) BuildWallTorch(kv.Key, kv.Value);
         }
 

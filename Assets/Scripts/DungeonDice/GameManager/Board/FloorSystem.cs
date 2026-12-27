@@ -344,7 +344,8 @@ namespace DungeonDice
             foreach (var kv in gm.Map.Gimmicks) BuildGimmick(kv.Key, kv.Value);
             foreach (var v in gm.Map.Voids) BuildVoidGlow(v);
             gm.WormFxSystem.BuildWormExtras();   // 거대 웜 굴착 자국 · 밧줄
-            gm.ItemSystem.BuildLightExtras();  // 본진 제단 횃불 · 벽에 건 횃불
+            gm.ItemSystem.BuildLightExtras();  // 벽에 건 횃불
+            gm.CampSystem.Refresh();           // 야영지의 깃발 · 등불 · 침낭
         }
 
         internal Transform CellOf(Vector2Int p) => gm.BoardBuilder.cells != null && gm.Map.InBounds(p) ? gm.BoardBuilder.cells[p.x, p.y] : null;

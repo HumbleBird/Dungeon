@@ -138,13 +138,13 @@
 망령	Wraith	亡霊	亡灵	亡靈
 공중 유닛. 영혼을 끌어당긴다	Flying unit. Pulls souls	空中ユニット。魂を引き寄せる	飞行单位。可牵引灵魂	飛行單位。可牽引靈魂
 오크 족장	Orc Chieftain	オーク族長	兽人族长	獸人族長
-보스. 소환 제단으로 돌진하며 가로막는 벽을 부순다	Boss. Charges toward the summoning altar and breaks blocking walls	ボス。召喚祭壇へ突進し、行く手を阻む壁を破壊する	首领。冲向召唤祭坛，并击碎阻挡的墙壁	首領。衝向召喚祭壇，並擊碎阻擋的牆壁
+보스. 야영지로 돌진하며 가로막는 벽을 부순다	Boss. Charges toward the camp and breaks blocking walls	ボス。野営地へ突進し、行く手を阻む壁を破壊する	首领。冲向营地，并击碎阻挡的墙壁	首領。衝向營地，並擊碎阻擋的牆壁
 슬라임	Slime	スライム	史莱姆	史萊姆
 끈적한 산성 덩어리. 감염으로 독을 묻힌다	A sticky acid blob. Coats enemies with Poison via Infection	粘つく酸の塊。感染で毒を付与する	黏稠的酸性团块，通过感染附着毒素	黏稠的酸性團塊，透過感染附著毒素
 대왕 슬라임	Great Slime	大王スライム	大史莱姆	大史萊姆
 룸 보스. 쓰러지면 두 마리로 쪼개진다 (최대 3번, 쪼개질 때마다 작고 약해짐)	Room Boss. Splits into two when defeated (up to 3 times; each split makes it smaller and weaker)	ルームボス。倒れると2体に分裂（最大3回、分裂するたびに小さく弱くなる）	房间首领。被击败后分裂为两只（最多 3 次，每次分裂都会更小更弱）	房間首領。被擊敗後分裂為兩隻（最多 3 次，每次分裂都會更小更弱）
 보스 슬라임	Boss Slime	ボススライム	首领史莱姆	首領史萊姆
-보스. 소환 제단으로 밀려온다. 쓰러지면 두 마리로 쪼개지고(최대 3번) 조각이 모두 쓰러져야 처치	Boss. Pushed toward the summoning altar. When defeated it splits into two (up to 3 times), and all pieces must be defeated to clear it	ボス。召喚祭壇へ押し寄せる。倒れると2体に分裂（最大3回）、全ての破片を倒すと討伐完了	首领。被推向召唤祭坛。被击败后分裂为两只（最多 3 次），需击败所有碎块才能通关	首領。被推向召喚祭壇。被擊敗後分裂為兩隻（最多 3 次），需擊敗所有碎塊才能通關
+보스. 야영지로 밀려온다. 쓰러지면 두 마리로 쪼개지고(최대 3번) 조각이 모두 쓰러져야 처치	Boss. Pushed toward the camp. When defeated it splits into two (up to 3 times), and all pieces must be defeated to clear it	ボス。野営地へ押し寄せる。倒れると2体に分裂（最大3回）、全ての破片を倒すと討伐完了	首领。被推向营地。被击败后分裂为两只（最多 3 次），需击败所有碎块才能通关	首領。被推向營地。被擊敗後分裂為兩隻（最多 3 次），需擊敗所有碎塊才能通關
 큰 슬라임	Large Slime	大型スライム	大型史莱姆	大型史萊姆
 대왕 슬라임 조각 (1번 쪼개짐). 쓰러지면 또 쪼개진다	Great Slime fragment (split once). Splits again when defeated	大王スライムの破片（1回分裂）。倒れるとさらに分裂する	大史莱姆碎块（已分裂 1 次）。被击败后会再次分裂	大史萊姆碎塊（已分裂 1 次）。被擊敗後會再次分裂
 슬라임 덩어리	Slime Clump	スライムの塊	史莱姆团	史萊姆團
@@ -165,8 +165,8 @@
 에어리어 보스. 은신해서 다가온다 (바로 옆에서만 보임). 3칸 안의 몬스터 공격력 +1	Area Boss. Approaches unseen (visible only when adjacent). Monsters within 3 tiles gain ATK +1	エリアボス。潜んで近づく（隣接時のみ見える）。3マス以内のモンスターの攻撃力+1	区域首领。潜行接近（仅在相邻时可见）。3 格内怪物 攻击力 +1	區域首領。潛行接近（僅在相鄰時可見）。3 格內怪物 ATK +1
 황금 고블린	Golden Goblin	黄金のゴブリン	黄金哥布林	黃金哥布林
 싸우지 않는다. 맞으면 계속 도망치고, 아군 시야에서 3번 벗어나면 벽 속으로 사라진다. 잡으면 골드와 다운잼을 엄청나게 준다	Does not fight. Keeps fleeing when hit, and vanishes into walls after slipping out of allies' sight 3 times. Catching it grants huge Gold and Downjam	戦わない。攻撃を受けると逃げ続け、味方の視界から3回外れると壁の中に消える。捕まえると大量のゴールドとダウンジャムを得られる	不会战斗。被击中会持续逃跑，3 次脱离友军视野后会消失于墙中。抓住后可获得大量金币与 Downjam	不會戰鬥。被擊中會持續逃跑，3 次脫離友軍視野後會消失於牆中。抓住後可獲得大量金幣與 Downjam
-소환 제단 (본진)	Summoning Altar (Base)	召喚の祭壇（本拠地）	召唤祭坛（据点）	召喚祭壇（據點）
-파괴되면 패배. 주변에 유닛을 소환할 수 있다	Defeat if destroyed. Can summon units around it	破壊されると敗北。周囲にユニットを召喚できる	被摧毁则失败。可在周围召唤单位	被摧毀則失敗。可在周圍召喚單位
+야영지 모닥불	Campfire (Camp)	野営地の焚き火	营地篝火	營地篝火
+꺼지면 패배. 주변에 유닛을 소환할 수 있다	You lose if it goes out. Units can be summoned around it	消えると敗北。周囲にユニットを召喚できる	熄灭即失败。可在周围召唤单位	熄滅即失敗。可在周圍召喚單位
 금광	Gold Mine	金鉱	金矿	金礦
 매 턴 골드 +1, 5번 내면 고갈되어 무너짐. 맵에 하나만 (사라지기 전까지 카드가 다시 나오지 않음)	+1 Gold per turn. Depletes and collapses after 5 uses. Only one per map (no cards appear again until it's gone)	毎ターンゴールド+1、5回で枯渇して崩れる。マップに1つだけ（消えるまでカードは再出現しない）	每回合 +1 金币，使用 5 次后枯竭崩塌。每张地图仅一个（消失前不会再出现卡牌）	每回合 +1 金幣，使用 5 次後枯竭崩塌。每張地圖僅一個（消失前不會再出現卡牌）
 대장간	Forge	鍛冶場	铁匠铺	鐵匠鋪
@@ -186,9 +186,9 @@
 낡은 상자	Old Crate	古い箱	旧箱子	舊箱子
 낮은 나무 상자. 길을 막지만 궁수/마법사는 넘어서 쏠 수 있음. 부수면 골드가 나올 수 있음	A low wooden crate. Blocks paths, but archers/mages can shoot over it. Breaking it may drop Gold	低い木箱。通路を塞ぐが、アーチャー・魔導士は越えて撃てる。壊すとゴールドが出ることも	矮木箱，阻挡通道，但弓箭手与法师可越过射击。打破后可能掉落金币	矮木箱，阻擋通道，但弓箭手與法師可越過射擊。打破後可能掉落金幣
 몬스터 둥지	Monster Nest	モンスターの巣	怪物巢穴	怪物巢穴
-아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 본진에서 멀수록 강한 몬스터와 큰 보상	When allies enter within 7 tiles, spawns a monster every 2 turns. The farther from the base, the stronger the monsters and the bigger the reward	味方が7マス以内に入ると2ターンごとにモンスターを産む。本拠地から遠いほど強いモンスターと大きな報酬	友军进入 7 格内时，每 2 回合产出一只怪物。距据点越远，怪物越强，奖励越丰厚	友軍進入 7 格內時，每 2 回合產出一隻怪物。距據點越遠，怪物越強，獎勵越豐厚
+아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 야영지에서 멀수록 강한 몬스터와 큰 보상	When allies enter within 7 tiles, spawns a monster every 2 turns. The farther from the camp, the stronger the monsters and the bigger the reward	味方が7マス以内に入ると2ターンごとにモンスターを産む。野営地から遠いほど強いモンスターと大きな報酬	友军进入 7 格内时，每 2 回合产出一只怪物。距营地越远，怪物越强，奖励越丰厚	友軍進入 7 格內時，每 2 回合產出一隻怪物。距營地越遠，怪物越強，獎勵越豐厚
 심연의 추적자	Abyss Pursuer	深淵の追跡者	深渊追猎者	深淵追獵者
-오래 싸우지 않으면 나타나 제단으로 돌진한다. 처치해도 보상 없음	Appears if you don't fight for a while, then charges toward the altar. No reward when defeated	しばらく戦わないと現れ、祭壇へ突進する。倒しても報酬なし	若长时间不战斗便会出现，并冲向祭坛。击败后无奖励	若長時間不戰鬥便會出現，並衝向祭壇。擊敗後無獎勵
+오래 싸우지 않으면 나타나 야영지로 돌진한다. 처치해도 보상 없음	Appears if you don't fight for a while, then charges toward the camp. No reward when defeated	しばらく戦わないと現れ、野営地へ突進する。倒しても報酬なし	若长时间不战斗便会出现，并冲向营地。击败后无奖励	若長時間不戰鬥便會出現，並衝向營地。擊敗後無獎勵
 도적 두목	Bandit Boss	盗賊の頭目	盗贼头目	盜賊頭目
 적대 NPC. 공격이 맞으면 골드를 빼앗는다. 옆에서 말을 걸면 통행료로 보낼 수 있다	Hostile NPC. Hitting it steals Gold. Talk to it nearby to pay a toll and pass	敵対NPC。攻撃が当たるとゴールドを奪われる。隣で話しかけると通行料を払って通れる	敌对 NPC。被攻击时会夺走金币。在旁边对话可支付通行费通过	敵對 NPC。被攻擊時會奪走金幣。在旁邊對話可支付通行費通過
 적대 NPC. 공격이 맞으면 골드를 빼앗는다	Hostile NPC. Hitting it steals Gold	敵対NPC。攻撃が当たるとゴールドを奪われる	敌对 NPC。被攻击时会夺走金币	敵對 NPC。被攻擊時會奪走金幣
@@ -454,14 +454,14 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 손패가 가득 차 가장 오래된 카드 {0}이(가) 파괴되었습니다.	Hand full — the oldest card {0} was destroyed.	手札がいっぱいのため、最も古いカード{0}が破壊されました。	手牌已满，最早的卡牌{0}已被摧毁。	手牌已滿，最早的卡牌{0}已被摧毀。
 카드 획득 ({0} {1}/{2}): {3}	Card gained ({0} {1}/{2}): {3}	カード獲得（{0} {1}/{2}）：{3}	获得卡牌（{0} {1}/{2}）：{3}	獲得卡牌（{0} {1}/{2}）：{3}
 {0}: 카드를 한 번 더 누르면 사용합니다.	{0}: Tap the card again to use.	{0}：もう一度カードを押すと使用します。	{0}：再次点击卡牌即可使用。	{0}：再按一次卡牌即可使用。
-소환 구역(파란 칸 또는 본진 주변)의 빈 칸에만 소환할 수 있습니다.	Can only summon on empty tiles in the summon zone (blue tiles or around the base).	召喚エリア（青いマスまたは本陣周辺）の空きマスにのみ召喚できます。	只能在召唤区域（蓝色格子或本阵周围）的空格上召唤。	只能在召喚區域（藍色格或本陣周圍）的空格上召喚。
+소환 구역(파란 칸 또는 야영지 모닥불 주변)의 빈 칸에만 소환할 수 있습니다.	Can only summon on empty tiles in the summon zone (blue tiles or around the camp).	召喚エリア（青いマスまたは野営地周辺）の空きマスにのみ召喚できます。	只能在召唤区域（蓝色格子或营地周围）的空格上召唤。	只能在召喚區域（藍色格或營地周圍）的空格上召喚。
 소환! [{0}]	Summon! [{0}]	召喚！[{0}]	召唤！[{0}]	召喚！[{0}]
 소환!	Summoned!	召喚！	召唤！	召喚！
 {0}{1} 소환!	{0}{1} summoned!	{0}{1}を召喚！	召唤{0}{1}！	召喚{0}{1}！
 <color=#aaaaaa>{0}: 소환된 턴에는 행동할 수 없습니다 (다음 턴부터).</color>	<color=#aaaaaa>{0}: Cannot act on the turn it is summoned (from next turn).</color>	<color=#aaaaaa>{0}：召喚されたターンは行動できません（次のターンから）。</color>	<color=#aaaaaa>{0}：召唤当回合无法行动（从下回合开始）。</color>	<color=#aaaaaa>{0}：召喚當回合無法行動（從下回合開始）。</color>
 {0}은(는) 맵에 하나만 지을 수 있습니다. (완전히 파괴된 뒤에 다시 지을 수 있음)	Only one {0} can be built per map. (Can be rebuilt after it is completely destroyed)	{0}はマップに1つしか建てられません。（完全に破壊された後に再び建てられます）	每张地图只能建造一个{0}。（完全摧毁后可再次建造）	每張地圖只能建造一個{0}。（完全摧毀後可再次建造）
 {0} 건설 불가: {1}	Cannot build {0}: {1}	{0}建設不可：{1}	无法建造{0}：{1}	無法建造{0}：{1}
-건물은 본진 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (엉성한 나무 벽은 아군 유닛 옆도 가능)	Buildings can be built within 2 tiles of the base or on empty tiles next to existing buildings. (Crude wooden walls can also be placed next to allied units)	建物は本陣2マス以内または既存の建物の横の空きマスに建てられます。（粗末な木の壁は味方ユニットの横にも可）	建筑可建造在本阵2格以内或现有建筑旁的空格上。（简陋的木墙也可建在友军单位旁）	建築可建在本陣2格以內或既有建築旁的空格上。（簡陋的木牆也可建在友軍單位旁）
+건물은 야영지 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (엉성한 나무 벽은 아군 유닛 옆도 가능)	Buildings can be built within 2 tiles of the camp or on empty tiles next to existing buildings. (Crude wooden walls can also be placed next to allied units)	建物は野営地2マス以内または既存の建物の横の空きマスに建てられます。（粗末な木の壁は味方ユニットの横にも可）	建筑可建造在营地2格以内或现有建筑旁的空格上。（简陋的木墙也可建在友军单位旁）	建築可建在營地2格以內或既有建築旁的空格上。（簡陋的木牆也可建在友軍單位旁）
 건설!	Built!	建設！	建造！	建造！
 {0} 건설! — {1}	{0} built! — {1}	{0}建設！— {1}	{0}建造完成！— {1}	{0}建造完成！— {1}
 {0}: 유효한 대상이 아닙니다.	{0}: Not a valid target.	{0}：有効な対象ではありません。	{0}：不是有效目标。	{0}：不是有效目標。
@@ -688,8 +688,8 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 {0}이(가) {1} 슬라임에게서 풀려났습니다.	{0} was freed from the {1} slime.	{0}は{1}スライムから解放された。	{0}从{1}史莱姆中获救了。	{0}從{1}史萊姆中獲救了。
 보스	Boss	ボス	首领	Boss
 {0}이(가) 깨어났다!	{0} has awakened!	{0}が目覚めた！	{0}苏醒了！	{0}甦醒了！
-{0} — 본진으로 진군합니다!	{0} — marching on the main base!	{0} — 本拠地へ進軍！	{0}——向本营进军！	{0}——向本營進軍！
-<color=#ff8a5a>{0} — {1}이(가) 깨어나 소환 제단으로 진군합니다!</color>	<color=#ff8a5a>{0} — {1} has awakened and is marching on the summoning altar!</color>	<color=#ff8a5a>{0} — {1}が目覚め、召喚の祭壇へ進軍します！</color>	<color=#ff8a5a>{0}——{1}苏醒了，正向召唤祭坛进军！</color>	<color=#ff8a5a>{0}——{1}甦醒了，正向召喚祭壇進軍！</color>
+{0} — 야영지로 진군합니다!	{0} — marching on the camp!	{0} — 野営地へ進軍！	{0}——向营地进军！	{0}——向營地進軍！
+<color=#ff8a5a>{0} — {1}이(가) 깨어나 야영지로 진군합니다!</color>	<color=#ff8a5a>{0} — {1} has awakened and is marching on the camp!</color>	<color=#ff8a5a>{0} — {1}が目覚め、野営地へ進軍します！</color>	<color=#ff8a5a>{0}——{1}苏醒了，正向营地进军！</color>	<color=#ff8a5a>{0}——{1}甦醒了，正向營地進軍！</color>
 {0}이(가) 보스룸에 들어섰습니다. 보스 전투 시작	{0} entered the boss room. Boss battle begins.	{0}がボス部屋に入った。ボス戦開始	{0}踏入了首领房间。首领战开始	{0}踏入了首領房間。首領戰開始
 던전에 머문 시간이 길어지자 ({0})	Time spent in the dungeon is growing long ({0})	ダンジョンに長く留まりすぎている（{0}）	在地下城中停留的时间越来越长（{0}）	在地城中停留的時間越來越長（{0}）
 부하 {0}마리가 쓰러지고 {1}턴이 흐르자	After {0} minions fell and {1} turns passed	配下{0}体が倒れ、{1}ターンが過ぎると	当{0}个部下倒下、过了{1}回合之后	當{0}個部下倒下、過了{1}回合之後
@@ -749,9 +749,9 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 최대 체력 -2	Max HP -2	最大HP -2	最大生命值 -2	最大生命值 -2
 회피 +12	Evasion +12	回避 +12	闪避 +12	閃避 +12
 저주받은 금화	Cursed Gold	呪われた金貨	诅咒金币	詛咒金幣
-본진 체력 -4	Base HP -4	本拠地HP -4	本营生命值 -4	本營生命值 -4
+야영지 체력 -4	Camp HP -4	野営地HP -4	营地生命值 -4	營地生命值 -4
 골드 +10	Gold +10	ゴールド +10	金币 +10	金幣 +10
-본진이 버티지 못함	Base cannot hold	本拠地が持ちこたえられない	本营撑不住	本營撐不住
+야영지가 버티지 못함	Camp cannot hold	野営地が持ちこたえられない	营地撑不住	營地撐不住
 생명 착취	Life Extortion	生命搾取	生命榨取	生命榨取
 최대 체력 +6	Max HP +6	最大HP +6	最大生命值 +6	最大生命值 +6
 알 수 없는 거래	Unknown Deal	正体不明の取引	未知交易	不明交易
@@ -869,18 +869,18 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 <color=#9fe89f>캠프의 지원: {0}</color>	<color=#9fe89f>Camp support: {0}</color>	<color=#9fe89f>キャンプの支援：{0}</color>	<color=#9fe89f>营地支援：{0}</color>	<color=#9fe89f>營地支援：{0}</color>
 [{0}에서]	[From {0}]	[{0}より]	[来自{0}]	[來自{0}]
 ⚠  몬스터 웨이브 #{0}{1}	⚠  Monster wave #{0}{1}	⚠  モンスターウェーブ #{0}{1}	⚠  怪物波次 #{0}{1}	⚠  怪物波次 #{0}{1}
-{0}턴 뒤 몬스터 {1}마리가 몰려와 붉은 길을 따라 한 무리로 본진까지 행군합니다!	In {0} turns, {1} monsters will swarm in and march as one group along the red path to the main base!	{0}ターン後、モンスター{1}体が群れをなし、赤い道に沿って本拠地へ行軍します！	{0}回合后，{1}只怪物将沿红色道路结队涌向本营！	{0}回合後，{1}隻怪物將沿紅色道路結隊湧向本營！
-<color=#ff7a5a>몬스터 웨이브 #{0} 예고{1}: {2}턴 뒤 {3}마리 (본진까지 {4}칸). 무리는 싸움이 붙기 전까지 함께 움직입니다.</color>	<color=#ff7a5a>Monster wave #{0} incoming{1}: in {2} turns, {3} monsters ({4} tiles to the main base). The group moves together until it engages.</color>	<color=#ff7a5a>モンスターウェーブ #{0} 予告{1}：{2}ターン後に{3}体（本拠地まで{4}マス）。戦闘が始まるまで群れは一緒に動きます。</color>	<color=#ff7a5a>怪物波次 #{0} 预告{1}：{2}回合后出现{3}只（距本营{4}格）。在交战前，怪物群会一起行动。</color>	<color=#ff7a5a>怪物波次 #{0} 預告{1}：{2}回合後出現{3}隻（距本營{4}格）。在交戰前，怪物群會一起行動。</color>
+{0}턴 뒤 몬스터 {1}마리가 몰려와 붉은 길을 따라 한 무리로 야영지까지 행군합니다!	In {0} turns, {1} monsters will swarm in and march as one group along the red path to the camp!	{0}ターン後、モンスター{1}体が群れをなし、赤い道に沿って野営地へ行軍します！	{0}回合后，{1}只怪物将沿红色道路结队涌向营地！	{0}回合後，{1}隻怪物將沿紅色道路結隊湧向營地！
+<color=#ff7a5a>몬스터 웨이브 #{0} 예고{1}: {2}턴 뒤 {3}마리 (야영지까지 {4}칸). 무리는 싸움이 붙기 전까지 함께 움직입니다.</color>	<color=#ff7a5a>Monster wave #{0} incoming{1}: in {2} turns, {3} monsters ({4} tiles to the camp). The group moves together until it engages.</color>	<color=#ff7a5a>モンスターウェーブ #{0} 予告{1}：{2}ターン後に{3}体（野営地まで{4}マス）。戦闘が始まるまで群れは一緒に動きます。</color>	<color=#ff7a5a>怪物波次 #{0} 预告{1}：{2}回合后出现{3}只（距营地{4}格）。在交战前，怪物群会一起行动。</color>	<color=#ff7a5a>怪物波次 #{0} 預告{1}：{2}回合後出現{3}隻（距營地{4}格）。在交戰前，怪物群會一起行動。</color>
 !!  웨이브 #{0} 출현  !!	!!  Wave #{0} appears  !!	!!  ウェーブ #{0} 出現  !!	!!  波次 #{0} 出现  !!	!!  波次 #{0} 出現  !!
-몬스터 {0}마리가 본진으로 행군을 시작했습니다!	{0} monsters started marching on the main base!	モンスター{0}体が本拠地へ行軍を開始！	{0}只怪物开始向本营进军！	{0}隻怪物開始向本營進軍！
-<color=#ff7a5a>웨이브 #{0}: 몬스터 {1}마리가 본진으로 행군합니다!</color>	<color=#ff7a5a>Wave #{0}: {1} monsters march on the main base!</color>	<color=#ff7a5a>ウェーブ #{0}：モンスター{1}体が本拠地へ行軍！</color>	<color=#ff7a5a>波次 #{0}：{1}只怪物向本营进军！</color>	<color=#ff7a5a>波次 #{0}：{1}隻怪物向本營進軍！</color>
+몬스터 {0}마리가 야영지로 행군을 시작했습니다!	{0} monsters started marching on the camp!	モンスター{0}体が野営地へ行軍を開始！	{0}只怪物开始向营地进军！	{0}隻怪物開始向營地進軍！
+<color=#ff7a5a>웨이브 #{0}: 몬스터 {1}마리가 야영지로 행군합니다!</color>	<color=#ff7a5a>Wave #{0}: {1} monsters march on the camp!</color>	<color=#ff7a5a>ウェーブ #{0}：モンスター{1}体が野営地へ行軍！</color>	<color=#ff7a5a>波次 #{0}：{1}只怪物向营地进军！</color>	<color=#ff7a5a>波次 #{0}：{1}隻怪物向營地進軍！</color>
 웨이브 #{0} 격퇴!	Wave #{0} repelled!	ウェーブ #{0} 撃退！	波次 #{0} 已击退！	波次 #{0} 已擊退！
 +{0} 골드 · 목재 3 · 석재 3 · 마정석 1	+{0} Gold · Wood 3 · Stone 3 · Mana Crystal 1	+{0} ゴールド · 木材 3 · 石材 3 · マナ結晶 1	+{0} 金币 · 木材 3 · 石材 3 · 魔力石 1	+{0} 金幣 · 木材 3 · 石材 3 · 魔力石 1
 <color=#ffb855>웨이브 #{0} 격퇴! +{1} 골드</color>	<color=#ffb855>Wave #{0} repelled! +{1} Gold</color>	<color=#ffb855>ウェーブ #{0} 撃退！ +{1} ゴールド</color>	<color=#ffb855>波次 #{0} 已击退！+{1} 金币</color>	<color=#ffb855>波次 #{0} 已擊退！+{1} 金幣</color>
-<color=#ff9a7a>웨이브 #{0}이(가) 본진 대신 {1}의 파티를 노립니다!</color>	<color=#ff9a7a>Wave #{0} targets {1}'s party instead of the main base!</color>	<color=#ff9a7a>ウェーブ #{0}が本拠地の代わりに{1}のパーティを狙う！</color>	<color=#ff9a7a>波次 #{0}改为袭击{1}的队伍，而不是本营！</color>	<color=#ff9a7a>波次 #{0}改為襲擊{1}的隊伍，而不是本營！</color>
+<color=#ff9a7a>웨이브 #{0}이(가) 야영지 대신 {1}의 파티를 노립니다!</color>	<color=#ff9a7a>Wave #{0} targets {1}'s party instead of the camp!</color>	<color=#ff9a7a>ウェーブ #{0}が野営地の代わりに{1}のパーティを狙う！</color>	<color=#ff9a7a>波次 #{0}改为袭击{1}的队伍，而不是营地！</color>	<color=#ff9a7a>波次 #{0}改為襲擊{1}的隊伍，而不是營地！</color>
 발각!	Spotted!	発見！	被发现了！	被發現了！
 <color=#ff9a7a>웨이브 #{0}이(가) 수색 중에 {1}을(를) 찾아냈습니다!</color>	<color=#ff9a7a>Wave #{0} found {1} while searching!</color>	<color=#ff9a7a>ウェーブ #{0}が捜索中に{1}を見つけた！</color>	<color=#ff9a7a>波次 #{0}在搜索时发现了{1}！</color>	<color=#ff9a7a>波次 #{0}在搜尋時發現了{1}！</color>
-<color=#ff9a7a>웨이브 #{0}이(가) 수색을 포기하고 다시 본진으로 향합니다.</color>	<color=#ff9a7a>Wave #{0} gave up searching and heads back to the main base.</color>	<color=#ff9a7a>ウェーブ #{0}が捜索を諦めて本拠地へ戻る。</color>	<color=#ff9a7a>波次 #{0}放弃搜索，返回本营。</color>	<color=#ff9a7a>波次 #{0}放棄搜尋，返回本營。</color>
+<color=#ff9a7a>웨이브 #{0}이(가) 수색을 포기하고 다시 야영지로 향합니다.</color>	<color=#ff9a7a>Wave #{0} gave up searching and heads back to the camp.</color>	<color=#ff9a7a>ウェーブ #{0}が捜索を諦めて野営地へ戻る。</color>	<color=#ff9a7a>波次 #{0}放弃搜索，返回营地。</color>	<color=#ff9a7a>波次 #{0}放棄搜尋，返回營地。</color>
 <color=#ff9a7a>웨이브 #{0}이(가) 표적을 놓쳤습니다 — 근처를 수색합니다.</color>	<color=#ff9a7a>Wave #{0} lost its target — searching the nearby area.</color>	<color=#ff9a7a>ウェーブ #{0}が標的を見失った — 付近を捜索します。</color>	<color=#ff9a7a>波次 #{0}失去了目标——正在搜索附近区域。</color>	<color=#ff9a7a>波次 #{0}失去了目標——正在搜尋附近區域。</color>
 돌격!	Charge!	突撃！	冲锋！	突擊！
 <color=#ff9a7a>웨이브 #{0}와(과) 교전 시작 — 무리가 흩어져 싸웁니다.</color>	<color=#ff9a7a>Wave #{0} engaged in battle — the group scatters to fight.</color>	<color=#ff9a7a>ウェーブ #{0}と交戦開始 — 群れが散らばって戦います。</color>	<color=#ff9a7a>波次 #{0}开始交战——怪物群四散开来迎战。</color>	<color=#ff9a7a>波次 #{0}開始交戰——怪物群四散開來迎戰。</color>
@@ -918,8 +918,8 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 아군 유닛이 그 방에 들어가 있어야 합니다	An ally Unit must be inside that room	その部屋に味方ユニットがいる必要があります	必须有友军单位在该房间内	必須有友軍單位在該房間內
 <color=#c080ff>던전이 술렁입니다... {0}턴 안에 싸우지 않으면 무언가가 깨어납니다.</color>	<color=#c080ff>The Dungeon stirs... If you don't fight within {0} turns, something will awaken.</color>	<color=#c080ff>ダンジョンがざわめく……{0}ターン以内に戦わなければ、何かが目覚める。</color>	<color=#c080ff>地下城躁动起来……若{0}回合内不战斗，就会有什么东西苏醒。</color>	<color=#c080ff>地城躁動起來……若{0}回合內不戰鬥，就會有什麼東西甦醒。</color>
 !!  심연의 추적자  !!	!!  Abyssal Pursuer  !!	!!  深淵の追跡者  !!	!!  深渊追猎者  !!	!!  深淵追獵者  !!
-너무 오래 싸우지 않았습니다 — 추적자가 벽을 부수며 제단으로 향합니다! (처치 보상 없음)	You haven't fought for too long — the pursuer breaks through walls toward the altar! (no reward for defeating it)	長く戦わなかった — 追跡者が壁を砕きながら祭壇へ向かう！（倒しても報酬なし）	你太久没有战斗——追猎者正破墙而出，朝祭坛冲去！（击败也没有奖励）	你太久沒有戰鬥——追獵者正破牆而出，朝祭壇衝去！（擊敗也沒有獎勵）
-<color=#c080ff>심연의 추적자가 나타났습니다! 벽을 부수며 본진 제단으로 돌진합니다. (처치해도 보상 없음)</color>	<color=#c080ff>The Abyssal Pursuer appeared! It breaks through walls and charges at the main base altar. (no reward even if defeated)</color>	<color=#c080ff>深淵の追跡者が現れた！壁を砕いて本陣の祭壇へ突進する。（倒しても報酬なし）</color>	<color=#c080ff>深渊追猎者出现了！它会破墙冲向据点的祭坛。（即使击败也没有奖励）</color>	<color=#c080ff>深淵追獵者出現了！它會破牆衝向據點的祭壇。（即使擊敗也沒有獎勵）</color>
+너무 오래 싸우지 않았습니다 — 추적자가 벽을 부수며 야영지로 향합니다! (처치 보상 없음)	You haven't fought for too long — the pursuer breaks through walls toward the camp! (no reward for defeating it)	長く戦わなかった — 追跡者が壁を砕きながら野営地へ向かう！（倒しても報酬なし）	你太久没有战斗——追猎者正破墙而出，朝营地冲去！（击败也没有奖励）	你太久沒有戰鬥——追獵者正破牆而出，朝營地衝去！（擊敗也沒有獎勵）
+<color=#c080ff>심연의 추적자가 나타났습니다! 벽을 부수며 야영지로 돌진합니다. (처치해도 보상 없음)</color>	<color=#c080ff>The Abyssal Pursuer appeared! It breaks through walls and charges at the camp. (no reward even if defeated)</color>	<color=#c080ff>深淵の追跡者が現れた！壁を砕いて野営地の焚き火へ突進する。（倒しても報酬なし）</color>	<color=#c080ff>深渊追猎者出现了！它会破墙冲向营地的篝火。（即使击败也没有奖励）</color>	<color=#c080ff>深淵追獵者出現了！它會破牆衝向營地的篝火。（即使擊敗也沒有獎勵）</color>
 — 아군 유닛을 옆에 두고 클릭해서 대화	— Place an ally beside you and click to talk	— 味方ユニットを隣に置いてクリックすると会話	— 将友军单位放在身边并点击即可对话	— 將友軍單位放在身邊並點擊即可對話
 상인: 카드·회복 물약 판매	Merchant: sells Cards and healing potions	商人：カード・回復薬を販売	商人：出售卡牌和恢复药	商人：出售卡牌和恢復藥
 암흑 상인: 대가(체력·공격 등)를 받고 능력을 키워 줌 · 남은 거래 {0}	Dark Merchant: takes a price (HP, ATK, etc.) to grow your power · Deals left {0}	闇の商人：代価（HP・攻撃力など）と引き換えに能力を強化 · 残りの取引 {0}	暗黑商人：以代价（生命值、攻击力等）换取强化 · 剩余交易 {0}	暗黑商人：以代價（生命值、攻擊力等）換取強化 · 剩餘交易 {0}
@@ -1007,16 +1007,16 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 현상수배 — {0} 처치 (체력 {1}/{2})	Wanted Poster — {0} slain (HP {1}/{2})	指名手配 — {0}を討伐（HP {1}/{2}）	悬赏通缉——已击败 {0}（生命值 {1}/{2}）	懸賞通緝——已擊敗 {0}（生命值 {1}/{2}）
 던전에 입장했습니다.	You entered the Dungeon.	ダンジョンに入りました。	你已进入地下城。	你已進入地城。
 (같은 층!)	(Same Floor!)	（同じ階層！）	（同一层！）	（同一層！）
-<color=#9fd8ff>다층 던전 ({0}층): 본진은 {1}, {2}은(는) {3}{4}에. 본진 층에서 멀수록 강함. 층 크기 {5}x{6} 안팎. 계단(빛 기둥)으로 오르내리고, 미니맵 위 층 탭으로 다른 층을 봅니다.</color>	<color=#9fd8ff>Multi-floor Dungeon (Floor {0}): Base is {1}, {2} is {3}{4}. The farther from the base Floor, the stronger. Floor size about {5}x{6}. Go up and down via stairs (light pillars); use Floor tabs above the minimap to view other Floors.</color>	<color=#9fd8ff>多層ダンジョン（{0}階層）：本陣は{1}、{2}は{3}{4}。本陣の階層から遠いほど強い。階層のサイズは{5}x{6}前後。階段（光の柱）で上り下りし、ミニマップ上の階層タブで他の階層を見る。</color>	<color=#9fd8ff>多层地下城（第 {0} 层）：据点在 {1}，{2} 位于 {3}{4}。离据点层越远越强。每层约 {5}x{6}。通过楼梯（光柱）上下，点击小地图上方的层标签查看其他层。</color>	<color=#9fd8ff>多層地城（第 {0} 層）：據點在 {1}，{2} 位於 {3}{4}。離據點層越遠越強。每層約 {5}x{6}。透過樓梯（光柱）上下，點擊小地圖上方的層標籤查看其他層。</color>
+<color=#9fd8ff>다층 던전 ({0}층): 야영지는 {1}, {2}은(는) {3}{4}에. 야영지 층에서 멀수록 강함. 층 크기 {5}x{6} 안팎. 계단(빛 기둥)으로 오르내리고, 미니맵 위 층 탭으로 다른 층을 봅니다.</color>	<color=#9fd8ff>Multi-floor Dungeon (Floor {0}): Camp is {1}, {2} is {3}{4}. The farther from the camp Floor, the stronger. Floor size about {5}x{6}. Go up and down via stairs (light pillars); use Floor tabs above the minimap to view other Floors.</color>	<color=#9fd8ff>多層ダンジョン（{0}階層）：野営地は{1}、{2}は{3}{4}。野営地の階層から遠いほど強い。階層のサイズは{5}x{6}前後。階段（光の柱）で上り下りし、ミニマップ上の階層タブで他の階層を見る。</color>	<color=#9fd8ff>多层地下城（第 {0} 层）：营地在 {1}，{2} 位于 {3}{4}。离营地层越远越强。每层约 {5}x{6}。通过楼梯（光柱）上下，点击小地图上方的层标签查看其他层。</color>	<color=#9fd8ff>多層地城（第 {0} 層）：營地在 {1}，{2} 位於 {3}{4}。離營地層越遠越強。每層約 {5}x{6}。透過樓梯（光柱）上下，點擊小地圖上方的層標籤查看其他層。</color>
 던전 크기 {0}x{1}. 어둠 속은 직접 가 봐야 보입니다.	Dungeon size {0}x{1}. You must go in person to see into the darkness.	ダンジョンの大きさ{0}x{1}。暗闇の中は自分で行かないと見えない。	地下城大小 {0}x{1}。黑暗中的情况需亲自前往才能看清。	地城大小 {0}x{1}。黑暗中的情況需親自前往才能看清。
 <color=#aaaaaa>던전 기믹: 불 함정(3턴마다 분출) · 낡은 바닥(밟으면 금, 떠나면 무너짐) · 회복의 샘 · 순간이동 문양. 칸에 마우스를 올리면 설명.</color>	<color=#aaaaaa>Dungeon gimmicks: fire traps (erupt every 3 turns) · Crumbling Floor (cracks when stepped on, collapses when left) · Healing spring · Teleport sigil. Hover a tile for details.</color>	<color=#aaaaaa>ダンジョンのギミック：火炎トラップ（3ターンごとに噴出）・朽ちた床（踏むと割れ、離れると崩れる）・癒しの泉・転移の紋章。マスにマウスを乗せると説明。</color>	<color=#aaaaaa>地下城机关：火焰陷阱（每 3 回合喷发）· 破旧地板（踩上去会裂开，离开后崩塌）· 治愈之泉 · 传送纹。将鼠标悬停在格子上可查看说明。</color>	<color=#aaaaaa>地城機關：火焰陷阱（每 3 回合噴發）· 破舊地板（踩上去會裂開，離開後崩塌）· 治癒之泉 · 傳送紋。將滑鼠移到格子上可查看說明。</color>
-목표: {0} 처치 + 보물상자 획득. 본진 제단이 파괴되면 패배.	Objective: defeat {0} + obtain the treasure chest. Lose if the base altar is destroyed.	目標：{0}を討伐 + 宝箱を獲得。本陣の祭壇が破壊されると敗北。	目标：击败 {0} + 获得宝箱。据点祭坛被摧毁则失败。	目標：擊敗 {0} + 獲得寶箱。據點祭壇被摧毀則失敗。
+목표: {0} 처치 + 보물상자 획득. 야영지 모닥불이 꺼지면 패배.	Objective: defeat {0} + obtain the treasure chest. You lose if the campfire goes out.	目標: {0}の討伐 + 宝箱の獲得。野営地の焚き火が消えると敗北。	目标：击败{0}并取得宝箱。营地篝火熄灭即失败。	目標：擊敗{0}並取得寶箱。營地篝火熄滅即失敗。
 <color=#aaaaaa>자동 저장: 슬롯 {0} (내 턴마다)</color>	<color=#aaaaaa>Auto-save: Slot {0} (every player turn)</color>	<color=#aaaaaa>自動セーブ：スロット{0}（自分のターンごと）</color>	<color=#aaaaaa>自动存档：存档栏 {0}（每个我方回合）</color>	<color=#aaaaaa>自動存檔：存檔欄 {0}（每個我方回合）</color>
-<color=#ff8a5a>{0}은(는) 보스룸에서 잠들어 있습니다. 화면 위 해골 게이지(처치 수 + 턴)가 가득 차거나 보스룸에 들어가면 깨어나 본진으로 돌진합니다.</color>	<color=#ff8a5a>{0} sleeps in the Boss Room. When the skull gauge above the screen (kills + turns) fills, or if you enter the Boss Room, it wakes and charges the base.</color>	<color=#ff8a5a>{0}はボス部屋で眠っている。画面上の髑髏ゲージ（討伐数＋ターン）が満ちるか、ボス部屋に入ると目覚めて本陣に突進する。</color>	<color=#ff8a5a>{0} 正在首领房中沉睡。屏幕上方的骷髅条（击杀数 + 回合数）充满，或有人进入首领房时，它就会苏醒并冲向据点。</color>	<color=#ff8a5a>{0} 正在首領房中沉睡。畫面上方的骷髏條（擊殺數 + 回合數）填滿，或有人進入首領房時，它就會甦醒並衝向據點。</color>
+<color=#ff8a5a>{0}은(는) 보스룸에서 잠들어 있습니다. 화면 위 해골 게이지(처치 수 + 턴)가 가득 차거나 보스룸에 들어가면 깨어나 야영지로 돌진합니다.</color>	<color=#ff8a5a>{0} sleeps in the Boss Room. When the skull gauge above the screen (kills + turns) fills, or if you enter the Boss Room, it wakes and charges the camp.</color>	<color=#ff8a5a>{0}はボス部屋で眠っている。画面上の髑髏ゲージ（討伐数＋ターン）が満ちるか、ボス部屋に入ると目覚めて野営地に突進する。</color>	<color=#ff8a5a>{0} 正在首领房中沉睡。屏幕上方的骷髅条（击杀数 + 回合数）充满，或有人进入首领房时，它就会苏醒并冲向营地。</color>	<color=#ff8a5a>{0} 正在首領房中沉睡。畫面上方的骷髏條（擊殺數 + 回合數）填滿，或有人進入首領房時，它就會甦醒並衝向營地。</color>
 <color=#aaaaaa>NPC(의뢰인/검객/순례자)는 아군 유닛을 옆에 두고 클릭하면 대화합니다. 떠돌이 상인은 도중에 나타납니다.</color>	<color=#aaaaaa>NPCs (client / swordsman / pilgrim): place an ally Unit beside them and click to talk. Wandering merchants appear along the way.</color>	<color=#aaaaaa>NPC（依頼人／剣客／巡礼者）は、味方ユニットを隣に置いてクリックすると会話できる。放浪の商人は道中に現れる。</color>	<color=#aaaaaa>NPC（委托人/剑客/朝圣者）：让友军单位站在旁边并点击即可对话。流浪商人会中途出现。</color>	<color=#aaaaaa>NPC（委託人/劍客/朝聖者）：讓友軍單位站在旁邊並點擊即可對話。流浪商人會中途出現。</color>
-<color=#c58cff>[어려움] 다운잼: 유닛과 건물은 매 턴 다운잼(유지비)을 먹습니다. 본진의 샘에서 매 턴 +{0}. 못 먹어도 {1}턴은 버티고, 그 뒤로 10%씩 약해지다 소멸. 처치·퀘스트·상인·카드·결정/조각 채취로 얻습니다. (U: 유지비 설정)</color>	<color=#c58cff>[Hard] Downjam: Units and buildings consume Downjam (upkeep) every turn. The base spring gives +{0} per turn. Without it, they hold for {1} turns, then weaken by 10% each turn until gone. Gain it from kills, Quests, merchants, Cards, and gathering crystals/shards. (U: upkeep setting)</color>	<color=#c58cff>[難しい] ダウンジャム：ユニットと建物は毎ターンダウンジャム（維持費）を消費する。本陣の泉から毎ターン+{0}。足りなくても{1}ターンは持ちこたえ、その後は毎ターン10%ずつ弱まり消滅。討伐・クエスト・商人・カード・結晶／欠片の採取で得られる。（U：維持費設定）</color>	<color=#c58cff>[困难] Downjam：单位和建筑每回合消耗Downjam（维护费）。据点之泉每回合 +{0}。即使得不到，也可坚持 {1} 回合，之后每回合减弱 10%，直至消失。可通过击杀、任务、商人、卡牌以及采集结晶/碎片获得。（U：维护费设置）</color>	<color=#c58cff>[困難] Downjam：單位與建築每回合消耗Downjam（維護費）。據點之泉每回合 +{0}。若未能滿足，可撐 {1} 回合，之後每回合減弱 10%，直至消失。可透過擊殺、任務、商人、卡牌以及採集結晶/碎片取得。（U：維護費設定）</color>
+<color=#c58cff>[어려움] 다운잼: 유닛과 건물은 매 턴 다운잼(유지비)을 먹습니다. 야영지의 샘에서 매 턴 +{0}. 못 먹어도 {1}턴은 버티고, 그 뒤로 10%씩 약해지다 소멸. 처치·퀘스트·상인·카드·결정/조각 채취로 얻습니다. (U: 유지비 설정)</color>	<color=#c58cff>[Hard] Downjam: Units and buildings consume Downjam (upkeep) every turn. The camp spring gives +{0} per turn. Without it, they hold for {1} turns, then weaken by 10% each turn until gone. Gain it from kills, Quests, merchants, Cards, and gathering crystals/shards. (U: upkeep setting)</color>	<color=#c58cff>[難しい] ダウンジャム：ユニットと建物は毎ターンダウンジャム（維持費）を消費する。野営地の泉から毎ターン+{0}。足りなくても{1}ターンは持ちこたえ、その後は毎ターン10%ずつ弱まり消滅。討伐・クエスト・商人・カード・結晶／欠片の採取で得られる。（U：維持費設定）</color>	<color=#c58cff>[困难] Downjam：单位和建筑每回合消耗Downjam（维护费）。营地之泉每回合 +{0}。即使得不到，也可坚持 {1} 回合，之后每回合减弱 10%，直至消失。可通过击杀、任务、商人、卡牌以及采集结晶/碎片获得。（U：维护费设置）</color>	<color=#c58cff>[困難] Downjam：單位與建築每回合消耗Downjam（維護費）。營地之泉每回合 +{0}。若未能滿足，可撐 {1} 回合，之後每回合減弱 10%，直至消失。可透過擊殺、任務、商人、卡牌以及採集結晶/碎片取得。（U：維護費設定）</color>
 <color=#aaaaaa>F2 배속 · F3 자동 턴 넘기기</color>	<color=#aaaaaa>F2 speed · F3 auto end turn</color>	<color=#aaaaaa>F2 倍速 · F3 自動ターン送り</color>	<color=#aaaaaa>F2 加速 · F3 自动结束回合</color>	<color=#aaaaaa>F2 加速 · F3 自動結束回合</color>
-<color=#ff9a7a>몬스터 웨이브: {0}턴부터 {1}턴마다 몬스터 떼가 본진으로 몰려옵니다. {2}턴 전에 길과 실루엣이 보입니다.</color>	<color=#ff9a7a>Monster Wave: from turn {0}, a horde rushes the base every {1} turns. The route and silhouettes show {2} turns ahead.</color>	<color=#ff9a7a>モンスターのウェーブ：{0}ターンから{1}ターンごとにモンスターの群れが本陣に押し寄せる。{2}ターン前に進路とシルエットが見える。</color>	<color=#ff9a7a>怪物波次：从第 {0} 回合起，每 {1} 回合一群怪物涌向据点。提前 {2} 回合即可看到路线与轮廓。</color>	<color=#ff9a7a>怪物波次：從第 {0} 回合起，每 {1} 回合一群怪物湧向據點。提前 {2} 回合即可看到路線與輪廓。</color>
+<color=#ff9a7a>몬스터 웨이브: {0}턴부터 {1}턴마다 몬스터 떼가 야영지로 몰려옵니다. {2}턴 전에 길과 실루엣이 보입니다.</color>	<color=#ff9a7a>Monster Wave: from turn {0}, a horde rushes the camp every {1} turns. The route and silhouettes show {2} turns ahead.</color>	<color=#ff9a7a>モンスターのウェーブ：{0}ターンから{1}ターンごとにモンスターの群れが野営地に押し寄せる。{2}ターン前に進路とシルエットが見える。</color>	<color=#ff9a7a>怪物波次：从第 {0} 回合起，每 {1} 回合一群怪物涌向营地。提前 {2} 回合即可看到路线与轮廓。</color>	<color=#ff9a7a>怪物波次：從第 {0} 回合起，每 {1} 回合一群怪物湧向營地。提前 {2} 回合即可看到路線與輪廓。</color>
 ☾ 밤	☾ Night	☾ 夜	☾ 夜	☾ 夜
 ☀ 낮	☀ Day	☀ 昼	☀ 白天	☀ 白天
 ── 턴 {0} ── {1}	── Turn {0} ── {1}	── ターン {0} ── {1}	── 第 {0} 回合 ── {1}	── 第 {0} 回合 ── {1}
@@ -1065,7 +1065,7 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 {0}이(가) 독 함정을 {1}! (독 {2}, {3}턴)	{0} {1} a poison trap! (Poison {2}, {3} turns)	{0}が毒のトラップを{1}！（毒{2}、{3}ターン）	{0}{1}了毒陷阱！（中毒 {2}，{3} 回合）	{0}{1}了毒陷阱！（中毒 {2}，{3} 回合）
 {0} 쓰러짐!	{0} down!	{0}、倒れた！	{0}倒下！	{0}倒下！
 처치	Kill	討伐	击杀	擊殺
-본진 제단이 파괴되었습니다...	The base altar has been destroyed...	本陣の祭壇が破壊された……	据点祭坛被摧毁了……	據點祭壇被摧毀了……
+야영지 모닥불이 꺼졌습니다...	The campfire has gone out...	野営地の焚き火が消えました...	营地的篝火熄灭了……	營地的篝火熄滅了……
 <color=#aaaaaa>{0}은(는) 보상을 남기지 않습니다.</color>	<color=#aaaaaa>{0} leaves no reward.</color>	<color=#aaaaaa>{0}は報酬を残さない。</color>	<color=#aaaaaa>{0}不会留下任何奖励。</color>	<color=#aaaaaa>{0}不會留下任何獎勵。</color>
 슬롯 {0}에 저장이 없습니다.	No save in Slot {0}.	スロット{0}にセーブデータがありません。	存档栏 {0} 没有存档。	存檔欄 {0} 沒有存檔。
 AP 부족 ({0}: AP {1}, 남은 AP {2})	Not enough AP ({0}: AP {1}, AP left {2})	AP不足（{0}：AP {1}、残りAP {2}）	AP 不足（{0}：AP {1}，剩余 AP {2}）	AP 不足（{0}：AP {1}，剩餘 AP {2}）
@@ -1140,12 +1140,12 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 클릭: 회수 (아이템 카드로)	Click: retrieve (as an item Card)	クリック：回収（アイテムカードにする）	点击：回收（变为道具卡）	點擊：回收（變為道具卡）
 아군이 주변 8칸에 있으면 회수할 수 있음	Can retrieve if an ally is within 8 tiles	味方が周囲8マス以内にいれば回収可能	友军位于周围 8 格内时可回收	友軍位於周圍 8 格內時可回收
 클릭: {0} 소환	Click: summon {0}	クリック：{0}を召喚	点击：召唤 {0}	點擊：召喚 {0}
-소환 불가 (파란 칸/본진 주변 빈 칸)	Cannot summon (blue tile / empty tile around base)	召喚不可（青いマス／本陣周辺の空きマス）	无法召唤（蓝色格子 / 据点周围空格）	無法召喚（藍色格子 / 據點周圍空格）
+소환 불가 (파란 칸/야영지 주변 빈 칸)	Cannot summon (blue tile / empty tile around camp)	召喚不可（青いマス／野営地周辺の空きマス）	无法召唤（蓝色格子 / 营地周围空格）	無法召喚（藍色格子 / 營地周圍空格）
 클릭: {0} 건설	Click: build {0}	クリック：{0}を建設	点击：建造 {0}	點擊：建造 {0}
 · 효과 범위 {0}칸	· Effect range {0} tiles	· 効果範囲{0}マス	· 效果范围 {0} 格	· 效果範圍 {0} 格
 빈 칸이 아님	Not an empty tile	空きマスではない	不是空格	不是空格
 건설 불가: {0}	Cannot build: {0}	建設不可：{0}	无法建造：{0}	無法建造：{0}
-건설 불가 (본진 2칸 이내/건물 옆 빈 칸)	Cannot build (within 2 tiles of base / empty tile next to a building)	建設不可（本陣から2マス以内／建物の隣の空きマス）	无法建造（据点2格内 / 建筑旁空格）	無法建造（據點2格內 / 建築旁空格）
+건설 불가 (야영지 2칸 이내/건물 옆 빈 칸)	Cannot build (within 2 tiles of camp / empty tile next to a building)	建設不可（野営地から2マス以内／建物の隣の空きマス）	无法建造（营地2格内 / 建筑旁空格）	無法建造（營地2格內 / 建築旁空格）
 클릭: {0} 사용 — {1}	Click: use {0} — {1}	クリック：{0}を使用 — {1}	点击：使用 {0} — {1}	點擊：使用 {0} — {1}
 {0}: 대상이 아님	{0}: Not a valid target	{0}：対象外	{0}：不是目标	{0}：不是目標
 클릭: {0} (AP {1}) — {2}	Click: {0} (AP {1}) — {2}	クリック：{0}（AP {1}）— {2}	点击：{0}（AP {1}）— {2}	點擊：{0}（AP {1}）— {2}
@@ -1171,7 +1171,7 @@ AP가 부족해 이동할 수 없습니다.	Not enough AP to move.	APが足り�
 <color=#ff9a8a>공격 예약됨 → {0}</color>	<color=#ff9a8a>Attack queued → {0}</color>	<color=#ff9a8a>攻撃予約済み → {0}</color>	<color=#ff9a8a>已预约攻击 → {0}</color>	<color=#ff9a8a>已預約攻擊 → {0}</color>
 · <color=#9fe8ff>공중</color>	· <color=#9fe8ff>Flying</color>	· <color=#9fe8ff>空中</color>	· <color=#9fe8ff>飞行</color>	· <color=#9fe8ff>飛行</color>
 {0} · 깊은 곳	{0} · Deep	{0} · 奥地	{0} · 深处	{0} · 深處
-본진에서 먼	Far from base	本陣から遠い	远离据点	遠離據點
+야영지에서 먼	Far from camp	野営地から遠い	远离营地	遠離營地
 <color=#ff9a6a>{0} 개체: 체력 +{1}%</color> <color=#ffb855>(보상 +{2}%)</color>	<color=#ff9a6a>Each {0}: HP +{1}%</color> <color=#ffb855>(reward +{2}%)</color>	<color=#ff9a6a>{0} 個体：HP +{1}%</color> <color=#ffb855>（報酬 +{2}%）</color>	<color=#ff9a6a>{0} 个体：生命值 +{1}%</color> <color=#ffb855>（奖励 +{2}%）</color>	<color=#ff9a6a>{0} 個體：生命值 +{1}%</color> <color=#ffb855>（獎勵 +{2}%）</color>
 <color=#8fa8ff>밤 공격 +{0}</color>	<color=#8fa8ff>Night attack +{0}</color>	<color=#8fa8ff>夜の攻撃 +{0}</color>	<color=#8fa8ff>夜间攻击 +{0}</color>	<color=#8fa8ff>夜間攻擊 +{0}</color>
 (같은 칸: {0})	(Same tile: {0})	（同じマス：{0}）	（同一格：{0}）	（同一格：{0}）
@@ -1443,7 +1443,7 @@ MP를 가진 아군 유닛의 매 턴 MP 회복 +1	Allied units with MP recover 
 유물 2개 장착	Equip 2 relics	遺物2個を装備	可装备 2 件遗物	可裝備 2 件遺物
 유물 3개 장착	Equip 3 relics	遺物3個を装備	可装备 3 件遗物	可裝備 3 件遺物
 망루 작업장	Watchtower Workshop	見張り塔の工房	望楼工坊	望樓工坊
-던전 시작 시 본진 옆에 감시탑을 세우고, 몬스터 웨이브를 일찍 알아챕니다.	At dungeon start, builds a watchtower next to the base and spots monster waves early.	ダンジョン開始時に本陣の隣に監視塔を建て、モンスターの波を早めに察知します。	地下城开始时在本阵旁建造瞭望塔，并提前察觉怪物波次。	地城開始時在本陣旁建造瞭望塔，並提早察覺怪物波次。
+던전 시작 시 야영지 옆에 감시탑을 세우고, 몬스터 웨이브를 일찍 알아챕니다.	At dungeon start, builds a watchtower next to the camp and spots monster waves early.	ダンジョン開始時に野営地の隣に監視塔を建て、モンスターの波を早めに察知します。	地下城开始时在营地旁建造瞭望塔，并提前察觉怪物波次。	地城開始時在營地旁建造瞭望塔，並提早察覺怪物波次。
 시작 감시탑 1개	1 starting watchtower	開始時の監視塔1基	开局瞭望塔 1 座	開局監視塔 1 座
 시작 감시탑 1개 · 웨이브 경고 +1턴	1 starting watchtower · Wave warning +1 turn	開始時の監視塔1基・ウェーブ警告 +1ターン	开局瞭望塔 1 座 · 波次预警 +1 回合	開局監視塔 1 座 · 波次預警 +1 回合
 시작 감시탑 2개 · 웨이브 경고 +1턴	2 starting watchtowers · Wave warning +1 turn	開始時の監視塔2基・ウェーブ警告 +1ターン	开局瞭望塔 2 座 · 波次预警 +1 回合	開局監視塔 2 座 · 波次預警 +1 回合
@@ -1466,7 +1466,7 @@ MP를 가진 아군 유닛의 매 턴 MP 회복 +1	Allied units with MP recover 
 삼각 주사위 2개를 굴려 나온 눈의 합만큼 AP를 얻습니다.	Roll 2 triangular dice and gain AP equal to the sum.	三角ダイスを2個振り、出た目の合計分だけAPを得ます。	掷两颗三角骰，获得等于点数之和的 AP。	擲兩顆三角骰，獲得等同點數總和的 AP。
 손패가 가득 찬 상태에서 카드를 얻으면 가장 왼쪽(가장 오래된) 카드가 파괴됩니다.	If you gain a card while your hand is full, the leftmost (oldest) card is destroyed.	手札がいっぱいの状態でカードを得ると、一番左（一番古い）のカードが破棄されます。	手牌已满时获得卡牌，最左侧（最旧）的卡牌会被摧毁。	手牌已滿時取得卡牌，最左側（最舊）的卡牌會被摧毀。
 Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니다.	Use Z / C to rotate the camera 90° at a time around the dungeon center.	Z / C キーでカメラをダンジョン中心に90度ずつ回転できます。	使用 Z / C 键可使镜头以地下城中心为轴每次旋转 90 度。	使用 Z / C 鍵可使鏡頭以地城中心為軸每次旋轉 90 度。
-본진 제단이 파괴되면 패배합니다. 건물로 본진을 지키세요.	If the base altar is destroyed, you lose. Defend the base with buildings.	本陣の祭壇が破壊されると敗北です。建物で本陣を守りましょう。	本阵祭坛被摧毁则战败。用建筑守护本阵。	本陣祭壇被摧毀則戰敗。用建築守護本陣。
+야영지 모닥불이 꺼지면 패배합니다. 건물로 야영지를 지키세요.	If the campfire goes out, you lose. Defend the camp with buildings.	野営地の焚き火が消えると敗北します。建物で野営地を守りましょう。	营地篝火熄灭即失败。用建筑守护营地。	營地篝火熄滅即失敗。用建築守護營地。
 적을 처치하거나 카드 상자를 열면 보너스 카드를 얻습니다. (턴당 최대 2장)	Defeat enemies or open card chests to earn bonus cards. (Max 2 per turn)	敵を倒すかカードの箱を開けるとボーナスカードを得ます。（ターンあたり最大2枚）	击败敌人或打开卡牌箱可获得奖励卡牌。（每回合最多 2 张）	擊敗敵人或開啟卡牌箱可獲得獎勵卡牌。（每回合最多 2 張）
 어두운 던전에서는 횃불 근처가 가장 잘 보입니다.	In dark dungeons, you can see best near torches.	暗いダンジョンでは松明の近くが最もよく見えます。	在黑暗的地下城中，火把附近视野最清晰。	在黑暗的地城中，火把附近視野最清晰。
 몬스터 웨이브는 도착 몇 턴 전에 붉은 길과 실루엣으로 예고됩니다. 길목을 지키세요.	Monster waves are foreshadowed a few turns ahead by red paths and silhouettes. Guard the chokepoints.	モンスターのウェーブは到着の数ターン前に赤い道とシルエットで予告されます。通り道を守りましょう。	怪物波次会在抵达前几回合通过红色路径与剪影预告。请守住要道。	怪物波次會在抵達前幾回合以紅色路徑與剪影預告。守住要道吧。
@@ -1534,8 +1534,8 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 <color={0}>▤ 총 {1}개 층</color>	<color={0}>▤ {1} Floors total</color>	<color={0}>▤ 全{1}階層</color>	<color={0}>▤ 共 {1} 层</color>	<color={0}>▤ 共 {1} 層</color>
 <color=#94887c>다음 던전</color>  <b>{0}</b>	<color=#94887c>Next Dungeon</color>  <b>{0}</b>	<color=#94887c>次のダンジョン</color>  <b>{0}</b>	<color=#94887c>下一个地下城</color>  <b>{0}</b>	<color=#94887c>下一個地城</color>  <b>{0}</b>
 다음 던전은 <b>{0}층</b>짜리 던전입니다 (매 판 1~5층 무작위).	The next Dungeon has <b>{0} Floors</b> (1–5 Floors, random each run).	次のダンジョンは<b>{0}階層</b>です（毎回1〜5階層がランダム）。	下一个地下城共 <b>{0} 层</b>（每局随机 1~5 层）。	下一個地城共 <b>{0} 層</b>（每局隨機 1~5 層）。
-층 하나가 작은 대신 계단으로 오르내립니다. 본진과 보스는 무작위 층(같은 층일 수도).	Each Floor is small, so you move up and down by stairs. The base and Boss are on random Floors (possibly the same).	各階層は小さい代わりに階段で上下します。本陣とボスは無作為の階層に配置されます（同じ階層の場合も）。	每层较小，需通过楼梯上下。本营和首领位于随机楼层（也可能是同一层）。	每層較小，需透過樓梯上下。本營與首領位於隨機樓層（也可能是同一層）。
-본진 층에서 멀수록 적이 강하고, 뚫린 층으로 뛰어내리거나 큰 범위 스킬이 위아래 층에 닿습니다.	The farther from the base Floor, the stronger the enemies. You can jump down through open Floors, and large-area skills reach the Floors above and below.	本陣の階層から遠いほど敵は強くなります。開いた階層から飛び降りられ、広範囲スキルは上下の階層にも届きます。	离本营楼层越远，敌人越强。可从开口的楼层跳下，大范围技能会波及上下层。	離本營所在樓層越遠，敵人越強。可從開口的樓層跳下，大範圍技能會波及上下層。
+층 하나가 작은 대신 계단으로 오르내립니다. 야영지와 보스는 무작위 층(같은 층일 수도).	Each Floor is small, so you move up and down by stairs. The camp and Boss are on random Floors (possibly the same).	各階層は小さい代わりに階段で上下します。野営地とボスは無作為の階層に配置されます（同じ階層の場合も）。	每层较小，需通过楼梯上下。营地和首领位于随机楼层（也可能是同一层）。	每層較小，需透過樓梯上下。營地與首領位於隨機樓層（也可能是同一層）。
+야영지 층에서 멀수록 적이 강하고, 뚫린 층으로 뛰어내리거나 큰 범위 스킬이 위아래 층에 닿습니다.	The farther from the camp Floor, the stronger the enemies. You can jump down through open Floors, and large-area skills reach the Floors above and below.	野営地の階層から遠いほど敵は強くなります。開いた階層から飛び降りられ、広範囲スキルは上下の階層にも届きます。	离营地楼层越远，敌人越强。可从开口的楼层跳下，大范围技能会波及上下层。	離營地所在樓層越遠，敵人越強。可從開口的樓層跳下，大範圍技能會波及上下層。
 다음 던전은 <b>1층</b>짜리 던전입니다 (넓은 한 층).	The next Dungeon is a <b>1-Floor</b> Dungeon (one wide Floor).	次のダンジョンは<b>1階層</b>です（広い一階層）。	下一个地下城为 <b>1 层</b>（一层宽阔的地图）。	下一個地城為 <b>1 層</b>（一層寬闊的地圖）。
 건설	Build	建設	建造	建造
 지도자	Leader	指導者	领袖	領袖
@@ -1623,10 +1623,10 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 · <color=#ff7a5a>웨이브 {0}</color>	· <color=#ff7a5a>Wave {0}</color>	・ <color=#ff7a5a>ウェーブ {0}</color>	· <color=#ff7a5a>波次 {0}</color>	· <color=#ff7a5a>波次 {0}</color>
 · <color=#ff7a5a>행군 {0}</color>	· <color=#ff7a5a>March {0}</color>	・ <color=#ff7a5a>行軍 {0}</color>	· <color=#ff7a5a>行军 {0}</color>	· <color=#ff7a5a>行軍 {0}</color>
 <b>턴 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>골드 {5}</color>{6}{7}	<b>Turn {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>Gold {5}</color>{6}{7}	<b>ターン {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>ゴールド {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>金币 {5}</color>{6}{7}	<b>回合 {0}</b> {1}{2}<b>{3}</b>{4}<color=#ffb855>金幣 {5}</color>{6}{7}
-<color=#d2c6b2>보너스 {0}/{1}</color>{2}<b><color=#e0503c>적 {3}</color></b>{4}<color=#d2c6b2>보물 {5}</color>{6}<color=#8fd8ff>본진 {7}</color>{8}	<color=#d2c6b2>Bonus {0}/{1}</color>{2}<b><color=#e0503c>Enemy {3}</color></b>{4}<color=#d2c6b2>Treasure {5}</color>{6}<color=#8fd8ff>Base {7}</color>{8}	<color=#d2c6b2>ボーナス {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>宝 {5}</color>{6}<color=#8fd8ff>本陣 {7}</color>{8}	<color=#d2c6b2>奖励 {0}/{1}</color>{2}<b><color=#e0503c>敌 {3}</color></b>{4}<color=#d2c6b2>宝藏 {5}</color>{6}<color=#8fd8ff>本营 {7}</color>{8}	<color=#d2c6b2>獎勵 {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>寶物 {5}</color>{6}<color=#8fd8ff>本營 {7}</color>{8}
+<color=#d2c6b2>보너스 {0}/{1}</color>{2}<b><color=#e0503c>적 {3}</color></b>{4}<color=#d2c6b2>보물 {5}</color>{6}<color=#8fd8ff>야영지 {7}</color>{8}	<color=#d2c6b2>Bonus {0}/{1}</color>{2}<b><color=#e0503c>Enemy {3}</color></b>{4}<color=#d2c6b2>Treasure {5}</color>{6}<color=#8fd8ff>Camp {7}</color>{8}	<color=#d2c6b2>ボーナス {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>宝 {5}</color>{6}<color=#8fd8ff>野営地 {7}</color>{8}	<color=#d2c6b2>奖励 {0}/{1}</color>{2}<b><color=#e0503c>敌 {3}</color></b>{4}<color=#d2c6b2>宝藏 {5}</color>{6}<color=#8fd8ff>营地 {7}</color>{8}	<color=#d2c6b2>獎勵 {0}/{1}</color>{2}<b><color=#e0503c>敵 {3}</color></b>{4}<color=#d2c6b2>寶物 {5}</color>{6}<color=#8fd8ff>營地 {7}</color>{8}
 <color=#d9b3ff>다운잼 {0}</color> <size=11><color={1}>-{2}/턴</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/turn</color></size>	<color=#d9b3ff>ダウンジャム {0}</color> <size=11><color={1}>-{2}/ターン</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/回合</color></size>	<color=#d9b3ff>Downjam {0}</color> <size=11><color={1}>-{2}/回合</color></size>
 다운잼 — 유닛/건물의 유지비. 매 턴 시작에 자동으로 나눠 줍니다 (이번 턴 +{0}).	Downjam — upkeep for Units and buildings. Distributed automatically at the start of each turn (this turn +{0}).	ダウンジャム — ユニット・建物の維持費。毎ターン開始時に自動で配分されます（今ターン +{0}）。	Downjam — 单位/建筑的维持费。每回合开始时自动分配（本回合 +{0}）。	Downjam — 單位/建築的維持費。每回合開始時自動分配（本回合 +{0}）。
-본진의 다운잼 샘: 매 턴 +{0}. 못 받은 유닛은 {1}턴까지 배고픔만, 그 뒤로 굶주림 1단계마다 체력·공격·방어 -10%, {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩만 회복.	Base Downjam spring: +{0} per turn. Units that receive none only go hungry until turn {1}; after that, each starvation level gives -10% HP/Attack/Defense, and at level {2} they vanish. Eating again recovers one level every {3} turns.	本陣のダウンジャム泉： 毎ターン +{0}。受け取れなかったユニットは{1}ターンまで空腹のみ、その後は飢餓レベルごとにHP・攻撃力・防御力 -10%、{2}段階で消滅。再び食べても{3}ターンごとに1段階ずつしか回復しません。	本营的 Downjam 泉：每回合 +{0}。未获得的单位在 {1} 回合前仅会饥饿，之后每级饥饿使生命值·攻击力·防御力 -10%，达到 {2} 级则消失。重新进食后每 {3} 回合才恢复 1 级。	本營的 Downjam 泉：每回合 +{0}。未取得的單位在 {1} 回合前僅會飢餓，之後每級飢餓使生命值·攻擊力·防禦力 -10%，達到 {2} 級則消失。重新進食後每 {3} 回合才回復 1 級。
+야영지의 다운잼 샘: 매 턴 +{0}. 못 받은 유닛은 {1}턴까지 배고픔만, 그 뒤로 굶주림 1단계마다 체력·공격·방어 -10%, {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩만 회복.	Camp Downjam spring: +{0} per turn. Units that receive none only go hungry until turn {1}; after that, each starvation level gives -10% HP/Attack/Defense, and at level {2} they vanish. Eating again recovers one level every {3} turns.	野営地のダウンジャム泉： 毎ターン +{0}。受け取れなかったユニットは{1}ターンまで空腹のみ、その後は飢餓レベルごとにHP・攻撃力・防御力 -10%、{2}段階で消滅。再び食べても{3}ターンごとに1段階ずつしか回復しません。	营地的 Downjam 泉：每回合 +{0}。未获得的单位在 {1} 回合前仅会饥饿，之后每级饥饿使生命值·攻击力·防御力 -10%，达到 {2} 级则消失。重新进食后每 {3} 回合才恢复 1 级。	營地的 Downjam 泉：每回合 +{0}。未取得的單位在 {1} 回合前僅會飢餓，之後每級飢餓使生命值·攻擊力·防禦力 -10%，達到 {2} 級則消失。重新進食後每 {3} 回合才回復 1 級。
 얻는 법: 몬스터 처치(가장 많이) · 퀘스트 · 상인 · 다운잼 주머니 카드 · 다운잼 결정/조각 채취	How to get: defeat monsters (most) · Quests · Merchants · Downjam pouch Cards · gather Downjam crystals/shards	入手方法： モンスター討伐（最多）・クエスト・商人・ダウンジャム袋カード・ダウンジャムの結晶・破片採取	获取方式：击杀怪物（最多）· 任务 · 商人 · Downjam 袋卡 · 采集 Downjam 结晶/碎片	取得方式：擊殺怪物（最多）· 任務 · 商人 · Downjam 袋卡 · 採集 Downjam 結晶/碎片
 클릭 / U: 누구에게 줄지 설정	Click / U: choose who receives it	クリック / U： 渡す相手を設定	点击 / U：设置分配给谁	點擊 / U：設定要分配給誰
 <color=#ff7a7a>다음 턴 유지비가 모자랍니다!</color>	<color=#ff7a7a>Not enough upkeep for next turn!</color>	<color=#ff7a7a>次のターンの維持費が足りません！</color>	<color=#ff7a7a>下回合的维持费不足！</color>	<color=#ff7a7a>下回合的維持費不足！</color>
@@ -1641,10 +1641,10 @@ Z / C 키로 카메라를 던전 중심으로 90도씩 회전할 수 있습니�
 시간 제한은 없습니다. 한 판은 약 {0}분 안에 깰 수 있는 분량입니다.	No time limit. A run takes about {0} minutes to clear.	時間制限はありません。1回のプレイは約{0}分でクリアできる量です。	没有时间限制。一局约 {0} 分钟即可通关。	沒有時間限制。一局約 {0} 分鐘即可通關。
 메뉴  [Esc]	Menu  [Esc]	メニュー  [Esc]	菜单  [Esc]	選單  [Esc]
 <color=#a0a0b0>잠들어 있음</color> —	<color=#a0a0b0>Dormant</color> —	<color=#a0a0b0>休眠中</color> —	<color=#a0a0b0>沉睡中</color> —	<color=#a0a0b0>沉睡中</color> —
-<color=#ff7050>진군 중</color> — 본진까지 {0}칸	<color=#ff7050>Marching</color> — {0} tiles to base	<color=#ff7050>進軍中</color> — 本陣まで{0}マス	<color=#ff7050>进军中</color> — 距本营 {0} 格	<color=#ff7050>進軍中</color> — 距本營 {0} 格
+<color=#ff7050>진군 중</color> — 야영지까지 {0}칸	<color=#ff7050>Marching</color> — {0} tiles to camp	<color=#ff7050>進軍中</color> — 野営地まで{0}マス	<color=#ff7050>进军中</color> — 距营地 {0} 格	<color=#ff7050>進軍中</color> — 距營地 {0} 格
 <b><color=#d2c6b2>미니맵</color></b>	<b><color=#d2c6b2>Minimap</color></b>	<b><color=#d2c6b2>ミニマップ</color></b>	<b><color=#d2c6b2>小地图</color></b>	<b><color=#d2c6b2>小地圖</color></b>
 {0} 보기	View {0}	{0}を表示	查看{0}	查看{0}
-(본진)	(Base)	（本陣）	（本营）	（本營）
+(야영지)	(Camp)	（野営地）	（营地）	（營地）
 아군이 있는 층	Floors with allies	味方のいる階層	有友军的层	有友軍的層
 <b>{0}</b> <size=11>/ {1}층</size>	<b>{0}</b> <size=11>/ {1} Floors</size>	<b>{0}</b> <size=11>/ {1}階層</size>	<b>{0}</b> <size=11>/ {1}层</size>	<b>{0}</b> <size=11>/ {1}層</size>
 {0} {1} 교전 중  (클릭: 이동)	{0} {1} in combat  (click: move)	{0} {1} 交戦中  （クリック： 移動）	{0} {1} 交战中  （点击：移动）	{0} {1} 交戰中  （點擊：移動）
@@ -1707,8 +1707,8 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 <b>NPC</b>: 아군을 옆에 두고 클릭 — 상인/의뢰인/검객/순례자/도적	<b>NPC</b>: stand an ally next to it and click — Merchant/client/swordsman/pilgrim/Rogue	<b>NPC</b>： 味方を隣に置いてクリック — 商人/依頼人/剣客/巡礼者/盗賊	<b>NPC</b>：让友军站在旁边后点击 — 商人/委托人/剑客/朝圣者/盗贼	<b>NPC</b>：讓友軍站在旁邊後點擊 — 商人/委託人/劍客/朝聖者/盜賊
 <b>둥지</b>: 가까이 가면 깨어나 몬스터를 낳음 · 오래 안 싸우면 추적자 출현	<b>Nests</b>: wake when approached and spawn monsters · Stalkers appear if you don't fight for long	<b>巣</b>： 近づくと目覚めてモンスターを産む ・ 長く戦わないと追跡者が出現	<b>巢穴</b>：靠近时苏醒并产出怪物 · 长时间不战斗会出现追击者	<b>巢穴</b>：靠近時甦醒並產出怪物 · 長時間不戰鬥會出現追蹤者
 <b>시야</b>: 아군 주변만 보임. 어둠 속 적은 보이지 않음	<b>Vision</b>: only areas near allies are visible. Enemies in darkness are hidden	<b>視界</b>： 味方の周囲だけ見える。闇の中の敵は見えない	<b>视野</b>：仅显示友军周围。黑暗中的敌人不可见	<b>視野</b>：僅顯示友軍周圍。黑暗中的敵人不可見
-<b>보스</b>: 보스룸 진입/적 처치/턴 경과 시 깨어나 벽을 부수며 본진으로!	<b>Boss</b>: wakes on entering the Boss room / killing enemies / turns passing, breaks walls to march on the base!	<b>ボス</b>： ボスルーム突入・敵撃破・ターン経過で目覚め、壁を壊して本陣へ！	<b>首领</b>：进入首领房/击杀敌人/回合经过时苏醒，破墙直奔本营！	<b>首領</b>：進入首領房/擊殺敵人/回合經過時甦醒，破牆直奔本營！
-<b>목표</b>: {0} 처치 + 보물 획득 · <b>패배</b>: 본진 파괴	<b>Goal</b>: defeat {0} + obtain treasure · <b>Defeat</b>: base destroyed	<b>目標</b>： {0}撃破 + 宝物獲得 ・ <b>敗北</b>： 本陣破壊	<b>目标</b>：击败 {0} + 获得宝物 · <b>失败</b>：本营被摧毁	<b>目標</b>：擊敗 {0} + 獲得寶物 · <b>失敗</b>：本營被摧毀
+<b>보스</b>: 보스룸 진입/적 처치/턴 경과 시 깨어나 벽을 부수며 야영지로!	<b>Boss</b>: wakes on entering the Boss room / killing enemies / turns passing, breaks walls to march on the camp!	<b>ボス</b>： ボスルーム突入・敵撃破・ターン経過で目覚め、壁を壊して野営地へ！	<b>首领</b>：进入首领房/击杀敌人/回合经过时苏醒，破墙直奔营地！	<b>首領</b>：進入首領房/擊殺敵人/回合經過時甦醒，破牆直奔營地！
+<b>목표</b>: {0} 처치 + 보물 획득 · <b>패배</b>: 야영지 파괴	<b>Goal</b>: defeat {0} + obtain treasure · <b>Defeat</b>: camp destroyed	<b>目標</b>： {0}撃破 + 宝物獲得 ・ <b>敗北</b>： 野営地破壊	<b>目标</b>：击败 {0} + 获得宝物 · <b>失败</b>：营地被摧毁	<b>目標</b>：擊敗 {0} + 獲得寶物 · <b>失敗</b>：營地被摧毀
 <b><color=#ff8a3a>■</color> <color=#d2c6b2>전투 기록</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>Combat log</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>戦闘記録</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>战斗记录</color></b>	<b><color=#ff8a3a>■</color> <color=#d2c6b2>戰鬥記錄</color></b>
 <color=#94887c>지난 기록</color>	<color=#94887c>Past log</color>	<color=#94887c>過去の記録</color>	<color=#94887c>历史记录</color>	<color=#94887c>歷史記錄</color>
 ▼ 최신	▼ Latest	▼ 最新	▼ 最新	▼ 最新
@@ -1757,7 +1757,7 @@ AP {0} 남음	AP {0} left	残りAP {0}	剩余 AP {0}	剩餘 AP {0}
 <color=#94887c>플레이 타임 {0}</color>	<color=#94887c>Play time {0}</color>	<color=#94887c>プレイ時間 {0}</color>	<color=#94887c>游戏时间 {0}</color>	<color=#94887c>遊戲時間 {0}</color>
 {0}턴 만에 {1}을(를) 쓰러뜨리고 보물을 손에 넣었습니다.	Defeated {1} in {0} turns and obtained the treasure.	{0}ターンで{1}を倒し、宝物を手に入れました。	用 {0} 回合击败了{1}，并获得宝物。	用 {0} 回合擊敗了{1}，並獲得寶物。
 탐험 시간이 다 되어 던전이 무너졌습니다 (타임 어택).	Exploration time is up and the Dungeon collapsed (Time Attack).	探索時間が尽き、ダンジョンが崩壊しました（タイムアタック）。	探索时间已耗尽，地下城崩塌了（限时挑战）。	探索時間已耗盡，地城崩塌了（限時挑戰）。
-본진 제단이 파괴되었습니다.	The base altar was destroyed.	本陣の祭壇が破壊されました。	本营祭坛已被摧毁。	本營祭壇已被摧毀。
+야영지 모닥불이 꺼졌습니다.	The campfire has gone out.	野営地の焚き火が消えました。	营地的篝火熄灭了。	營地的篝火熄滅了。
 <color=#94887c>얻은 자원</color>	<color=#94887c>Resources gained</color>	<color=#94887c>獲得資源</color>	<color=#94887c>获得的资源</color>	<color=#94887c>獲得的資源</color>
 <color=#d9a066>목재 {0}</color> · 석재 {1} · <color=#8fd8ff>마정석 {2}</color>	<color=#d9a066>Wood {0}</color> · Stone {1} · <color=#8fd8ff>Mana Crystal {2}</color>	<color=#d9a066>木材 {0}</color> ・ 石材 {1} ・ <color=#8fd8ff>マナ結晶 {2}</color>	<color=#d9a066>木材 {0}</color> · 石材 {1} · <color=#8fd8ff>魔力石 {2}</color>	<color=#d9a066>木材 {0}</color> · 石材 {1} · <color=#8fd8ff>魔力石 {2}</color>
 <b><color=#ffb855>캠프로 가져감</color></b>	<b><color=#ffb855>Taken to Camp</color></b>	<b><color=#ffb855>キャンプへ持ち帰り</color></b>	<b><color=#ffb855>带回营地</color></b>	<b><color=#ffb855>帶回營地</color></b>
@@ -1895,7 +1895,7 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 <color=#d9b3ff>◆</color> <b>다운잼 분배</b>  <size=12><color=#94887c>보유</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam Distribution</b>  <size=12><color=#94887c>Held</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>ダウンジャム配分</b>  <size=12><color=#94887c>所持</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam分配</b>  <size=12><color=#94887c>持有</color> <color=#d9b3ff>{0}</color></size>	<color=#d9b3ff>◆</color> <b>Downjam 分配</b>  <size=12><color=#94887c>持有</color> <color=#d9b3ff>{0}</color></size>
 <color=#94887c>유지비</color>	<color=#94887c>Upkeep</color>	<color=#94887c>維持費</color>	<color=#94887c>维持费</color>	<color=#94887c>維持費</color>
 닫기 [U]	Close [U]	閉じる [U]	关闭 [U]	關閉 [U]
-<color=#aaaaaa>매 턴 시작에 본진 샘 +{0}, 그다음 '우선' → 비싼 순으로 나눠 줍니다. 못 받아도 {1}턴은 배고픔만, 그 뒤로 굶주림(-10%/단계), {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩 회복.</color>	<color=#aaaaaa>At the start of each turn the base spring gives +{0} and split first to 'Priority' units, then by highest cost. If unfed, you are only Hungry for {1} turns, then Starving (-10%/stage); at {2} stages it vanishes. Eating again recovers 1 stage every {3} turns.</color>	<color=#aaaaaa>毎ターン開始時に本陣の泉から +{0}、その後は「優先」→高価な順に配分。受け取れなくても{1}ターンは空腹だけ、その後は飢餓（-10%/段階）、{2}段階で消滅。再び食べると{3}ターンごとに1段階回復。</color>	<color=#aaaaaa>每回合开始时本营泉水提供 +{0}，之后先按“优先”分配，再按价格从高到低。若未获得，{1} 回合内仅为饥饿感，之后转为挨饿（每级 -10%），达到 {2} 级则消失。再次进食后每 {3} 回合恢复 1 级。</color>	<color=#aaaaaa>每回合開始時本營泉水提供 +{0}，之後先按「優先」分配，再按價格由高到低。若未獲得，{1} 回合內僅為飢餓感，之後轉為飢餓（每級 -10%），達到 {2} 級則消失。再次進食後每 {3} 回合恢復 1 級。</color>
+<color=#aaaaaa>매 턴 시작에 야영지 샘 +{0}, 그다음 '우선' → 비싼 순으로 나눠 줍니다. 못 받아도 {1}턴은 배고픔만, 그 뒤로 굶주림(-10%/단계), {2}단계면 소멸. 다시 먹어도 {3}턴에 1단계씩 회복.</color>	<color=#aaaaaa>At the start of each turn the camp spring gives +{0} and split first to 'Priority' units, then by highest cost. If unfed, you are only Hungry for {1} turns, then Starving (-10%/stage); at {2} stages it vanishes. Eating again recovers 1 stage every {3} turns.</color>	<color=#aaaaaa>毎ターン開始時に野営地の泉から +{0}、その後は「優先」→高価な順に配分。受け取れなくても{1}ターンは空腹だけ、その後は飢餓（-10%/段階）、{2}段階で消滅。再び食べると{3}ターンごとに1段階回復。</color>	<color=#aaaaaa>每回合开始时营地泉水提供 +{0}，之后先按“优先”分配，再按价格从高到低。若未获得，{1} 回合内仅为饥饿感，之后转为挨饿（每级 -10%），达到 {2} 级则消失。再次进食后每 {3} 回合恢复 1 级。</color>	<color=#aaaaaa>每回合開始時營地泉水提供 +{0}，之後先按「優先」分配，再按價格由高到低。若未獲得，{1} 回合內僅為飢餓感，之後轉為飢餓（每級 -10%），達到 {2} 級則消失。再次進食後每 {3} 回合恢復 1 級。</color>
 <color=#ff8ab0>굶주림 {0}</color>	<color=#ff8ab0>Starving {0}</color>	<color=#ff8ab0>飢餓 {0}</color>	<color=#ff8ab0>挨饿 {0}</color>	<color=#ff8ab0>飢餓 {0}</color>
 <color=#7a9a7a>건강</color>	<color=#7a9a7a>Healthy</color>	<color=#7a9a7a>健康</color>	<color=#7a9a7a>健康</color>	<color=#7a9a7a>健康</color>
 자동 지급 켜짐 — 끄면 이 유닛은 굶주립니다.	Auto-feed on — turning it off starves this unit.	自動供給オン — オフにするとこのユニットは飢えます。	自动供给开启 — 关闭则该单位会挨饿。	自動供給開啟 — 關閉則該單位會挨餓。
@@ -1940,10 +1940,10 @@ AP 부족 시 일반 공격으로 대체	Falls back to basic attack when AP is s
 왼쪽 클릭: 사용 (1회)	Left-click: Use (single use)	左クリック: 使用（1回）	左键：使用（1次）	左鍵：使用（1次）
 던전에 오신 것을 환영합니다	Welcome to the dungeon	ダンジョンへようこそ	欢迎来到地下城	歡迎來到地城
 <b>목표</b>: 던전 깊은 곳의 <color=#ff8a6a>보스</color>를 쓰러뜨리고 보물을 손에 넣으세요.	<b>Goal</b>: Defeat the <color=#ff8a6a>Boss</color> in the depths of the dungeon and claim the treasure.	<b>目標</b>: ダンジョンの奥にいる<color=#ff8a6a>ボス</color>を倒し、宝を手に入れてください。	<b>目标</b>：击败地下城深处的<color=#ff8a6a>首领</color>，夺取宝藏。	<b>目標</b>：擊敗地城深處的<color=#ff8a6a>首領</color>，奪取寶藏。
-<b>패배</b>: 아군 본진(소환 제단)이 부서지면 끝납니다.	<b>Defeat</b>: The game ends when your base (summoning altar) is destroyed.	<b>敗北</b>: 味方の本陣（召喚の祭壇）が壊されると終わりです。	<b>失败</b>：友方本阵（召唤祭坛）被摧毁即结束。	<b>失敗</b>：友軍本陣（召喚祭壇）被摧毀即結束。
+<b>패배</b>: 야영지의 모닥불이 꺼지면 끝납니다.	<b>Defeat</b>: The game ends when your campfire goes out.	<b>敗北</b>: 野営地の焚き火が消えると終わりです。	<b>失败</b>：营地的篝火熄灭即告结束。	<b>失敗</b>：營地的篝火熄滅即告結束。
 던전은 여러 층입니다. 계단을 찾아 내려가며 몬스터를 처치하고 카드를 모으세요.	The dungeon has many floors. Find the stairs, go down, defeat monsters and collect cards.	ダンジョンは複数の階層です。階段を探して降りながらモンスターを倒し、カードを集めてください。	地下城有多个楼层。找到楼梯向下走，击败怪物并收集卡牌。	地城有多層。找到樓梯往下走，擊敗怪物並收集卡牌。
 유닛 소환하기	Summoning Units	ユニットを召喚する	召唤单位	召喚單位
-손패의 <b>유닛 카드</b>를 골라 본진(소환 제단) 옆 칸에 놓으면 유닛이 나옵니다.	Pick a <b>unit card</b> from your hand and place it on a tile beside your base (summoning altar) to bring out the unit.	手札の<b>ユニットカード</b>を選び、本陣（召喚の祭壇）の隣のマスに置くとユニットが出現します。	从手牌中选择<b>单位卡</b>，放在本阵（召唤祭坛）旁的格子上即可召出单位。	從手牌選擇<b>單位卡</b>，放在本陣（召喚祭壇）旁的格子上即可召出單位。
+손패의 <b>유닛 카드</b>를 골라 야영지 모닥불 옆 칸에 놓으면 유닛이 나옵니다.	Pick a <b>unit card</b> from your hand and place it on a tile beside the campfire to bring out the unit.	手札の<b>ユニットカード</b>を選び、野営地の焚き火の隣のマスに置くとユニットが現れます。	从手牌选择<b>单位卡</b>，放到营地篝火旁的格子即可派出单位。	從手牌選擇<b>單位卡</b>，放到營地篝火旁的格子即可派出單位。
 카드는 <b>공짜</b>로 씁니다. 카드를 칸까지 끌어다 놓아도 됩니다.	Cards cost <b>nothing</b> to play. You can also drag a card onto the tile.	カードは<b>無料</b>で使えます。カードをマスまでドラッグして置くこともできます。	使用卡牌<b>免费</b>。也可以把卡牌拖到格子上。	使用卡牌<b>免費</b>。也可以把卡牌拖到格子上。
 카드는 적 처치 · 상자 · 퀘스트로만 다시 얻으니 아껴 쓰세요.	Cards are only regained by defeating enemies, chests and quests, so spend them wisely.	カードは敵の撃破・宝箱・クエストでしか再入手できないので、大切に使いましょう。	卡牌只能通过击败敌人、宝箱和任务重新获得，请节省使用。	卡牌只能透過擊敗敵人、寶箱和任務重新取得，請審慎使用。
 유닛 고르기	Selecting Units	ユニットを選ぶ	选择单位	選擇單位
@@ -1969,17 +1969,17 @@ AP가 남은 유닛은 행동 메뉴에서 쓰세요:	Use the remaining AP of a 
 던전은 어둡습니다. 횃불 아이템 카드를 유닛에게 끌어다 주면 주변을 밝힙니다.	The dungeon is dark. Drag a torch item card onto a unit to light up its surroundings.	ダンジョンは暗いです。松明アイテムカードをユニットにドラッグすると周囲が明るくなります。	地下城很暗。把火把道具卡拖到单位身上即可照亮周围。	地城很暗。把火把道具卡拖到單位身上即可照亮周圍。
 어둠 속(빛 밖)으로는 한 턴에 한 번만 움직일 수 있습니다. 횃불은 아군 주변 8칸의 벽에 걸 수도 있고, 다시 눌러 회수합니다.	Moving into darkness (outside light) is limited to once per turn. Torches can also be placed on walls within 8 tiles of an ally; click again to take them back.	暗闇（光の外）へは1ターンに1回しか動けません。松明は味方の周囲8マス以内の壁に掛けることもでき、もう一度押すと回収します。	进入黑暗（光照之外）每回合只能移动一次。火把也可挂在友军周围 8 格内的墙上，再次点击即可收回。	進入黑暗（光照之外）每回合只能移動一次。火把也可掛在友軍周圍 8 格內的牆上，再次點擊即可收回。
 <color=#aaaaaa>전사 · 광전사 · 궁수처럼 고유 두 손 무기를 쓰는 유닛은 횃불을 들 수 없습니다.</color>	<color=#aaaaaa>Units with unique two-handed weapons, such as Warrior, Berserker and Archer, cannot carry torches.</color>	<color=#aaaaaa>戦士・狂戦士・アーチャーのように専用の両手武器を使うユニットは松明を持てません。</color>	<color=#aaaaaa>像战士、狂战士、弓手这类使用专属双手武器的单位无法持握火把。</color>	<color=#aaaaaa>像戰士、狂戰士、弓箭手這類使用專屬雙手武器的單位無法持握火把。</color>
-밤에는 시야가 줄고 적이 강해집니다. 본진 가까이 모여 버티거나 횃불 빛 안에서 싸우세요.	At night your sight shrinks and enemies grow stronger. Hold near your base or fight within torchlight.	夜は視界が狭まり敵が強くなります。本陣の近くに集まって耐えるか、松明の光の中で戦いましょう。	夜晚视野缩小，敌人变强。请聚集在本阵附近坚守，或在火把光照下战斗。	夜晚視野縮小，敵人變強。請聚集在本陣附近堅守，或在火把光照下戰鬥。
+밤에는 시야가 줄고 적이 강해집니다. 야영지 가까이 모여 버티거나 횃불 빛 안에서 싸우세요.	At night your sight shrinks and enemies grow stronger. Hold near your camp or fight within torchlight.	夜は視界が狭まり敵が強くなります。野営地の近くに集まって耐えるか、松明の光の中で戦いましょう。	夜晚视野缩小，敌人变强。请聚集在营地附近坚守，或在火把光照下战斗。	夜晚視野縮小，敵人變強。請聚集在營地附近堅守，或在火把光照下戰鬥。
 몬스터 웨이브	Monster Waves	モンスターの波状攻撃	怪物波次	怪物波次
-곧 몬스터 무리가 <color=#ff6a5a>붉은 길</color>을 따라 본진으로 몰려옵니다.	Soon a monster horde will rush toward your base along the <color=#ff6a5a>red path</color>.	まもなくモンスターの群れが<color=#ff6a5a>赤い道</color>を通って本陣へ押し寄せます。	不久后怪物群将沿<color=#ff6a5a>红色道路</color>涌向本阵。	不久後怪物群將沿<color=#ff6a5a>紅色道路</color>湧向本陣。
+곧 몬스터 무리가 <color=#ff6a5a>붉은 길</color>을 따라 야영지로 몰려옵니다.	Soon a monster horde will rush toward your camp along the <color=#ff6a5a>red path</color>.	まもなくモンスターの群れが<color=#ff6a5a>赤い道</color>を通って野営地へ押し寄せます。	不久后怪物群将沿<color=#ff6a5a>红色道路</color>涌向营地。	不久後怪物群將沿<color=#ff6a5a>紅色道路</color>湧向營地。
 길목에 유닛 · 건물을 세워 막으세요. 웨이브는 함정을 웬만하면 피해서 옵니다.	Block the path with units and buildings. Waves usually avoid traps when they can.	道の途中にユニットや建物を置いて食い止めましょう。波は罠をなるべく避けて進みます。	在要道上部署单位和建筑来阻挡。怪物波次通常会尽量避开陷阱。	在要道上部署單位和建築來阻擋。怪物波次通常會盡量避開陷阱。
-한 마리라도 때리면 무리 전체가 본진 대신 <color=#ffb855>때린 유닛과 그 파티</color>를 노립니다.	Hit even one monster and the whole horde targets <color=#ffb855>the unit that hit it and its party</color> instead of your base.	一匹でも攻撃すると、群れ全体が本陣ではなく<color=#ffb855>攻撃したユニットとその仲間</color>を狙います。	只要打中一只，整个怪群就会放弃本阵，转而攻击<color=#ffb855>出手的单位及其队伍</color>。	只要打中一隻，整個怪群就會放棄本陣，轉而攻擊<color=#ffb855>出手的單位及其隊伍</color>。
+한 마리라도 때리면 무리 전체가 야영지 대신 <color=#ffb855>때린 유닛과 그 파티</color>를 노립니다.	Hit even one monster and the whole horde targets <color=#ffb855>the unit that hit it and its party</color> instead of your camp.	一匹でも攻撃すると、群れ全体が野営地ではなく<color=#ffb855>攻撃したユニットとその仲間</color>を狙います。	只要打中一只，整个怪群就会放弃营地，转而攻击<color=#ffb855>出手的单位及其队伍</color>。	只要打中一隻，整個怪群就會放棄營地，轉而攻擊<color=#ffb855>出手的單位及其隊伍</color>。
 예고된 칸을 거대 웜이 층을 세로로 뚫고 지나갑니다. 그 칸의 유닛은 삼켜집니다!	A giant worm will tunnel vertically through the marked tiles across the floor. Units on those tiles are swallowed!	予告されたマスを巨大ワームが階層を縦に貫いて通過します。そのマスのユニットは飲み込まれます！	巨型蠕虫会竖向贯穿楼层经过预告的格子，位于其上的单位将被吞噬！	巨蟲會縱向貫穿樓層經過預告的格子，位於其上的單位將被吞噬！
 표시된 범위에서 벗어나세요. 뚫린 자리는 낭떠러지가 됩니다.	Get out of the marked area. The hole it leaves becomes a cliff.	表示された範囲から離れてください。貫通した跡は崖になります。	离开标示范围。被钻出的洞会变成悬崖。	離開標示範圍。被鑽出的洞會變成懸崖。
 층 이동	Moving Between Floors	階層の移動	切换楼层	切換樓層
 계단으로 다른 층에 갈 수 있습니다. 미니맵 위 층 버튼이나 Z/C 회전으로 주변을 살피세요.	Take the stairs to reach other floors. Use the floor buttons above the minimap or Z/C to rotate and look around.	階段で別の階層へ行けます。ミニマップ上の階層ボタンやZ/Cの回転で周囲を確認しましょう。	通过楼梯可前往其他楼层。使用小地图上方的楼层按钮或 Z/C 旋转视角来观察周围。	透過樓梯可前往其他樓層。使用小地圖上方的樓層按鈕或 Z/C 旋轉視角來觀察周圍。
 <b>테마 방</b>(납골당 · 역병 무덤 · 점액 동굴 · 흡혈 성소 · 도적 소굴)에는 그 테마 몬스터와 함정이 몰려 있습니다.	<b>Themed rooms</b> (Ossuary · Plague Tomb · Slime Cave · Blood Sanctum · Thieves' Den) are packed with their theme's monsters and traps.	<b>テーマの部屋</b>（納骨堂・疫病の墓・粘液洞窟・吸血の聖域・盗賊の巣窟）には、そのテーマのモンスターと罠が集中しています。	<b>主题房间</b>（骨堂·瘟疫墓穴·黏液洞穴·吸血圣所·盗贼巢穴）里聚集着该主题的怪物和陷阱。	<b>主題房間</b>（骨堂·瘟疫墓穴·黏液洞穴·吸血聖所·盜賊巢穴）裡聚集著該主題的怪物和陷阱。
-표시된 칸(본진 옆)을 클릭해 소환하세요.	Click a marked tile (beside your base) to summon.	表示されたマス（本陣の隣）をクリックして召喚します。	点击标示的格子（本阵旁）即可召唤。	點擊標示的格子（本陣旁）即可召喚。
+표시된 칸(야영지 옆)을 클릭해 소환하세요.	Click a marked tile (beside your camp) to summon.	表示されたマス（野営地の隣）をクリックして召喚します。	点击标示的格子（营地旁）即可召唤。	點擊標示的格子（營地旁）即可召喚。
 화살표가 가리키는 유닛 카드를 클릭하세요.	Click the unit card the arrow points to.	矢印が指すユニットカードをクリックしてください。	点击箭头所指的单位卡。	點擊箭頭所指的單位卡。
 화살표가 가리키는 아군을 클릭하세요.	Click the ally the arrow points to.	矢印が指す味方をクリックしてください。	点击箭头所指的友军。	點擊箭頭所指的友軍。
 굴림 버튼을 누르세요. (Space)	Press the roll button. (Space)	振るボタンを押してください。（Space）	按下掷骰按钮。（Space）	按下擲骰按鈕。（Space）
@@ -2067,10 +2067,10 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 새끼 거미	Spiderling	子グモ	小蜘蛛	小蜘蛛
 도살 거인	Butcher Giant	屠殺の巨人	屠宰巨人	屠宰巨人
 해골 지네	Skeleton Centipede	スケルトンムカデ	骷髅蜈蚣	骷髏蜈蚣
-보스. 소환 제단으로 진군한다. 보스방에 거미줄을 치고 새끼 거미를 부화시킨다	Boss. Marches on the summoning altar. Spins webs in the boss room and hatches spiderlings.	ボス。召喚祭壇へ進軍する。ボス部屋に蜘蛛の巣を張り、子グモを孵化させる。	首领。向召唤祭坛进军。在首领房间结网，并孵化小蜘蛛。	首領。向召喚祭壇進軍。在首領房間結網，並孵化小蜘蛛。
+보스. 야영지로 진군한다. 보스방에 거미줄을 치고 새끼 거미를 부화시킨다	Boss. Marches on the camp. Spins webs in the boss room and hatches spiderlings.	ボス。野営地へ進軍する。ボス部屋に蜘蛛の巣を張り、子グモを孵化させる。	首领。向营地进军。在首领房间结网，并孵化小蜘蛛。	首領。向營地進軍。在首領房間結網，並孵化小蜘蛛。
 독거미 여왕이 부화시키는 새끼. 약하지만 떼로 덤빈다	Hatched by the Spider Queen. Weak, but they swarm.	毒蜘蛛の女王が孵化させる子。弱いが群れで襲ってくる。	毒蜘蛛女王孵化的幼崽。虽然弱小，但会成群扑来。	毒蜘蛛女王孵化的幼體。雖然弱小，但會成群撲來。
-보스. 소환 제단으로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다	Boss. Marches on the summoning altar. Spreads plague around it and raises zombies.	ボス。召喚祭壇へ進軍する。周囲に疫病を広め、ゾンビを蘇らせる。	首领。向召唤祭坛进军。在周围散播瘟疫，并唤起僵尸。	首領。向召喚祭壇進軍。在周圍散播瘟疫，並喚起殭屍。
-보스. 소환 제단으로 돌진한다. 기둥에 박으면 기절	Boss. Charges the summoning altar. Stuns itself if it hits a pillar.	ボス。召喚祭壇へ突進する。柱にぶつかるとスタンする。	首领。向召唤祭坛冲锋。撞上柱子会眩晕。	首領。向召喚祭壇衝鋒。撞上柱子會暈眩。
+보스. 야영지로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다	Boss. Marches on the camp. Spreads plague around it and raises zombies.	ボス。野営地へ進軍する。周囲に疫病を広め、ゾンビを蘇らせる。	首领。向营地进军。在周围散播瘟疫，并唤起僵尸。	首領。向營地進軍。在周圍散播瘟疫，並喚起殭屍。
+보스. 야영지로 돌진한다. 기둥에 박으면 기절	Boss. Charges the camp. Stuns itself if it hits a pillar.	ボス。野営地へ突進する。柱にぶつかるとスタンする。	首领。向营地冲锋。撞上柱子会眩晕。	首領。向營地衝鋒。撞上柱子會暈眩。
 독니 물기	Venom Bite	毒牙の噛みつき	毒牙撕咬	毒牙撕咬
 맹독 이빨	Deadly Fang	猛毒の牙	剧毒獠牙	劇毒獠牙
 공격력 피해 + 독(2, 3턴)	Attack damage + Poison (2, 3 turns)	攻撃力ダメージ＋毒（2、3ターン）	攻击力伤害 + 毒（2，3 回合）	攻擊力傷害 + 毒（2，3 回合）
@@ -2142,7 +2142,7 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 역병이 짙어진다!	The plague thickens!	疫病が濃くなる！	瘟疫变浓了！	瘟疫變濃了！
 <color=#ff8a6a>{0}의 역병이 주변 2칸까지 번집니다!</color>	<color=#ff8a6a>{0}'s plague spreads to 2 tiles around it!</color>	<color=#ff8a6a>{0}の疫病が周囲2マスまで広がる！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周围2格！</color>	<color=#ff8a6a>{0}的瘟疫蔓延到周圍2格！</color>
 <color=#ffb855>{0} 처치!</color>	<color=#ffb855>{0} defeated!</color>	<color=#ffb855>{0}撃破！</color>	<color=#ffb855>已击败{0}！</color>	<color=#ffb855>已擊敗{0}！</color>
-{0}의 공격으로 본진 제단이 파괴되었습니다.	The base altar was destroyed by {0}.	{0}の攻撃で本陣の祭壇が破壊されました。	本营祭坛被{0}摧毁了。	本營祭壇被{0}摧毀了。
+{0}의 공격으로 야영지 모닥불이 꺼졌습니다.	The campfire was put out by {0}.	{0}の攻撃で野営地の焚き火が消えました。	{0}的攻击扑灭了营地的篝火。	{0}的攻擊撲滅了營地的篝火。
 <color=#ff8a5a>{0}이(가) 막힌 길을 뛰어넘었습니다!</color>	<color=#ff8a5a>{0} leapt over the blocked path!</color>	<color=#ff8a5a>{0}が塞がれた道を飛び越えた！</color>	<color=#ff8a5a>{0}跳过了被堵住的路！</color>	<color=#ff8a5a>{0}跳過了被堵住的路！</color>
 밀쳐냄!	Shoved!	押しのけ！	推开！	推開！
 <b>{0} (조각 {1})</b>	<b>{0} ({1} pieces)</b>	<b>{0}（分裂体 {1}）</b>	<b>{0}（分裂体 {1}）</b>	<b>{0}（分裂體 {1}）</b>
@@ -2159,38 +2159,38 @@ Google 계정으로 바꿨습니다	Switched to Google account	Googleアカウ�
 {0} 레벨 업!	{0} leveled up!	{0} レベルアップ！	{0} 升级！	{0} 升級！
 레벨 업 선택 {0}	Level-up choices {0}	レベルアップ選択 {0}	升级选择 {0}	升級選擇 {0}
 나중에	Later	あとで	稍后	稍後
-본진 제단 <color=#ffb855>{0} 골드</color>	Altar <color=#ffb855>{0} gold</color>	祭壇 <color=#ffb855>{0} ゴールド</color>	祭坛 <color=#ffb855>{0} 金币</color>	祭壇 <color=#ffb855>{0} 金幣</color>
-본진 제단에 골드를 바칩니다: 카드 받기 · 손패 바꾸기 · 주변 아군 회복 · 제단 강화. 쓸 때마다 값이 오릅니다.	Offer gold at the home altar: get a card, swap your hand, heal nearby allies or strengthen the altar. Prices rise with each use.	本陣の祭壇にゴールドを捧げます：カード入手・手札交換・周囲の味方を回復・祭壇強化。使うたびに値上がりします。	向主祭坛献上金币：获得卡牌、更换手牌、治疗附近友军、强化祭坛。每次使用后价格上涨。	向主祭壇獻上金幣：獲得卡牌、更換手牌、治療附近友軍、強化祭壇。每次使用後價格上漲。
-제단의 불꽃이 일렁입니다. 골드를 바치면 힘을 빌려줄 것 같습니다.	The altar's flame flickers. It seems ready to lend its power for gold.	祭壇の炎が揺らめく。ゴールドを捧げれば力を貸してくれそうだ。	祭坛的火焰摇曳着。献上金币似乎就能借到力量。	祭壇的火焰搖曳著。獻上金幣似乎就能借到力量。
+야영지 정비 <color=#ffb855>{0} 골드</color>	Camp <color=#ffb855>{0} gold</color>	野営地 <color=#ffb855>{0}ゴールド</color>	营地 <color=#ffb855>{0}金币</color>	營地 <color=#ffb855>{0}金幣</color>
+골드로 야영지를 정비합니다: 카드 받기 · 손패 바꾸기 · 모닥불 곁에서 쉬기 · 야영지 보강. 쓸 때마다 값이 오릅니다.	Spend gold at the camp: get a card, swap your hand, rest by the fire or reinforce the camp. Prices rise with each use.	ゴールドで野営地を整えます: カード入手 · 手札交換 · 焚き火で休む · 野営地の補強。使うたびに値上がりします。	用金币整备营地：获得卡牌 · 更换手牌 · 篝火旁休息 · 加固营地。每次使用都会涨价。	用金幣整備營地：獲得卡牌 · 更換手牌 · 篝火旁休息 · 加固營地。每次使用都會漲價。
+모닥불이 타닥타닥 타오릅니다. 골드가 있으면 다음 탐험을 준비할 수 있습니다.	The campfire crackles. With gold, you can prepare for the next push.	焚き火がぱちぱちと燃えています。ゴールドがあれば次の探検に備えられます。	篝火噼啪作响。有金币就能为下一段探险做准备。	篝火劈啪作響。有金幣就能為下一段探險做準備。
 불꽃이 다시 잔잔해집니다.	The flame grows calm again.	炎は再び静まった。	火焰再次平静下来。	火焰再次平靜下來。
-제단의 불꽃이 카드 한 장을 토해 냅니다.	The altar's flame spits out a card.	祭壇の炎がカードを一枚吐き出した。	祭坛的火焰吐出了一张卡牌。	祭壇的火焰吐出了一張卡牌。
-카드가 재가 되었다가 새 그림으로 떠오릅니다.	The cards turn to ash, then rise with new faces.	カードが灰になり、新しい絵柄で浮かび上がる。	卡牌化为灰烬，又以新的图案浮现。	卡牌化為灰燼，又以新的圖案浮現。
-따뜻한 빛이 상처를 감쌉니다.	Warm light wraps the wounds.	温かな光が傷を包み込む。	温暖的光芒包裹住伤口。	溫暖的光芒包裹住傷口。
-제단의 돌이 더 단단하게 맞물립니다.	The altar's stones lock together more firmly.	祭壇の石がより固く噛み合う。	祭坛的石块咬合得更加牢固。	祭壇的石塊咬合得更加牢固。
+소식을 들은 이가 카드 한 장을 두고 갑니다.	Word gets around, and someone leaves a card at the camp.	噂を聞いた者がカードを一枚置いていきました。	听到消息的人留下了一张卡牌。	聽到消息的人留下了一張卡牌。
+지도 탁자에 둘러앉아 계획을 처음부터 다시 짭니다.	You gather at the map table and plan again from scratch.	地図の卓を囲み、計画を一から練り直します。	众人围坐地图桌旁，重新制定计划。	眾人圍坐地圖桌旁，重新制定計畫。
+불가에 둘러앉아 상처를 돌보고 숨을 고릅니다.	You sit by the fire, tend wounds and catch your breath.	火を囲んで傷を手当てし、息を整えます。	众人围坐火边，处理伤口，稍作喘息。	眾人圍坐火邊，處理傷口，稍作喘息。
+말뚝을 더 박고 짐을 쌓아 야영지가 든든해졌습니다.	More stakes, more supplies: the camp stands firmer.	杭を打ち荷を積み、野営地が頑丈になりました。	打下更多木桩，堆起物资，营地更稳固了。	打下更多木樁，堆起物資，營地更穩固了。
 {0} 카드 받기 — {1} 골드	Take the {0} card — {1} gold	{0}のカードを受け取る — {1} ゴールド	获得{0}卡牌 — {1} 金币	獲得{0}卡牌 — {1} 金幣
 {0} 카드 받기 — {1} 골드 (이미 있음)	Take the {0} card — {1} gold (already owned)	{0}のカードを受け取る — {1} ゴールド（所持済み）	获得{0}卡牌 — {1} 金币（已拥有）	獲得{0}卡牌 — {1} 金幣（已擁有）
 손패를 모두 바꾼다 ({0}장) — {1} 골드	Swap your whole hand ({0} cards) — {1} gold	手札をすべて交換（{0}枚）— {1} ゴールド	更换全部手牌（{0}张）— {1} 金币	更換全部手牌（{0}張）— {1} 金幣
 손에 든 카드를 모두 버리고 같은 장수만큼 새로 뽑습니다	Discard your hand and draw the same number of new cards	手札をすべて捨て、同じ枚数を引き直します	丢弃全部手牌并抽取相同数量的新卡	丟棄全部手牌並抽取相同數量的新卡
-치유의 빛 (제단 {0}칸 안 아군 체력 +{1}) — {2} 골드	Healing light (allies within {0} tiles of the altar, HP +{1}) — {2} gold	癒やしの光（祭壇から{0}マス以内の味方 HP +{1}）— {2} ゴールド	治愈之光（祭坛{0}格内友军生命 +{1}）— {2} 金币	治癒之光（祭壇{0}格內友軍生命 +{1}）— {2} 金幣
-제단 강화 {0}/{1} (제단 최대 체력과 체력 +{2}) — {3} 골드	Strengthen the altar {0}/{1} (altar max HP and HP +{2}) — {3} gold	祭壇強化 {0}/{1}（祭壇の最大HPとHP +{2}）— {3} ゴールド	强化祭坛 {0}/{1}（祭坛最大生命和生命 +{2}）— {3} 金币	強化祭壇 {0}/{1}（祭壇最大生命和生命 +{2}）— {3} 金幣
-제단 강화 (모두 마침)	Strengthen the altar (fully upgraded)	祭壇強化（すべて完了）	强化祭坛（已全部完成）	強化祭壇（已全部完成）
-제단에서 {0} 카드를 받았습니다 (-{1} 골드)	Received the {0} card from the altar (-{1} gold)	祭壇から{0}のカードを受け取りました（-{1} ゴールド）	从祭坛获得了{0}卡牌（-{1} 金币）	從祭壇獲得了{0}卡牌（-{1} 金幣）
-제단: 손패 {0}장을 새로 뽑았습니다 (-{1} 골드)	Altar: redrew {0} cards (-{1} gold)	祭壇：手札{0}枚を引き直しました（-{1} ゴールド）	祭坛：重新抽取了{0}张手牌（-{1} 金币）	祭壇：重新抽取了{0}張手牌（-{1} 金幣）
-제단: 주변 아군 체력 +{0} (-{1} 골드)	Altar: nearby allies HP +{0} (-{1} gold)	祭壇：周囲の味方 HP +{0}（-{1} ゴールド）	祭坛：附近友军生命 +{0}（-{1} 金币）	祭壇：附近友軍生命 +{0}（-{1} 金幣）
-본진 제단 강화 {0}/{1}: 최대 체력 +{2} (-{3} 골드)	Altar strengthened {0}/{1}: max HP +{2} (-{3} gold)	祭壇強化 {0}/{1}：最大HP +{2}（-{3} ゴールド）	主祭坛强化 {0}/{1}：最大生命 +{2}（-{3} 金币）	主祭壇強化 {0}/{1}：最大生命 +{2}（-{3} 金幣）
-제단 강화! 체력 +{0}	Altar strengthened! HP +{0}	祭壇強化！HP +{0}	祭坛强化！生命 +{0}	祭壇強化！生命 +{0}
+모닥불 곁에서 쉬기 (모닥불 {0}칸 안 아군 체력 +{1}) — {2} 골드	Rest by the fire (allies within {0} tiles of the campfire, HP +{1}) — {2} gold	焚き火で休む (焚き火から{0}マス以内の味方の体力+{1}) — {2}ゴールド	篝火旁休息（篝火{0}格内友军体力+{1}）— {2}金币	篝火旁休息（篝火{0}格內友軍體力+{1}）— {2}金幣
+야영지 보강 {0}/{1} (모닥불 최대 체력과 체력 +{2}) — {3} 골드	Reinforce the camp {0}/{1} (campfire max HP and HP +{2}) — {3} gold	野営地の補強 {0}/{1} (焚き火の最大体力と体力+{2}) — {3}ゴールド	加固营地 {0}/{1}（篝火最大体力与体力+{2}）— {3}金币	加固營地 {0}/{1}（篝火最大體力與體力+{2}）— {3}金幣
+야영지 보강 (모두 마침)	Reinforce the camp (complete)	野営地の補強 (完了)	加固营地（已全部完成）	加固營地（已全部完成）
+야영지에서 {0} 카드를 받았습니다 (-{1} 골드)	Received the {0} card at the camp (-{1} gold)	野営地で{0}カードを受け取りました (-{1}ゴールド)	在营地获得了{0}卡牌（-{1}金币）	在營地獲得了{0}卡牌（-{1}金幣）
+야영지: 손패 {0}장을 새로 뽑았습니다 (-{1} 골드)	Camp: redrew {0} cards (-{1} gold)	野営地: 手札{0}枚を引き直しました (-{1}ゴールド)	营地：重新抽取了{0}张手牌（-{1}金币）	營地：重新抽取了{0}張手牌（-{1}金幣）
+야영지: 모닥불 곁에서 쉰 아군 체력 +{0} (-{1} 골드)	Camp: allies resting by the fire HP +{0} (-{1} gold)	野営地: 焚き火で休んだ味方の体力+{0} (-{1}ゴールド)	营地：在篝火旁休息的友军体力+{0}（-{1}金币）	營地：在篝火旁休息的友軍體力+{0}（-{1}金幣）
+야영지 보강 {0}/{1}: 최대 체력 +{2} (-{3} 골드)	Camp reinforced {0}/{1}: max HP +{2} (-{3} gold)	野営地の補強 {0}/{1}: 最大体力+{2} (-{3}ゴールド)	营地加固 {0}/{1}：最大体力+{2}（-{3}金币）	營地加固 {0}/{1}：最大體力+{2}（-{3}金幣）
+야영지 보강! 체력 +{0}	Camp reinforced! HP +{0}	野営地を補強! 体力+{0}	营地加固！体力+{0}	營地加固！體力+{0}
 마지막 기회	Last chance	最後のチャンス	最后的机会	最後的機會
-아군이 모두 쓰러졌습니다 — 본진 제단에 골드를 바쳐 유닛 카드를 받으세요.	All allies have fallen — offer gold at the home altar for a unit card.	味方は全滅しました — 本陣の祭壇にゴールドを捧げてユニットカードを受け取りましょう。	友军全部倒下了 — 向主祭坛献上金币换取单位卡。	友軍全部倒下了 — 向主祭壇獻上金幣換取單位卡。
-아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.	No allies and no cards left. Buy a unit card at [Altar] in the lower right.	味方も手札もありません。右下の［祭壇］でユニットカードを買えます。	没有友军也没有手牌。可在右下角的[祭坛]购买单位卡。	沒有友軍也沒有手牌。可在右下角的[祭壇]購買單位卡。
+아군이 모두 쓰러졌습니다 — 야영지에서 골드로 유닛 카드를 받으세요.	All allies have fallen — spend gold at the camp for a unit card.	味方が全滅しました — 野営地でゴールドを使いユニットカードを手に入れましょう。	友军全灭——请在营地用金币换取单位卡。	友軍全滅——請在營地用金幣換取單位卡。
+아군도 손패도 없습니다. 오른쪽 아래 [야영지 정비]에서 유닛 카드를 살 수 있습니다.	No allies and no cards left. Buy a unit card at [Camp] in the lower right.	味方も手札もありません。右下の[野営地]でユニットカードを買えます。	已无友军和手牌。可在右下角的[营地]购买单位卡。	已無友軍和手牌。可在右下角的[營地]購買單位卡。
 보물상자의 위치가 지도에 표시되었습니다 ({0}).	The treasure chest is now marked on the map ({0}).	宝箱の位置が地図に表示されました（{0}）。	宝箱的位置已标在地图上（{0}）。	寶箱的位置已標在地圖上（{0}）。
 보물상자를 챙기세요 — {0} (누르면 비춤)	Take the treasure chest — {0} (tap to view)	宝箱を手に入れよう — {0}（押すと表示）	去拿宝箱 — {0}（点击查看）	去拿寶箱 — {0}（點擊查看）
 목표	Goals	目標	目标	目標
 보스룸 바로 앞	At the boss room	ボス部屋の目前	就在首领房间前	就在首領房間前
-안에 들어서면 {0}이(가) 깨어나 본진으로 진군합니다. 준비가 되면 들어가세요.	Step inside and {0} will wake and march on your altar. Enter when you are ready.	中に入ると{0}が目覚め、本陣へ進軍します。準備ができたら入りましょう。	进入后{0}会醒来并向主祭坛进军。准备好再进去。	進入後{0}會醒來並向主祭壇進軍。準備好再進去。
+안에 들어서면 {0}이(가) 깨어나 야영지로 진군합니다. 준비가 되면 들어가세요.	Step inside and {0} will wake and march on your camp. Enter when you are ready.	中に入ると{0}が目覚め、野営地へ進軍します。準備ができたら入りましょう。	进入后{0}会醒来并向营地进军。准备好再进去。	進入後{0}會醒來並向營地進軍。準備好再進去。
 보스가 뒤척입니다	The boss is stirring	ボスが身じろぎしている	首领在翻身	首領在翻身
 늦어도 {0}턴 뒤에 깨어납니다.	It will wake in {0} turns at the latest.	遅くとも{0}ターン後に目覚めます。	最迟{0}回合后醒来。	最遲{0}回合後醒來。
 곧 깨어납니다.	It will wake soon.	まもなく目覚めます。	即将醒来。	即將醒來。
-{0} 적을 처치하면 더 빨라집니다 — 본진 지킬 준비를 하세요.	{0} Killing enemies speeds it up — get ready to defend the altar.	{0} 敵を倒すと早まります — 本陣を守る準備をしましょう。	{0} 击杀敌人会加快 — 准备好防守主祭坛。	{0} 擊殺敵人會加快 — 準備好防守主祭壇。
+{0} 적을 처치하면 더 빨라집니다 — 야영지 지킬 준비를 하세요.	{0} Killing enemies speeds it up — get ready to defend the camp.	{0} 敵を倒すと早まります — 野営地を守る準備をしましょう。	{0} 击杀敌人会加快 — 准备好防守营地。	{0} 擊殺敵人會加快 — 準備好防守營地。
 {0}이(가) 뒤척입니다. {1}	{0} is stirring. {1}	{0}が身じろぎしている。{1}	{0}在翻身。{1}	{0}在翻身。{1}
 아군 손실	Allies lost	味方の損失	友军损失	友軍損失
 최고의 유닛	Best unit	最優秀ユニット	最佳单位	最佳單位
@@ -2222,8 +2222,8 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 : 남은 아군 공격력 +{0} ({1}턴)	: remaining allies attack +{0} ({1} turns)	：残りの味方の攻撃力 +{0}（{1}ターン）	：其余友军攻击力 +{0}（{1}回合）	：其餘友軍攻擊力 +{0}（{1}回合）
 마지막 촛불	Last Candle	最後の蝋燭	最后的蜡烛	最後的蠟燭
 마지막 촛불!	Last Candle!	最後の蝋燭！	最后的蜡烛！	最後的蠟燭！
-본진 제단이 판마다 한 번, 부서질 공격을 체력 1로 버틴다	Once per run, the home altar survives a fatal blow with 1 HP	本陣の祭壇が1プレイに1回、致命的な攻撃をHP 1で耐える	每局一次，主祭坛以1点生命撑过致命攻击	每局一次，主祭壇以1點生命撐過致命攻擊
-마지막 촛불이 본진 제단을 지켰습니다! (판마다 한 번)	The Last Candle protected the home altar! (once per run)	最後の蝋燭が本陣の祭壇を守りました！（1プレイに1回）	最后的蜡烛守护了主祭坛！（每局一次）	最後的蠟燭守護了主祭壇！（每局一次）
+야영지 모닥불이 판마다 한 번, 꺼질 공격을 체력 1로 버틴다	Once per run, the campfire survives a fatal blow with 1 HP	1ランに1回、野営地の焚き火が消える攻撃を体力1で耐える	每局一次，营地篝火以1点体力撑过致命攻击	每局一次，營地篝火以1點體力撐過致命攻擊
+마지막 촛불이 야영지 모닥불을 지켰습니다! (판마다 한 번)	The Last Candle kept the campfire alive! (once per run)	最後の蝋燭が野営地の焚き火を守りました! (1ランに1回)	最后的烛火守住了营地篝火！（每局一次）	最後的燭火守住了營地篝火！（每局一次）
 메아리 뿔피리	Echo Horn	こだまの角笛	回声号角	回聲號角
 스킬 카드를 쓰면 {0}% 확률로 손에 돌아온다	A skill card you play has a {0}% chance to return to your hand	スキルカードを使うと{0}%の確率で手札に戻る	使用技能卡后有{0}%概率返回手牌	使用技能卡後有{0}%機率返回手牌
 : {0} 카드가 손으로 돌아왔습니다.	: the {0} card returned to your hand.	：{0}のカードが手札に戻りました。	：{0}卡牌返回了手牌。	：{0}卡牌返回了手牌。
@@ -2232,7 +2232,7 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 가시	Thorns	棘	荆棘	荊棘
 약탈 +{0} 골드	Plunder +{0} gold	略奪 +{0} ゴールド	掠夺 +{0} 金币	掠奪 +{0} 金幣
 귀환 두루마리	Recall Scroll	帰還の巻物	回城卷轴	回城卷軸
-본진 제단 옆으로 순간이동	Teleport next to the home altar	本陣の祭壇の隣へ瞬間移動	瞬移到主祭坛旁	瞬移到主祭壇旁
+야영지 모닥불 옆으로 순간이동	Teleport next to the campfire	野営地の焚き火の隣へ瞬間移動	瞬移到营地旁	瞬移到營地旁
 다시 굴리는 뼈	Reroll Bone	振り直しの骨	重掷之骨	重擲之骨
 굴린 뒤 행동 전: AP를 다시 굴려 큰 쪽을 쓴다	After rolling, before acting: reroll AP and keep the higher	ロール後・行動前：APを振り直し高い方を使う	掷骰后行动前：重掷AP并取较大值	擲骰後行動前：重擲AP並取較大值
 전투 깃발	Battle Banner	戦いの旗	战斗旗帜	戰鬥旗幟
@@ -2249,7 +2249,7 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 한손. 공격력 +1, 처치하면 골드 +1	One-hand. Attack +1, gold +1 per kill	片手。攻撃力 +1、倒すとゴールド +1	单手。攻击力 +1，击杀时金币 +1	單手。攻擊力 +1，擊殺時金幣 +1
 가방에 두면 쓰러질 때 저절로 쓰입니다.	Keep it in the bag; it is used automatically when you fall.	バッグに入れておくと倒れた時に自動で使われます。	放在背包中，倒下时会自动使用。	放在背包中，倒下時會自動使用。
 주사위를 굴린 뒤, 행동하기 전에만 쓸 수 있습니다.	Only usable after rolling and before acting.	サイコロを振った後、行動する前にだけ使えます。	只能在掷骰后、行动前使用。	只能在擲骰後、行動前使用。
-본진 제단 옆에 빈자리가 없습니다.	There is no free tile next to the home altar.	本陣の祭壇の隣に空きがありません。	主祭坛旁没有空位。	主祭壇旁沒有空位。
+야영지 모닥불 옆에 빈자리가 없습니다.	There is no free tile next to the campfire.	野営地の焚き火の隣に空きがありません。	营地旁没有空位。	營地旁沒有空位。
 주변에 해제할 상태가 없습니다.	There is nothing to remove nearby.	周囲に解除できる状態がありません。	附近没有可解除的状态。	附近沒有可解除的狀態。
 주변 2칸에 재울 적이 없습니다.	There is no enemy to stun within 2 tiles.	周囲2マスに眠らせる敵がいません。	周围2格没有可眩晕的敌人。	周圍2格沒有可暈眩的敵人。
 {0}: {1}이(가) 타오르며 되살아났습니다! (체력 {2})	{0}: {1} burst into flame and brought them back! (HP {2})	{0}：{1}が燃え上がり復活しました！（HP {2}）	{0}：{1}燃烧起来，使其复活！（生命 {2}）	{0}：{1}燃燒起來，使其復活！（生命 {2}）
@@ -2350,8 +2350,8 @@ Lv.{0} · 처치 {1}	Lv.{0} · {1} kills	Lv.{0} · 撃破 {1}	Lv.{0} · 击杀 {
 {0}이(가) 빈 땅에서 솟구쳤습니다. 이번 턴은 더 움직이지 못합니다.	{0} burst out of empty ground. It cannot act again this turn.	{0}は何もない地面から飛び出しました。このターンはもう動けません。	{0}从空地冲出，本回合无法再行动。	{0}從空地衝出，本回合無法再行動。
 {0} 카드 받기	Take the {0} card	{0}のカードを受け取る	获得{0}卡牌	獲得{0}卡牌
 손패를 모두 바꾼다 ({0}장)	Swap your whole hand ({0} cards)	手札をすべて交換（{0}枚）	更换全部手牌（{0}张）	更換全部手牌（{0}張）
-치유의 빛 (제단 {0}칸 안 아군 체력 +{1})	Healing light (allies within {0} tiles of the altar, HP +{1})	癒やしの光（祭壇から{0}マス以内の味方HP +{1}）	治愈之光（祭坛{0}格内友军生命 +{1}）	治癒之光（祭壇{0}格內友軍生命 +{1}）
-제단 강화 {0}/{1} (제단 최대 체력과 체력 +{2})	Strengthen the altar {0}/{1} (altar max HP and HP +{2})	祭壇強化 {0}/{1}（祭壇の最大HPとHP +{2}）	强化祭坛 {0}/{1}（祭坛最大生命与生命 +{2}）	強化祭壇 {0}/{1}（祭壇最大生命與生命 +{2}）
+모닥불 곁에서 쉬기 (모닥불 {0}칸 안 아군 체력 +{1})	Rest by the fire (allies within {0} tiles of the campfire, HP +{1})	焚き火で休む (焚き火から{0}マス以内の味方の体力+{1})	篝火旁休息（篝火{0}格内友军体力+{1}）	篝火旁休息（篝火{0}格內友軍體力+{1}）
+야영지 보강 {0}/{1} (모닥불 최대 체력과 체력 +{2})	Reinforce the camp {0}/{1} (campfire max HP and HP +{2})	野営地の補強 {0}/{1} (焚き火の最大体力と体力+{2})	加固营地 {0}/{1}（篝火最大体力与体力+{2}）	加固營地 {0}/{1}（篝火最大體力與體力+{2}）
 휘두르기	Swing	振り回し	挥击	揮擊
 지팡이를 휘둘러 인접한 적에게 공격력-1 피해	Swing the staff to deal ATK -1 damage to an adjacent enemy	杖を振り回し、隣接する敵に攻撃力-1ダメージ	挥动法杖，对相邻敌人造成 攻击力 -1 伤害	揮動法杖，對相鄰敵人造成 ATK -1 傷害
 <color=#aaaaaa>일반 공격 AP +{0}</color>	<color=#aaaaaa>Basic attack AP +{0}</color>	<color=#aaaaaa>通常攻撃のAP +{0}</color>	<color=#aaaaaa>普通攻击 AP +{0}</color>	<color=#aaaaaa>普通攻擊 AP +{0}</color>
@@ -2568,7 +2568,7 @@ Google로 로그인	Sign in with Google	Googleでログイン	使用 Google 登�
 마지막	Last	最後	最后	最後
 목재 · 석재 · 마정석 — 던전에서 모아 건물을 짓고 강화합니다.	Wood · Stone · Mana Crystal — gather them in dungeons to build and upgrade.	木材 · 石材 · マナ結晶 — ダンジョンで集めて建物を建て、強化します。	木材 · 石材 · 魔力石 — 在地下城收集，用于建造和强化建筑。	木材 · 石材 · 魔力石 — 在地下城收集，用於建造和強化建築。
 보스 각성	Boss awakening	ボス覚醒	首领苏醒	首領甦醒
-본진 {0} · 적 {1}	Base {0} · Enemy {1}	本拠地 {0} · 敵 {1}	据点 {0} · 敌人 {1}	據點 {0} · 敵人 {1}
+야영지 {0} · 적 {1}	Camp {0} · Enemy {1}	野営地 {0} · 敵 {1}	营地 {0} · 敌人 {1}	營地 {0} · 敵人 {1}
 불러오는 중	Loading	読み込み中	加载中	載入中
 빠르게 ×{0}	Fast ×{0}	早送り ×{0}	快进 ×{0}	快進 ×{0}
 소리	Sound	サウンド	声音	聲音

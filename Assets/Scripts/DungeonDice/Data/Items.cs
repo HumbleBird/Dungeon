@@ -153,7 +153,7 @@ namespace DungeonDice
 
             // 상황을 바꾸는 아이템
             I(new ItemDef { Id = "i_recall", Name = "귀환 두루마리", Kind = ItemKind.Consumable, Recall = true, Price = 7, Weight = 0.6f,
-                Desc = "본진 제단 옆으로 순간이동", Color = new Color(0.45f, 0.7f, 1f) });
+                Desc = "야영지 모닥불 옆으로 순간이동", Color = new Color(0.45f, 0.7f, 1f) });
             I(new ItemDef { Id = "i_rebone", Name = "다시 굴리는 뼈", Kind = ItemKind.Consumable, Reroll = true, Price = 5, Weight = 0.7f,
                 Desc = "굴린 뒤 행동 전: AP를 다시 굴려 큰 쪽을 쓴다", Color = new Color(0.92f, 0.9f, 0.78f) });
             I(new ItemDef { Id = "i_banner", Name = "전투 깃발", Kind = ItemKind.Consumable, Rally = true, Price = 8, Weight = 0.5f,

@@ -83,11 +83,11 @@ namespace DungeonDice
             if (BossState == BossPhase.Awake || Boss == null || Boss.Dead || gm.IsOver) return;
             BossState = BossPhase.Awake;
             Boss.Aggro = true;
-            BigAlert($"{BossName}이(가) 깨어났다!", $"{reason} — 본진으로 진군합니다!");
+            BigAlert($"{BossName}이(가) 깨어났다!", $"{reason} — 야영지로 진군합니다!");
             gm.RunEventSystem.bossWokeTurn = gm.Turn; gm.RunEventSystem.bossWokeTime = gm.RunEventSystem.PlayTime;
             gm.BoardBuilder.Shake(0.4f);
             AudioManager.Sfx(Sounds.WallBreak, 0.6f);
-            gm.AddLog($"<color=#ff8a5a>{reason} — {BossName}이(가) 깨어나 소환 제단으로 진군합니다!</color>");
+            gm.AddLog($"<color=#ff8a5a>{reason} — {BossName}이(가) 깨어나 야영지로 진군합니다!</color>");
             gm.StartCoroutine(gm.DayNightSystem.BossCinematic());   // 보스와 주변을 잠깐 보여 주는 카메라 연출
         }
 
@@ -120,7 +120,7 @@ namespace DungeonDice
                 if (new RectInt(r.x - k, r.y - k, r.width + k * 2, r.height + k * 2).Contains(mover.Pos))
                 {
                     WarnedBits |= 2;
-                    gm.WorldSystem.ShowAlert("보스룸 바로 앞", $"안에 들어서면 {BossName}이(가) 깨어나 본진으로 진군합니다. 준비가 되면 들어가세요.");
+                    gm.WorldSystem.ShowAlert("보스룸 바로 앞", $"안에 들어서면 {BossName}이(가) 깨어나 야영지로 진군합니다. 준비가 되면 들어가세요.");
                 }
             }
             if ((WarnedBits & 1) == 0 && BossProgress >= ProgressTuning.BossWarnAt && BossProgress < 1f)
@@ -128,7 +128,7 @@ namespace DungeonDice
                 WarnedBits |= 1;
                 int left = GenTuning.BossWakeTurn > 0 ? Mathf.Max(1, Mathf.CeilToInt((1f - BossProgress) * GenTuning.BossWakeTurn)) : 0;
                 string when = left > 0 ? $"늦어도 {left}턴 뒤에 깨어납니다." : "곧 깨어납니다.";
-                gm.WorldSystem.ShowAlert("보스가 뒤척입니다", $"{when} 적을 처치하면 더 빨라집니다 — 본진 지킬 준비를 하세요.");
+                gm.WorldSystem.ShowAlert("보스가 뒤척입니다", $"{when} 적을 처치하면 더 빨라집니다 — 야영지 지킬 준비를 하세요.");
                 gm.AddLog($"<color=#ff8a5a>{BossName}이(가) 뒤척입니다. {when}</color>");
                 AudioManager.Sfx(Sounds.Curse, 0.6f);
             }

@@ -15,7 +15,9 @@ namespace DungeonDice
         AltarSave st = new AltarSave();
         internal void Reset() => st = new AltarSave();
         internal AltarSave Capture() => st;
-        internal void Restore(AltarSave s) { st = s ?? new AltarSave(); st.offers ??= new List<string>(); }
+        /// <summary>야영지를 보강한 횟수 (물건이 늘어난다).</summary>
+        internal int Upgrades => st.upgrades;
+        internal void Restore(AltarSave s) { st = s ?? new AltarSave(); st.offers ??= new List<string>(); if (st.upgrades > 0) gm.CampSystem.Refresh(); }
 
         public bool CanOpen => gm.CanControl && !gm.IsOver && gm.PortalUnit != null && !gm.PortalUnit.Dead && gm.WorldSystem.ActiveNpc == null;
 
@@ -76,10 +78,10 @@ namespace DungeonDice
                 list.Add(new NpcOption { Id = "altar_buy" + i, Label = $"{grade}{c.Name} 카드 받기 — {price} 골드" + (blocked ? " (이미 있음)" : ""), Desc = Database.CardDesc(c), Enabled = gm.Gold >= price && !blocked });
             }
             list.Add(new NpcOption { Id = "altar_redraw", Label = $"손패를 모두 바꾼다 ({gm.Hand.Count}장) — {RedrawPrice} 골드", Desc = "손에 든 카드를 모두 버리고 같은 장수만큼 새로 뽑습니다", Enabled = gm.Hand.Count > 0 && gm.Gold >= RedrawPrice });
-            list.Add(new NpcOption { Id = "altar_heal", Label = $"치유의 빛 (제단 {ProgressTuning.AltarHealRange}칸 안 아군 체력 +{ProgressTuning.AltarHealAmount}) — {HealPrice} 골드", Enabled = gm.Gold >= HealPrice && gm.Units.Exists(u => InHealRange(u) && u.Hp < u.MaxHp) });
+            list.Add(new NpcOption { Id = "altar_heal", Label = $"모닥불 곁에서 쉬기 (모닥불 {ProgressTuning.AltarHealRange}칸 안 아군 체력 +{ProgressTuning.AltarHealAmount}) — {HealPrice} 골드", Enabled = gm.Gold >= HealPrice && gm.Units.Exists(u => InHealRange(u) && u.Hp < u.MaxHp) });
             list.Add(UpgradePrice > 0
-                ? new NpcOption { Id = "altar_up", Label = $"제단 강화 {st.upgrades + 1}/{ProgressTuning.AltarUpgrade.Length} (제단 최대 체력과 체력 +{ProgressTuning.AltarUpgradeHp}) — {UpgradePrice} 골드", Enabled = gm.Gold >= UpgradePrice }
-                : new NpcOption { Id = "altar_up", Label = "제단 강화 (모두 마침)", Enabled = false });
+                ? new NpcOption { Id = "altar_up", Label = $"야영지 보강 {st.upgrades + 1}/{ProgressTuning.AltarUpgrade.Length} (모닥불 최대 체력과 체력 +{ProgressTuning.AltarUpgradeHp}) — {UpgradePrice} 골드", Enabled = gm.Gold >= UpgradePrice }
+                : new NpcOption { Id = "altar_up", Label = "야영지 보강 (모두 마침)", Enabled = false });
         }
 
         /// <summary>선택을 처리하고 제단의 대답을 돌려준다 (아무 일도 없었으면 null).</summary>
@@ -94,9 +96,9 @@ namespace DungeonDice
                 st.buys++;
                 st.offers.RemoveAt(i);
                 gm.CardSystem.AddToHand(c);
-                gm.AddLog($"제단에서 {c.Name} 카드를 받았습니다 (-{price} 골드)");
+                gm.AddLog($"야영지에서 {c.Name} 카드를 받았습니다 (-{price} 골드)");
                 st.rescueTold = false;
-                return "제단의 불꽃이 카드 한 장을 토해 냅니다.";
+                return "소식을 들은 이가 카드 한 장을 두고 갑니다.";
             }
             switch (id)
             {
@@ -113,8 +115,8 @@ namespace DungeonDice
                     }
                     gm.InputController.SelectedCard = -1;
                     for (int k = 0; k < n; k++) gm.CardSystem.AddToHand(gm.CardSystem.RandomCard());
-                    gm.AddLog($"제단: 손패 {n}장을 새로 뽑았습니다 (-{price} 골드)");
-                    return "카드가 재가 되었다가 새 그림으로 떠오릅니다.";
+                    gm.AddLog($"야영지: 손패 {n}장을 새로 뽑았습니다 (-{price} 골드)");
+                    return "지도 탁자에 둘러앉아 계획을 처음부터 다시 짭니다.";
                 }
                 case "altar_heal":
                 {
@@ -123,20 +125,21 @@ namespace DungeonDice
                     st.heals++;
                     foreach (var u in gm.Units.ToArray()) if (InHealRange(u)) gm.AbilitySystem.HealUnit(u, ProgressTuning.AltarHealAmount);
                     Art.Vfx("vfx_holy", portal.transform.position + Vector3.up * 0.3f, 0.6f, 2f, gm.root);
-                    gm.AddLog($"제단: 주변 아군 체력 +{ProgressTuning.AltarHealAmount} (-{price} 골드)");
-                    return "따뜻한 빛이 상처를 감쌉니다.";
+                    gm.AddLog($"야영지: 모닥불 곁에서 쉰 아군 체력 +{ProgressTuning.AltarHealAmount} (-{price} 골드)");
+                    return "불가에 둘러앉아 상처를 돌보고 숨을 고릅니다.";
                 }
                 case "altar_up":
                 {
                     int price = UpgradePrice;
                     if (price < 0 || !Pay(price)) return null;
                     st.upgrades++;
+                    gm.CampSystem.Refresh();
                     portal.BonusMaxHp += ProgressTuning.AltarUpgradeHp;
                     portal.Hp = Mathf.Min(portal.MaxHp, portal.Hp + ProgressTuning.AltarUpgradeHp);
                     Art.Vfx("vfx_buff", portal.transform.position, 0.6f, 2f, gm.root);
-                    gm.AddPopup(portal, $"제단 강화! 체력 +{ProgressTuning.AltarUpgradeHp}", new Color(1f, 0.85f, 0.35f), true);
-                    gm.AddLog($"<color=#8fd8ff>본진 제단 강화 {st.upgrades}/{ProgressTuning.AltarUpgrade.Length}: 최대 체력 +{ProgressTuning.AltarUpgradeHp} (-{price} 골드)</color>");
-                    return "제단의 돌이 더 단단하게 맞물립니다.";
+                    gm.AddPopup(portal, $"야영지 보강! 체력 +{ProgressTuning.AltarUpgradeHp}", new Color(1f, 0.85f, 0.35f), true);
+                    gm.AddLog($"<color=#8fd8ff>야영지 보강 {st.upgrades}/{ProgressTuning.AltarUpgrade.Length}: 최대 체력 +{ProgressTuning.AltarUpgradeHp} (-{price} 골드)</color>");
+                    return "말뚝을 더 박고 짐을 쌓아 야영지가 든든해졌습니다.";
                 }
             }
             return null;

@@ -367,7 +367,7 @@ namespace DungeonDice
             new CampBuildingDef
             {
                 Id = "watchpost", Name = "망루 작업장", Shape = "tower", Color = new Color(0.55f, 0.5f, 0.45f), Height = 2.0f, DungeonHelper = true,
-                Desc = "던전 시작 시 본진 옆에 감시탑을 세우고, 몬스터 웨이브를 일찍 알아챕니다.",
+                Desc = "던전 시작 시 야영지 옆에 감시탑을 세우고, 몬스터 웨이브를 일찍 알아챕니다.",
                 LevelDesc = new[] { "", "시작 감시탑 1개", "시작 감시탑 1개 · 웨이브 경고 +1턴", "시작 감시탑 2개 · 웨이브 경고 +1턴" },
                 Costs = new[] { new Cost(8, 8, 1), new Cost(12, 14, 3), new Cost(18, 20, 6) },
             },

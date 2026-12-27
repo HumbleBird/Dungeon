@@ -139,6 +139,9 @@ namespace DungeonDice
 
             MonsterTable.Current.ApplyAll();
             gm.Map = DungeonMap.FromSave(s.map);
+            var stood = new HashSet<Vector2Int>();
+            foreach (var us in s.units) stood.Add(us.pos);
+            gm.Map.PlaceCamp(stood);   // 야영지가 없던 예전 저장
             gm.BoardBuilder.BuildBoard();
 
             // 탐험한 칸 복원 (유닛 생성 전에 해야 숨김 여부가 맞다)

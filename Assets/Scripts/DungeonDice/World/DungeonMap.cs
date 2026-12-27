@@ -13,6 +13,9 @@ namespace DungeonDice
     public enum TrapType { Spike, Poison, Fire }
 
     /// <summary>방 테마: 한 계열 몬스터만 나오고, 함정 · 바닥 색도 그 테마를 따른다.</summary>
+    /// <summary>야영지의 큰 물건 (길을 막는다). Decor에는 CampBase를 더한 값으로 넣어 함께 저장한다.</summary>
+    public enum CampKind { Tent, Supplies, LeanTo, Table }
+
     public enum RoomTheme { None, Crypt, Plague, Slime, Vampire, Bandit }
 
     public static class RoomThemes
@@ -636,6 +639,61 @@ namespace DungeonDice
             return best;
         }
 
+        // ── 야영지 (본진 방) ──────────────────────────────
+        const int CampBase = 100;
+        public static bool IsCamp(RoomTheme decor, out CampKind kind) { kind = (CampKind)((int)decor - CampBase); return (int)decor >= CampBase; }
+
+        /// <summary>처음 카메라에서 볼 때 모닥불 뒤쪽인가 (키 큰 물건이 불을 가리지 않게).</summary>
+        internal bool BackSide(Vector2Int fromPortal) => fromPortal.x - fromPortal.y > 0;
+
+        /// <summary>야영지 물건을 놓을 수 있는 칸: 본진 방에서 모닥불 2~3칸 거리의 빈 바닥 (방 입구 · 계단 옆은 비운다).</summary>
+        internal List<Vector2Int> CampSpots()
+        {
+            var list = new List<Vector2Int>();
+            int room = RoomAt(Portal);
+            if (room < 0) return list;
+            for (int dy = -3; dy <= 3; dy++)
+            for (int dx = -3; dx <= 3; dx++)
+            {
+                if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < 2) continue;
+                var p = Portal + new Vector2Int(dx, dy);
+                if (Get(p) != TileType.Floor || RoomAt(p) != room || Decor.ContainsKey(p) || Links.ContainsKey(p) || Gimmicks.ContainsKey(p) || p == Treasure || p == Escape) continue;
+                bool mouth = false;
+                foreach (var d in Dirs) if (Links.ContainsKey(p + d) || (IsWalkable(p + d) && RoomAt(p + d) != room)) { mouth = true; break; }
+                if (!mouth) list.Add(p);
+            }
+            return list;
+        }
+
+        /// <summary>천막 · 보급품 · 지도 탁자를 모닥불 둘레에 놓는다. 어디로도 길이 끊기지 않는 자리만 쓴다. taken = 비워 둘 칸 (불러올 때 유닛 자리).</summary>
+        internal void PlaceCamp(HashSet<Vector2Int> taken = null)
+        {
+            foreach (var t in Decor.Values) if (IsCamp(t, out _)) return;   // 이미 있음
+            int reach = GroundDistances(Portal).Count;
+            foreach (var kind in new[] { CampKind.Tent, CampKind.Supplies, CampKind.LeanTo, CampKind.Table })
+            {
+                var spots = CampSpots();
+                spots.RemoveAll(p => Items.ContainsKey(p) || Traps.ContainsKey(p) || WallTorches.ContainsKey(p) || (taken != null && taken.Contains(p)));
+                if (spots.Count < 8) return;   // 좁은 방: 움직일 자리를 남긴다
+                var score = new Dictionary<Vector2Int, float>();
+                foreach (var p in spots)
+                {
+                    var o = p - Portal;
+                    float s = Random.value * 1.5f - Mathf.Max(Mathf.Abs(o.x), Mathf.Abs(o.y)) + (BackSide(o) ? 2f : 0f);
+                    if (Mathf.Abs(o.x) == Mathf.Abs(o.y)) s += 0.7f;
+                    foreach (var d in Dirs) { if (Get(p + d) == TileType.Wall) s += 0.8f; if (Decor.ContainsKey(p + d)) s -= 2.5f; }
+                    score[p] = s;
+                }
+                spots.Sort((a, b) => score[b].CompareTo(score[a]));
+                foreach (var p in spots)
+                {
+                    Decor[p] = (RoomTheme)(CampBase + (int)kind);
+                    if (GroundDistances(Portal).Count == reach - 1) { reach--; break; }
+                    Decor.Remove(p);   // 길이 끊긴다
+                }
+            }
+        }
+
         bool Populate(List<RectInt> rooms, int bossRoom, int spawnRoom, bool force)
         {
             int area = PlayArea;
@@ -703,6 +761,7 @@ namespace DungeonDice
             for (int dx = -3; dx <= 3; dx++)
             for (int dy = -3; dy <= 3; dy++) used.Add(Portal + new Vector2Int(dx, dy));   // 본진 주변은 비움
             foreach (var l in Links.Keys) used.Add(l);                                     // 계단 칸은 비움
+            PlaceCamp();
 
             Treasure = FreeTileIn(rooms[treasureRoom], used, true);
             var boss = Center(BossRoom);

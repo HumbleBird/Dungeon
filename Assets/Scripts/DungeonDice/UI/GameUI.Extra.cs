@@ -923,7 +923,7 @@ namespace DungeonDice
             if (SpecButton(new Rect(r.xMax - 84, r.y + 9, 72, 24), "닫기 [U]", false)) GM.TacticsSystem.UpkeepOpen = false;
             Fill(new Rect(r.x + 10, r.y + 38, r.width - 20, 2), UiTex.Divider);
             LocGUI.Label(new Rect(r.x + 14, r.y + 42, r.width - 28, 34),
-                $"<color=#aaaaaa>매 턴 시작에 본진 샘 +{Database.GemIncome}, 그다음 '우선' → 비싼 순으로 나눠 줍니다. 못 받아도 {Database.StarveGrace}턴은 배고픔만, 그 뒤로 굶주림(-10%/단계), {Database.StarveMax}단계면 소멸. 다시 먹어도 {Database.StarveRecoverTurns}턴에 1단계씩 회복.</color>", tinyWrap);
+                $"<color=#aaaaaa>매 턴 시작에 야영지 샘 +{Database.GemIncome}, 그다음 '우선' → 비싼 순으로 나눠 줍니다. 못 받아도 {Database.StarveGrace}턴은 배고픔만, 그 뒤로 굶주림(-10%/단계), {Database.StarveMax}단계면 소멸. 다시 먹어도 {Database.StarveRecoverTurns}턴에 1단계씩 회복.</color>", tinyWrap);
             var area = new Rect(r.x + 8, r.y + 80, r.width - 16, r.height - 122);
             var view = new Rect(0, 0, area.width - 16, list.Count * rowH);
             upkeepScroll = GUI.BeginScrollView(area, upkeepScroll, view);

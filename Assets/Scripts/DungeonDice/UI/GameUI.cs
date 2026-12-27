@@ -1121,7 +1121,7 @@ namespace DungeonDice
             UiTex.PanelFace(r);
             float x = r.x + 32, w = r.width - 64;
             LocGUI.Label(new Rect(x, r.y + 22, w, 24),
-                win ? (GM.Escaped ? $"{GM.Turn}턴 만에 던전에서 탈출했습니다. 자원은 절반만 가져갑니다." : $"{GM.Turn}턴 만에 {GM.BossSystem.BossName}을(를) 쓰러뜨리고 보물을 손에 넣었습니다.") : (run.DefeatReason ?? "본진 제단이 파괴되었습니다."), smallC);
+                win ? (GM.Escaped ? $"{GM.Turn}턴 만에 던전에서 탈출했습니다. 자원은 절반만 가져갑니다." : $"{GM.Turn}턴 만에 {GM.BossSystem.BossName}을(를) 쓰러뜨리고 보물을 손에 넣었습니다.") : (run.DefeatReason ?? "야영지 모닥불이 꺼졌습니다."), smallC);
             float by = r.y + 62;
 
             // 이번 판 기록: 두 줄 칸

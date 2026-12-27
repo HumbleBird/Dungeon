@@ -47,8 +47,8 @@ namespace DungeonDice
         void DrawAltarButton(Rect r)
         {
             if (GM.PortalUnit == null || GM.PortalUnit.Dead || GM.IsOver) return;
-            if (Button(r, $"본진 제단 <color=#ffb855>{GM.Gold} 골드</color>", new Color(0.16f, 0.27f, 0.36f), GM.AltarSystem.CanOpen, smallC)) GM.AltarSystem.Open();
-            if (r.Contains(Event.current.mousePosition)) uiTip = "본진 제단에 골드를 바칩니다: 카드 받기 · 손패 바꾸기 · 주변 아군 회복 · 제단 강화. 쓸 때마다 값이 오릅니다.";
+            if (Button(r, $"야영지 정비 <color=#ffb855>{GM.Gold} 골드</color>", new Color(0.16f, 0.27f, 0.36f), GM.AltarSystem.CanOpen, smallC)) GM.AltarSystem.Open();
+            if (r.Contains(Event.current.mousePosition)) uiTip = "골드로 야영지를 정비합니다: 카드 받기 · 손패 바꾸기 · 모닥불 곁에서 쉬기 · 야영지 보강. 쓸 때마다 값이 오릅니다.";
         }
 
         static Vector2Int? QuestSpot(Quest q) => q.Target != null && !q.Target.Dead ? q.Target.Pos : q.Kind == QuestKind.Scout ? q.Dest : (Vector2Int?)null;

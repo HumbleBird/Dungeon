@@ -447,18 +447,18 @@ namespace DungeonDice
             U(new UnitDef { Id = "wraith", Name = "망령", Desc = "공중 유닛. 영혼을 끌어당긴다", MaxHp = 7, Atk = 2, Abilities = new[] { "curse_bolt", "soul_pull" },
                 Model = "m_wraith", AnimSet = "a_wraith", AnimSpeed = 0.5f, Flying = true, Height = 0.95f,
                 FallbackColor = new Color(0.6f, 0.7f, 0.95f) });
-            U(new UnitDef { Id = "orc", Name = "오크 족장", Desc = "보스. 소환 제단으로 돌진하며 가로막는 벽을 부순다",
+            U(new UnitDef { Id = "orc", Name = "오크 족장", Desc = "보스. 야영지로 돌진하며 가로막는 벽을 부순다",
                 MaxHp = 30, Atk = 4, Abilities = new[] { "orc_smash" }, Boss = true, ChargesPortal = true,
                 Model = "m_orc_chief", Height = 1.6f, Footprint = 1.4f,   // 높이 = 치켜든 도끼 끝까지
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.35f, 0.55f, 0.25f) });
 
-            U(new UnitDef { Id = "boss_spider", Name = "독거미 여왕", Desc = "보스. 소환 제단으로 진군한다. 보스방에 거미줄을 치고 새끼 거미를 부화시킨다",
+            U(new UnitDef { Id = "boss_spider", Name = "독거미 여왕", Desc = "보스. 야영지로 진군한다. 보스방에 거미줄을 치고 새끼 거미를 부화시킨다",
                 MaxHp = 44, Atk = 4, Abilities = new[] { "spider_bite", "venom_fang", "web_shot", "leg_sweep", "summon_spiderling" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_spider", AnimSet = "a_boss_spider", AnimSpeed = 0.5f, Height = 1.5f, Footprint = 1.4f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.25f, 0.15f, 0.35f) });
             U(new UnitDef { Id = "spiderling", Name = "새끼 거미", Desc = "독거미 여왕이 부화시키는 새끼. 약하지만 떼로 덤빈다", MaxHp = 4, Atk = 1, Abilities = new[] { "bite" },
                 Model = "m_spiderling", AnimSet = "a_spiderling", AnimSpeed = 0.5f, Height = 0.5f, Footprint = 0.7f, Evasion = 10, NoReward = true,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.25f, 0.15f, 0.35f) });
-            U(new UnitDef { Id = "boss_zombie", Name = "도살 거인", Desc = "보스. 소환 제단으로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다",
+            U(new UnitDef { Id = "boss_zombie", Name = "도살 거인", Desc = "보스. 야영지로 진군한다. 주변에 역병을 퍼뜨리고 좀비를 일으킨다",
                 MaxHp = 36, Atk = 4, Abilities = new[] { "cleaver_chop", "chain_hook", "rot_belch", "gut_stomp", "raise_dead" }, Boss = true, ChargesPortal = true,
                 Model = "m_boss_zombie", AnimSet = "a_v_boss_zombie", AnimSpeed = 0.5f, Height = 1.7f, Footprint = 1.4f, FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.4f, 0.5f, 0.3f) });
             U(new UnitDef { Id = "boss_centipede", Name = "해골 지네", Desc = "보스. 땅을 파고들어 솟구치고, 몸을 말아 조인다. 다치면 뼈마디를 떼어 낸다",
@@ -475,7 +475,7 @@ namespace DungeonDice
                 Accuracy = 85, Evasion = 0, StunResist = 60, DiceCount = 2, DiceSides = 4,
                 Model = "m_slime_king", Height = 1.7f, Footprint = 1.0f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
             // 보스 슬라임 (던전 보스): 오크 족장처럼 깨어나면 본진으로 진군. 쓰러지면 큰 슬라임 둘로 쪼개지고(최대 3번), 조각이 모두 쓰러져야 처치
-            U(new UnitDef { Id = "boss_slime", Name = "보스 슬라임", Desc = "보스. 소환 제단으로 밀려온다. 쓰러지면 두 마리로 쪼개지고(최대 3번) 조각이 모두 쓰러져야 처치",
+            U(new UnitDef { Id = "boss_slime", Name = "보스 슬라임", Desc = "보스. 야영지로 밀려온다. 쓰러지면 두 마리로 쪼개지고(최대 3번) 조각이 모두 쓰러져야 처치",
                 MaxHp = 34, Atk = 4, Abilities = new[] { "orc_smash", "infect" }, Boss = true, ChargesPortal = true,
                 Accuracy = 85, Evasion = 0, StunResist = 80, DiceCount = 2, DiceSides = 4,
                 Model = "m_slime_king", Height = 2.0f, Footprint = 1.0f, FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.3f, 0.8f, 0.5f) });
@@ -525,8 +525,8 @@ namespace DungeonDice
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(1f, 0.8f, 0.2f) });
 
             // 건물
-            U(new UnitDef { Id = "portal", Name = "소환 제단 (본진)", Desc = "파괴되면 패배. 주변에 유닛을 소환할 수 있다",
-                MaxHp = 20, IsBuilding = true, IsPortal = true, Model = "m_altar", Height = 1.1f, Footprint = 0.95f,
+            U(new UnitDef { Id = "portal", Name = "야영지 모닥불", Desc = "꺼지면 패배. 주변에 유닛을 소환할 수 있다",
+                MaxHp = 20, IsBuilding = true, IsPortal = true, Procedural = "campfire", Height = 0.95f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.3f, 0.45f, 0.9f) });
             U(new UnitDef { Id = "mine", Name = "금광", Desc = "매 턴 골드 +1, 5번 내면 고갈되어 무너짐. 맵에 하나만 (사라지기 전까지 카드가 다시 나오지 않음)", MaxHp = 8, IsBuilding = true, Income = 1, UniqueBuilding = true,
                 Model = "m_gold_mine", Height = 1.0f, Footprint = 0.95f, FallbackShape = PrimitiveType.Cube,
@@ -544,7 +544,7 @@ namespace DungeonDice
                 IsBuilding = true, UniqueBuilding = true, UnlockTag = "arcane", Model = "m_heart", Vfx = "vfx_arcane_idle", Height = 1.2f, Footprint = 0.8f,
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.5f, 0.4f, 1f) });
             U(new UnitDef { Id = "outpost", Name = "전초 기지", Desc = "주변 1칸에 유닛 소환 가능. 몬스터가 없는 빈 방(아군이 있는 방) 안에만 건설", MaxHp = 10,
-                IsBuilding = true, SummonRadius = 1, NeedsEmptyRoom = true, Model = "m_altar", Tint = new Color(0.55f, 0.85f, 0.75f),
+                IsBuilding = true, SummonRadius = 1, NeedsEmptyRoom = true, Procedural = "outpost",
                 Height = 0.8f, Footprint = 0.75f, FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.3f, 0.7f, 0.6f) });
             U(new UnitDef { Id = "hall", Name = "영웅의 전당", Desc = "유니크 유닛 카드(성기사, 강령술사) 등장. 맵에 하나만", MaxHp = 12,
                 IsBuilding = true, UniqueBuilding = true, UnlockTag = "hall", Model = "m_statue", Height = 1.4f, Footprint = 0.85f,
@@ -559,10 +559,10 @@ namespace DungeonDice
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.55f, 0.38f, 0.2f) });
 
             // 특수 적
-            U(new UnitDef { Id = "nest", Name = "몬스터 둥지", Desc = "아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 본진에서 멀수록 강한 몬스터와 큰 보상",
+            U(new UnitDef { Id = "nest", Name = "몬스터 둥지", Desc = "아군이 7칸 안에 들어오면 2턴마다 몬스터를 낳는다. 야영지에서 멀수록 강한 몬스터와 큰 보상",
                 MaxHp = 14, IsBuilding = true, IsSpawner = true, Model = "m_nest", Procedural = "nest", Height = 0.9f, Footprint = 0.95f,
                 FallbackShape = PrimitiveType.Sphere, FallbackColor = new Color(0.45f, 0.15f, 0.4f) });
-            U(new UnitDef { Id = "stalker", Name = "심연의 추적자", Desc = "오래 싸우지 않으면 나타나 제단으로 돌진한다. 처치해도 보상 없음",
+            U(new UnitDef { Id = "stalker", Name = "심연의 추적자", Desc = "오래 싸우지 않으면 나타나 야영지로 돌진한다. 처치해도 보상 없음",
                 MaxHp = 40, Atk = 5, Abilities = new[] { "abyss_smash" }, ChargesPortal = true, NoReward = true, Unstoppable = true,
                 Model = "m_abyss_tracer", Height = 1.9f, Footprint = 1.2f,
                 FallbackShape = PrimitiveType.Cube, FallbackColor = new Color(0.3f, 0.15f, 0.45f) });

@@ -69,8 +69,8 @@ namespace DungeonDice
             // 시작 아이템은 일반 출정과 같다: 출정 지급 횃불 1개 (ApplyCampBonuses). 다른 아이템은 개발자 창에서 지급
             gm.CombatSystem.RefreshSynergies();
             gm.FogSystem.fogDirty = true;
-            gm.WorldSystem.ShowAlert("테스트 씬", $"{(gm.Map.MultiFloor ? $"{gm.Map.FloorCount}층 던전 (본진 {gm.Map.FloorName(gm.Map.FloorOf(gm.Map.Portal))})" : "단층 던전")} · 골드 999 · 맵 전체 보기 · 돌발 이벤트 꺼짐. 저장/캠프 자원/업적에는 남지 않습니다. F1: 개발자 창");
-            gm.AddLog("<color=#9fffb0>[테스트 씬] 본진 옆에 아군 4명, 앞쪽에 연습 상대 3마리. 개발자 창(F1)의 소환·생성·몬스터·이벤트 탭으로 상황을 만드세요.</color>");
+            gm.WorldSystem.ShowAlert("테스트 씬", $"{(gm.Map.MultiFloor ? $"{gm.Map.FloorCount}층 던전 (야영지 {gm.Map.FloorName(gm.Map.FloorOf(gm.Map.Portal))})" : "단층 던전")} · 골드 999 · 맵 전체 보기 · 돌발 이벤트 꺼짐. 저장/캠프 자원/업적에는 남지 않습니다. F1: 개발자 창");
+            gm.AddLog("<color=#9fffb0>[테스트 씬] 야영지 옆에 아군 4명, 앞쪽에 연습 상대 3마리. 개발자 창(F1)의 소환·생성·몬스터·이벤트 탭으로 상황을 만드세요.</color>");
         }
 
         /// <summary>중심에서 거리(맨해튼) min~max인 칸, 가까운 순.</summary>

@@ -286,6 +286,7 @@ namespace DungeonDice
         /// <summary>테마 장식물: 방 안쪽(벽이 아닌 쪽)을 보게 세운다.</summary>
         internal void BuildDecor(Vector2Int p, Transform cell, RoomTheme theme)
         {
+            if (DungeonMap.IsCamp(theme, out var camp)) { gm.CampSystem.BuildBig(p, cell, camp); return; }
             var holder = new GameObject("Decor").transform;
             holder.SetParent(cell, false);
             holder.position = CellCenter(p) + Vector3.up * GameManager.FloorY;
@@ -320,8 +321,8 @@ namespace DungeonDice
                 bool crypt = Art.HasKit("CryptFloor");
                 var piece = crypt ? Art.KitRandom("CryptFloor", seed) : Art.KitRandom(gm.Map.Get(p) == TileType.Spawn ? "Tile2" : "Tile1", seed);
                 if (piece == null) piece = Art.KitRandom("Tile1", seed);
-                // 납골당 바닥은 본진 전용 타일이 없어 푸른 빛으로 구분
-                if (crypt && gm.Map.Get(p) == TileType.Spawn) cellTint[p.x, p.y] = new Color(0.7f, 0.82f, 1.2f);
+                // 납골당 바닥은 본진 전용 타일이 없어 모닥불에 그을린 따뜻한 색으로 구분
+                if (crypt && gm.Map.Get(p) == TileType.Spawn) cellTint[p.x, p.y] = new Color(1.12f, 0.92f, 0.74f);
                 var go = Art.BuildKitPiece(piece, cell);
                 Art.FitBox(go, new Vector3(1.0f, 0.12f, 1.0f), CellCenter(p), GameManager.FloorY - 0.12f, (Mathf.Abs(seed) % 4) * 90f);
                 go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -338,7 +339,7 @@ namespace DungeonDice
             else
             {
                 float v = ((seed & 0xff) / 255f - 0.5f) * 0.05f + ((p.x + p.y) % 2 == 0 ? 0.015f : -0.015f);
-                var c = gm.Map.Get(p) == TileType.Spawn ? new Color(0.22f, 0.28f, 0.45f) : new Color(0.36f + v, 0.34f + v, 0.33f + v);
+                var c = gm.Map.Get(p) == TileType.Spawn ? new Color(0.42f, 0.33f, 0.25f) : new Color(0.36f + v, 0.34f + v, 0.33f + v);
                 tiles.Add(Gfx.Prim(PrimitiveType.Cube, cell, new Vector3(0, -0.05f, 0), new Vector3(0.96f, 0.1f, 0.96f), c, false, 0f, "Floor"));
             }
         }

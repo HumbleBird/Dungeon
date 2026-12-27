@@ -114,7 +114,7 @@ namespace DungeonDice
             // 본진 · 적 · 웨이브
             string portal = GM.PortalUnit != null && !GM.PortalUnit.Dead ? $"{GM.PortalUnit.Hp}/{GM.PortalUnit.MaxHp}" : "<color=#ff6060>파괴</color>";
             int idle = GM.WorldSystem.TurnsWithoutFight, eta = GM.RunEventSystem.WaveEta, alive = GM.RunEventSystem.WaveUnitsAlive;
-            string info = $"본진 {portal} · 적 {GM.EnemyCount}";
+            string info = $"야영지 {portal} · 적 {GM.EnemyCount}";
             if (GM.TreasureTaken) info += " · <color=#ffb855>보물 획득</color>";
             if (eta >= 0) info += $" · <color=#ff7a5a>웨이브 {(eta == 0 ? "곧" : eta + "턴")}</color>";
             if (alive > 0) info += $" · <color=#ff7a5a>행군 {alive}</color>";
@@ -132,7 +132,7 @@ namespace DungeonDice
                     GM.TacticsSystem.UpkeepOpen = !GM.TacticsSystem.UpkeepOpen;
                 if (gemRect.Contains(mp))
                     uiTip = $"다운잼 — 유닛/건물의 유지비. 매 턴 시작에 자동으로 나눠 줍니다 (이번 턴 +{GM.TacticsSystem.GemsGainedThisTurn}).\n" +
-                            $"본진의 다운잼 샘: 매 턴 +{Database.GemIncome}. 못 받은 유닛은 {Database.StarveGrace}턴까지 배고픔만, 그 뒤로 굶주림 1단계마다 체력·공격·방어 -10%, {Database.StarveMax}단계면 소멸. 다시 먹어도 {Database.StarveRecoverTurns}턴에 1단계씩만 회복.\n" +
+                            $"야영지의 다운잼 샘: 매 턴 +{Database.GemIncome}. 못 받은 유닛은 {Database.StarveGrace}턴까지 배고픔만, 그 뒤로 굶주림 1단계마다 체력·공격·방어 -10%, {Database.StarveMax}단계면 소멸. 다시 먹어도 {Database.StarveRecoverTurns}턴에 1단계씩만 회복.\n" +
                             "얻는 법: 몬스터 처치(가장 많이) · 퀘스트 · 상인 · 다운잼 주머니 카드 · 다운잼 결정/조각 채취\n클릭 / U: 누구에게 줄지 설정" +
                             (shortGems ? "\n<color=#ff7a7a>다음 턴 유지비가 모자랍니다!</color>" : "");
             }
@@ -186,7 +186,7 @@ namespace DungeonDice
             string s = GM.BossSystem.BossState == BossPhase.Dormant
                 ? "<color=#a0a0b0>잠들어 있음</color> — " + string.Join(" · ", GM.BossSystem.BossWakeParts())
                 : GM.PortalUnit != null && !GM.PortalUnit.Dead
-                    ? $"<color=#ff7050>진군 중</color> — 본진까지 {far}칸" + (GM.Map.MultiFloor ? $" ({GM.Map.FloorName(GM.Map.FloorOf(boss.Pos))})" : "") : "";
+                    ? $"<color=#ff7050>진군 중</color> — 야영지까지 {far}칸" + (GM.Map.MultiFloor ? $" ({GM.Map.FloorName(GM.Map.FloorOf(boss.Pos))})" : "") : "";
             Shadow(new Rect(r.x - 120, r.yMax + 34, w + 240, 20), s, subC, UiTex.TextCol);
         }
 
@@ -321,7 +321,7 @@ namespace DungeonDice
                 if (ally) Fill(new Rect(tr.x + 4, tr.y + 4, 4, 4), UiSkin.Ally);
                 if (foe) Fill(new Rect(tr.xMax - 8, tr.y + 4, 4, 4), ((int)(Time.time * 4f)) % 2 == 0 ? UiTex.Crimson : UiTex.TextHi);
                 if (hover)
-                    uiTip = $"{GM.FloorSystem.FloorName(f)} 보기" + (f == GM.Map.FloorOf(GM.Map.Portal) ? " (본진)" : "") + (f == GM.Map.FloorOf(GM.Map.BossSpawn) ? $" ({GM.BossSystem.BossName})" : "") + (ally ? "\n아군이 있는 층" : "");
+                    uiTip = $"{GM.FloorSystem.FloorName(f)} 보기" + (f == GM.Map.FloorOf(GM.Map.Portal) ? " (야영지)" : "") + (f == GM.Map.FloorOf(GM.Map.BossSpawn) ? $" ({GM.BossSystem.BossName})" : "") + (ally ? "\n아군이 있는 층" : "");
             }
         }
 
@@ -643,7 +643,7 @@ namespace DungeonDice
                 }
             }
             int sp = GM.WorldSystem.DistStrengthPct(u);
-            if (sp > 0) sb.Append($"\n<color=#ff9a6a>{(GM.Map.MultiFloor ? $"{GM.Map.FloorName(GM.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{sp}% · 공격 +{Mathf.RoundToInt(sp * Database.DistAtkScale / Database.DistHpScale)}%</color> <color=#ffb855>(보상 +{GM.WorldSystem.DistRewardPct(u)}%)</color>");
+            if (sp > 0) sb.Append($"\n<color=#ff9a6a>{(GM.Map.MultiFloor ? $"{GM.Map.FloorName(GM.Map.FloorOf(u.Pos))} · 깊은 곳" : "야영지에서 먼")} 개체: 체력 +{sp}% · 공격 +{Mathf.RoundToInt(sp * Database.DistAtkScale / Database.DistHpScale)}%</color> <color=#ffb855>(보상 +{GM.WorldSystem.DistRewardPct(u)}%)</color>");
             if (GM.DayNightSystem.IsNight && u.Team == Team.Enemy) sb.Append($"\n<color=#8fa8ff>밤: 공격력 +{Database.NightEnemyAtk}</color>");
             sb.Append("\n" + GM.ItemSystem.LightText(u.Pos, u.Team == Team.Enemy));
             if (u.Grade > 0) sb.Append($"\n{Grades.Tag(u.Grade)} 등급: {Grades.Summary(u.Grade)}");

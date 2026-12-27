@@ -379,8 +379,8 @@ namespace DungeonDice
             lastEngageTurn = gm.Turn;
             gm.BoardBuilder.Shake(0.4f);
             AudioManager.Sfx(Sounds.Curse, 0.9f);
-            ShowAlert("!!  심연의 추적자  !!", "너무 오래 싸우지 않았습니다 — 추적자가 벽을 부수며 제단으로 향합니다! (처치 보상 없음)");
-            gm.AddLog("<color=#c080ff>심연의 추적자가 나타났습니다! 벽을 부수며 본진 제단으로 돌진합니다. (처치해도 보상 없음)</color>");
+            ShowAlert("!!  심연의 추적자  !!", "너무 오래 싸우지 않았습니다 — 추적자가 벽을 부수며 야영지로 향합니다! (처치 보상 없음)");
+            gm.AddLog("<color=#c080ff>심연의 추적자가 나타났습니다! 벽을 부수며 야영지로 돌진합니다. (처치해도 보상 없음)</color>");
             // 카메라가 추적자를 비추고 원래 자리로 돌아온다
             yield return gm.DayNightSystem.CinematicLook(stalker.Pos, 2, 1.6f, Mathf.Max(BoardBuilder.MinOrtho, 4.5f), false);
         }
@@ -535,7 +535,7 @@ namespace DungeonDice
 
         internal string NpcGreeting(Unit n)
         {
-            if (n.Def.IsPortal) return "제단의 불꽃이 일렁입니다. 골드를 바치면 힘을 빌려줄 것 같습니다.";
+            if (n.Def.IsPortal) return "모닥불이 타닥타닥 타오릅니다. 골드가 있으면 다음 탐험을 준비할 수 있습니다.";
             if (EncounterSystem.Is(n)) return gm.EncounterSystem.Greeting(n);
             switch (n.Def.Npc)
             {

@@ -479,6 +479,16 @@ namespace DungeonDice
                 wingR = Wing(1, s, new Color(0.3f, 0.16f, 0.3f));
                 VisualHeight = 0.5f * s;
             }
+            else if (def.Procedural == "campfire" || def.Procedural == "outpost")
+            {
+                // 본진 = 야영지 모닥불, 전초 기지 = 작은 천막과 등불
+                bool fire = def.Procedural == "campfire";
+                if (CampSystem.Spawn(fire ? "camp_fire" : "camp_tent", Body, fire ? 1f : 0.85f) == null) { BuildFallback(def); return; }
+                Body.localRotation = Quaternion.Euler(0f, fire ? 45f : 180f, 0f);   // 처음 카메라에서 정면
+                if (fire) Body.gameObject.AddComponent<Campfire>().Init(this);
+                else Gfx.PointLight(Body, new Vector3(0.1f, 0.3f, 0.35f), new Color(1f, 0.68f, 0.36f), 2.2f, 1.4f);
+                VisualHeight = def.Height;
+            }
             else if (def.Procedural == "barricade")
             {
                 // 나무 바리케이드: 기둥 3개 + 가로대 2개 + 대각 버팀목

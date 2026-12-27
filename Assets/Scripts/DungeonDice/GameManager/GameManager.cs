@@ -228,18 +228,18 @@ namespace DungeonDice
             if (Map.MultiFloor)
             {
                 var fr = Map.FloorRects;
-                AddLog($"<color=#9fd8ff>다층 던전 ({Map.FloorCount}층): 본진은 {Map.FloorName(Map.FloorOf(Map.Portal))}, {BossSystem.BossName}은(는) {Map.FloorName(Map.FloorOf(Map.BossSpawn))}{(Map.FloorOf(Map.BossSpawn) == Map.FloorOf(Map.Portal) ? " (같은 층!)" : "")}에. 본진 층에서 멀수록 강함. 층 크기 {fr[0].width}x{fr[0].height} 안팎. 계단(빛 기둥)으로 오르내리고, 미니맵 위 층 탭으로 다른 층을 봅니다.</color>");
+                AddLog($"<color=#9fd8ff>다층 던전 ({Map.FloorCount}층): 야영지는 {Map.FloorName(Map.FloorOf(Map.Portal))}, {BossSystem.BossName}은(는) {Map.FloorName(Map.FloorOf(Map.BossSpawn))}{(Map.FloorOf(Map.BossSpawn) == Map.FloorOf(Map.Portal) ? " (같은 층!)" : "")}에. 야영지 층에서 멀수록 강함. 층 크기 {fr[0].width}x{fr[0].height} 안팎. 계단(빛 기둥)으로 오르내리고, 미니맵 위 층 탭으로 다른 층을 봅니다.</color>");
             }
             else AddLog($"던전 크기 {Map.Width}x{Map.Height}. 어둠 속은 직접 가 봐야 보입니다.");
             AddLog("<color=#aaaaaa>던전 기믹: 불 함정(3턴마다 분출) · 낡은 바닥(밟으면 금, 떠나면 무너짐) · 회복의 샘 · 순간이동 문양. 칸에 마우스를 올리면 설명.</color>");
-            AddLog($"목표: {BossSystem.BossName} 처치 + 보물상자 획득. 본진 제단이 파괴되면 패배.");
+            AddLog($"목표: {BossSystem.BossName} 처치 + 보물상자 획득. 야영지 모닥불이 꺼지면 패배.");
             if (!TestSceneSetup.TestMode) AddLog($"<color=#aaaaaa>자동 저장: 슬롯 {SaveSystem.CurrentSlot} (내 턴마다)</color>");
-            AddLog($"<color=#ff8a5a>{BossSystem.BossName}은(는) 보스룸에서 잠들어 있습니다. 화면 위 해골 게이지(처치 수 + 턴)가 가득 차거나 보스룸에 들어가면 깨어나 본진으로 돌진합니다.</color>");
+            AddLog($"<color=#ff8a5a>{BossSystem.BossName}은(는) 보스룸에서 잠들어 있습니다. 화면 위 해골 게이지(처치 수 + 턴)가 가득 차거나 보스룸에 들어가면 깨어나 야영지로 돌진합니다.</color>");
             AddLog("<color=#aaaaaa>NPC(의뢰인/검객/순례자)는 아군 유닛을 옆에 두고 클릭하면 대화합니다. 떠돌이 상인은 도중에 나타납니다.</color>");
             if (TacticsSystem.GemsOn)
-                AddLog($"<color=#c58cff>[어려움] 다운잼: 유닛과 건물은 매 턴 다운잼(유지비)을 먹습니다. 본진의 샘에서 매 턴 +{Database.GemIncome}. 못 먹어도 {Database.StarveGrace}턴은 버티고, 그 뒤로 10%씩 약해지다 소멸. 처치·퀘스트·상인·카드·결정/조각 채취로 얻습니다. (U: 유지비 설정)</color>");
+                AddLog($"<color=#c58cff>[어려움] 다운잼: 유닛과 건물은 매 턴 다운잼(유지비)을 먹습니다. 야영지의 샘에서 매 턴 +{Database.GemIncome}. 못 먹어도 {Database.StarveGrace}턴은 버티고, 그 뒤로 10%씩 약해지다 소멸. 처치·퀘스트·상인·카드·결정/조각 채취로 얻습니다. (U: 유지비 설정)</color>");
             AddLog("<color=#aaaaaa>F2 배속 · F3 자동 턴 넘기기</color>");
-            AddLog($"<color=#ff9a7a>몬스터 웨이브: {EventTuning.FirstWaveTurn}턴부터 {EventTuning.WaveInterval}턴마다 몬스터 떼가 본진으로 몰려옵니다. {RunEventSystem.WaveWarnTurns}턴 전에 길과 실루엣이 보입니다.</color>");
+            AddLog($"<color=#ff9a7a>몬스터 웨이브: {EventTuning.FirstWaveTurn}턴부터 {EventTuning.WaveInterval}턴마다 몬스터 떼가 야영지로 몰려옵니다. {RunEventSystem.WaveWarnTurns}턴 전에 길과 실루엣이 보입니다.</color>");
             TestSceneSetup.SetupTestRun();   // 테스트 씬이면 시험용 아군/연습 상대/골드
             BoardBuilder.FrameCamera();
             StartCoroutine(PlayerTurnStart());
@@ -460,8 +460,8 @@ namespace DungeonDice
             {
                 if (AltarSystem.RescueTold) return;
                 AltarSystem.RescueTold = true;
-                WorldSystem.ShowAlert("마지막 기회", "아군이 모두 쓰러졌습니다 — 본진 제단에 골드를 바쳐 유닛 카드를 받으세요.");
-                AddLog("<color=#ffb855>아군도 손패도 없습니다. 오른쪽 아래 [본진 제단]에서 유닛 카드를 살 수 있습니다.</color>");
+                WorldSystem.ShowAlert("마지막 기회", "아군이 모두 쓰러졌습니다 — 야영지에서 골드로 유닛 카드를 받으세요.");
+                AddLog("<color=#ffb855>아군도 손패도 없습니다. 오른쪽 아래 [야영지 정비]에서 유닛 카드를 살 수 있습니다.</color>");
                 return;
             }
             Phase = GamePhase.Defeat;
@@ -931,8 +931,8 @@ namespace DungeonDice
             {
                 Phase = GamePhase.Defeat;
                 InputController.ClearModes();
-                AddLog("본진 제단이 파괴되었습니다...");
-                RunEventSystem.DefeatReason = ActionSystem.lastAttacker != null ? $"{ActionSystem.lastAttacker.Def.Name}의 공격으로 본진 제단이 파괴되었습니다." : "본진 제단이 파괴되었습니다.";
+                AddLog("야영지 모닥불이 꺼졌습니다...");
+                RunEventSystem.DefeatReason = ActionSystem.lastAttacker != null ? $"{ActionSystem.lastAttacker.Def.Name}의 공격으로 야영지 모닥불이 꺼졌습니다." : "야영지 모닥불이 꺼졌습니다.";
                 RunEventSystem.BankRun(false);
             }
             else if (u.Team == Team.Enemy && u.Def.IsSpawner) WorldSystem.OnNestDestroyed(u);
@@ -1104,6 +1104,7 @@ namespace DungeonDice
         EncounterSystem _encounterSystem; public EncounterSystem EncounterSystem => _encounterSystem ??= new EncounterSystem(this);
         FloorGoalSystem _floorGoalSystem; public FloorGoalSystem FloorGoalSystem => _floorGoalSystem ??= new FloorGoalSystem(this);
         LevelUpSystem _levelUpSystem; public LevelUpSystem LevelUpSystem => _levelUpSystem ??= new LevelUpSystem(this);
+        CampSystem _campSystem; public CampSystem CampSystem => _campSystem ??= new CampSystem(this);
         AltarSystem _altarSystem; public AltarSystem AltarSystem => _altarSystem ??= new AltarSystem(this);
         CombatSystem _combatSystem; public CombatSystem CombatSystem => _combatSystem ??= new CombatSystem(this);
         CommandSystem _commandSystem; public CommandSystem CommandSystem => _commandSystem ??= new CommandSystem(this);

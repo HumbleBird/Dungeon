@@ -85,7 +85,7 @@ namespace DungeonDice
             DevHeader(x, ref y, w, "크기 · 배치", "(다음 던전부터)");
             ch |= IntStep(x, y, w, $"한 판 목표 시간(분)  <color=#aaaaaa>전체 약 {GenTuning.AreaBudget}칸</color>", ref GenTuning.TargetMinutes, 5); y += 26;
             ch |= IntStep(x, y, w, "빈 방 확률 %", ref GenTuning.EmptyRoomPct, 5); y += 26;
-            ch |= IntStep(x, y, w, "보스가 본진과 같은 층 %", ref GenTuning.BossSameFloorPct, 5); y += 26;
+            ch |= IntStep(x, y, w, "보스가 야영지와 같은 층 %", ref GenTuning.BossSameFloorPct, 5); y += 26;
             ch |= IntStep(x, y, w, $"테스트 씬 층 수  <color=#aaaaaa>{(TestSceneSetup.TestMode ? "(지금 테스트 중)" : "")}</color>", ref GenTuning.TestFloors, 1); y += 26;
             return ch;
         }
@@ -297,7 +297,7 @@ namespace DungeonDice
             bool ch = false;
             DevHeader(x, ref y, w, "그 밖", "(바로 적용)");
             ch |= IntStep(x, y, w, "금광 수입 횟수 (그 뒤 고갈)", ref GenTuning.MinePayouts, 1); y += 26;
-            ch |= IntStep(x, y, w, "벽 기습: 본진에서 최소 거리", ref GenTuning.WallBurstMinDist, 1); y += 26;
+            ch |= IntStep(x, y, w, "벽 기습: 야영지에서 최소 거리", ref GenTuning.WallBurstMinDist, 1); y += 26;
             ch |= IntStep(x, y, w, "벽 뚫은 흔적: 최근 몇 칸", ref GenTuning.TrailLen, 1); y += 32;
             DevHeader(x, ref y, w, "카메라 픽셀화", "(바로 적용 · 작을수록 굵은 픽셀 · 기본 360)");
             bool px = IntStep(x, y, w, "세로 픽셀 수", ref GenTuning.PixelRes, 20); y += 26;

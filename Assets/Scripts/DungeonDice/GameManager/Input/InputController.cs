@@ -782,14 +782,14 @@ namespace DungeonDice
             {
                 switch (card.Type)
                 {
-                    case CardType.Unit: HoverInfo = !gm.EntranceSystem.CanEnter ? $"소환 불가: 이번 턴에 {EntranceSystem.MaxPerTurn}명이 모두 들어왔습니다" : gm.CardSystem.IsSummonTile(p, CardSystem.CardFlying(card)) ? $"클릭: {card.Name} 소환 ({gm.EntranceSystem.UsedThisTurn}/{EntranceSystem.MaxPerTurn})" : "소환 불가 (파란 칸/본진 주변 빈 칸)"; break;
+                    case CardType.Unit: HoverInfo = !gm.EntranceSystem.CanEnter ? $"소환 불가: 이번 턴에 {EntranceSystem.MaxPerTurn}명이 모두 들어왔습니다" : gm.CardSystem.IsSummonTile(p, CardSystem.CardFlying(card)) ? $"클릭: {card.Name} 소환 ({gm.EntranceSystem.UsedThisTurn}/{EntranceSystem.MaxPerTurn})" : "소환 불가 (파란 칸/야영지 주변 빈 칸)"; break;
                     case CardType.Building:
                     {
                         var bd = Database.Unit(card.Ref);
                         string why = null;
                         if (bd.NeedsEmptyRoom) gm.WorldSystem.EmptyRoomBuildTile(p, out why);
                         HoverInfo = gm.CardSystem.IsBuildTile(p, bd) ? $"클릭: {card.Name} 건설" + (bd.AtkAura > 0 ? $" · 효과 범위 {bd.AuraRange}칸" : bd.HealAura > 0 ? $" · 효과 범위 {bd.HealAuraRange}칸" : "")
-                            : bd.NeedsEmptyRoom ? $"건설 불가: {why ?? "빈 칸이 아님"}" : "건설 불가 (본진 2칸 이내/건물 옆 빈 칸)";
+                            : bd.NeedsEmptyRoom ? $"건설 불가: {why ?? "빈 칸이 아님"}" : "건설 불가 (야영지 2칸 이내/건물 옆 빈 칸)";
                         break;
                     }
                     default:
@@ -847,7 +847,7 @@ namespace DungeonDice
                 if (u.Flying) s += " · <color=#9fe8ff>공중</color>";
                 if (u.Def.Boss) s += $"\n<color=#ff8a5a>{u.Def.Desc}</color>";
                 int strong = gm.WorldSystem.DistStrengthPct(u);
-                if (strong > 0) s += $"\n<color=#ff9a6a>{(gm.Map.MultiFloor ? $"{gm.Map.FloorName(gm.Map.FloorOf(u.Pos))} · 깊은 곳" : "본진에서 먼")} 개체: 체력 +{strong}%</color> <color=#ffb855>(보상 +{gm.WorldSystem.DistRewardPct(u)}%)</color>";
+                if (strong > 0) s += $"\n<color=#ff9a6a>{(gm.Map.MultiFloor ? $"{gm.Map.FloorName(gm.Map.FloorOf(u.Pos))} · 깊은 곳" : "야영지에서 먼")} 개체: 체력 +{strong}%</color> <color=#ffb855>(보상 +{gm.WorldSystem.DistRewardPct(u)}%)</color>";
                 if (gm.DayNightSystem.IsNight && u.Team == Team.Enemy && !u.IsBuilding) s += $" <color=#8fa8ff>밤 공격 +{Database.NightEnemyAtk}</color>";
                 var other = gm.UnitAtLayer(p, !u.Flying);
                 if (other != null && hoverUnit == u) s += $"\n(같은 칸: {other.Def.Name})";

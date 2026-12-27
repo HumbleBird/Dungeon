@@ -181,7 +181,7 @@ namespace DungeonDice
             var nr = new Rect(r.x, r.y - 34, r.width, 28);
             UiTex.Shadow(nr, NextDungeon(), smallR, UiTex.TextCol);
             if (Over(nr)) tip = d.nextFloors > 1
-                    ? $"다음 던전은 <b>{d.nextFloors}층</b>짜리 던전입니다 (매 판 1~5층 무작위).\n층 하나가 작은 대신 계단으로 오르내립니다. 본진과 보스는 무작위 층(같은 층일 수도).\n본진 층에서 멀수록 적이 강하고, 뚫린 층으로 뛰어내리거나 큰 범위 스킬이 위아래 층에 닿습니다."
+                    ? $"다음 던전은 <b>{d.nextFloors}층</b>짜리 던전입니다 (매 판 1~5층 무작위).\n층 하나가 작은 대신 계단으로 오르내립니다. 야영지와 보스는 무작위 층(같은 층일 수도).\n야영지 층에서 멀수록 적이 강하고, 뚫린 층으로 뛰어내리거나 큰 범위 스킬이 위아래 층에 닿습니다."
                     : "다음 던전은 <b>1층</b>짜리 던전입니다 (넓은 한 층).";
             SortieButton(new Rect(r.x, vh - 142, r.width, 88));
         }

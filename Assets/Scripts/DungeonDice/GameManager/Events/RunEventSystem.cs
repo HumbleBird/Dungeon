@@ -491,8 +491,8 @@ namespace DungeonDice
 
             int eta = w.Arrive - gm.Turn;
             string fromFloor = gm.Map.MultiFloor ? $" [{gm.Map.FloorName(gm.Map.FloorOf(spawn))}에서]" : "";
-            gm.WorldSystem.ShowAlert($"⚠  몬스터 웨이브 #{idx}{fromFloor}", $"{eta}턴 뒤 몬스터 {size}마리가 몰려와 붉은 길을 따라 한 무리로 본진까지 행군합니다!");
-            gm.AddLog($"<color=#ff7a5a>몬스터 웨이브 #{idx} 예고{fromFloor}: {eta}턴 뒤 {size}마리 (본진까지 {w.Path.Count}칸). 무리는 싸움이 붙기 전까지 함께 움직입니다.</color>");
+            gm.WorldSystem.ShowAlert($"⚠  몬스터 웨이브 #{idx}{fromFloor}", $"{eta}턴 뒤 몬스터 {size}마리가 몰려와 붉은 길을 따라 한 무리로 야영지까지 행군합니다!");
+            gm.AddLog($"<color=#ff7a5a>몬스터 웨이브 #{idx} 예고{fromFloor}: {eta}턴 뒤 {size}마리 (야영지까지 {w.Path.Count}칸). 무리는 싸움이 붙기 전까지 함께 움직입니다.</color>");
             AudioManager.Sfx(Sounds.Curse, 0.7f);
             yield return gm.DayNightSystem.CinematicLook(spawn, 2, 1.3f, Mathf.Max(BoardBuilder.MinOrtho, 4.5f), false);
         }
@@ -692,8 +692,8 @@ namespace DungeonDice
             if (made == 0) { waves.Remove(w); DestroyWaveVisuals(w, true); return; }
             gm.BoardBuilder.Shake(0.3f);
             AudioManager.Sfx(Sounds.WallBreak, 0.6f);
-            gm.WorldSystem.ShowAlert($"!!  웨이브 #{w.Index} 출현  !!", $"몬스터 {made}마리가 본진으로 행군을 시작했습니다!");
-            gm.AddLog($"<color=#ff7a5a>웨이브 #{w.Index}: 몬스터 {made}마리가 본진으로 행군합니다!</color>");
+            gm.WorldSystem.ShowAlert($"!!  웨이브 #{w.Index} 출현  !!", $"몬스터 {made}마리가 야영지로 행군을 시작했습니다!");
+            gm.AddLog($"<color=#ff7a5a>웨이브 #{w.Index}: 몬스터 {made}마리가 야영지로 행군합니다!</color>");
         }
 
         /// <summary>웨이브 몬스터가 쓰러짐: 그 웨이브가 전멸했으면 보상.</summary>
@@ -836,7 +836,7 @@ namespace DungeonDice
                 bool party = u == by || (by.Hotkey > 0 && u.Hotkey == by.Hotkey) || (gm.Map.FloorOf(u.Pos) == gm.Map.FloorOf(by.Pos) && GameManager.Chebyshev(u.Pos, by.Pos) <= 4);
                 if (party) w.Foes.Add(u.Uid);
             }
-            if (fresh) gm.AddLog($"<color=#ff9a7a>웨이브 #{w.Index}이(가) 본진 대신 {by.Def.Name}의 파티를 노립니다!</color>");
+            if (fresh) gm.AddLog($"<color=#ff9a7a>웨이브 #{w.Index}이(가) 야영지 대신 {by.Def.Name}의 파티를 노립니다!</color>");
         }
 
         /// <summary>
@@ -881,7 +881,7 @@ namespace DungeonDice
             if (w.SearchLeft-- <= 0)
             {
                 w.Foes.Clear();
-                gm.AddLog($"<color=#ff9a7a>웨이브 #{w.Index}이(가) 수색을 포기하고 다시 본진으로 향합니다.</color>");
+                gm.AddLog($"<color=#ff9a7a>웨이브 #{w.Index}이(가) 수색을 포기하고 다시 야영지로 향합니다.</color>");
                 return;
             }
             if (w.SearchLeft == Database.WaveSearchTurns - 1) gm.AddLog($"<color=#ff9a7a>웨이브 #{w.Index}이(가) 표적을 놓쳤습니다 — 근처를 수색합니다.</color>");

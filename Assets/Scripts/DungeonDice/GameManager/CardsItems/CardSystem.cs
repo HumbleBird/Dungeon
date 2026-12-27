@@ -269,7 +269,7 @@ namespace DungeonDice
                 case CardType.Unit:
                 {
                     if (!gm.EntranceSystem.CanEnter) { gm.AddLog($"한 턴에 유닛은 {EntranceSystem.MaxPerTurn}명까지만 들어올 수 있습니다. 다음 턴에 다시 부르세요."); return; }
-                    if (!IsSummonTile(p, CardFlying(c))) { gm.AddLog("소환 구역(파란 칸 또는 본진 주변)의 빈 칸에만 소환할 수 있습니다."); return; }
+                    if (!IsSummonTile(p, CardFlying(c))) { gm.AddLog("소환 구역(파란 칸 또는 야영지 모닥불 주변)의 빈 칸에만 소환할 수 있습니다."); return; }
                     PayCard(index);
                     var u = gm.SpawnUnit(Database.Unit(c.Ref), Team.Player, p);
                     u.SetGrade(c.Grade);
@@ -300,7 +300,7 @@ namespace DungeonDice
                     if (!IsBuildTile(p, bdef0))
                     {
                         if (bdef0.NeedsEmptyRoom) { gm.WorldSystem.EmptyRoomBuildTile(p, out var why); gm.AddLog($"{bdef0.Name} 건설 불가: {why}"); }
-                        else gm.AddLog("건물은 본진 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (엉성한 나무 벽은 아군 유닛 옆도 가능)");
+                        else gm.AddLog("건물은 야영지 2칸 이내 또는 기존 건물 옆 빈 칸에 지을 수 있습니다. (엉성한 나무 벽은 아군 유닛 옆도 가능)");
                         return;
                     }
                     PayCard(index);
