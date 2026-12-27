@@ -111,7 +111,7 @@ namespace DungeonDice
             ["i_ironskin"] = "i_ironskin", ["i_lucky_charm"] = "i_charm", ["i_dagger"] = "i_dagger", ["i_axe"] = "i_axe", ["i_mace"] = "i_mace", ["i_warhammer"] = "i_warhammer",
             ["i_sword"] = "i_sword", ["i_kn_sword"] = "i_sword", ["i_shield"] = "i_shield", ["i_kn_shield"] = "i_shield", ["i_torch"] = "i_torch", ["i_vamp_blade"] = "i_vamp",
             ["i_swift"] = "i_swift", ["i_fury"] = "i_fury", ["i_frostbomb"] = "i_frostbomb", ["i_fire_arrow"] = "i_fire_arrow", ["i_poison_arrow"] = "i_poison_arrow",
-            ["i_venom_dagger"] = "i_venom", ["i_plunder"] = "i_dagger", ["i_bastard"] = "i_sword", ["i_bow"] = "i_bow", ["i_b_bow"] = "i_bow", ["i_b_staff"] = "i_staff", ["i_b_dagger"] = "i_dagger",
+            ["i_venom_dagger"] = "i_venom", ["i_plunder"] = "i_dagger", ["i_bastard"] = "i_sword", ["i_phoenix"] = "i_feather", ["i_phoenix_old"] = "i_feather_old", ["i_bow"] = "i_bow", ["i_b_bow"] = "i_bow", ["i_b_staff"] = "i_staff", ["i_b_dagger"] = "i_dagger",
             ["i_tower_shield"] = "i_shield", ["i_thorn_shield"] = "i_shield",
         };
 
@@ -137,6 +137,13 @@ namespace DungeonDice
             var art = CardPortraits.Drawn(it.Id) ?? (it.Look != null ? CardPortraits.Drawn(it.Look) : null);
             float s = Mathf.Min(r.width, r.height) - 4f;
             if (art != null && UiSkin.DrawArt(new Rect(r.center.x - s / 2f, r.center.y - s / 2f, s, s), art, 1.12f, 0.5f, 1.5f, tint)) return;
+            if (t != null)   // 화면 배율 때문에 칸보다 큰 그림: 칸에 맞춰 줄인다
+            {
+                var old = GUI.color; GUI.color = old * tint;
+                GUI.DrawTexture(new Rect(r.center.x - s / 2f, r.center.y - s / 2f, s, s), t, ScaleMode.ScaleToFit, true);
+                GUI.color = old;
+                return;
+            }
             DrawItemIcon(new Rect(r.center.x - s / 2f, r.center.y - s / 2f, s, s), it);
         }
 

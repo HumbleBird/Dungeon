@@ -387,6 +387,7 @@ namespace DungeonDice
             if (!string.IsNullOrEmpty(def.Vfx))
                 Art.Vfx(def.Vfx, transform.position + Vector3.up * (VisualHeight * 0.85f), 0.35f, 0f, transform);
 
+            if (basePropSpare.Contains(true)) ApplyWeaponVisual();   // 처음부터 여벌 단검을 감춘다
             CollectTintTargets();
 
             // 클릭 판정용 콜라이더 (모델의 콜라이더는 제거됨)
@@ -766,9 +767,17 @@ namespace DungeonDice
                 if (k == null) continue;
                 baseProps.Add(r.transform);
                 basePropShield.Add(k == "shield");
-                basePropSpare.Add(k == "blade" && nativeWeapon != null && Def.StartHands != null);
-                if (k == "blade" && nativeWeapon == null) nativeWeapon = r.transform;
             }
+            // 처음 무기 = 오른손에 가장 가까운 것. 나머지 칼날은 여벌
+            float near = float.MaxValue;
+            for (int i = 0; i < baseProps.Count; i++)
+            {
+                if (basePropShield[i]) continue;
+                float d = (baseProps[i].GetComponent<Renderer>().bounds.center - rightHand.position).sqrMagnitude;
+                if (d < near) { near = d; nativeWeapon = baseProps[i]; }
+            }
+            for (int i = 0; i < baseProps.Count; i++)
+                basePropSpare.Add(!basePropShield[i] && baseProps[i] != nativeWeapon && Def.Id == "rogue");
             if (nativeWeapon == null || StartsWithBowOrStaff) return;   // 활 · 지팡이로는 칼날 방향을 잴 수 없다
             var dir = nativeWeapon.GetComponent<Renderer>().bounds.center - rightHand.position;   // 손잡이(손) → 칼날 가운데
             if (dir.sqrMagnitude < 1e-6f) { nativeWeapon = null; return; }
@@ -801,10 +810,10 @@ namespace DungeonDice
         System.Collections.IEnumerator SwapRoutine(AnimationClip sheathe)
         {
             animator.PlayOnce(sheathe, rate: sheathe.length / SwapPart);
-            yield return new WaitForSeconds(SwapPart - 0.5f / ModelAnimator.Fps);   // 대기 동작으로 돌아가기 바로 전에
+            yield return new WaitForSeconds(SwapPart - 1f / ModelAnimator.Fps);   // 대기 동작으로 돌아가기 전에
             swapping = null;
-            ApplyWeaponVisual();
-            if (Art.StanceClip(ArtCatalog.SwapDraw) is AnimationClip draw && draw != null) animator.PlayOnce(draw, rate: draw.length / SwapPart);
+            ApplyWeaponVisual(true);
+            if (Art.StanceClip(ArtCatalog.SwapDraw) is AnimationClip draw && draw != null) { animator.PlayOnce(draw, rate: draw.length / SwapPart); animator.Cut(); }   // 같은 화면 안에서 넘어가므로 대기 자세는 보이지 않는다
         }
 
         /// <summary>벽 문으로 걸어 들어오는 중 (EntranceSystem).</summary>
@@ -826,14 +835,15 @@ namespace DungeonDice
             if (swapping == null) return;
             StopCoroutine(swapping);
             swapping = null;
-            ApplyWeaponVisual();
+            ApplyWeaponVisual(true);
         }
 
         /// <summary>
         /// 무기 전환 결과를 동작에 반영한다. 무기가 따로 떨어진 모델(전사)만 외형도 바꾼다 (두 손 검 숨기고 오른손에 한 손 검).
         /// 무기가 몸과 한 덩어리인 모델은 손에 든 무기 모양이 그대로다.
         /// </summary>
-        public void ApplyWeaponVisual()
+        /// <param name="cut">교체 동작 중: 손에 쥐는 각도를 대기 자세에서 재도록 대기 자세로 바로 넘긴다.</param>
+        public void ApplyWeaponVisual(bool cut = false)
         {
             if (!Def.CanSwitchWeapon && Def.StartHands == null) return;
             shownWeapon = WeaponKey();
@@ -842,6 +852,7 @@ namespace DungeonDice
                 // 보조 무기 동작은 사람 동작 팩 (원래 속도), 기본 무기 동작은 모델 전용 (UnitDef.AnimSpeed)
                 animator.Speed = UsingAlt && Def.AltAnimSet != null ? 1f : Def.AnimSpeed;
                 animator.SetClips(Art.Clips(AnimSet));
+                if (cut) animator.Cut();
             }
             if (UsingAlt && oneHandProp == null && nativeWeapon != null && !Def.AltWeapon.StartsWith("활"))   // 궁수는 활을 그대로 쥠
             {
@@ -918,7 +929,8 @@ namespace DungeonDice
                 }
                 else
                 {
-                    float len = it.Kind == ItemKind.TwoHand ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
+                    float len = it.Kind == ItemKind.TwoHand ? Mathf.Clamp(VisualHeight * 0.7f, 0.5f, 1.0f)
+                        : it.Category == WeaponCat.Dagger ? Mathf.Clamp(VisualHeight * 0.3f, 0.2f, 0.4f) : Mathf.Clamp(VisualHeight * 0.45f, 0.3f, 0.6f);
                     m = Art.SpawnPointing(it.Model, holder, len);
                     // 칼날 방향: 오른손은 처음 무기에서 잰 방향, 왼손은 좌우를 뒤집어 쓴다. shortcut: 리그마다 왼손 뼈 축이 다르면 어긋날 수 있음
                     Vector3 dir = bladeLocalDir == Vector3.zero ? (transform.forward + Vector3.up).normalized

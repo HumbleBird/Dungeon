@@ -59,6 +59,19 @@ namespace DungeonDice
             PlayIdle();
         }
 
+        /// <summary>앞 동작과 섞지 않고 지금 동작의 자세로 바로 넘어간다.</summary>
+        public void Cut()
+        {
+            if (!graph.IsValid() || fadeT >= 1f) return;
+            fadeT = 1f;
+            ApplyWeights();
+            graph.Evaluate(0f);
+            Ground();
+            ApplyRest(0f);
+            ApplyLean();
+            ApplyHold();
+        }
+
         public void PlayIdle() => Play(idleClip != null ? idleClip : Clips?.Idle, true);
 
         AnimationClip idleClip;

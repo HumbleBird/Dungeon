@@ -32,14 +32,14 @@ namespace DungeonDice
         internal void Enter(Unit u, Color circle)
         {
             var path = new List<Vector2Int>();
-            var door = FindDoor(u, path);
+            var door = FindDoor(u, path, true) ?? FindDoor(u, path, false);   // 다른 유닛을 비켜 가는 길 먼저
             if (door == null) { gm.FxSystem.Summon(GameManager.GridToWorld(u.Pos), circle, u); return; }
             u.Entering = true;
             gm.StartCoroutine(WalkIn(u, door, path));
         }
 
         /// <summary>소환한 칸에서 걸어서 가장 가까운 벽. path = 벽 앞 칸부터 소환한 칸까지.</summary>
-        WallSeg FindDoor(Unit u, List<Vector2Int> path)
+        WallSeg FindDoor(Unit u, List<Vector2Int> path, bool avoidUnits)
         {
             var from = new Dictionary<Vector2Int, Vector2Int> { [u.Pos] = u.Pos };
             var dist = new Dictionary<Vector2Int, int> { [u.Pos] = 0 };
@@ -65,7 +65,7 @@ namespace DungeonDice
                         int score = d + (Vector3.Dot(seg.Normal, look) > 0.1f ? 3 : 0);
                         if (score < bestScore) { bestScore = score; best = seg; bestAt = p; }
                     }
-                    else if (d < SearchTiles && !dist.ContainsKey(q) && gm.Map.IsPassable(q, u.Flying) && !BlockedByBuilding(q))
+                    else if (d < SearchTiles && !dist.ContainsKey(q) && gm.Map.IsPassable(q, u.Flying) && !Blocked(q, u.Flying, avoidUnits))
                     {
                         dist[q] = d + 1;
                         from[q] = p;
@@ -78,7 +78,7 @@ namespace DungeonDice
             return best;
         }
 
-        bool BlockedByBuilding(Vector2Int p) => gm.UnitAt(p) is Unit o && o.IsBuilding;
+        bool Blocked(Vector2Int p, bool flying, bool avoidUnits) => gm.UnitAtLayer(p, flying) is Unit o && (avoidUnits || o.IsBuilding);
 
         WallSeg SegAt(Vector2Int wall, Vector3 normal)
         {
@@ -112,7 +112,7 @@ namespace DungeonDice
             // 문 안쪽 어둠에서 새어 나오는 불빛
             var glow = Gfx.PointLight(gm.root, outside + Vector3.up * 0.7f, new Color(1f, 0.6f, 0.3f), 2.4f, 0f);
             AudioManager.Sfx(Sounds.ChestOpen, 0.6f);
-            Dust(shut);
+            Dust(shut, door.Normal);
             for (float t = 0f; t < 1f; t += Frame / OpenTime)
             {
                 Swing(Mathf.SmoothStep(0f, 1f, t));
@@ -153,11 +153,12 @@ namespace DungeonDice
             open.Remove(door);
             if (holder == null) yield break;       // 그사이 벽이 부서졌다
             AudioManager.Sfx(Sounds.BuildingBreak, 0.35f);
-            Dust(shut);
+            Dust(shut, door.Normal);
         }
 
         static bool Walking(Unit u) => u != null && !u.Dead && u.Entering;
 
-        void Dust(Vector3 at) => Art.Vfx("vfx_dust", new Vector3(at.x, GameManager.FloorY, at.z), 0.35f, 1.2f, gm.root);
+        /// <summary>벽돌 부스러기 몇 조각만 떨어진다 (문을 가리지 않게).</summary>
+        void Dust(Vector3 at, Vector3 room) => gm.StartCoroutine(gm.FxSystem.Chips(new Vector3(at.x, GameManager.FloorY + 0.3f, at.z) + room * 0.15f, room * 0.4f, 7));
     }
 }
