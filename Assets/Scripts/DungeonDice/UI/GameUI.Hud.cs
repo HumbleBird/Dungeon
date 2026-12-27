@@ -438,7 +438,8 @@ namespace DungeonDice
                 if (act) UiSkin.Icon(new Vector2(r.xMax - 6, r.y + 6), "pip");
                 if (hover) uiTip = $"<b>{u.Def.Name}</b>{(u.UsesLevels ? $" Lv.{u.Level}" : "")}  <color=#aaaaaa>{TurnState(u)}</color>\n체력 {u.Hp}/{u.MaxHp}" + (u.MaxMp > 0 ? $" · MP {u.Mp}/{u.MaxMp}" : "") + (u.StatusText().Length > 0 ? "\n" + u.StatusText() : "");
                 Block(hit);
-                if (LocGUI.Button(hit, GUIContent.none, GUIStyle.none)) { GM.InputController.Select(u); GM.FogSystem.PanCameraTo(u.Pos); }
+                DropSpot(hit, u);
+                if (LocGUI.Button(hit, GUIContent.none, GUIStyle.none) && !EquipArmed(u)) { GM.InputController.Select(u); GM.FogSystem.PanCameraTo(u.Pos); }
             }
         }
 
@@ -457,8 +458,9 @@ namespace DungeonDice
             bool over = pr.Contains(mp);
             Portrait(pr, u, UiSkin.Plate.PortBig, over && openable ? 1.15f : 1f);
             Block(pr);
+            DropSpot(pr, u);
             if (over) uiTip = UnitDetail(u) + (openable ? "\n<color=#ffb855>클릭: 장비 화면</color>" : "");
-            if (LocGUI.Button(pr, GUIContent.none, GUIStyle.none) && openable) OpenGear(u);
+            if (LocGUI.Button(pr, GUIContent.none, GUIStyle.none) && openable && !EquipArmed(u)) OpenGear(u);
             if (u.Grade > 0) UiSkin.FadeV(new Rect(pr.x + 7, pr.yMax - 30, pr.width - 14, 23), Grades.Color(u.Grade) * new Color(1, 1, 1, 0.35f));
 
             float x = pr.xMax + 20f, y = vh - 200f;

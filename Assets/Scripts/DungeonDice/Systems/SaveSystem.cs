@@ -103,7 +103,8 @@ namespace DungeonDice
         public List<UnitSave> units = new List<UnitSave>();
         public List<string> hand = new List<string>();
         public List<string> itemHand = new List<string>();
-        public int gold, turn, kills, bossState, bonusCards, lastEngageTurn, stalkerUid, buildingsBuilt, questSeq;
+        public int gearRules;            // 장비 규칙 판 번호: 2 = 직업 계열 · 처음 무기가 손 칸 아이템 (없으면 예전 저장 → 새 규칙에 맞게 옮긴다)
+        public int gold, turn, kills, bossState, bonusCards, unitCards, lastEngageTurn, stalkerUid, buildingsBuilt, questSeq;
         public bool treasureTaken;
         public RunStats stats = new RunStats();
         public AltarSave altar = new AltarSave();

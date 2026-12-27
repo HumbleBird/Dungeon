@@ -466,7 +466,6 @@ AP {0}이(가) 필요합니다	Requires {0} AP	APが{0}必要です	需要 AP {0
 {0} 건설! — {1}	{0} built! — {1}	{0}建設！— {1}	{0}建造完成！— {1}	{0}建造完成！— {1}
 {0}: 유효한 대상이 아닙니다.	{0}: Not a valid target.	{0}：有効な対象ではありません。	{0}：不是有效目标。	{0}：不是有效目標。
 <color=#ffc070>아이템 카드 ({0}): {1}</color>  <color=#aaaaaa>(I: 아이템 카드 보기)</color>	<color=#ffc070>Item card ({0}): {1}</color>  <color=#aaaaaa>(I: View item cards)</color>	<color=#ffc070>アイテムカード（{0}）：{1}</color>  <color=#aaaaaa>（I：アイテムカードを見る）</color>	<color=#ffc070>道具卡（{0}）：{1}</color>  <color=#aaaaaa>（I：查看道具卡）</color>	<color=#ffc070>道具卡（{0}）：{1}</color>  <color=#aaaaaa>（I：查看道具卡）</color>
-아이템 카드가 가득 차 가장 오래된 {0}이(가) 버려졌습니다.	Item cards full — the oldest {0} was discarded.	アイテムカードがいっぱいのため、最も古い{0}が捨てられました。	道具卡已满，最早的{0}已被丢弃。	道具卡已滿，最早的{0}已被丟棄。
 아이템은 조종할 수 있는 아군 유닛에게만 줄 수 있습니다.	Items can only be given to controllable allied units.	アイテムは操作可能な味方ユニットにのみ渡せます。	道具只能交给可操控的友军单位。	道具只能交給可操控的友軍單位。
 <color=#ff9a7a>{0}은(는) 이번 턴에 이미 행동해서 가방에서 뺄 수 없습니다. (행동 전에만 가능)</color>	<color=#ff9a7a>{0} already acted this turn, so cannot take from bag. (Only before acting)</color>	<color=#ff9a7a>{0}は今ターンすでに行動したため、かばんから取り出せません。（行動前のみ可能）</color>	<color=#ff9a7a>{0}本回合已行动，无法从背包取出。（仅行动前可用）</color>	<color=#ff9a7a>{0}本回合已行動，無法從背包取出。（僅行動前可用）</color>
 {0}: {1}을(를) 가방에서 꺼냄 → 아이템 카드	{0}: Took {1} out of bag → item card	{0}：{1}をかばんから取り出す → アイテムカード	{0}：从背包取出{1} → 道具卡	{0}：從背包取出{1} → 道具卡
@@ -513,7 +512,6 @@ AP {0} 필요	Requires AP {0}	APが{0}必要	需要 AP {0}	需要 AP {0}
 <color=#9a9ab8>{0}: 어둠 속 이동 — 이번 턴엔 더 이동할 수 없습니다.</color>	<color=#9a9ab8>{0}: Moved into darkness — cannot move further this turn.</color>	<color=#9a9ab8>{0}：闇の中へ移動 — 今ターンはこれ以上移動できません。</color>	<color=#9a9ab8>{0}：进入黑暗——本回合无法继续移动。</color>	<color=#9a9ab8>{0}：進入黑暗——本回合無法繼續移動。</color>
 횃불 설치!	Torch placed!	松明設置！	火把已放置！	火把已放置！
 {0}: 벽에 횃불을 걸었습니다 (그 칸 광원 100, 1칸마다 -25).	{0}: hung a torch on the wall (light 100 on that tile, -25 per tile).	{0}：壁に松明を掛けた（そのマスの光源100、1マスごとに-25）。	{0}：在墙上挂了火把（该格光源100，每格-25）。	{0}：在牆上掛了火把（該格光源100，每格-25）。
-<color=#ff9a7a>아이템 카드가 가득 차서({0}장) 횃불을 회수할 수 없습니다.</color>	<color=#ff9a7a>Item cards are full ({0}), so the torch cannot be retrieved.</color>	<color=#ff9a7a>アイテムカードがいっぱい（{0}枚）のため、松明を回収できません。</color>	<color=#ff9a7a>道具卡已满（{0}张），无法回收火把。</color>	<color=#ff9a7a>道具卡已滿（{0}張），無法收回火把。</color>
 횃불 회수!	Torch retrieved!	松明回収！	火把已收回！	火把已收回！
 횃불 회수	Retrieve Torch	松明回収	收回火把	收回火把
 스킬 카드	Skill Card	スキルカード	技能卡	技能卡
@@ -2496,7 +2494,6 @@ Space / 클릭: 계속 · Esc: 닫기	Space / Click: continue · Esc: close	Spac
 밤 {0}	Night {0}	夜 {0}	夜晚 {0}	夜晚 {0}
 낮 {0}	Day {0}	昼 {0}	白天 {0}	白天 {0}
 보너스 {0}/{1}	Bonus {0}/{1}	ボーナス {0}/{1}	奖励 {0}/{1}	獎勵 {0}/{1}
-유닛에게 끌어다 놓아 장착 (소모품은 바로 사용) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도	Drag onto a unit to equip (consumables are used at once) · Or click the card, then the unit · Torches also go on walls within 8 tiles around an ally	ユニットにドラッグして装備（消耗品はすぐ使用） · カードを押してからユニットを押してもよい · 松明は味方の周囲8マスの壁にも	拖到单位上装备（消耗品立即使用） · 也可先点卡牌再点单位 · 火把也可放在我方周围8格的墙上	拖到單位上裝備（消耗品立即使用） · 也可先點卡牌再點單位 · 火把也可放在我方周圍8格的牆上
 다운잼 {0}	Downjam {0}	ダウンジャム {0}	Downjam {0}	Downjam {0}
 -{0}/턴	-{0}/turn	-{0}/ターン	-{0}/回合	-{0}/回合
 남은 {0}	{0} left	残り {0}	剩余 {0}	剩餘 {0}
@@ -2609,3 +2606,41 @@ Google로 로그인	Sign in with Google	Googleでログイン	使用 Google 登�
 턴 종료 (Enter)	End turn (Enter)	ターン終了 (Enter)	结束回合 (Enter)	結束回合 (Enter)
 처치: {0}/{1}	Defeated: {0}/{1}	撃破: {0}/{1}	击败: {0}/{1}	擊敗: {0}/{1}
 턴: {0}/{1}	Turn: {0}/{1}	ターン: {0}/{1}	回合: {0}/{1}	回合: {0}/{1}
+활을 든 유닛: 불 사격 (공격력 + 1, 화상). AP가 들지 않음, 5번까지	Bow users: fire shot (Attack + 1, Burn). Costs no AP, 5 shots	弓を持つユニット: 火の射撃（攻撃力+1、火傷）。AP不要、5回まで	持弓单位：火焰射击（攻击力+1，灼烧）。不消耗AP，最多5次	持弓單位：火焰射擊（攻擊力+1，灼燒）。不消耗AP，最多5次
+활을 든 유닛: 독 사격 (독 2 × 3턴). AP가 들지 않음, 5번까지. 좀비 · 슬라임 같은 독 계열에는 독이 듣지 않음	Bow users: poison shot (Poison 2 × 3 turns). Costs no AP, 5 shots. Poison types such as zombies and slimes are immune	弓を持つユニット: 毒の射撃（毒2×3ターン）。AP不要、5回まで。ゾンビやスライムなど毒系には効かない	持弓单位：毒射击（毒2×3回合）。不消耗AP，最多5次。对僵尸、史莱姆等毒系无效	持弓單位：毒射擊（毒2×3回合）。不消耗AP，最多5次。對殭屍、史萊姆等毒系無效
+도적의 단검	Rogue's Dagger	盗賊の短剣	盗贼的匕首	盜賊的匕首
+한손. 처음 든 단검 — 찌르기를 쓸 수 있다	One-handed. Starting dagger — lets you Stab	片手。最初から持つ短剣 — 突きが使える	单手。初始匕首 — 可使用突刺	單手。初始匕首 — 可使用突刺
+궁수의 활	Archer's Bow	弓使いの弓	弓手的弓	弓手的弓
+양손. 처음 든 활 — 사격을 쓸 수 있다	Two-handed. Starting bow — lets you Shoot	両手。最初から持つ弓 — 射撃が使える	双手。初始弓 — 可使用射击	雙手。初始弓 — 可使用射擊
+양손. 처음 든 지팡이 — 휘두르기를 쓸 수 있다	Two-handed. Starting staff — lets you Swing	両手。最初から持つ杖 — 振り回しが使える	双手。初始法杖 — 可使用挥击	雙手。初始法杖 — 可使用揮擊
+사냥용 활	Hunting Bow	狩猟用の弓	猎弓	獵弓
+양손. 공격력 +1, 사격을 쓸 수 있다	Two-handed. Attack +1, lets you Shoot	両手。攻撃力+1、射撃が使える	双手。攻击力+1，可使用射击	雙手。攻擊力+1，可使用射擊
+가방에 두면 치명타 확률 +15%	While in the bag: critical chance +15%	バッグに入れておくとクリティカル率+15%	放在背包中时暴击率+15%	放在背包中時暴擊率+15%
+낡은 불사조 깃털	Worn Phoenix Feather	古びた不死鳥の羽	破旧的凤凰羽毛	破舊的鳳凰羽毛
+가방에 두면 쓰러질 때 체력 50%로 되살아남 (1회)	While in the bag: revive with 50% HP when defeated (once)	バッグに入れておくと、倒れた時に体力50%で復活（1回）	放在背包中，倒下时以50%体力复活（1次）	放在背包中，倒下時以50%體力復活（1次）
+가방에 두면 쓰러질 때 체력 100%로 되살아남 (1회)	While in the bag: revive with 100% HP when defeated (once)	バッグに入れておくと、倒れた時に体力100%で復活（1回）	放在背包中，倒下时以100%体力复活（1次）	放在背包中，倒下時以100%體力復活（1次）
+남은 화살 {0}/{1}	Arrows left {0}/{1}	残りの矢 {0}/{1}	剩余箭矢 {0}/{1}	剩餘箭矢 {0}/{1}
+가방에 넣어 두면 효과가 난다	Works while it is in the bag	バッグに入れておくと効果がある	放在背包中即可生效	放在背包中即可生效
+가방에 두기만 해도 효과가 납니다.	It works just by being in the bag.	バッグに入れておくだけで効果があります。	只要放在背包中就会生效。	只要放在背包中就會生效。
+가방에 넣으면 그 유닛의 기술이 된다 (행동 ▶ 아이템, 또는 가방 칸 클릭)	Becomes a skill of the unit carrying it (Actions ▶ Items, or click the bag slot)	バッグに入れるとそのユニットの技になる（行動 ▶ アイテム、またはバッグの枠をクリック）	放入背包后成为该单位的技能（行动 ▶ 道具，或点击背包格）	放入背包後成為該單位的技能（行動 ▶ 道具，或點擊背包格）
+들 수 있는 계열: {0}	Usable by: {0}	装備できる系統: {0}	可装备系别：{0}	可裝備系別：{0}
+마법 (공격력 {0})	Magic (Attack {0})	魔法（攻撃力 {0}）	魔法（攻击力 {0}）	魔法（攻擊力 {0}）
+전사 (공격력 {0})	Fighter (Attack {0})	戦士（攻撃力 {0}）	战士（攻击力 {0}）	戰士（攻擊力 {0}）
+잠입 · 원거리 (공격력 {0})	Stealth · Ranged (Attack {0})	潜入 · 遠距離（攻撃力 {0}）	潜行 · 远程（攻击力 {0}）	潛行 · 遠程（攻擊力 {0}）
+잠입 · 원거리	Stealth · Ranged	潜入 · 遠距離	潜行 · 远程	潛行 · 遠程
+신앙	Faith	信仰	信仰	信仰
+모두	All	全員	全部	全部
+한 턴에 유닛은 {0}명까지만 들어올 수 있습니다. 다음 턴에 다시 부르세요.	Only {0} units can enter per turn. Call the rest next turn.	1ターンに入れるユニットは{0}人までです。次のターンに呼んでください。	每回合最多只能进入{0}个单位。请在下回合再召唤。	每回合最多只能進入{0}個單位。請在下回合再召喚。
+소환 불가: 이번 턴에 {0}명이 모두 들어왔습니다	Cannot summon: all {0} units have entered this turn	召喚不可: このターンは{0}人全員が入りました	无法召唤：本回合{0}个单位均已进入	無法召喚：本回合{0}個單位均已進入
+클릭: {0} 소환 ({1}/{2})	Click: summon {0} ({1}/{2})	クリック: {0}を召喚 ({1}/{2})	点击：召唤{0} ({1}/{2})	點擊：召喚{0} ({1}/{2})
+아이템 카드가 가득 차 {0}을(를) 버렸습니다.	Item cards were full, so {0} was discarded.	アイテムカードがいっぱいのため、{0}を捨てました。	道具卡已满，丢弃了{0}。	道具卡已滿，丟棄了{0}。
+{0}({1} 계열)은(는) {2}을(를) 들 수 없습니다. 들 수 있는 계열: {3}	{0} ({1}) cannot use {2}. Usable by: {3}	{0}（{1}系）は{2}を装備できません。装備できる系統: {3}	{0}（{1}系）无法装备{2}。可装备系别：{3}	{0}（{1}系）無法裝備{2}。可裝備系別：{3}
+{0}은(는) 활을 쓰는 계열(잠입 · 원거리)만 가방에 넣을 수 있습니다.	Only bow users (Stealth · Ranged) can carry {0}.	{0}は弓を使う系統（潜入 · 遠距離）だけがバッグに入れられます。	只有用弓的系别（潜行 · 远程）才能携带{0}。	只有用弓的系別（潛行 · 遠程）才能攜帶{0}。
+태세 중에는 장비를 바꿀 수 없음 (일반 태세로 돌아간 뒤)	Cannot change gear while in a stance (return to normal first)	構え中は装備を変えられない（通常の構えに戻してから）	架势中无法更换装备（请先恢复普通架势）	架勢中無法更換裝備（請先恢復普通架勢）
+{0}을(를) 들고 있어야 함	Must be holding {0}	{0}を持っている必要がある	必须装备着{0}	必須裝備著{0}
+맨손	Bare hands	素手	徒手	徒手
+버릴 아이템 카드를 고르세요	Choose an item card to discard	捨てるアイテムカードを選んでください	请选择要丢弃的道具卡	請選擇要丟棄的道具卡
+아이템 카드 {0}/{1} · {2}장을 버려야 합니다	Item cards {0}/{1} · discard {2}	アイテムカード {0}/{1} · {2}枚捨てる必要があります	道具卡 {0}/{1} · 需丢弃{2}张	道具卡 {0}/{1} · 需丟棄{2}張
+클릭: 이 카드를 버린다	Click: discard this card	クリック: このカードを捨てる	点击：丢弃此卡	點擊：丟棄此卡
+캐릭터에게 끌어다 놓으면 장착	Drag onto the character to equip	キャラクターにドラッグすると装備	拖到角色身上即可装备	拖到角色身上即可裝備
+유닛을 고르고 카드를 누르면 바로 장착 · 유닛이나 초상화에 끌어다 놓아도 됨 · 물약은 놓으면 바로 사용 · 횃불은 아군 주변 8칸의 벽에도	Select a unit and click a card to equip at once · Or drag it onto the unit or its portrait · Potions are used at once when dropped · Torches also go on walls next to an ally	ユニットを選んでカードを押すとすぐ装備 · ユニットや肖像にドラッグしてもよい · 薬は置くとすぐ使用 · 松明は味方の周囲8マスの壁にも	选中单位后点击卡牌即可装备 · 也可拖到单位或头像上 · 药水放下后立即使用 · 火把也可放在我方周围8格的墙上	選中單位後點擊卡牌即可裝備 · 也可拖到單位或頭像上 · 藥水放下後立即使用 · 火把也可放在我方周圍8格的牆上

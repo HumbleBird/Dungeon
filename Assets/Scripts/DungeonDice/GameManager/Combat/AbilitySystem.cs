@@ -259,7 +259,7 @@ namespace DungeonDice
         {
             string who = caster != null ? caster.Def.Name : "스킬 카드";
             gm.AddLog($"{who}: {ab.Name}");
-            if (ab.FromItem != null && caster != null && caster.Bag.Remove(ab.FromItem))   // 폭탄 · 수리검 · 특수 화살: 쓰면 사라진다 (기술 번호가 바뀜)
+            if (ab.FromItem != null && caster != null && gm.ItemSystem.UseUp(caster, ab.FromItem))   // 폭탄 · 수리검은 한 번, 특수 화살은 다섯 번 쓰면 사라진다 (기술 번호가 바뀜)
             {
                 caster.LastAbility = caster.StickyAbility = -1;
                 if (gm.Selected == caster) gm.InputController.SelectedAbility = -1;

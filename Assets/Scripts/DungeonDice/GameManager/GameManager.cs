@@ -179,7 +179,7 @@ namespace DungeonDice
             RunEventSystem.runId = System.Guid.NewGuid().ToString("N");
             ui.ResetHand();
             Selected = null; InputController.ClearModes();
-            TreasureTaken = false; Escaped = false; Turn = 0; Gold = RunEventSystem.StartingGold; BonusCardsThisTurn = 0;
+            TreasureTaken = false; Escaped = false; Turn = 0; Gold = RunEventSystem.StartingGold; BonusCardsThisTurn = 0; EntranceSystem.ClearState();
             TacticsSystem.Gems = Database.StartGems + RunConfig.Current.StartGemBonus;
             DiceShowUntil = 0f; DiceRolling = false;
             if (TacticsSystem.diceTray != null) TacticsSystem.diceTray.Clear();
@@ -267,6 +267,7 @@ namespace DungeonDice
             BalanceSystem.ResetGangUp();
             InteractSystem.turnStarting = true;   // 턴 시작 효과(도트/회복/건물)는 '이번 턴 변화'로 치지 않음
             BonusCardsThisTurn = 0;
+            EntranceSystem.UsedThisTurn = 0;
             AddLog($"── 턴 {Turn} ── {(DayNightSystem.IsNight ? "☾ 밤" : "☀ 낮")}");
             DayNightSystem.UpdateDayNight(true);
             ActionSystem.ResolveRest(Team.Player);   // 휴식 회복: 적의 턴까지 다 버틴 뒤, 다음 내 턴이 시작될 때
@@ -563,6 +564,7 @@ namespace DungeonDice
             // 공격 동작이 다 끝나고 잠깐 텀을 둔 뒤에 걷기 시작
             if (!u.Hidden) while (u != null && !u.Dead && Time.time < u.ActionEndsAt + 0.3f) yield return null;
             if (u == null || u.Dead) yield break;
+            u.EndEntrance();
             u.SetMoving(true);
             float stepTime = u.HasAnimation ? 0.24f : 0.13f;
             for (int si = 0; si < path.Count; si++)
@@ -1048,7 +1050,6 @@ namespace DungeonDice
                 foreach (var b in Units)
                     if (b.IsPlayer && b.IsBuilding && b.Def.AtkAura != 0 && Chebyshev(b.Pos, u.Pos) <= b.Def.AuraRange) atk += b.Def.AtkAura;
             atk += ItemSystem.ItemAtk(u);                                                                   // 장비
-            if (u.IsPlayer) { float wm = ItemSystem.WeaponMult(u); if (wm < 1f) atk = Mathf.FloorToInt(atk * wm); else if (wm > 1f) atk += 1; }   // 직업 숙련
             if (u.UsesLevels) atk += Leveling.LevelAtk(u.Level, u.Def.Atk);                                            // 레벨
             if (u.UsingAlt && u.Def.AltAtkPct != 100) atk = Mathf.Max(1, atk * u.Def.AltAtkPct / 100);   // 광전사: 한 손 무기는 공격력 절반
             if (u.Starve > 0) atk = Mathf.FloorToInt(atk * u.StarveMult);                        // 굶주림 -10%/단계
@@ -1114,6 +1115,7 @@ namespace DungeonDice
         FeelSystem _feelSystem; public FeelSystem FeelSystem => _feelSystem ??= new FeelSystem(this);
         FloorSystem _floorSystem; public FloorSystem FloorSystem => _floorSystem ??= new FloorSystem(this);
         FogSystem _fogSystem; public FogSystem FogSystem => _fogSystem ??= new FogSystem(this);
+        EntranceSystem _entranceSystem; public EntranceSystem EntranceSystem => _entranceSystem ??= new EntranceSystem(this);
         FxSystem _fxSystem; public FxSystem FxSystem => _fxSystem ??= new FxSystem(this);
         InputController _inputController; public InputController InputController => _inputController ??= new InputController(this);
         InteractSystem _interactSystem; public InteractSystem InteractSystem => _interactSystem ??= new InteractSystem(this);

@@ -276,7 +276,7 @@ namespace DungeonDice
             return v != old;
         }
 
-        /// <summary>무기 한손 / 양손 (바로 적용 · 저장). 직업 숙련은 Database.WeaponProf.</summary>
+        /// <summary>무기 한손 / 양손 (바로 적용 · 저장). 직업 계열 규칙은 Database.GearRule.</summary>
         void DevGenItems(float x, ref float y, float w)
         {
             ItemDb.LoadKinds();

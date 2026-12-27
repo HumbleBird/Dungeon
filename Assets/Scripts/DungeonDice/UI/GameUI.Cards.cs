@@ -111,13 +111,14 @@ namespace DungeonDice
             ["i_ironskin"] = "i_ironskin", ["i_lucky_charm"] = "i_charm", ["i_dagger"] = "i_dagger", ["i_axe"] = "i_axe", ["i_mace"] = "i_mace", ["i_warhammer"] = "i_warhammer",
             ["i_sword"] = "i_sword", ["i_kn_sword"] = "i_sword", ["i_shield"] = "i_shield", ["i_kn_shield"] = "i_shield", ["i_torch"] = "i_torch", ["i_vamp_blade"] = "i_vamp",
             ["i_swift"] = "i_swift", ["i_fury"] = "i_fury", ["i_frostbomb"] = "i_frostbomb", ["i_fire_arrow"] = "i_fire_arrow", ["i_poison_arrow"] = "i_poison_arrow",
-            ["i_venom_dagger"] = "i_venom", ["i_plunder"] = "i_dagger", ["i_bastard"] = "i_sword", ["i_tower_shield"] = "i_shield", ["i_thorn_shield"] = "i_shield",
+            ["i_venom_dagger"] = "i_venom", ["i_plunder"] = "i_dagger", ["i_bastard"] = "i_sword", ["i_bow"] = "i_bow", ["i_b_bow"] = "i_bow", ["i_b_staff"] = "i_staff", ["i_b_dagger"] = "i_dagger",
+            ["i_tower_shield"] = "i_shield", ["i_thorn_shield"] = "i_shield",
         };
 
         /// <summary>아이템 아이콘 이름 (없으면 계열로 고른다). big = 큰 그림.</summary>
         internal static Texture2D ItemPic(ItemDef it, bool big)
         {
-            if (!itemPics.TryGetValue(it.Id, out var n) && (it.Look == null || !itemPics.TryGetValue(it.Look, out n)))
+            if (!itemPics.TryGetValue(ItemDb.BaseId(it.Id), out var n) && (it.Look == null || !itemPics.TryGetValue(it.Look, out n)))
                 n = CardPortraits.Drawn(it.Id) != null ? null : it.Category switch
                 {
                     WeaponCat.Bow => "i_bow", WeaponCat.Staff => "i_staff", WeaponCat.Shield => "i_shield", WeaponCat.Axe => "i_axe",

@@ -32,6 +32,7 @@ namespace DungeonDice
         public int ApCostOf(AbilityDef ab, Unit u)
         {
             if (ab == null) return 0;
+            if (ab.ApCost == 0 && ab.FromItem != null) return 0;   // 특수 화살: 은신 중이어도 AP가 들지 않는다 (횟수 제한)
             // 두 손 무기 유닛이 한 손 무기로 찌르기를 쓰면 턴당 1번 (AP 1짜리를 반복하는 편법 방지). shortcut: AP를 99로 올려 막음, 전용 사유 메시지가 필요하면 CanUse를 따로 둘 것
             if (u != null && u.UsingAlt && u.Def.NativeWeapon != null && AbilityDef.BaseId(ab.Id) == "stab" && u.ActionsThisTurn.Contains(ab.Name)) return 99;
             int stealth = u != null && u.Stealthed && AbilityDef.BaseId(ab.Id) != "vanish" ? 1 : 0;   // 은신: 스킬 AP +1

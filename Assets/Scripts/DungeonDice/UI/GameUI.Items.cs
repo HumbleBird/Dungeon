@@ -1,11 +1,12 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace DungeonDice
 {
     /// <summary>
     /// 아이템 UI.
     /// - 손패 자리: I 키(또는 위 버튼)로 [유닛 · 스킬 · 건물 카드] ↔ [아이템 카드]를 번갈아 본다.
-    /// - 아이템 카드를 유닛에게 끌어다 놓으면 장착 (유닛을 선택해 두고 카드를 클릭해도 됨).
+    /// - 장착: 유닛을 고르고 카드 클릭 · 카드를 3D 유닛에게 끌어다 놓기 · 카드를 초상화에 끌어다 놓기 (카드를 누르고 유닛이나 초상화를 눌러도 됨).
     /// - 유닛 정보 아래 아이템 칸: 손(장비) 2칸 · 가방(소모품). 오른쪽 클릭 = 빼서 아이템 카드로, 왼쪽 클릭 = 사용 · 던지기 · 무기 전환.
     /// </summary>
     public partial class GameUI
@@ -87,7 +88,7 @@ namespace DungeonDice
                 if (i == dragItem) { UiSkin.Draw(r, UiSkin.Plate.Card, new Color(1f, 1f, 1f, 0.3f)); continue; }
                 DrawItemCard(r, it, hover || i == armedItem);
                 Block(r);
-                if (hover) hoverCardTip = ItemDb.FullDesc(it) + "\n<color=#aaaaaa>유닛에게 끌어다 놓아 장착 (소모품은 바로 사용) · 카드를 누르고 유닛을 눌러도 됨 · 횃불은 아군 주변 8칸의 벽에도</color>";
+                if (hover) hoverCardTip = ItemDb.FullDesc(it) + "\n<color=#aaaaaa>유닛을 고르고 카드를 누르면 바로 장착 · 유닛이나 초상화에 끌어다 놓아도 됨 · 물약은 놓으면 바로 사용 · 횃불은 아군 주변 8칸의 벽에도</color>";
                 if (e.type == EventType.MouseDown && e.button == 0 && hover && GM.CanControl)
                 {
                     pressItem = i; pressPos = e.mousePosition;
@@ -128,7 +129,7 @@ namespace DungeonDice
                 GUI.color = new Color(1, 1, 1, 0.85f);
                 DrawItemCard(dr, it, true);
                 GUI.color = old;
-                string hint = GM.ItemSystem.HoverTorchWall.HasValue ? TorchHint : target != null ? $"<color=#9fffb0>{target.Def.Name}에게 {(it.Kind != ItemKind.Consumable ? "장착" : it.Grants != null || it.Revive ? "넣기" : "사용")}</color>" : $"<color=#ff9a7a>아군 유닛{(it.Torch ? "이나 그 옆 벽" : "")} 위에 놓으세요</color>";
+                string hint = GM.ItemSystem.HoverTorchWall.HasValue ? TorchHint : target != null ? $"<color=#9fffb0>{target.Def.Name}에게 {(it.Kind != ItemKind.Consumable ? "장착" : it.Grants != null || it.Keep ? "넣기" : "사용")}</color>" : $"<color=#ff9a7a>아군 유닛{(it.Torch ? "이나 그 옆 벽" : "")} 위에 놓으세요</color>";
                 Shadow(new Rect(dr.x, dr.yMax + 2, 240, 18), hint, tiny, Color.white);
             }
 
@@ -137,8 +138,14 @@ namespace DungeonDice
                 if (dragItem >= 0)
                 {
                     var target = DropTarget();
-                    if (GM.ItemSystem.HoverTorchWall.HasValue) GM.ItemSystem.PlaceTorchCard(dragItem, GM.ItemSystem.HoverTorchWall.Value, false);
+                    if (target == null && GM.ItemSystem.HoverTorchWall.HasValue) GM.ItemSystem.PlaceTorchCard(dragItem, GM.ItemSystem.HoverTorchWall.Value, false);
                     else if (target != null) GM.ItemSystem.EquipFromHand(target, dragItem);
+                }
+                else if (EquipsOnClick(GM.ItemSystem.ItemHand[pressItem]))
+                {
+                    // 유닛을 고른 채로 카드를 누름: 그 유닛에게 바로 장착
+                    armedItem = -1;
+                    GM.ItemSystem.EquipFromHand(GM.Selected, pressItem);
                 }
                 else
                 {
@@ -159,8 +166,26 @@ namespace DungeonDice
 
         const string TorchHint = "<color=#9fffb0>벽에 횃불 설치</color>";
 
+        /// <summary>고른 유닛에게 바로 가는 카드: 장비와 가방에 두는 것. 바로 써 버리는 물약과 벽에도 거는 횃불은 놓을 곳을 한 번 더 누른다.</summary>
+        bool EquipsOnClick(ItemDef it) => GM.ItemSystem.CanHoldItems(GM.Selected) && !it.Torch && (it.IsEquip || it.Grants != null || it.Keep);
+
+        /// <summary>이번 화면에 그린 초상화 (아이템 카드를 놓을 수 있는 곳).</summary>
+        readonly List<(Rect r, Unit u)> portraitDrops = new List<(Rect r, Unit u)>();
+
+        void DropSpot(Rect r, Unit u) { if (Event.current.type == EventType.Repaint) portraitDrops.Add((r, u)); }
+
+        /// <summary>집어 든 아이템 카드가 있으면 이 초상화의 유닛에게 준다.</summary>
+        bool EquipArmed(Unit u)
+        {
+            if (!ShowItems || armedItem < 0 || armedItem >= GM.ItemSystem.ItemHand.Count) return false;
+            GM.ItemSystem.EquipFromHand(u, armedItem);
+            armedItem = -1;
+            return true;
+        }
+
         Unit DropTarget()
         {
+            foreach (var (pr, pu) in portraitDrops) if (pr.Contains(Event.current.mousePosition) && GM.ItemSystem.CanHoldItems(pu)) return pu;
             if (GM.ItemSystem.HoverTorchWall.HasValue) return null;
             var t = GM.ItemSystem.HoverTile;
             if (!t.HasValue) return null;
@@ -265,14 +290,15 @@ namespace DungeonDice
                 int idx = i;
                 if (it != null && it.NeedsBow)
                 {
-                    bool loaded = !u.UnloadedArrows.Contains(it.Id);
+                    bool loaded = !u.UnloadedArrows.Contains(ItemDb.BaseId(it.Id));
                     Slot(sr, it, "가방", () => GM.ItemSystem.ToggleArrow(u, it), () => GM.ItemSystem.TakeOutBag(u, idx),
                          $"오른쪽 클릭: 빼기 → 아이템 카드\n왼쪽 클릭: {(loaded ? "장착 해제" : "장착")} (지금: {(loaded ? "장착 — 사격 기술로 쏠 수 있음" : "해제 — 들고만 다님")})");
+                    Shadow(new Rect(sr.x, sr.yMax - 24, sr.width - 8, 20), $"{ItemDb.UsesLeft(it)}", smallR, UiTex.Yellow);
                     if (!loaded) Fill(new Rect(sr.x + 4, sr.y + 4, sr.width - 8, sr.height - 8), new Color(0f, 0f, 0f, 0.5f));
                 }
                 else
                 Slot(sr, it, "가방", () => GM.ItemSystem.UseBagItem(u, idx), () => GM.ItemSystem.TakeOutBag(u, idx),
-                     it != null && it.Grants != null ? "오른쪽 클릭: 빼기 → 아이템 카드\n왼쪽 클릭: 던지기 / 쏘기 (대상을 고른다)" : "오른쪽 클릭: 빼기 → 아이템 카드\n왼쪽 클릭: 사용 (1회)");
+                     it != null && it.Grants != null ? "오른쪽 클릭: 빼기 → 아이템 카드\n왼쪽 클릭: 던지기 / 쏘기 (대상을 고른다)" : it != null && it.Keep ? "오른쪽 클릭: 빼기 → 아이템 카드" : "오른쪽 클릭: 빼기 → 아이템 카드\n왼쪽 클릭: 사용 (1회)");
             }
         }
 

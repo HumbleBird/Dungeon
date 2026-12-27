@@ -48,6 +48,9 @@ namespace DungeonDice.EditorTools
             ["Bandit_Boss@Smash"] = (23f, 183f),
             ["Necromancer@Summon"] = (213f, 428f),
             ["Pilgrim@Pray"] = (138f, 328f),
+            // 무기 교체 (dungeon 플로우, standing_object_interaction05 한 파일): 손이 등 뒤에 닿는 순간에서 자른다 → 그때 무기를 바꾼다
+            ["Swap@Sheathe"] = (158f, 184f),
+            ["Swap@Draw"] = (26f, 60f),
         };
 
         static string MarkOf(string file) => Trims.TryGetValue(file, out var t) ? $"{Marker}|{t.First}-{t.Last}" : Marker;

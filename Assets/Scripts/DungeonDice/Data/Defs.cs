@@ -147,7 +147,7 @@ namespace DungeonDice
         public string UnlockTag;
 
         // 특수
-        public string[] StartHands;       // 처음 손 칸 (왼손, 오른손): 기사 검 · 방패, 전사 두손 검, 궁수 활 … 빼거나 바꿔 낄 수 있다
+        public string[] StartHands;       // 처음 손 칸 (왼손, 오른손): 기사 검 · 방패, 도적 단검, 궁수 활, 마법사 지팡이 … 빼거나 바꿔 낄 수 있다
         public string NativeWeapon;       // 고유 두 손 무기 ("두손 검", "활"): 손 두 칸을 차지하고 뺄 수 없다 → 횃불 · 손 장비 불가
         public bool TwoHanded => NativeWeapon != null;
         public bool TwoHandGear;          // 고유 두 손 무기를 내려놓고 양손 장비(도끼 · 망치 …)로 바꿔 들 수 있다 (전사 · 광전사 · 검객)

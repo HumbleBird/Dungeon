@@ -489,14 +489,14 @@ namespace DungeonDice
             hlFillMesh = hlFrameMesh = null;
         }
 
-        internal void RebuildHighlightMesh(Dictionary<Vector2Int, Color> colors, HashSet<Vector2Int> frames)
+        internal void RebuildHighlightMesh(Dictionary<Vector2Int, Color> colors, HashSet<Vector2Int> frames, Dictionary<(Vector2Int wall, Vector2Int floor), Color> walls)
         {
             if (hlFillMesh == null) return;
-            FillQuads(hlFillMesh, colors, null, 0f);
-            FillQuads(hlFrameMesh, null, frames, 0.004f);
+            FillQuads(hlFillMesh, colors, null, walls, false, 0f);
+            FillQuads(hlFrameMesh, null, frames, walls, true, 0.004f);
         }
 
-        internal void FillQuads(Mesh mesh, Dictionary<Vector2Int, Color> colors, HashSet<Vector2Int> frames, float extra)
+        internal void FillQuads(Mesh mesh, Dictionary<Vector2Int, Color> colors, HashSet<Vector2Int> frames, Dictionary<(Vector2Int wall, Vector2Int floor), Color> walls, bool wallFrame, float extra)
         {
             hlVerts.Clear(); hlCols.Clear(); hlUvs.Clear(); hlTris.Clear();
             const float half = 0.47f;
@@ -514,6 +514,32 @@ namespace DungeonDice
                 for (int k = 0; k < 4; k++) hlCols.Add(c);
                 hlTris.Add(i); hlTris.Add(i + 1); hlTris.Add(i + 2);
                 hlTris.Add(i); hlTris.Add(i + 2); hlTris.Add(i + 3);
+            }
+            // 벽 칸: 방 쪽 벽면에 세운 네모. 카메라 앞쪽의 낮은 벽은 벽면이 보이지 않으니 윗면에 눕힌다.
+            void Face(Vector3 a, Vector3 up, Vector3 right, Color c)
+            {
+                int i = hlVerts.Count;
+                hlVerts.Add(a); hlVerts.Add(a + up); hlVerts.Add(a + up + right); hlVerts.Add(a + right);
+                hlUvs.Add(new Vector2(0, 0)); hlUvs.Add(new Vector2(0, 1)); hlUvs.Add(new Vector2(1, 1)); hlUvs.Add(new Vector2(1, 0));
+                for (int k = 0; k < 4; k++) hlCols.Add(c);
+                hlTris.Add(i); hlTris.Add(i + 1); hlTris.Add(i + 2);
+                hlTris.Add(i); hlTris.Add(i + 2); hlTris.Add(i + 3);
+            }
+            if (walls != null && walls.Count > 0)
+            {
+                var look = Quaternion.Euler(0f, gm.BoardBuilder.camYaw, 0f) * Vector3.forward;
+                foreach (var kv in walls)
+                {
+                    if (!IsExplored(kv.Key.wall)) continue;
+                    var n = BoardBuilder.WorldDir(kv.Key.floor - kv.Key.wall);
+                    var right = Vector3.Cross(n, Vector3.up);   // 방에서 벽을 볼 때 오른쪽
+                    var edge = BoardBuilder.CellCenter(kv.Key.wall) + n * 0.5f - right * half;
+                    var c = wallFrame ? Color.white : kv.Value;
+                    if (Vector3.Dot(n, look) > 0.1f)
+                        Face(edge + Vector3.up * (BoardBuilder.LowWallHeight + 0.03f + extra), -n * (2f * half), right * (2f * half), c);
+                    else
+                        Face(edge + n * (0.05f + extra) + Vector3.up * (GameManager.FloorY + 0.04f), Vector3.up * (BoardBuilder.WallHeight - GameManager.FloorY - 0.08f), right * (2f * half), c);
+                }
             }
             if (colors != null) foreach (var kv in colors) if (kv.Value.a > 0.001f) Quad(kv.Key, kv.Value);
             if (frames != null) foreach (var p in frames) Quad(p, Color.white);

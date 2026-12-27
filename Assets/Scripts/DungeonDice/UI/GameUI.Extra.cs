@@ -234,6 +234,30 @@ namespace DungeonDice
             if (SpecButton(new Rect(r.center.x - 75, r.yMax - 62, 150, 38), "취소", false)) GM.ItemSystem.ResolveSwap(-1);
         }
 
+        // ── 아이템 카드가 넘쳤을 때: 버릴 카드 고르기 ──────
+        bool DiscardOpen => GM.CanControl && !GM.IsOver && GM.ItemSystem.MustDiscard;
+
+        void DrawDiscardChoice()
+        {
+            var hand = GM.ItemSystem.ItemHand;
+            armedItem = dragItem = pressItem = -1;
+            Fill(new Rect(0, 0, vw, vh), new Color(0f, 0f, 0f, 0.62f));
+            Block(new Rect(0, 0, vw, vh));
+            int n = hand.Count;
+            float step = Mathf.Min(ItemCardW + 14f, (vw - 120f - ItemCardW) / Mathf.Max(1, n - 1)), x0 = (vw - (n - 1) * step - ItemCardW) / 2f, y0 = vh * 0.42f;
+            Shadow(new Rect(0, y0 - 110, vw, 44), "버릴 아이템 카드를 고르세요", bigC, UiTex.Yellow);
+            Shadow(new Rect(0, y0 - 58, vw, 28), $"아이템 카드 {n}/{ItemSystem.MaxItemHand} · {n - ItemSystem.MaxItemHand}장을 버려야 합니다", subC, UiTex.TextCol);
+            int over = -1;   // 겹치면 맨 위(오른쪽) 카드
+            for (int i = 0; i < n; i++) if (new Rect(x0 + i * step, y0, ItemCardW, ItemCardH).Contains(Event.current.mousePosition)) over = i;
+            for (int i = 0; i < n; i++)
+            {
+                var r = new Rect(x0 + i * step, y0 - (i == over ? 10f : 0f), ItemCardW, ItemCardH);
+                DrawItemCard(r, hand[i], i == over);
+                if (i == over) uiTip = ItemDb.FullDesc(hand[i]) + "\n<color=#ffb855>클릭: 이 카드를 버린다</color>";
+            }
+            if (over >= 0 && LocGUI.Button(new Rect(x0 + over * step, y0, ItemCardW, ItemCardH), GUIContent.none, GUIStyle.none)) GM.ItemSystem.DiscardItem(over);
+        }
+
         // ── 드래그 범위 선택 ──────────────────────────────
         void DrawDragBox()
         {

@@ -510,6 +510,8 @@ namespace DungeonDice
 
         internal readonly Dictionary<Vector2Int, Color> hlColor = new Dictionary<Vector2Int, Color>();
         internal readonly HashSet<Vector2Int> hlFrame = new HashSet<Vector2Int>();
+        internal readonly Dictionary<(Vector2Int wall, Vector2Int floor), Color> hlWall = new Dictionary<(Vector2Int wall, Vector2Int floor), Color>();
+        static readonly Color TorchWallCol = new Color(1f, 0.62f, 0.2f, 0.32f), TorchWallOn = new Color(1f, 0.82f, 0.4f, 0.65f);
 
         internal void Hl(Vector2Int p, Color c, bool frame = false)
         {
@@ -574,7 +576,7 @@ namespace DungeonDice
             if (card != null && card.Type == CardType.Unit)
             {
                 bool fly = CardSystem.CardFlying(card);
-                foreach (var p in SummonCandidates()) if (gm.CardSystem.IsSummonTile(p, fly)) Hl(p, SummonCol);
+                foreach (var p in SummonCandidates()) if (gm.EntranceSystem.CanEnter && gm.CardSystem.IsSummonTile(p, fly)) Hl(p, SummonCol);
             }
             else if (card != null && card.Type == CardType.Building)
             {
@@ -615,10 +617,11 @@ namespace DungeonDice
                     if (o.Team == Team.Enemy && !o.Dead && gm.FogSystem.Seen(o) && gm.OrderSystem.HitWith(gm.Selected, o) is AbilityDef h && gm.Selected.Ap >= gm.CombatSystem.ApCostOf(h, gm.Selected)) Hl(o.Pos, AttackCol);
             }
 
-            // 횃불 카드를 들고 있으면: 횃불을 걸 수 있는 벽 앞 칸
+            // 횃불 카드를 들고 있으면: 횃불을 걸 수 있는 벽면을 밝힌다
+            hlWall.Clear();
             if (gm.ui.HoldingTorch)
                 foreach (var u in gm.Units)
-                    if (gm.ItemSystem.CanHoldItems(u)) foreach (var s in gm.ItemSystem.TorchSpots(u)) Hl(s.floor, DisarmCol, s.wall == gm.ItemSystem.HoverTorchWall || hlFrame.Contains(s.floor));
+                    if (gm.ItemSystem.CanHoldItems(u)) foreach (var s in gm.ItemSystem.TorchSpots(u)) hlWall[(s.wall, s.floor)] = s.wall == gm.ItemSystem.HoverTorchWall ? TorchWallOn : TorchWallCol;
 
             if (gm.Selected != null && !gm.Selected.Dead && gm.Selected.IsBuilding && !gm.Selected.Broken && gm.Selected.IsPlayer) HlAura(gm.Selected.Pos, gm.Selected.Def);
             if (gm.OrderSystem.IsGrouped) foreach (var g in gm.OrderSystem.Group) if (g != null && !g.Dead && !hlColor.ContainsKey(g.Pos)) Hl(g.Pos, GroupCol);
@@ -640,7 +643,7 @@ namespace DungeonDice
                     hlFrame.Contains(hp));
             }
 
-            gm.FogSystem.RebuildHighlightMesh(hlColor, hlFrame);
+            gm.FogSystem.RebuildHighlightMesh(hlColor, hlFrame, hlWall);
         }
 
         /// <summary>유닛 카드를 놓을 수 있을지 검사할 칸: 소환 구역 + 본진 주변.</summary>
@@ -779,7 +782,7 @@ namespace DungeonDice
             {
                 switch (card.Type)
                 {
-                    case CardType.Unit: HoverInfo = gm.CardSystem.IsSummonTile(p, CardSystem.CardFlying(card)) ? $"클릭: {card.Name} 소환" : "소환 불가 (파란 칸/본진 주변 빈 칸)"; break;
+                    case CardType.Unit: HoverInfo = !gm.EntranceSystem.CanEnter ? $"소환 불가: 이번 턴에 {EntranceSystem.MaxPerTurn}명이 모두 들어왔습니다" : gm.CardSystem.IsSummonTile(p, CardSystem.CardFlying(card)) ? $"클릭: {card.Name} 소환 ({gm.EntranceSystem.UsedThisTurn}/{EntranceSystem.MaxPerTurn})" : "소환 불가 (파란 칸/본진 주변 빈 칸)"; break;
                     case CardType.Building:
                     {
                         var bd = Database.Unit(card.Ref);

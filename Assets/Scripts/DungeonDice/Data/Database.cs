@@ -393,24 +393,24 @@ namespace DungeonDice
                 MainWeapon = "한손 검 · 방패", StartHands = new[] { "i_kn_sword", "i_kn_shield" }, AltWeapon = "두손 검", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "whirlwind" },
                 FallbackShape = PrimitiveType.Cylinder, FallbackColor = new Color(0.68f, 0.7f, 0.78f) });
             U(new UnitDef { Id = "archer", BackRow = true, Name = "궁수", Desc = "원거리 사격, 확산 사격", MaxHp = 7, Atk = 2,
-                Abilities = new[] { "shoot", "spread_shot" }, Model = "m_v_archer", AnimSet = "a_v_archer", AnimSpeed = 0.5f, NativeWeapon = "활",
+                Abilities = new[] { "shoot", "spread_shot" }, Model = "m_v_archer", AnimSet = "a_v_archer", AnimSpeed = 0.5f, NativeWeapon = "활", StartHands = new[] { "i_b_bow", null },
                 AltWeapon = "활 (한 손)", AltAbilities = new[] { "bow_bash" },
                 FallbackColor = new Color(0.25f, 0.62f, 0.3f) });
             U(new UnitDef { Id = "mage", BackRow = true, Name = "마법사", Desc = "강력한 범위 마법, 허약함", MaxHp = 6, MaxMp = 6, Atk = 3,
                 Abilities = new[] { "magic_bolt", "fireball", "flamethrower" }, Model = "m_mage", AnimSet = "a_mage",
-                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
+                MainWeapon = "지팡이", StartHands = new[] { "i_b_staff", null },
                 FallbackColor = new Color(0.45f, 0.3f, 0.85f) });
             U(new UnitDef { Id = "rogue", Name = "도적", Desc = "싼 공격과 독. 매복 가능. 관찰: 가까운 미믹 상자를 간파", MaxHp = 8, Atk = 2,
                 Abilities = new[] { "stab", "poison_blade", "hook", "set_trap", "vanish" }, Model = "m_v_rogue", AnimSet = "a_v_rogue", AnimSpeed = 0.5f,
-                MainWeapon = "단검", AltWeapon = "양손 도끼", AltAnimSet = "a_greatsword", AltAbilities = new[] { "slash", "hook", "set_trap", "vanish" },
+                MainWeapon = "단검", StartHands = new[] { "i_b_dagger", null },
                 Height = 1.0f, FallbackColor = new Color(0.22f, 0.22f, 0.28f) });
             U(new UnitDef { Id = "cleric", BackRow = true, Name = "성직자", Desc = "치유 · 축복 · 정화(해로운 상태 해제)", MaxHp = 8, MaxMp = 6, Atk = 1,
                 Abilities = new[] { "staff", "heal", "bless", "cleanse" }, Model = "m_priest", AnimSet = "a_priest",
-                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
+                MainWeapon = "지팡이", StartHands = new[] { "i_b_staff", null },
                 FallbackColor = new Color(0.95f, 0.92f, 0.75f) });
             U(new UnitDef { Id = "necromancer", BackRow = true, Name = "강령술사", Desc = "해골 병사를 일으킨다", MaxHp = 7, MaxMp = 6, Atk = 2,
                 Abilities = new[] { "curse_bolt", "raise_skeleton" }, Model = "m_v_necromancer", AnimSet = "a_v_necro", AnimSpeed = 0.5f,
-                NativeWeapon = "지팡이", AltWeapon = "한손 지팡이",
+                MainWeapon = "지팡이", StartHands = new[] { "i_b_staff", null },
                 FallbackColor = new Color(0.4f, 0.2f, 0.5f) });
             U(new UnitDef { Id = "paladin", Name = "성기사", Desc = "적을 치고 아군을 치유하는 영웅", MaxHp = 12, MaxMp = 4, Atk = 3,
                 Abilities = new[] { "slash", "holy_burst", "shield_bash" }, Model = "m_v_paladin", AnimSet = "a_v_paladin", AnimSpeed = 0.5f,
@@ -678,34 +678,57 @@ namespace DungeonDice
             A(new AbilityDef { Id = "throw_shuriken", Name = "수리검", Desc = "4칸 안의 적 1명에게 공격력 + 1 피해", FromItem = "i_shuriken",
                 ApCost = 1, Range = 4, Effects = new[] { EffectDef.Dmg(1) }, Projectile = true, ProjectileModel = "m_i_shuriken", ProjectileColor = new Color(0.8f, 0.82f, 0.88f) });
             A(new AbilityDef { Id = "shoot_fire", Name = "불화살", Desc = "2~3칸 거리의 적: 공격력 + 1 불 피해 + 화상(1, 2턴)", FromItem = "i_fire_arrow", Element = Element.Fire,
-                ApCost = 2, Range = 3, MinRange = 2, Effects = new[] { EffectDef.Dmg(1), EffectDef.Dot(1, 2, "화상") }, Projectile = true, ProjectileColor = orange, ProjectileModel = "m_i_fire_arrow" });
+                ApCost = 0, Range = 3, MinRange = 2, Effects = new[] { EffectDef.Dmg(1), EffectDef.Dot(1, 2, "화상") }, Projectile = true, ProjectileColor = orange, ProjectileModel = "m_i_fire_arrow" });
             A(new AbilityDef { Id = "shoot_poison", Name = "독화살", Desc = "2~3칸 거리의 적: 공격력만큼 피해 + 독(2, 3턴)", FromItem = "i_poison_arrow", Element = Element.Poison,
-                ApCost = 2, Range = 3, MinRange = 2, Effects = new[] { EffectDef.Dmg(), EffectDef.Dot(2, 3, "독") }, Projectile = true, ProjectileColor = new Color(0.45f, 0.85f, 0.3f), ProjectileModel = "m_i_poison_arrow" });
+                ApCost = 0, Range = 3, MinRange = 2, Effects = new[] { EffectDef.Dmg(), EffectDef.Dot(2, 3, "독") }, Projectile = true, ProjectileColor = new Color(0.45f, 0.85f, 0.3f), ProjectileModel = "m_i_poison_arrow" });
         }
 
-        /// <summary>
-        /// 직업별 장비 숙련: 0 = 들 수 없음, 0.5 = 너무 무겁거나 서툴러 공격력 절반, 1 = 보통, 1.25 = 전문 (공격력 +1).
-        /// 예) 기사는 마법 지팡이를 못 들고, 전사의 두손 검은 들 수 있지만 공격력이 반으로.
-        /// </summary>
-        public static float WeaponProf(string unitId, WeaponCat c)
+        // ── 직업 계열과 장비 ──────────────────────────────
+        /// <summary>직업 계열: 어떤 장비를 들 수 있는지가 여기서 갈린다.</summary>
+        public static ClassLine LineOf(string unitId) => unitId switch
         {
-            if (c == WeaponCat.None) return 1f;
-            switch (unitId)
+            "warrior" or "berserker" or "ronin" or "knight" or "paladin" or "skeleton" => ClassLine.Fighter,
+            "mage" or "necromancer" or "wisp" => ClassLine.Magic,
+            "cleric" => ClassLine.Faith,
+            "rogue" or "archer" => ClassLine.Stealth,
+            _ => ClassLine.None,
+        };
+
+        public static string LineName(ClassLine l) => l switch
+        {
+            ClassLine.Fighter => "전사", ClassLine.Magic => "마법", ClassLine.Faith => "신앙", ClassLine.Stealth => "잠입 · 원거리", _ => "모두",
+        };
+
+        /// <summary>
+        /// 계열이 이 장비를 들 수 있는가. null = 들 수 없음, 0 = 그대로, -1 = 들 수 있지만 공격력 -1.
+        /// 두 손 근접 무기 · 방패는 전사만, 한 손 검은 전사와 잠입 · 원거리(-1), 단검은 모두(전사 -1), 활은 잠입 · 원거리만, 지팡이는 마법 · 신앙만.
+        /// </summary>
+        public static int? GearRule(ClassLine l, ItemDef it)
+        {
+            var c = it.Category;
+            if (c == WeaponCat.None || l == ClassLine.None) return 0;
+            bool fighter = l == ClassLine.Fighter;
+            if (c == WeaponCat.Shield || it.IsWeapon && it.Kind == ItemKind.TwoHand) return fighter ? 0 : (int?)null;
+            return c switch
             {
-                case "knight": case "paladin":
-                    return c == WeaponCat.Staff ? 0f : c == WeaponCat.Greatsword || c == WeaponCat.Bow ? 0.5f : 1f;
-                case "warrior": case "berserker": case "ronin":
-                    return c == WeaponCat.Staff ? 0f : c == WeaponCat.Bow ? 0.5f : c == WeaponCat.Greatsword || c == WeaponCat.Axe ? 1.25f : 1f;
-                case "archer":
-                    return c == WeaponCat.Staff ? 0f : c == WeaponCat.Bow ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Blunt ? 0.5f : 1f;
-                case "rogue":
-                    return c == WeaponCat.Staff ? 0f : c == WeaponCat.Dagger ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Blunt ? 0.5f : 1f;
-                case "mage": case "necromancer":
-                    return c == WeaponCat.Staff ? 1.25f : c == WeaponCat.Greatsword || c == WeaponCat.Axe || c == WeaponCat.Shield ? 0f : 0.5f;
-                case "cleric":
-                    return c == WeaponCat.Staff ? 1.25f : c == WeaponCat.Blunt || c == WeaponCat.Shield ? 1f : 0.5f;
-            }
-            return 1f;
+                WeaponCat.Dagger => fighter ? -1 : 0,
+                WeaponCat.Bow => l == ClassLine.Stealth ? 0 : (int?)null,
+                WeaponCat.Staff => l == ClassLine.Magic || l == ClassLine.Faith ? 0 : (int?)null,
+                WeaponCat.Blunt => fighter || l == ClassLine.Faith ? 0 : (int?)null,
+                WeaponCat.Axe => fighter ? 0 : (int?)null,
+                _ => fighter ? 0 : l == ClassLine.Stealth ? -1 : (int?)null,   // 한 손 검
+            };
+        }
+        public static int? GearRule(string unitId, ItemDef it) => GearRule(LineOf(unitId), it);
+
+        /// <summary>이 장비를 들 수 있는 계열 이름들 (설명용). 누구나 들 수 있으면 null.</summary>
+        public static string GearUsers(ItemDef it)
+        {
+            if (it.Category == WeaponCat.None) return null;
+            var l = new List<string>();
+            foreach (var c in new[] { ClassLine.Fighter, ClassLine.Magic, ClassLine.Faith, ClassLine.Stealth })
+                if (GearRule(c, it) is int m) l.Add(LineName(c) + (m < 0 ? $" (공격력 {m})" : ""));
+            return string.Join(", ", l);
         }
 
         public const float FrontHpMult = 1.5f;

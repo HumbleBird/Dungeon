@@ -111,6 +111,43 @@ namespace DungeonDice
                 for (int i = 0; i < n; i++) Shadow(new Rect(sx + i * step, 826, s, 24), i == 0 ? "왼손" : i == 1 ? "오른손" : "가방", subC, UiTex.TextCol);
             }
             DrawGearBag(u, right);
+            DrawGearDrag(u, new Rect(left.xMax, top, right.x - left.xMax, bottom - top));
+        }
+
+        int gearDrag = -1;       // 장비 화면에서 끌고 있는 아이템 카드
+        bool gearDragging, gearWasDown;
+        static bool PointerDown => TouchInput.Down || UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed == true;
+        Vector2 gearDragFrom;
+
+        /// <summary>오른쪽 칸의 아이템을 가운데 캐릭터에게 끌어다 놓으면 장착.</summary>
+        void DrawGearDrag(Unit u, Rect body)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            gearWasDown = PointerDown;
+            if (gearDrag < 0) return;
+            var hand = GM.ItemSystem.ItemHand;
+            var mp = Event.current.mousePosition;
+            if (gearDrag >= hand.Count) { gearDrag = -1; return; }
+            if ((mp - gearDragFrom).sqrMagnitude > 64f) gearDragging = true;
+            bool on = body.Contains(mp);
+            if (PointerDown)
+            {
+                if (!gearDragging) return;
+                uiTip = null;
+                if (on) UiSkin.Glow(new Rect(mp.x - 90, mp.y - 90, 180, 180), new Color(0.72f, 0.42f, 0.13f, 0.5f));
+                DrawItemPic(new Rect(mp.x - 36, mp.y - 36, 72, 72), hand[gearDrag], on ? 1.15f : 0.8f);
+                return;
+            }
+            int idx = gearDrag;
+            gearDrag = -1;
+            if (gearDragging && on) GearEquip(u, idx);
+        }
+
+        /// <summary>장착하고, 안 되면 까닭을 화면에 보여 준다 (기록 창이 가려져 있어서).</summary>
+        void GearEquip(Unit u, int idx)
+        {
+            int before = GM.Log.Count;
+            if (!GM.ItemSystem.EquipFromHand(u, idx) && GM.Log.Count > before) { gearNote = GM.Log[GM.Log.Count - 1]; gearNoteAt = Time.unscaledTime; }
         }
 
         void SwitchGear(Unit u)
@@ -216,7 +253,8 @@ namespace DungeonDice
                 UiTex.SlotFace(sr, has && (i == gearItem || hover));
                 if (!has) continue;
                 DrawItemPic(new Rect(sr.x + 4, sr.y + 4, sr.width - 8, sr.height - 8), hand[i], hover ? 1.15f : 1f);
-                if (hover) uiTip = ItemDb.FullDesc(hand[i]);
+                if (hover) uiTip = ItemDb.FullDesc(hand[i]) + "\n<color=#aaaaaa>캐릭터에게 끌어다 놓으면 장착</color>";
+                if (hover && Event.current.type == EventType.Repaint && gearDrag < 0 && PointerDown && !gearWasDown) { gearDrag = i; gearDragFrom = Event.current.mousePosition; gearDragging = false; }
                 if (LocGUI.Button(sr, GUIContent.none, GUIStyle.none)) { gearItem = i; AudioManager.Sfx(Sounds.Click, 0.4f); }
             }
             float y = y0 + (slots + cols - 1) / cols * step + 14;
@@ -254,16 +292,12 @@ namespace DungeonDice
             bodyWrap.normal.textColor = UiTex.TextCol;
             LocGUI.Fit(new Rect(x, dy, w, r.yMax - 96 - dy), it.Desc, bodyWrap, 11);
             bodyWrap.normal.textColor = bo;
-            bool use = it.Kind == ItemKind.Consumable && it.Grants == null && !it.Revive;
+            bool use = it.Kind == ItemKind.Consumable && it.Grants == null && !it.Keep;
             var br = new Rect(x, r.yMax - 82, w, 52);
             bool can = GM.CanControl && GM.ItemSystem.CanHoldItems(u), hov = can && br.Contains(Event.current.mousePosition);
             UiTex.ButtonFace(br, true, hov, can);
             Shadow(br, use ? "사용하기" : it.IsEquip ? "장착하기" : "가방에 넣기", nameC, can ? UiSkin.OnAmber : UiTex.Muted);
-            if (LocGUI.Button(br, GUIContent.none, GUIStyle.none) && can)
-            {
-                int before = GM.Log.Count;
-                if (!GM.ItemSystem.EquipFromHand(u, gearItem) && GM.Log.Count > before) { gearNote = GM.Log[GM.Log.Count - 1]; gearNoteAt = Time.unscaledTime; }
-            }
+            if (LocGUI.Button(br, GUIContent.none, GUIStyle.none) && can) GearEquip(u, gearItem);
             // 못 드는 까닭은 기록 창이 가려져 있으니 여기에 보여 준다
             float age = Time.unscaledTime - gearNoteAt;
             if (gearNote != null && age < 4f)

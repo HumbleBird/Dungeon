@@ -268,12 +268,14 @@ namespace DungeonDice
             {
                 case CardType.Unit:
                 {
+                    if (!gm.EntranceSystem.CanEnter) { gm.AddLog($"한 턴에 유닛은 {EntranceSystem.MaxPerTurn}명까지만 들어올 수 있습니다. 다음 턴에 다시 부르세요."); return; }
                     if (!IsSummonTile(p, CardFlying(c))) { gm.AddLog("소환 구역(파란 칸 또는 본진 주변)의 빈 칸에만 소환할 수 있습니다."); return; }
                     PayCard(index);
                     var u = gm.SpawnUnit(Database.Unit(c.Ref), Team.Player, p);
                     u.SetGrade(c.Grade);
                     gm.InteractSystem.ApplyPlaceYaw(u);
-                    gm.FxSystem.Summon(GameManager.GridToWorld(p), c.Grade > 0 ? Grades.Color(c.Grade) : FxSystem.SummonAlly, u);
+                    gm.EntranceSystem.UsedThisTurn++;
+                    gm.EntranceSystem.Enter(u, c.Grade > 0 ? Grades.Color(c.Grade) : FxSystem.SummonAlly);
                     gm.AddPopup(u, c.Grade > 0 ? $"소환! [{Grades.Name(c.Grade)}]" : "소환!", c.Grade > 0 ? Grades.Color(c.Grade) : new Color(0.5f, 0.75f, 1f));
                     gm.AddLog($"{(c.Grade > 0 ? $"[{Grades.Tag(c.Grade)}] " : "")}{c.Name} 소환!");
                     if (gm.Turn > 1)

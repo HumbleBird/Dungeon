@@ -52,12 +52,19 @@ namespace DungeonDice
             gm.ui.OnItemCardAdded();
             AudioManager.Sfx(Sounds.CardDraw, 0.8f);
             gm.AddLog($"<color=#ffc070>아이템 카드 ({reason}): {it.Name}</color>  <color=#aaaaaa>(I: 아이템 카드 보기)</color>");
-            while (ItemHand.Count > MaxItemHand)
-            {
-                var old = ItemHand[0];
-                ItemHand.RemoveAt(0);
-                gm.AddLog($"아이템 카드가 가득 차 가장 오래된 {old.Name}이(가) 버려졌습니다.");
-            }
+        }
+
+        /// <summary>아이템 카드가 한도를 넘었다: 무엇을 버릴지 고를 때까지 창이 뜬다 (얻기 · 빼기 · 바꾸기 · 회수 모두 같다).</summary>
+        public bool MustDiscard => ItemHand.Count > MaxItemHand && PendingSwap == null;
+
+        /// <summary>고른 아이템 카드를 버린다 (한도를 넘었을 때만).</summary>
+        public void DiscardItem(int idx)
+        {
+            if (!MustDiscard || idx < 0 || idx >= ItemHand.Count) return;
+            var it = ItemHand[idx];
+            ItemHand.RemoveAt(idx);
+            AudioManager.Sfx(Sounds.CardShatter, 0.5f);
+            gm.AddLog($"아이템 카드가 가득 차 {it.Name}을(를) 버렸습니다.");
         }
 
         // ── 장착 ──────────────────────────────────────────
@@ -70,8 +77,8 @@ namespace DungeonDice
             if (!gm.CanControl || idx < 0 || idx >= ItemHand.Count) return false;
             if (!CanHoldItems(u)) { gm.AddLog("아이템은 조종할 수 있는 아군 유닛에게만 줄 수 있습니다."); return false; }
             var it = ItemHand[idx];
-            // 물약 같은 소모품은 놓으면 바로 사용 (던지는 아이템 · 특수 화살 · 불사조 깃털은 가방에)
-            if (it.Kind == ItemKind.Consumable && it.Grants == null && !it.Revive)
+            // 물약 같은 소모품은 놓으면 바로 사용 (던지는 아이템 · 특수 화살 · 부적 · 불사조 깃털은 가방에)
+            if (it.Kind == ItemKind.Consumable && it.Grants == null && !it.Keep)
             {
                 if (!Usable(u, it)) return false;
                 ItemHand.RemoveAt(idx);
@@ -88,7 +95,7 @@ namespace DungeonDice
         public void TakeOutBag(Unit u, int i)
         {
             if (!gm.CanControl || !CanHoldItems(u) || i < 0 || i >= u.Bag.Count) return;
-            if (ActionSystem.ActedThisTurn(u)) { gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) 이번 턴에 이미 행동해서 가방에서 뺄 수 없습니다. (행동 전에만 가능)</color>"); return; }
+            if (GearLocked(u)) return;
             var it = ItemDb.Get(u.Bag[i]);
             u.Bag.RemoveAt(i);
             if (it == null) return;
@@ -97,17 +104,31 @@ namespace DungeonDice
             gm.AddLog($"{u.Def.Name}: {it.Name}을(를) 가방에서 꺼냄 → 아이템 카드");
         }
 
+        /// <summary>지금은 장비를 바꿀 수 없는가 (이유를 알려 준다). 조건은 무기 전환과 같다.</summary>
+        bool GearLocked(Unit u)
+        {
+            if (ActionSystem.CanChangeGear(u, out var why)) return false;
+            gm.AddLog($"<color=#ff9a7a>{u.Def.Name}: {why}</color>");
+            return true;
+        }
+
+        /// <summary>그 아이템이 주는 기술을 한 번 썼다: 남은 횟수를 줄이고 다 쓰면 가방에서 뺀다. 가방에 없으면 false.</summary>
+        internal bool UseUp(Unit u, string baseId)
+        {
+            int i = u.Bag.FindIndex(b => ItemDb.BaseId(b) == baseId && !u.UnloadedArrows.Contains(baseId));
+            if (i < 0) return false;
+            string left = ItemDb.AfterUse(u.Bag[i]);
+            if (left == null) u.Bag.RemoveAt(i); else u.Bag[i] = left;
+            return true;
+        }
+
         /// <summary>유닛에게 아이템을 넣는다. 장비 칸이 차 있으면 기존 장비는 아이템 카드로 돌아온다. 못 넣으면 false (카드는 손에 그대로).</summary>
         internal bool PutOn(Unit u, ItemDef it)
         {
-            if (ActionSystem.ActedThisTurn(u))   // 장착은 행동 전에만 (주사위 굴리기까지는 가능)
+            if (GearLocked(u)) return false;
+            if (it.IsEquip && Database.GearRule(u.Def.Id, it) == null)
             {
-                gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) 이번 턴에 이미 행동해서 {it.Name}을(를) 장착할 수 없습니다. (행동 전에만 가능)</color>");
-                return false;
-            }
-            if (it.IsEquip && Database.WeaponProf(u.Def.Id, it.Category) <= 0f)
-            {
-                gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) {it.Name}을(를) 다룰 수 없습니다.</color>");
+                gm.AddLog($"<color=#ff9a7a>{u.Def.Name}({Database.LineName(Database.LineOf(u.Def.Id))} 계열)은(는) {it.Name}을(를) 들 수 없습니다. 들 수 있는 계열: {Database.GearUsers(it)}</color>");
                 return false;
             }
             bool swapNative = it.Kind == ItemKind.TwoHand && u.CanHoldTwoHandGear;   // 고유 두손 검 대신 양손 장비
@@ -120,7 +141,7 @@ namespace DungeonDice
             }
             if (it.NeedsBow && !Unit.ArrowUser(u.Def.Id))
             {
-                gm.AddLog($"<color=#ff9a7a>{it.Name}은(는) 궁수 · 도적 계열만 가방에 넣을 수 있습니다.</color>");
+                gm.AddLog($"<color=#ff9a7a>{it.Name}은(는) 활을 쓰는 계열(잠입 · 원거리)만 가방에 넣을 수 있습니다.</color>");
                 return false;
             }
             if (it.Kind == ItemKind.Consumable)
@@ -186,7 +207,7 @@ namespace DungeonDice
         public void Unequip(Unit u, int slot)
         {
             if (!gm.CanControl || !CanHoldItems(u)) return;
-            if (ActionSystem.ActedThisTurn(u)) { gm.AddLog($"<color=#ff9a7a>{u.Def.Name}은(는) 이번 턴에 이미 행동해서 장비를 뺄 수 없습니다. (행동 전에만 가능)</color>"); return; }
+            if (GearLocked(u)) return;
             string id = slot == 0 ? u.Hand1 : u.Hand2;
             var it = ItemDb.Get(id);
             if (it == null) return;
@@ -200,8 +221,9 @@ namespace DungeonDice
         public void ToggleArrow(Unit u, ItemDef it)
         {
             if (!gm.CanControl || !CanHoldItems(u) || it == null) return;
-            bool off = !u.UnloadedArrows.Remove(it.Id);
-            if (off) u.UnloadedArrows.Add(it.Id);
+            string id = ItemDb.BaseId(it.Id);
+            bool off = !u.UnloadedArrows.Remove(id);
+            if (off) u.UnloadedArrows.Add(id);
             gm.AddLog($"{u.Def.Name}: {it.Name} {(off ? "장착 해제" : "장착")}");
             AudioManager.Sfx(Sounds.Click, 0.6f);
         }
@@ -211,7 +233,7 @@ namespace DungeonDice
         {
             if (!gm.CanControl || !CanHoldItems(u) || i < 0 || i >= u.Bag.Count) return;
             var it = ItemDb.Get(u.Bag[i]);
-            if (it != null && it.NeedsBow && u.UnloadedArrows.Contains(it.Id)) { gm.AddLog($"{it.Name}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 클릭)."); return; }
+            if (it != null && it.NeedsBow && u.UnloadedArrows.Contains(ItemDb.BaseId(it.Id))) { gm.AddLog($"{it.Name}: 장착을 끈 화살입니다 (유닛 창에서 가방 칸 클릭)."); return; }
             if (it != null && it.Grants != null)   // 던지는 아이템 · 특수 화살: 그 기술을 고른다 (대상을 찍으면 사용)
             {
                 int ai = System.Array.IndexOf(u.Abilities, it.Grants);
@@ -230,6 +252,7 @@ namespace DungeonDice
         bool Usable(Unit u, ItemDef it)
         {
             string why = it.Revive ? "가방에 두면 쓰러질 때 저절로 쓰입니다."
+                : it.Keep ? "가방에 두기만 해도 효과가 납니다."
                 : it.Reroll && (!u.Rolled || u.SummonSick || u.StunnedThisTurn || ActionSystem.ActedThisTurn(u)) ? "주사위를 굴린 뒤, 행동하기 전에만 쓸 수 있습니다."
                 : it.Recall && RecallSpot(u) == null ? "본진 제단 옆에 빈자리가 없습니다."
                 : it.CleanseAll && !Near(u, 2, x => x.IsPlayer).Exists(x => x.Statuses.Exists(Cleansable)) ? "주변에 해제할 상태가 없습니다."
@@ -243,7 +266,7 @@ namespace DungeonDice
         static bool Cleansable(Status s) => s.Kind == StatusKind.Dot && s.Label != "소화" && s.Label != "저주";
         static bool Sleepy(Unit x) => x.Team == Team.Enemy && !x.Def.Boss && !x.Def.RoomBoss && !x.Def.AreaBoss;
 
-        /// <summary>불사조 깃털: 쓰러질 순간 체력 절반으로 버틴다. 발 디딜 곳이 없으면(구멍) 듣지 않는다.</summary>
+        /// <summary>불사조 깃털: 쓰러질 순간 되살아난다 (낡은 깃털 50% · 온전한 깃털 100%). 둘 다 있으면 가방 앞 칸부터. 발 디딜 곳이 없으면(구멍) 듣지 않는다.</summary>
         internal bool TryRevive(Unit u)
         {
             if (!u.Controllable || !gm.Map.IsGround(u.Pos)) return false;
@@ -251,7 +274,7 @@ namespace DungeonDice
             if (i < 0) return false;
             var it = ItemDb.Get(u.Bag[i]);
             u.Bag.RemoveAt(i);
-            u.Hp = Mathf.Max(1, u.MaxHp / 2);
+            u.Hp = Mathf.Max(1, u.MaxHp * it.RevivePct / 100);
             u.Statuses.RemoveAll(s => s.Kind == StatusKind.Dot && s.Label != "소화");
             Art.Vfx("vfx_holy", u.transform.position + Vector3.up * 0.3f, 0.5f, 2f, gm.root);
             gm.AddPopup(u, "부활!", it.Color, true);
@@ -326,25 +349,33 @@ namespace DungeonDice
 
         internal bool HoldsBlunt(Unit u) => (ItemDb.Get(u.Hand1)?.Blunt ?? false) || (ItemDb.Get(u.Hand2)?.Blunt ?? false);
 
-        /// <summary>든 무기의 직업 숙련 배율 (가장 낮은 것). 0.5면 공격력 절반, 1.25(전문)면 공격력 +1.</summary>
-        internal float WeaponMult(Unit u)
+        /// <summary>
+        /// 든 무기가 더하는 공격력. 처음부터 든 무기의 공격력은 유닛 기본 공격력에 이미 들어 있어 0이다.
+        /// 한 손 무기를 둘 들면 둘째 것은 절반(올림)만, 계열이 서툰 무기는 -1 (Database.GearRule).
+        /// </summary>
+        public int ItemAtk(Unit u)
         {
-            float m = 1f; bool expert = false;
+            int sum = 0;
+            bool first = u.UsingAlt && !u.Def.AltTwoHand && !u.HoldsBow && Database.LineOf(u.Def.Id) == ClassLine.Fighter;   // 한 손 검으로 바꾼 전사: 그 검이 첫째 무기
             foreach (var id in new[] { u.Hand1, u.Hand2 })
             {
-                if (!(ItemDb.Get(id) is ItemDef d) || d.Category == WeaponCat.None || d.Category == WeaponCat.Shield) continue;
-                if (u.Def.StartHands != null && System.Array.IndexOf(u.Def.StartHands, id) >= 0) continue;   // 자기 고유 무기
-                float p = Database.WeaponProf(u.Def.Id, d.Category);
-                if (p > 1f) expert = true; else m = Mathf.Min(m, p);
+                if (!(ItemDb.Get(id) is ItemDef d)) continue;
+                bool weapon = d.IsWeapon && d.Kind == ItemKind.OneHand;
+                int atk = u.IsStartItem(id) ? 0 : d.Atk;
+                if (weapon && first) atk = (atk + 1) / 2;
+                if (weapon) first = true;
+                if (!u.IsStartItem(id)) atk += Database.GearRule(u.Def.Id, d) ?? 0;
+                sum += atk;
             }
-            return m < 1f ? m : expert ? 1.25f : 1f;
+            return sum;
         }
-
-        public int ItemAtk(Unit u) => HandAtk(u, u.Hand1) + HandAtk(u, u.Hand2);
-        // 자기 고유 무기(전사의 두손 검 …)의 공격력은 유닛 기본 공격력에 이미 들어 있다
-        int HandAtk(Unit u, string id) => ItemDb.Get(id) is ItemDef d && (u.Def.StartHands == null || System.Array.IndexOf(u.Def.StartHands, id) < 0) ? d.Atk : 0;
         int HandSum(Unit u, System.Func<ItemDef, int> f) => (ItemDb.Get(u?.Hand1) is ItemDef a ? f(a) : 0) + (ItemDb.Get(u?.Hand2) is ItemDef b ? f(b) : 0);
-        public int ItemCrit(Unit u) => HandSum(u, d => d.Crit);
+        public int ItemCrit(Unit u)
+        {
+            int n = HandSum(u, d => d.Crit);
+            if (u != null) foreach (var b in u.Bag) if (ItemDb.Get(b) is ItemDef d) n += d.Crit;   // 가방의 부적
+            return n;
+        }
         public int ItemStun(Unit u) => HandSum(u, d => d.Stun);
 
         /// <summary>장비 특수 효과: 공격이 맞았을 때 (흡혈 · 독).</summary>
@@ -357,7 +388,7 @@ namespace DungeonDice
         }
         public int ItemDef(Unit u) => (ItemDb.Get(u.Hand1)?.Def ?? 0) + (ItemDb.Get(u.Hand2)?.Def ?? 0);
 
-        internal void OnItemsChanged(Unit u) { SyncHeldTorch(u); if (u.Def.StartHands != null || u.Def.TwoHandGear) u.ApplyWeaponVisual(); }
+        internal void OnItemsChanged(Unit u) { SyncHeldTorch(u); if (u.Def.StartHands != null || u.Def.TwoHandGear) u.SwapWeaponVisual(); }
 
         // ── 죽으면 떨어뜨림 ───────────────────────────────
         internal void DropItemsOnDeath(Unit u)
@@ -662,7 +693,6 @@ namespace DungeonDice
         {
             var u = TorchTaker(floor);
             if (!gm.CanControl || u == null || !gm.Map.WallTorches.ContainsKey(floor)) return;
-            if (ItemHand.Count >= MaxItemHand) { gm.AddLog($"<color=#ff9a7a>아이템 카드가 가득 차서({MaxItemHand}장) 횃불을 회수할 수 없습니다.</color>"); return; }
             gm.Map.WallTorches.Remove(floor);
             var old = gm.FloorSystem.CellOf(floor)?.Find("WallTorch");
             if (old != null) UnityEngine.Object.Destroy(old.gameObject);

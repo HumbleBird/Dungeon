@@ -58,6 +58,8 @@ namespace DungeonDice
         const string VMerchant = Chr + "Merchant/Merchant@";
         const string VDarkMerchant = Chr + "Dark_Merchant/Dark_Merchant@";
         const string VPilgrim = Chr + "Pilgrim/Pilgrim@";
+        /// <summary>무기 교체 (모든 휴머노이드 공용): 등 뒤에 넣기 → 새 무기 뽑기. VARCO "dungeon" 플로우.</summary>
+        public const string SwapSheathe = Chr + "Common/Swap@Sheathe", SwapDraw = Chr + "Common/Swap@Draw";
         /// <summary>RPG Animations Pack (DoubleL). 에디터가 Humanoid로 바꿔 임포트한다 (Editor/DoubleLAnimSetup).</summary>
         public const string DL = "Assets/Plugins/Animation_DoubleL/";
         const string Worm = SF + "Monsters/Worm Monster/scene.gltf";
@@ -153,6 +155,7 @@ namespace DungeonDice
             M("m_i_kn_shield", Chr + "Props/Items/kn_shield.glb"),
             M("m_i_vamp_blade", Chr + "Props/Items/vamp_blade.glb"),
             M("m_i_venom_dagger", Chr + "Props/Items/venom_dagger.glb"),
+            M("m_i_bow", Chr + "Weapons/Ranger_Bow.fbx"),
             M("m_i_warhammer", Chr + "Props/Items/warhammer.glb"),
             M("m_i_tower_shield", Chr + "Props/Items/tower_shield.glb"),
             M("m_i_lucky_charm", Chr + "Props/Items/lucky_charm.glb"),
@@ -255,6 +258,8 @@ namespace DungeonDice
             V(VDarkMerchant + "Idle"), V(VDarkMerchant + "Walk"), V(VDarkMerchant + "Hit"), V(VDarkMerchant + "Death"),
             V(VPilgrim + "Idle"), V(VPilgrim + "Walk"), V(VPilgrim + "Pray"), V(VPilgrim + "Hit"), V(VPilgrim + "Death"),
             V(SkLord + "Idle"), V(SkLord + "Walk"), V(SkLord + "Attack"), V(SkLord + "Magic"), V(SkLord + "Summon"), V(SkLord + "Hit"), V(SkLord + "Death"),
+
+            V(SwapSheathe), V(SwapDraw),
 
             // DoubleL 스킬 동작 (AbilityAnims에서 스킬별로 연결)
             D(DlStab), D(DlPoison), D(DlHook), D(DlSlashA), D(DlSlashB), D(DlHolyBurst), D(DlBash),
@@ -393,6 +398,7 @@ namespace DungeonDice
             ["a_v_assassin:stab"] = VAssassin + "Stab",
             ["a_v_assassin:poison_blade"] = VAssassin + "Combo",
             ["a_v_bandit_boss:poison_blade"] = VBanditBoss + "Smash",
+            ["a_v_rogue:shoot"] = VArcher + "Shoot",   // 활을 든 도적
             ["a_v_necro:curse_bolt"] = VNecro + "Cast",
             ["a_v_necro:raise_skeleton"] = VNecro + "Summon",
             // 활 (궁수 · 도적단 궁수)

@@ -49,7 +49,7 @@ namespace DungeonDice
             var s = new GameSave
             {
                 map = gm.Map.ToSave(),
-                gold = gm.Gold, turn = gm.Turn, kills = gm.BossSystem.Kills, bossState = (int)gm.BossSystem.BossState, bossId = gm.BossSystem.BossId, bonusCards = gm.BonusCardsThisTurn,
+                gold = gm.Gold, turn = gm.Turn, kills = gm.BossSystem.Kills, bossState = (int)gm.BossSystem.BossState, bossId = gm.BossSystem.BossId, bonusCards = gm.BonusCardsThisTurn, unitCards = gm.EntranceSystem.UsedThisTurn,
                 lastEngageTurn = gm.WorldSystem.lastEngageTurn, stalkerUid = gm.WorldSystem.Stalker != null ? gm.WorldSystem.Stalker.Uid : 0,
                 buildingsBuilt = gm.WorldSystem.buildingsBuilt, questSeq = gm.WorldSystem.questSeq, treasureTaken = gm.TreasureTaken,
                 camTarget = gm.BoardBuilder.camTarget, camYaw = gm.BoardBuilder.camYaw, ortho = gm.BoardBuilder.orthoSize,
@@ -91,6 +91,8 @@ namespace DungeonDice
             }
             foreach (var c in gm.Hand) s.hand.Add(c.Id);
             foreach (var it in gm.ItemSystem.ItemHand) s.itemHand.Add(it.Id);
+            if (gm.ItemSystem.PendingSwap != null) s.itemHand.Add(gm.ItemSystem.PendingSwap.Value.item.Id);   // 어느 손에 들지 고르던 것도 잃지 않게
+            s.gearRules = 2;
             var sb = new StringBuilder(gm.Map.Width * gm.Map.Height);
             for (int y = 0; y < gm.Map.Height; y++)
             for (int x = 0; x < gm.Map.Width; x++) sb.Append(gm.FogSystem.fog[x, y] != FogSystem.FogUnknown ? '1' : '0');
@@ -146,6 +148,7 @@ namespace DungeonDice
                     if (s.fog[y * gm.Map.Width + x] == '1') { gm.FogSystem.fog[x, y] = FogSystem.FogExplored; gm.FogSystem.everSeen[x, y] = true; }
 
             var byUid = new Dictionary<int, Unit>();
+            var toHand = new List<string>();   // 새 규칙에서 손에 둘 수 없는 것 → 아이템 카드
             foreach (var us in s.units)
             {
                 var def = Database.Unit(us.id);
@@ -160,9 +163,10 @@ namespace DungeonDice
                 u.SplitFamily = us.splitFamily; u.SplitRoot = string.IsNullOrEmpty(us.splitRoot) ? null : us.splitRoot;
                 if (us.bag != null) foreach (var id in us.bag) if (ItemDb.Get(id) != null) u.Bag.Add(id);
                 u.Hand1 = ItemDb.Get(us.hand1) != null ? us.hand1 : null; u.Hand2 = ItemDb.Get(us.hand2) != null ? us.hand2 : null;
-                if (u.Def.StartHands != null && (us.level == 0 || (!us.handItems && u.Def.NativeWeapon != null)) && u.Hand1 == null && u.Hand2 == null)   // 예전 저장: 처음 든 무기 · 방패
+                if (s.gearRules < 2) FixOldGear(u, us, toHand);
+                else if (u.Def.StartHands != null && us.level == 0 && u.Hand1 == null && u.Hand2 == null)   // 예전 저장: 처음 든 무기 · 방패
                 { if (us.altWeapon) u.StashedHands = (string[])u.Def.StartHands.Clone(); else { u.Hand1 = u.Def.StartHands[0]; u.Hand2 = u.Def.StartHands[1]; } }
-                if (us.stash1 != null || us.stash2 != null) u.StashedHands = new[] { ItemDb.Get(us.stash1) != null ? us.stash1 : null, ItemDb.Get(us.stash2) != null ? us.stash2 : null };
+                if (ItemDb.Get(us.stash1) != null || ItemDb.Get(us.stash2) != null) u.StashedHands = new[] { ItemDb.Get(us.stash1) != null ? us.stash1 : null, ItemDb.Get(us.stash2) != null ? us.stash2 : null };
                 u.UsingAlt = us.altWeapon && u.Def.CanSwitchWeapon;
                 if (u.UsingAlt || u.Def.StartHands != null || u.Def.TwoHandGear) u.ApplyWeaponVisual();
                 u.Level = Mathf.Max(1, us.level); u.Xp = us.xp;
@@ -201,10 +205,11 @@ namespace DungeonDice
 
             gm.ItemSystem.ItemHand.Clear();
             if (s.itemHand != null) foreach (var id in s.itemHand) { var it = ItemDb.Get(id); if (it != null) gm.ItemSystem.ItemHand.Add(it); }
+            foreach (var id in toHand) gm.ItemSystem.ItemHand.Add(ItemDb.Get(id));
             foreach (var id in s.hand)
                 if (Database.TryCard(id, out var c)) { gm.Hand.Add(c); gm.ui.OnCardAdded(gm.Hand.Count - 1); }
 
-            gm.Gold = s.gold; gm.Turn = s.turn; gm.BonusCardsThisTurn = s.bonusCards; gm.TreasureTaken = s.treasureTaken;
+            gm.Gold = s.gold; gm.Turn = s.turn; gm.BonusCardsThisTurn = s.bonusCards; gm.EntranceSystem.UsedThisTurn = s.unitCards; gm.TreasureTaken = s.treasureTaken;
             if (gm.TreasureTaken) gm.BoardBuilder.RemoveBoardObject(gm.Map.Treasure);
             gm.BossSystem.InitBoss();
             gm.BossSystem.Kills = s.kills;
@@ -251,6 +256,36 @@ namespace DungeonDice
             gm.Selected = gm.FirstPlayerUnit(u => !u.Rolled);
             gm.AddLog($"<color=#9fe89f>슬롯 {slot}을 불러왔습니다 ({s.savedAt}).</color>");
             return true;
+        }
+
+        /// <summary>예전 규칙으로 저장한 판: 처음 무기를 손 칸에 쥐여 주고, 이제 들 수 없는 장비와 부적은 아이템 카드로 돌린다.</summary>
+        static void FixOldGear(Unit u, UnitSave us, List<string> toHand)
+        {
+            if (!u.Controllable) return;
+            var held = new List<string>();
+            foreach (var h in new[] { u.Hand1, u.Hand2 })
+            {
+                if (h == null) continue;
+                var d = ItemDb.Get(h);
+                if (u.IsStartItem(h) || d.IsEquip && Database.GearRule(u.Def.Id, d) != null) held.Add(h);
+                else toHand.Add(h);
+            }
+            var start = u.Def.StartHands;
+            bool alt = us.altWeapon && u.Def.CanSwitchWeapon;
+            bool knightLike = start != null && start.Length > 1 && start[1] != null;   // 기사 · 성기사는 예전에도 손 칸 장비였다
+            if (start != null && !knightLike)
+            {
+                if (alt) u.StashedHands = (string[])start.Clone();
+                else held.Insert(0, start[0]);
+            }
+            else if (knightLike && us.level == 0 && held.Count == 0)
+            {
+                if (alt) u.StashedHands = (string[])start.Clone(); else held.AddRange(start);
+            }
+            int room = alt ? (u.Def.AltTwoHand ? 0 : 1) : held.Count > 0 && ItemDb.Get(held[0]).Kind == ItemKind.TwoHand ? 1 : 2;
+            while (held.Count > room) { toHand.Add(held[held.Count - 1]); held.RemoveAt(held.Count - 1); }
+            u.Hand1 = held.Count > 0 ? held[0] : null;
+            u.Hand2 = held.Count > 1 ? held[1] : null;
         }
     }
 }

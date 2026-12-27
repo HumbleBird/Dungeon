@@ -87,7 +87,7 @@ namespace DungeonDice
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
             UiSkin.Begin();
 
-            if (Event.current.type == EventType.Repaint) blockers.Clear();
+            if (Event.current.type == EventType.Repaint) { blockers.Clear(); portraitDrops.Clear(); }
             uiTip = null;
 
             DrawWorldLabels();
@@ -95,6 +95,14 @@ namespace DungeonDice
             {
                 // 메뉴가 열려 있으면 다른 HUD는 그리지 않는다 (뒤쪽 버튼이 클릭되지 않게)
                 DrawMenu();
+                DrawAchievementToast();
+                return;
+            }
+            if (DiscardOpen)
+            {
+                // 아이템 카드가 넘쳤다: 버릴 것을 고를 때까지 이 창만 (장비 화면에서 빼도 같다)
+                DrawDiscardChoice();
+                DrawTooltip();
                 DrawAchievementToast();
                 return;
             }

@@ -77,18 +77,27 @@ namespace DungeonDice
             return true;
         }
 
-        /// <summary>무기 전환 (한 손 ↔ 두 손). 이번 턴에 공격했거나 공격받았으면 불가. AP는 들지 않는다.</summary>
+        /// <summary>
+        /// 장비를 바꿀 수 있는가: 장착 · 빼기 · 무기 전환이 모두 같은 조건을 쓴다.
+        /// 이동한 뒤, 소환된 턴, 맞은 뒤에도 되지만 공격 · 스킬을 쓴 뒤나 태세 중에는 안 된다.
+        /// </summary>
+        public static bool CanChangeGear(Unit u, out string why)
+        {
+            why = u.Stance != Stance.None ? "태세 중에는 장비를 바꿀 수 없음 (일반 태세로 돌아간 뒤)"
+                : u.AttackedThisTurn || HasNonMoveAction(u) ? "이번 턴에 이미 공격/스킬 등 행동을 함 (이동만 했으면 가능)" : null;
+            return why == null;
+        }
+
+        /// <summary>무기 전환 (한 손 ↔ 두 손). 조건은 장비 바꾸기와 같다. AP는 들지 않는다.</summary>
         public bool CanSwitchWeapon(Unit u, bool oneHand, out string why)
         {
             why = null;
             if (u == null || !u.Def.CanSwitchWeapon) { why = "무기를 바꿀 수 없는 유닛"; return false; }
             if (u.Locked) { why = "잠긴 유닛 (먼저 잠금 해제)"; return false; }
-            if (u.SummonSick) { why = "소환된 턴에는 행동할 수 없음"; return false; }
             if (!CanCommand(u)) { why = "지금은 명령할 수 없음"; return false; }
             if (u.OneHanded == oneHand) { why = "이미 그 무기"; return false; }
-            if (u.Stance != Stance.None) { why = "태세 중 (일반 태세로 돌아간 뒤)"; return false; }
-            if (u.AttackedThisTurn || HasNonMoveAction(u)) { why = "이번 턴에 이미 공격/스킬 등 행동을 함 (이동만 했으면 가능)"; return false; }
-            if (u.ChangedThisTurn) { why = "이번 턴에 공격받았거나 능력치가 바뀜"; return false; }
+            if (!CanChangeGear(u, out why)) return false;
+            if (!u.UsingAlt && u.Def.NativeWeapon != null && u.Def.StartHands != null && u.Hand1 != u.Def.StartHands[0]) { why = $"{ItemDb.Get(u.Def.StartHands[0])?.Name}을(를) 들고 있어야 함"; return false; }
             return true;
         }
 
@@ -104,14 +113,14 @@ namespace DungeonDice
         {
             var u = gm.Selected;
             if (!CanSwitchWeapon(u, oneHand, out var why)) { if (u != null) gm.AddLog($"무기 전환 불가: {why}"); return; }
+            var back = new List<string>();   // 내려놓는 장비 → 아이템 카드
             u.UsingAlt = !u.UsingAlt;
             if (u.Def.StartHands != null)   // 기사 · 성기사: 두손 검을 들면 손 장비를 넣어 두고, 돌아오면 다시 든다
             {
                 if (u.UsingAlt) { u.StashedHands = new[] { u.Hand1, u.Hand2 }; u.Hand1 = u.Hand2 = null; }
-                else if (u.StashedHands != null) { u.Hand1 = u.StashedHands[0]; u.Hand2 = u.StashedHands[1]; u.StashedHands = null; }
+                else if (u.StashedHands != null) { foreach (var h in new[] { u.Hand1, u.Hand2 }) if (h != null) back.Add(h); u.Hand1 = u.StashedHands[0]; u.Hand2 = u.StashedHands[1]; u.StashedHands = null; }
             }
             // 손이 줄면(두 손 무기 · 한 손 무기로 바꿈) 넘치는 장비(횃불 · 방패 …)는 아이템 카드로
-            var back = new List<string>();
             if (u.FreeHands < 2 && u.Hand2 != null) { back.Add(u.Hand2); u.Hand2 = null; }
             if (u.FreeHands < 1 && u.Hand1 != null) { back.Add(u.Hand1); u.Hand1 = null; }
             if (u.FreeHands == 1 && ItemDb.Get(u.Hand1)?.Kind == ItemKind.TwoHand) { back.Add(u.Hand1); u.Hand1 = null; }
@@ -119,7 +128,7 @@ namespace DungeonDice
             if (back.Count > 0) gm.AddLog($"{u.Def.Name}: 손이 모자라 {string.Join(", ", back.ConvertAll(b => ItemDb.Get(b)?.Name))}을(를) 내려놓음 → 아이템 카드");
             u.LastAbility = -1;
             gm.InputController.SelectedAbility = -1;
-            u.ApplyWeaponVisual();
+            u.SwapWeaponVisual();
             gm.ItemSystem.SyncHeldTorch(u);
             string w = u.WeaponName;
             gm.AddPopup(u, $"무기 전환: {w}", new Color(0.85f, 0.85f, 0.95f));
